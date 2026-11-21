@@ -42,6 +42,7 @@ Um passo por janela. Cada arquivo é autossuficiente: objetivo, o que ler antes,
 | 26 | [Erros e atritos no uso](26-erros-e-atritos.md) | 22 | em andamento |
 | 27 | [Exportar e importar o Corpus](27-exportar-importar-corpus.md) | 22, 23 | feito |
 | 28 | [A configuração do modelo](28-configuracao-do-modelo.md) | 12, 23 | em andamento |
+| 29 | [A landing da Clio](29-landing-da-clio.md) | 25 | em andamento |
 | 30 | [A fundação da rodada: o direito, o consentimento e a limpeza de 90 dias](30-fundacao-da-rodada.md) | 20, 27 | em andamento |
 | 31 | [O modo rodada](31-modo-rodada.md) | 30 | pendente |
 | 32 | [A página da rodada e a porta de entrada](32-pagina-da-rodada.md) | 31 | pendente |
