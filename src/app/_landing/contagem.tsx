@@ -6,9 +6,10 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
 /**
- * The unread count the inbox drives and three places show (the prototype's
- * `[data-unread]`): the search box in the top bar, the "Entrada" folder and the
- * inbox's own bar. It starts at the full inbox, as the page is served.
+ * The unread count the inbox drives and two places show (the prototype's
+ * `[data-unread]`): the "Entrada" folder and the inbox's own bar (the search
+ * box in the top bar showed it too, before it became the line test). It starts
+ * at the full inbox, as the page is served.
  */
 const Contagem = createContext<{ n: number; mudar: (n: number) => void }>({ n: 0, mudar: () => {} });
 

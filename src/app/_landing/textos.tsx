@@ -17,7 +17,22 @@ export type Textos = {
   htmlLang: string;
   pular: string;
   marcaAria: string;
-  resultados: string;
+  /** The search box of the top bar, turned into "test a line of your résumé" (teste-de-linha.ts). */
+  busca: {
+    rotulo: string;
+    placeholder: string;
+    testar: string;
+    limpar: string;
+    exemplosTitulo: string;
+    exemplos: string[];
+    privado: string;
+    perguntasTitulo: string;
+    /** One per kind of finding; `{x}` is the stretch of the line it asks about. */
+    perguntas: Record<'verbo' | 'porcento' | 'vago' | 'semNumero', string>;
+    tudoCerto: string;
+    chamada: string;
+    verComo: string;
+  };
   linguaAria: string;
   entrar: string;
   assinar: string;
@@ -115,7 +130,50 @@ export type Textos = {
     emails: { quando: string; chip: string }[];
     honesto: string;
   };
-  emBreve: { titulo: string; itens: { b: string; d: string }[]; tag: string };
+  emBreve: {
+    titulo: string;
+    itens: {
+      b: string;
+      d: string;
+      /** What "Veja mais" opens: how the flow will work; `animacao` is the animation's text for screen readers. */
+      modal: { texto: string; passos: string[]; animacao: string };
+    }[];
+    tag: string;
+    vejaMais: string;
+    fechar: string;
+    deNovo: string;
+    /** Under the steps, in every modal: none of this is in the app yet. */
+    aviso: string;
+    /** The pitch animation: the job, Rodrigo's stories, the three that match it, and the pitch they become. */
+    pitch: {
+      vaga: string;
+      requisitos: [string, string, string];
+      carreira: string;
+      historias: string[];
+      /** For each requirement, in order, the index of the story that answers it. */
+      casam: [number, number, number];
+      cartao: string;
+      rotulos: [string, string, string];
+      /** The pitch, a sentence per label; a "~N" in it is marked as estimated, with `origem`. */
+      frases: [string, string, string];
+      origem: string;
+      tempo: string;
+    };
+    /** The practice animation: a question, the story that answers it in STAR, its opening line, the follow-up. */
+    treino: {
+      entrevistador: string;
+      voce: string;
+      cava: string;
+      voltas: {
+        pergunta: string;
+        tipo: string;
+        historia: string;
+        star: [string, string, string, string];
+        abertura: string;
+        seguinte: string;
+      }[];
+    };
+  };
   preco: {
     titulo: string;
     porTrimestre: string;
@@ -131,7 +189,30 @@ const PT: Textos = {
   htmlLang: 'pt-BR',
   pular: 'Pular para o conteúdo',
   marcaAria: 'Clio, início',
-  resultados: 'resultados',
+  busca: {
+    rotulo: 'Teste uma linha do seu currículo',
+    placeholder: 'Cole uma linha do seu currículo',
+    testar: 'Testar',
+    limpar: 'Limpar',
+    exemplosTitulo: 'Ou teste um destes:',
+    exemplos: [
+      'Implementei melhorias na API de pagamentos',
+      'Melhorei significativamente a performance do sistema em 40%',
+      'Responsável pela migração para microsserviços',
+    ],
+    privado: 'Fica no seu navegador: nada do que você cola é enviado.',
+    perguntasTitulo: 'O que a Clio perguntaria',
+    perguntas: {
+      verbo: '“{x}”, e o que ficou diferente depois? O recrutador quer o resultado, não a tarefa.',
+      porcento: '{x} de quê? Era quanto antes, e passou para quanto?',
+      vago: '“{x}” é quanto? Um número aqui diz mais que o adjetivo.',
+      semNumero: 'Quanto mudou? Se você não sabe o número, vocês chegam nele juntos: era mais perto de 5 ou de 50?',
+    },
+    tudoCerto:
+      'Essa linha já conta o que mudou, com número. A Clio ainda perguntaria de onde ele veio, para você saber responder na entrevista.',
+    chamada: 'A Clio faz isso com o currículo inteiro, uma pergunta por vez.',
+    verComo: 'Ver como funciona',
+  },
   linguaAria: 'Idioma',
   entrar: 'Entrar',
   assinar: 'Assinar',
@@ -339,10 +420,92 @@ const PT: Textos = {
   emBreve: {
     titulo: 'Agendados, ainda não enviados.',
     itens: [
-      { b: 'O seu pitch', d: 'Com as suas próprias histórias.' },
-      { b: 'Treino para a entrevista', d: 'Com as suas próprias histórias.' },
+      {
+        b: 'O seu pitch',
+        d: 'Com as suas próprias histórias.',
+        modal: {
+          texto:
+            'Toda entrevista começa com “Tell me about yourself”, e você tem uns dois minutos. A Clio vai montar essa resposta com o que você já contou para ela: em inglês, com as suas histórias e os seus números, nenhum inventado.',
+          passos: [
+            'Você cola a vaga, como no “por vaga”.',
+            'A Clio escolhe, na sua carreira, as duas ou três histórias que aquela vaga mais quer ouvir.',
+            'Ela escreve o pitch em inglês: quem você é, o que você mudou e por que esta vaga.',
+            'Você lê, troca o que não soa como você, e cada número continua com a origem dele.',
+          ],
+          animacao:
+            'Animação: uma vaga da Brightloop pede APIs de pagamento, menos chamados de suporte e plantão. Das cinco histórias do Rodrigo, as três que respondem a isso acendem e viram um pitch de três frases em inglês, de uns dois minutos, com o “~30” marcado como algo que ele disse.',
+        },
+      },
+      {
+        b: 'Treino para a entrevista',
+        d: 'Com as suas próprias histórias.',
+        modal: {
+          texto:
+            'A entrevista vai cavar o que está no seu currículo. A Clio vai treinar você com as perguntas que aquela vaga deve fazer, e a resposta de cada uma sai de uma história sua, não de um modelo pronto.',
+          passos: [
+            'Para cada vaga, a Clio levanta as perguntas que o entrevistador deve fazer, comportamentais e técnicas.',
+            'Liga cada pergunta a uma história sua, no formato STAR, com a frase de abertura em inglês.',
+            'Você responde, e ela mostra o que o entrevistador vai perguntar em seguida.',
+          ],
+          animacao:
+            'Animação: o entrevistador pergunta, em inglês, sobre uma vez em que você melhorou um sistema sob pressão. A história da fila de suporte responde em quatro partes (situação, tarefa, ação, resultado), com a frase de abertura em inglês, e o entrevistador já cava o “~30”: como você mediu isso?',
+        },
+      },
     ],
     tag: 'em breve',
+    vejaMais: 'Veja mais',
+    fechar: 'Fechar',
+    deNovo: 'Ver de novo',
+    aviso: 'Ainda não está no app. Hoje a Clio faz o interrogatório e o currículo por vaga.',
+    pitch: {
+      vaga: 'Brightloop · Backend Engineer',
+      requisitos: ['Payments APIs', 'Reduce support load', 'On-call experience'],
+      carreira: 'A carreira do Rodrigo',
+      historias: ['API de cobranças', 'Painel de pedidos', 'Fila de suporte', 'Migração do frete', 'Plantão da API'],
+      casam: [0, 2, 4],
+      cartao: 'Pitch · EN',
+      rotulos: ['quem você é', 'o que você mudou', 'por que esta vaga'],
+      frases: [
+        'I’m a backend engineer who builds payment APIs in Brazil.',
+        'I fixed the charges API behind ~30 support calls a week, and ran its on-call rotation.',
+        'Brightloop has the same problem, at a bigger scale.',
+      ],
+      origem: 'você disse',
+      tempo: '~2 min',
+    },
+    treino: {
+      entrevistador: 'Entrevistador',
+      voce: 'Sua história',
+      cava: 'ele vai cavar',
+      voltas: [
+        {
+          pergunta: 'Tell me about a time you improved a system under pressure.',
+          tipo: 'comportamental',
+          historia: 'Fila de suporte',
+          star: [
+            '~30 chamados por semana de cobrança falha',
+            'achar a causa na API de cobranças',
+            'reescrevi a validação e o retry',
+            'os chamados quase sumiram',
+          ],
+          abertura: 'At my last job, support was getting ~30 calls a week about failed charges…',
+          seguinte: 'How did you measure that?',
+        },
+        {
+          pergunta: 'How would you design retries for a payments API?',
+          tipo: 'técnica',
+          historia: 'API de cobranças',
+          star: [
+            'o retry cobrava duas vezes',
+            'nenhuma cobrança em dobro',
+            'chave de idempotência em cada cobrança',
+            'zero cobrança duplicada desde então',
+          ],
+          abertura: 'On our charges API, I added idempotency keys so a retry never charged twice…',
+          seguinte: 'What if the provider times out?',
+        },
+      ],
+    },
   },
   preco: {
     titulo: 'Quanto custa',
@@ -370,7 +533,30 @@ const EN: Textos = {
   htmlLang: 'en',
   pular: 'Skip to content',
   marcaAria: 'Clio, home',
-  resultados: 'results',
+  busca: {
+    rotulo: 'Test a line from your résumé',
+    placeholder: 'Paste a line from your résumé',
+    testar: 'Test',
+    limpar: 'Clear',
+    exemplosTitulo: 'Or try one of these:',
+    exemplos: [
+      'Implemented improvements to the payments API',
+      'Significantly improved system performance by 40%',
+      'Responsible for the migration to microservices',
+    ],
+    privado: 'It stays in your browser: nothing you paste is sent anywhere.',
+    perguntasTitulo: 'What Clio would ask',
+    perguntas: {
+      verbo: '“{x}”, and what was different afterwards? The recruiter wants the result, not the task.',
+      porcento: '{x} of what? What was it before, and what did it become?',
+      vago: 'How much is “{x}”? A number says more here than the adjective.',
+      semNumero: 'How much did it change? If you don’t know the number, you and Clio get to it together: closer to 5 or to 50?',
+    },
+    tudoCerto:
+      'This line already tells what changed, with a number. Clio would still ask where it came from, so you can answer in the interview.',
+    chamada: 'Clio does this with your whole résumé, one question at a time.',
+    verComo: 'See how it works',
+  },
   linguaAria: 'Language',
   entrar: 'Sign in',
   assinar: 'Subscribe',
@@ -584,10 +770,92 @@ const EN: Textos = {
   emBreve: {
     titulo: 'Scheduled, not sent yet.',
     itens: [
-      { b: 'Your pitch', d: 'Built from your own stories.' },
-      { b: 'Interview practice', d: 'Built from your own stories.' },
+      {
+        b: 'Your pitch',
+        d: 'Built from your own stories.',
+        modal: {
+          texto:
+            'Every interview opens with “Tell me about yourself”, and you get about two minutes. Clio will build that answer from what you’ve already told her: in English, with your stories and your numbers, none of them made up.',
+          passos: [
+            'You paste the job, as in “Per job”.',
+            'Clio picks, from your career, the two or three stories that job most wants to hear.',
+            'She writes the pitch in English: who you are, what you changed, and why this job.',
+            'You read it, change what doesn’t sound like you, and every number keeps its source.',
+          ],
+          animacao:
+            'Animation: a Brightloop job asks for payments APIs, less support load and on-call. Of Rodrigo’s five stories, the three that answer it light up and become a three-sentence pitch in English, about two minutes long, with the “~30” marked as something he said.',
+        },
+      },
+      {
+        b: 'Interview practice',
+        d: 'Built from your own stories.',
+        modal: {
+          texto:
+            'The interview will dig into what’s on your résumé. Clio will train you with the questions that job is likely to ask, and each answer comes from a story of yours, not from a template.',
+          passos: [
+            'For each job, Clio lists the questions the interviewer is likely to ask, behavioral and technical.',
+            'She ties each question to one of your stories, in STAR form, with the opening line in English.',
+            'You answer, and she shows what the interviewer will ask next.',
+          ],
+          animacao:
+            'Animation: the interviewer asks about a time you improved a system under pressure. The support-queue story answers in four parts (situation, task, action, result), with its opening line in English, and the interviewer is already digging into the “~30”: how did you measure that?',
+        },
+      },
     ],
     tag: 'coming soon',
+    vejaMais: 'See more',
+    fechar: 'Close',
+    deNovo: 'Play again',
+    aviso: 'Not in the app yet. Today Clio asks the questions and writes the résumé for each job.',
+    pitch: {
+      vaga: 'Brightloop · Backend Engineer',
+      requisitos: ['Payments APIs', 'Reduce support load', 'On-call experience'],
+      carreira: 'Rodrigo’s career',
+      historias: ['Charges API', 'Orders dashboard', 'Support queue', 'Shipping migration', 'API on-call'],
+      casam: [0, 2, 4],
+      cartao: 'Pitch · EN',
+      rotulos: ['who you are', 'what you changed', 'why this job'],
+      frases: [
+        'I’m a backend engineer who builds payment APIs in Brazil.',
+        'I fixed the charges API behind ~30 support calls a week, and ran its on-call rotation.',
+        'Brightloop has the same problem, at a bigger scale.',
+      ],
+      origem: 'you said',
+      tempo: '~2 min',
+    },
+    treino: {
+      entrevistador: 'Interviewer',
+      voce: 'Your story',
+      cava: 'he’ll dig in',
+      voltas: [
+        {
+          pergunta: 'Tell me about a time you improved a system under pressure.',
+          tipo: 'behavioral',
+          historia: 'Support queue',
+          star: [
+            '~30 calls a week about failed charges',
+            'find the cause in the charges API',
+            'rewrote the validation and the retry',
+            'the calls nearly stopped',
+          ],
+          abertura: 'At my last job, support was getting ~30 calls a week about failed charges…',
+          seguinte: 'How did you measure that?',
+        },
+        {
+          pergunta: 'How would you design retries for a payments API?',
+          tipo: 'technical',
+          historia: 'Charges API',
+          star: [
+            'a retry charged customers twice',
+            'no double charges, ever',
+            'an idempotency key on every charge',
+            'zero duplicate charges since',
+          ],
+          abertura: 'On our charges API, I added idempotency keys so a retry never charged twice…',
+          seguinte: 'What if the provider times out?',
+        },
+      ],
+    },
   },
   preco: {
     titulo: 'What it costs',

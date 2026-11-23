@@ -4,9 +4,11 @@
 import type { CSSProperties } from 'react';
 
 import { CODIGO_FONTE } from '../_documento';
+import { Agendados } from './agendados';
 import { AntesDepois } from './antes-depois';
+import { Busca } from './busca';
 import { CaixaDeEntrada } from './caixa-de-entrada';
-import { NaoLidas, ProvedorDaContagem } from './contagem';
+import { ProvedorDaContagem } from './contagem';
 import { Conversa } from './conversa';
 import { Fio } from './fio';
 import { FONTES } from './fontes';
@@ -27,13 +29,6 @@ const ROSTO = '/clio/clio-rosto.webp';
 const CHECK = (
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
     <path d="m4 10.5 4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-const RELOGIO = (
-  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-    <circle cx="10" cy="10" r="7" />
-    <path d="M10 6v4l2.5 2" strokeLinecap="round" />
   </svg>
 );
 
@@ -96,16 +91,7 @@ export function Landing({ lingua }: { lingua: Lingua }) {
               <img className="clio-av" src={ROSTO} width="160" height="160" alt="" />
               Clio
             </a>
-            <div className="search" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="8.5" cy="8.5" r="6" />
-                <path d="m13 13 5 5" strokeLinecap="round" />
-              </svg>
-              <q>other candidates</q>
-              <span className="count">
-                <NaoLidas /> {t.resultados}
-              </span>
-            </div>
+            <Busca t={t.busca} />
             <div className="top-actions">
               <TrocaDeLingua lingua={lingua} aria={t.linguaAria} />
               <a className="enter" href={ENTRAR}>
@@ -257,18 +243,7 @@ export function Landing({ lingua }: { lingua: Lingua }) {
             {/* 8. Em breve */}
             <section className="pane pane-pad" id="em-breve" aria-labelledby="h-breve">
               <h2 id="h-breve">{t.emBreve.titulo}</h2>
-              <ul className="scheduled">
-                {t.emBreve.itens.map((item) => (
-                  <li key={item.b}>
-                    {RELOGIO}
-                    <div>
-                      <b>{item.b}</b>
-                      <span className="d">{item.d}</span>
-                    </div>
-                    <span className="soon-tag">{t.emBreve.tag}</span>
-                  </li>
-                ))}
-              </ul>
+              <Agendados t={t.emBreve} />
             </section>
 
             {/* 9. Preço: the one place the price is said */}
