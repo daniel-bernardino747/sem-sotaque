@@ -42,6 +42,9 @@ Um passo por janela. Cada arquivo é autossuficiente: objetivo, o que ler antes,
 | 26 | [Erros e atritos no uso](26-erros-e-atritos.md) | 22 | em andamento |
 | 27 | [Exportar e importar o Corpus](27-exportar-importar-corpus.md) | 22, 23 | feito |
 | 28 | [A configuração do modelo](28-configuracao-do-modelo.md) | 12, 23 | em andamento |
+| 30 | [Login com LinkedIn, o consentimento da rodada e a limpeza de 90 dias](30-login-linkedin.md) | 20, 27 | pendente |
+| 31 | [O modo rodada](31-modo-rodada.md) | 30 | pendente |
+| 32 | [A página da rodada e a porta de entrada](32-pagina-da-rodada.md) | 31 | pendente |
 
 **Paralelo possível:** 03 ∥ 04 (depois do 02) e 08 ∥ 06/07 (depois do 05). Na Parte 3: 23 ∥ 21/22 (depois do 20), e o 09 a qualquer momento. Janelas paralelas devem trabalhar em worktrees ou branches separados e não editar o mesmo arquivo de schema ao mesmo tempo. Se um passo precisar de coluna nova, ele cria uma migração própria.
 
