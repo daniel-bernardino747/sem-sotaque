@@ -64,7 +64,7 @@ Quem quiser paga e usa o hospedado; quem quiser roda na própria máquina, gasta
 | Q8, Q21 | **Self-host:** Docker oficial com `ANTHROPIC_API_KEY`, e nativo para contribuidor (aceita `LLM_BACKEND=assinatura`; desde o passo 28, a escolha da tela, M3). O guarda da assinatura olha o `MODO`, não o `NODE_ENV`. **O Jev é opcional:** sem `TYPESAFE_API_KEY`, o avaliador roda pelas regras fixas | Tectonic e poppler no Windows são atrito; o README explica por que o Docker não usa a assinatura |
 | Q9 | **No hospedado, o app paga a API.** Sem BYOK | Guardar chave de terceiro é alvo; quem tem chave prefere o self-host |
 | Q10, Q23 | **O hospedado e o código aberto saem no mesmo dia,** o quanto antes. Ordem: contas → assinatura → privacidade → self-host e código aberto → lançamento. Candidaturas (18) e o painel das vagas (19) vêm depois | "Pague ou rode local" é a história do anúncio. Currículo geral e por vaga já entregam a promessa |
-| Q11, Q14 | **Login com GitHub e Google** (sem magic link) e **assinatura recorrente** com renovação e cancelamento | O público é dev; sem e-mail transacional |
+| Q11, Q14 | **Login com GitHub e Google** (sem magic link) e **assinatura recorrente** com renovação e cancelamento | O público é dev; sem e-mail transacional. **Desde 2026-11-23, o e-mail transacional entra só para o aviso da limpeza da rodada grátis (R11)**; o LinkedIn entra como login da rodada (R1–R2) |
 | Q12–Q13 | **Stripe Billing** (Checkout e Customer Portal hospedados), cartão, em BRL | O portal elimina as telas de cobrança |
 | Q15 | **A conta substitui o token.** O link `/s/<token>` antigo, no primeiro acesso, pede o login e vincula; depois morre. As rotas vão para trás do login | |
 | Q16 | **Paywall antes de começar:** nada sem assinatura. A página de venda mostra um "antes × depois" de uma pessoa inventada (os fixtures) | |
@@ -134,6 +134,28 @@ Decidido num grilling em 2026-11-09 (passo 28). No `MODO=local`, a pessoa escolh
 | M8 | **O Codex roda sem poder agir:** pasta vazia, sandbox somente leitura, nenhuma aprovação, sem shell, sem MCP nem `AGENTS.md`, a resposta forçada pelo `--output-schema`. **Se o CLI instalado não deixar desligar algo disso, a opção fica indisponível** | O `codex exec` é um agente, e o que a pessoa digita entra no prompt; com ferramentas, isso vira instrução com acesso à máquina |
 | M9 | **Os prompts não mudam;** a opção sai como "experimental", e as personas do `simular` e o `gerar` rodam pelas duas assinaturas, comparados nas notas | O que protege o currículo (schema, checagens, Crítico) não depende do modelo; bifurcar prompts antes de medir dobra a manutenção |
 | M10 | **A configuração é da instância:** "Apagar meus dados" não a apaga, ela não vai no Arquivo do Corpus e não aparece no painel | Ela não guarda nada do que a pessoa contou |
+
+## A rodada grátis
+
+Decidido num grilling em 2026-11-23 (passos 30 a 32). Quem chega pela landing testa o produto de verdade antes de pagar: o interrogatório real sobre uma linha da última experiência e, no fim, 1 bullet em inglês, sem número inventado. É uma exceção ao paywall antes de começar (Q16), só para isso.
+
+| # | Decisão | Por quê |
+|---|---|---|
+| R1 | **A pessoa entra com o LinkedIn (OAuth) e cola a última experiência ou sobe o PDF do perfil.** O app nunca lê um perfil pela URL | Ler pela URL é raspagem, proibida pelos termos do LinkedIn, e traz o dado de alguém sem o consentimento dele. O OpenID do LinkedIn só dá nome, e-mail e foto; a experiência vem dela |
+| R2 | **A rodada é só de quem entra pelo LinkedIn, uma por Conta.** GitHub e Google continuam como login, sem a rodada | A URL de um perfil não prova quem cola; o login prova. Conta de LinkedIn é a mais cara de criar só para ganhar uma rodada |
+| R3 | **A Conta do LinkedIn é a Conta da pessoa:** ela assina ali mesmo, e o que contou fica. Sem ligar contas; a tela de entrada diz "Fez a rodada grátis? Entre com o LinkedIn" | A tabela `contas` tem um provedor por Conta; ligar identidades é migração e fluxo de segurança novos. Juntar por e-mail é caminho de tomada de conta |
+| R4 | **A Clio escolhe a linha:** a leitura de regras da landing (`teste-de-linha.ts`) ordena as linhas, e o modelo confirma a escolhida | Uma linha só cabe em 1 bullet; a mais fraca é a que mais mostra o produto. As regras poupam uma chamada |
+| R5 | **Até 4 perguntas, com o número na tela ("pergunta 2 de até 4"), e um teto em dinheiro por rodada.** Se ela responder tudo antes, a Clio fecha antes | Uma promessa clara de tamanho, e uma rede contra a conversa que embola |
+| R6 | **O mesmo modelo do produto pago** (`MODELO_PADRAO`) | A rodada é a amostra do produto; com um modelo pior ela mostra outro produto |
+| R7 | **Na tela de interrogatório que o app já tem, num modo "rodada".** A landing é a porta: o campo do topo continua com a leitura de regras e ganha "Fazer a rodada grátis: entrar com LinkedIn" | Quem assina depois volta à tela onde já esteve; streaming, mensagens, Avaliador e teto já existem |
+| R8 | **O bullet sai do pipeline de geração de verdade, recortado para 1 bullet:** o mesmo redator, as checagens de número e o Crítico | As checagens são a promessa "nenhum número inventado"; uma chamada leve sem elas é onde um número inventado escaparia |
+| R9 | **A tela final:** o antes e o depois, copiar, "Compartilhar", as outras linhas da experiência marcadas ("ainda esperam a conversa") e o convite para assinar e continuar dali | O que ela contou já está no Corpus dela; as outras linhas já foram coladas e a leitura de regras roda no navegador |
+| R10 | **Uma página da rodada, privada até a dona compartilhar,** sempre `noindex`, e ela pode despublicar. Pública, mostra o primeiro nome, o antes e o depois e "Teste a sua linha". **Nunca** a conversa, a origem dos números, a foto ou o sobrenome | Link difícil de adivinhar vaza em print e em prévia de mensagem, e o bullet pode ter um número que a empresa dela não quer público |
+| R11 | **Quem fez a rodada e não assinou tem os dados apagados em 90 dias,** com um e-mail de aviso 7 dias antes, oferecendo o Arquivo do Corpus (C6). A página vai junto. Um consentimento próprio da rodada diz o prazo. **O aviso pede e-mail transacional, que o app não tem (Q11):** um serviço novo, e um operador novo na política de privacidade | Guardar só o necessário pelo tempo necessário (LGPD, art. 6º); "talvez assine" não sustenta guardar para sempre |
+| R12 | **Um teto diário para todas as rodadas juntas.** Quando bate, o botão da landing vira "As rodadas grátis de hoje acabaram" e o Daniel é avisado; o gasto do dia aparece no painel | O teto por rodada não segura um pico nem contas criadas em série |
+| R13 | **Três passos, independentes da landing nova (29):** login do LinkedIn, consentimento e a limpeza de 90 dias (30); o modo rodada (31); a página e a porta de entrada nas landings (32). **Só no `MODO=hospedado`** | A rodada não depende da leitura do ATS. No `local` não há login nem pagamento (Q6) |
+
+Os valores dos dois tetos (R5, R12) saem da medição de 3 ou 4 rodadas simuladas na API, no passo 31.
 
 ## Em aberto
 
