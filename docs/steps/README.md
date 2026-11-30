@@ -53,11 +53,11 @@ Um passo por janela. Cada arquivo é autossuficiente: objetivo, o que ler antes,
 | # | Passo | Depende de | Status |
 |---|---|---|---|
 | 34 | [O protótipo do app](34-prototipo-do-app.md) | 29 | feito |
-| 35 | [A base: tokens, menu, Conta e as duas línguas](35-base-do-redesenho.md) | 34 | pendente |
-| 36 | [Início e Vagas](36-inicio-e-vagas.md) | 35 | pendente |
-| 37 | [Da entrada à conversa](37-entrada-e-conversa.md) | 35 | pendente |
-| 38 | [A vaga, o currículo e o fim](38-vaga-e-curriculo.md) | 36, 37 | pendente |
-| 39 | [As outras telas, a limpeza e o lançamento](39-lancamento-do-redesenho.md) | 38 | pendente |
+| 35 | [A base: tokens, menu, Conta e as duas línguas](35-base-do-redesenho.md) | 34 | em andamento |
+| 36 | [Início e Vagas](36-inicio-e-vagas.md) | 35 | em andamento |
+| 37 | [Da entrada à conversa](37-entrada-e-conversa.md) | 35 | em andamento |
+| 38 | [A vaga, o currículo e o fim](38-vaga-e-curriculo.md) | 36, 37 | em andamento |
+| 39 | [As outras telas, a limpeza e o lançamento](39-lancamento-do-redesenho.md) | 38 | em andamento |
 
 **A segunda entrega da área Currículo** (V26). Vem depois do lançamento do redesenho e fora da V1, com um PR por passo, contra a `main`. A ordem entre ela, a rodada (31) e as candidaturas (18) ainda está em aberto.
 
