@@ -437,7 +437,7 @@ describe.skipIf(semBanco)('the end of the session', () => {
     await pronta();
     emIngles();
     const secao = fim(await abrir());
-    expect(texto(secao)).toMatch(/Before you go .* Do you know another developer .* Refer .* Your opinion .* Send/);
+    expect(texto(secao)).toMatch(/Before you go .* Do you know another developer .* Refer Your opinion .* Send/);
     const caixa = /<label class="c-opcao" lang="pt-BR">[\s\S]*?<\/label>/.exec(secao)![0];
     expect(caixa).toContain('name="depoimento_pode_usar"');
     expect(texto(caixa).trim()).toBe(`${CAIXA} ${SEM_MARCAR}`);

@@ -67,3 +67,35 @@
 .clio-app .clio-curriculo-topo .clio-curriculo-form {
   padding-top: 8px;
 }
+
+/* ---- the end of the session ---- */
+
+.clio-app .clio-fim {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.clio-app .clio-fim-pessoa {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.clio-app .clio-fim-pessoa + .clio-fim-pessoa {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.clio-app .clio-curriculo-form > .c-link {
+  justify-self: start;
+}
+
+.clio-app .clio-fim .c-opcao small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}

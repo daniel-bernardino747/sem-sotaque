@@ -45,7 +45,7 @@ import { ErroImport, importarCurriculo, type EntradaImport } from '@/import';
 import { lerCabecalho, type ErroDoCabecalho } from '@/geracao/cabecalho';
 import { garantirGeracao, novaGeracao } from '@/geracao/segundo-plano';
 import { emSerie } from '@/interrogatorio/trava';
-import { lerIndicacoes, lerOpiniao, type Lido } from '@/sessao/fechamento';
+import { lerIndicacoes, lerOpiniao, type ErroDoFim, type Lido } from '@/sessao/fechamento';
 import { encerrarInterrogatorio } from '@/interrogatorio/turno';
 import { garantirLeitura } from '@/vaga';
 import { lerConfirmacao, lerVagaColada, type ErroDaVaga } from '@/vaga/entrada';
@@ -363,7 +363,7 @@ export async function tentarDeNovo(): Promise<void> {
 // ---- o fim da sessão (passo 07) ----------------------------------------------
 
 export interface EstadoFim {
-  erro: string | null;
+  erro: ErroDoFim | null;
   /** How many times this form went through on this page (the screen thanks from the first). */
   enviados: number;
   /** What was typed, so an error does not cost the person the form (React resets it). */
@@ -386,7 +386,7 @@ const valoresDo = (form: FormData): EstadoFim['valores'] => {
 async function enviarFim<T>(
   anterior: EstadoFim,
   form: FormData,
-  ler: (form: FormData) => Lido<T>,
+  ler: (form: FormData) => Lido<T, ErroDoFim>,
   gravar: (sessaoId: string, dados: T) => Promise<boolean>,
 ): Promise<EstadoFim> {
   const sessao = await sessaoDaAcao();
