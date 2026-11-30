@@ -175,3 +175,60 @@
   padding-left: 20px;
   overflow-wrap: anywhere;
 }
+
+/* ---- a Vaga: its two tabs ---- */
+
+.clio-app .clio-vaga-abas {
+  display: flex;
+  border-bottom: 1px solid var(--control);
+}
+
+.clio-app .clio-vaga-aba {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: 600 16px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+/* The line says it too, not only the green. */
+.clio-app .clio-vaga-aba[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.clio-app .clio-vaga-aba:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .clio-app .clio-vaga-aba[aria-selected='false']:not(:disabled):hover {
+    border-color: transparent;
+    background: var(--surface-2);
+  }
+
+  .clio-app .clio-vaga-aba[aria-selected='true']:not(:disabled):hover {
+    border-color: transparent transparent var(--accent);
+  }
+}
+
+.clio-app .clio-vaga-painel {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* `display` above would show it. */
+.clio-app .clio-vaga-painel[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clio-app .clio-vaga-aba {
+    transition: none;
+  }
+}
