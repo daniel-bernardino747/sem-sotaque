@@ -69,7 +69,7 @@ export async function MolduraNova({
   const entrada = await entradaAtual();
   const sessao = entrada?.sessao;
   const comMenu = mostraMenu(entrada);
-  const marca = (a: Area) => (a === area ? 'page' : undefined);
+  const atual = (a: Area) => (a === area ? 'page' : undefined);
 
   return (
     <div className={['clio-base clio-app', voltar && 'clio-conversando', FONTES].filter(Boolean).join(' ')} lang="pt-BR">
@@ -88,7 +88,7 @@ export async function MolduraNova({
             </a>
           )}
           {sessao && (
-            <a className="clio-topo-link" href={CAMINHO.conta} aria-current={marca('conta')}>
+            <a className="clio-topo-link" href={CAMINHO.conta} aria-current={atual('conta')}>
               <Icone>{DESENHO.conta}</Icone>
               {t.areas.conta}
             </a>
@@ -101,7 +101,7 @@ export async function MolduraNova({
             <ul>
               {ITENS_DO_MENU.map((item) => (
                 <li key={item}>
-                  <a href={CAMINHO[item]} aria-current={marca(item)}>
+                  <a href={CAMINHO[item]} aria-current={atual(item)}>
                     <Icone>{DESENHO[item]}</Icone>
                     {t.areas[item]}
                   </a>
