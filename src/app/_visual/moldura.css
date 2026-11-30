@@ -149,7 +149,7 @@ body:has(.clio-app) {
   position: sticky;
   bottom: 0;
   z-index: 4;
-  order: 2;
+  order: 3;
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
@@ -188,7 +188,10 @@ body:has(.clio-app) {
   outline-offset: -3px;
 }
 
-/* Without the menu, the foot has the way out and the way to erase (V3, V7). */
+/*
+ * The foot, after the screen: the way to erase and, without the menu, the way
+ * out (V3, V7). A phone's menu comes after it, so it never rests on the foot.
+ */
 .clio-app .clio-pe {
   display: flex;
   flex-wrap: wrap;
@@ -203,6 +206,11 @@ body:has(.clio-app) {
   border: 0;
   color: inherit;
   font-size: inherit;
+}
+
+/* Clio's face is never beside the question of erasing (V14); its place stays, so nothing moves. */
+.clio-app:has(.clio-pe [role='alertdialog']) img[src^='/clio/'] {
+  visibility: hidden;
 }
 
 /* ---- a question open, on a phone: no menu, and a way back (V8) ---- */
@@ -236,6 +244,7 @@ body:has(.clio-app) {
   .clio-app .clio-com-menu {
     display: grid;
     grid-template-columns: 208px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
     align-items: start;
     gap: 32px;
     width: 100%;
@@ -247,6 +256,7 @@ body:has(.clio-app) {
   .clio-app .clio-menu {
     top: 57px;
     bottom: auto;
+    grid-row: 1 / span 2;
     order: 0;
     padding-top: 28px;
     border: 0;
@@ -280,6 +290,12 @@ body:has(.clio-app) {
   }
 
   .clio-app .clio-com-menu .clio-tela {
+    margin: 0;
+    padding-inline: 0;
+  }
+
+  .clio-app .clio-com-menu .clio-pe {
+    grid-column: 2;
     margin: 0;
     padding-inline: 0;
   }
