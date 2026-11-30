@@ -26,8 +26,7 @@ interface TextosDoFim {
     enviando: string;
     recebido: string;
   };
-  /** What is wrong, by its `tipo`. `nome` is who the contact is missing for. */
-  erros: Record<ErroDoFim['tipo'], (nome: string) => string>;
+  erros: Record<Exclude<ErroDoFim['tipo'], 'sem_contato'>, string> & { sem_contato: (nome: string) => string };
 }
 
 /**
@@ -62,13 +61,13 @@ export const TEXTOS_DO_FIM: Record<Lingua, TextosDoFim> = {
       recebido: 'Recebido. Obrigado!',
     },
     erros: {
-      sem_nome: () => 'Falta o nome de quem você indicou.',
+      sem_nome: 'Falta o nome de quem você indicou.',
       sem_contato: (nome) => `Falta o WhatsApp ou o LinkedIn de ${nome}.`,
-      longos: () => 'Nome e contato curtos, por favor.',
-      sem_ninguem: () => 'Escreva o nome e o contato de pelo menos uma pessoa.',
-      muitos: () => `No máximo ${MAX_INDICACOES} de uma vez.`,
-      texto_longo: () => 'Esse texto ficou longo demais. Pode resumir?',
-      sem_texto: () => 'Escreva pelo menos uma das duas, ou deixe para lá: é tudo opcional.',
+      longos: 'Nome e contato curtos, por favor.',
+      sem_ninguem: 'Escreva o nome e o contato de pelo menos uma pessoa.',
+      muitos: `No máximo ${MAX_INDICACOES} de uma vez.`,
+      texto_longo: 'Esse texto ficou longo demais. Pode resumir?',
+      sem_texto: 'Escreva pelo menos uma das duas, ou deixe para lá: é tudo opcional.',
     },
   },
   en: {
@@ -94,13 +93,13 @@ export const TEXTOS_DO_FIM: Record<Lingua, TextosDoFim> = {
       recebido: 'Received. Thank you!',
     },
     erros: {
-      sem_nome: () => 'The name of who you’re referring is missing.',
+      sem_nome: 'The name of who you’re referring is missing.',
       sem_contato: (nome) => `The WhatsApp or LinkedIn of ${nome} is missing.`,
-      longos: () => 'Keep the name and the contact short, please.',
-      sem_ninguem: () => 'Write the name and the contact of at least one person.',
-      muitos: () => `${MAX_INDICACOES} at a time at most.`,
-      texto_longo: () => 'This text is too long. Can you shorten it?',
-      sem_texto: () => 'Write at least one of the two, or leave it: it’s all optional.',
+      longos: 'Keep the name and the contact short, please.',
+      sem_ninguem: 'Write the name and the contact of at least one person.',
+      muitos: `${MAX_INDICACOES} at a time at most.`,
+      texto_longo: 'This text is too long. Can you shorten it?',
+      sem_texto: 'Write at least one of the two, or leave it: it’s all optional.',
     },
   },
 };

@@ -326,8 +326,8 @@ export interface EstadoCabecalho {
 }
 
 /**
- * The header form on the résumé page, before the first generation and as
- * "gerar de novo" after it: saved, then a new Version starts in the background
+ * The header form on the résumé page, before the first generation and to
+ * change it after that: saved, then a new Version starts in the background
  * and the page shows the waiting screen. Only once the interrogation has ended.
  */
 export async function enviarCabecalho(_anterior: EstadoCabecalho, form: FormData): Promise<EstadoCabecalho> {
@@ -345,7 +345,7 @@ export async function enviarCabecalho(_anterior: EstadoCabecalho, form: FormData
   redirect('/casa/curriculo');
 }
 
-/** "Gerar de novo" on the home: a new Version with the header already given. */
+/** "Gerar de novo", on the home and on the résumé page: a new Version with the header already given. */
 export async function gerarDeNovo(): Promise<void> {
   const sessao = await sessaoDaAcao();
   if (emRetomada(sessao.estado)) await novaGeracao(sessao.id);
