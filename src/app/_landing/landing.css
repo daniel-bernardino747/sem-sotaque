@@ -395,7 +395,9 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 
 /* ---------- número ---------- */
 .landing .numbers{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px 40px;align-items:center}
-.landing .tilde-art{width:200px}
+.landing .tilde-art{width:200px;display:grid;justify-items:start;gap:10px}
+.landing .tilde-art .tilde-n{font:800 84px/1.05 var(--font-display);letter-spacing:-4px;padding-right:8px;border-bottom-width:4px}
+.landing .tilde-q{font:11.5px/1.4 var(--font-mono);color:var(--muted)}
 .landing .numbers p{color:var(--ink-2);max-width:56ch}
 
 /* ---------- a resposta diferente ---------- */
@@ -568,6 +570,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
   .landing .cvs-bub{max-width:94%;font-size:15px}
   .landing .numbers{grid-template-columns:minmax(0,1fr);gap:16px}
   .landing .tilde-art{width:150px}
+  .landing .tilde-art .tilde-n{font-size:63px;letter-spacing:-3px}
   .landing .reading{padding:20px 16px}
   .landing .scheduled li{grid-template-columns:20px minmax(0,1fr);padding:14px}
   .landing .scheduled .soon-tag{grid-column:2;justify-self:start}
