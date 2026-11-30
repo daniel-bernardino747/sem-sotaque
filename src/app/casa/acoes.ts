@@ -491,7 +491,7 @@ export async function confirmarVaga(daPagina: string, vagaId: string, _anterior:
 export async function apagarVaga(daPagina: string, vagaId: string): Promise<void> {
   const { id } = await sessaoAssinada(daPagina);
   await emSerie(id, () => esvaziarVaga(id, vagaId));
-  redirect('/casa');
+  redirect('/casa/vagas');
 }
 
 /**
