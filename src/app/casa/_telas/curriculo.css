@@ -70,7 +70,7 @@
 
 /* ---- the end of the session ---- */
 
-.clio-app .clio-fim {
+.clio-app .clio-fim-sessao {
   display: grid;
   gap: 16px;
   min-width: 0;
@@ -94,7 +94,7 @@
   justify-self: start;
 }
 
-.clio-app .clio-fim .c-opcao small {
+.clio-app .clio-fim-sessao .c-opcao small {
   display: block;
   margin-top: 4px;
   font-size: 14px;
