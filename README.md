@@ -26,6 +26,8 @@ Quando você não sabe o número, a pergunta muda até chegar numa âncora, e o 
 2. **Ela pergunta**, uma pergunta por vez: o que é essa empresa, melhorou quanto, comparado com quê.
 3. **Sai** um currículo de uma página em inglês. Na área Currículo, um mapa vai da sua carreira a cada história: a linha que saiu no currículo, o que você contou, os números com a origem deles e o que estava no currículo antigo. Para cada vaga, você cola o anúncio e sai uma versão feita para ela. Se a vaga pede algo que nada do que você contou mostra, o currículo da vaga diz "não coberto": a linha não é inventada.
 
+![Uma história no mapa da área Currículo, com dados inventados: a linha do currículo, o que a pessoa contou e cada resultado com a origem, "você afirmou" ou "estimado com você"](docs/imagens/historia.jpg)
+
 O seu Corpus (tudo o que você contou) é seu: dá para baixar o arquivo e levá-lo para a versão local, ou apagar tudo.
 
 ## Pague ou rode local
