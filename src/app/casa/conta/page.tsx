@@ -3,15 +3,12 @@
 
 import { redirect } from 'next/navigation';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { entradaAtual } from '@/conta/servidor';
 
 import { Conta } from '../_telas/conta';
 import { Moldura } from '../_telas/moldura';
 
 export const metadata = { robots: { index: false, follow: false } };
-export const viewport = VIEWPORT_CLARO;
-
 /**
  * The Conta (`/casa/conta`, V3). Open to any signed-in account, before the
  * consent and without a subscription too: taking the Corpus, signing out and

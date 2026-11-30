@@ -9,7 +9,6 @@ import { asc, eq, sql } from 'drizzle-orm';
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { assinarConta } from '@/assinatura/falso';
 import {
   apagarVaga,
@@ -184,7 +183,6 @@ describe.skipIf(semBanco)('a confirmed Vaga', () => {
   it('is in the frame, with the way back, the role and the company above two tabs', async () => {
     const p = await pessoa();
     expect(await html(await pagina(p.vaga))).toContain('clio-app');
-    expect(paginaDaVaga.viewport).toEqual(VIEWPORT_CLARO);
     const tela = await abrir(p.vaga);
     expect(texto(tela.slice(0, tela.indexOf('role="tabpanel"')))).toMatch(
       /^Todas as vagas Backend Engineer Lumen Inventada Currículo O que a vaga pede/,

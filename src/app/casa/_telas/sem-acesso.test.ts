@@ -7,7 +7,6 @@ import { createElement } from 'react';
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { arquivoInventado } from '@/arquivo-do-corpus/inventado';
 import { assinarConta, cobrancaFalsa, daAssinatura } from '@/assinatura/falso';
 import { usarCobranca } from '@/assinatura/stripe';
@@ -37,7 +36,7 @@ vi.mock('next/navigation', async (original) => ({ ...(await original<object>()),
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { apagarDados, sairDaConta } = await import('../acoes');
-const { default: PaginaDaCasa, viewport } = await import('../page');
+const { default: PaginaDaCasa } = await import('../page');
 const { FormAssinar } = await import('./assinar');
 const { default: PaginaDaConta } = await import('../conta/page');
 const { GET: baixarCorpus } = await import('../exportar/arquivo/route');
@@ -116,7 +115,6 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
     const html = await abrir(tela);
     expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);
     expect(html).not.toMatch(/<nav|<img|c-rosto|clio-rosto|class="[^"]*(placa|faixa)/);
-    expect(viewport).toEqual(VIEWPORT_CLARO);
   });
 
   it('asks to subscribe with the same price and conditions', async () => {

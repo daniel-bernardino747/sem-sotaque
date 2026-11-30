@@ -7,7 +7,6 @@ import { inspect } from 'node:util';
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { apagarSessao, criarTester, entrar, type Perfil } from '@/db';
 import { fecharDb } from '@/db/client';
 
@@ -98,7 +97,6 @@ describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
       expect(html).toContain('<h1>Agora o seu link pede uma conta</h1>');
       expect(html).not.toMatch(/<nav|<img|placa|faixa/);
     }
-    expect(pagina.viewport).toEqual(VIEWPORT_CLARO);
   });
 
   it('linked, goes home for its account, to the sign-in signed out, and is a 404 for another account', async () => {

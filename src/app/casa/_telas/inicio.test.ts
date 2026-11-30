@@ -8,7 +8,6 @@ import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
 import { AVISO_DO_NOME } from '@/app/nome';
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { assinarConta } from '@/assinatura/falso';
 import { planoVazio, type Assunto } from '@/avaliador/plano';
 import { AVISO_DA_POLITICA } from '@/conteudo/consentimento';
@@ -42,7 +41,7 @@ vi.mock('@/llm/cliente', async (original) => ({ ...(await original<object>()), l
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { default: PaginaDaCasa, viewport } = await import('../page');
+const { default: PaginaDaCasa } = await import('../page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -247,7 +246,6 @@ describe.skipIf(semBanco)('Início', () => {
   it('is in the frame, marked in the menu', async () => {
     await pessoa({ cobertura: 34 });
     expect(await abrir()).toMatch(/<a (?=[^>]*href="\/casa")(?=[^>]*aria-current="page")/);
-    expect(viewport).toEqual(VIEWPORT_CLARO);
   });
 
   it('in English, says everything in English, and only with the lock open', async () => {

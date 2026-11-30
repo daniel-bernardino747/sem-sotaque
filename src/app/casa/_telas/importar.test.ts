@@ -7,7 +7,6 @@ import { eq } from 'drizzle-orm';
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { LIMITE_ARQUIVO } from '@/arquivo-do-corpus/limites';
 import { assinarConta } from '@/assinatura/falso';
 import { entrar, gravarImportacao, registrarConsentimento, sessaoDaConta } from '@/db';
@@ -117,7 +116,6 @@ describe.skipIf(semBanco)('the import', () => {
     expect(html).toMatch(/<a (?=[^>]*href="\/casa\/conversa")(?=[^>]*aria-current="page")/);
     expect(html).not.toContain('clio-conversando');
     for (const campo of ['name="pdf"', 'name="texto"', 'name="corpus"']) expect(tela(html)).toContain(campo);
-    expect(pagina).toMatchObject({ viewport: VIEWPORT_CLARO });
     expect(html.match(/<button[^>]*>Apagar meus dados</g)).toHaveLength(1);
   });
 

@@ -5,7 +5,6 @@ import { notFound, redirect } from 'next/navigation';
 
 import { DadosApagados } from '@/app/_publica/apagado';
 import { MolduraPublica } from '@/app/_publica/moldura';
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { TEXTOS_DA_ENTRADA } from '@/app/entrar/_textos/entrar';
 import { BotoesDeEntrar } from '@/app/entrar/botoes';
 import { contaAtual } from '@/conta/servidor';
@@ -15,8 +14,6 @@ import { modo } from '@/modo';
 
 // No title of its own: the tab says only "Clio".
 export const metadata = { robots: { index: false, follow: false } };
-
-export const viewport = VIEWPORT_CLARO;
 
 /**
  * A v0 link (step 20). It is no longer the key: the first time, it asks for a

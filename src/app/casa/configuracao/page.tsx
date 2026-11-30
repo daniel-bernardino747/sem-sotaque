@@ -4,7 +4,6 @@
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { configuracaoDaInstancia } from '@/db';
 import { linguaAtual } from '@/lingua/servidor';
 import { statusDosCaminhos } from '@/llm/disponibilidade';
@@ -18,8 +17,6 @@ import { TEXTOS_DA_CONFIGURACAO } from '../_textos/configuracao';
 import '../_telas/ajustes.css';
 
 export const metadata = { robots: { index: false, follow: false } };
-export const viewport = VIEWPORT_CLARO;
-
 /**
  * The configuration of `MODO=local` (step 28, M3): how the app reaches the
  * model. Hosted it does not exist: there the way is always the API, on the
