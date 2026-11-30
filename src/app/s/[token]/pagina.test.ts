@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomUUID } from 'node:crypto';
+import { inspect } from 'node:util';
 
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
@@ -195,7 +196,7 @@ describe.skipIf(!inject('bancoDisponivel'))('the token of a v0 link', () => {
     perfilDoGithub = perfil();
     expect(await voltar(await ir(`${token}\u0000`))).toBe('/entrar?erro=1');
 
-    const escrito = log.flatMap((m) => m.mock.calls).map((linha) => linha.map(String).join(' '));
+    const escrito = log.flatMap((m) => m.mock.calls).map((linha) => linha.map((dito) => (typeof dito === 'string' ? dito : inspect(dito, { depth: null }))).join(' '));
     expect(escrito.filter((linha) => linha.includes('sign-in with github failed'))).toHaveLength(2);
     expect(escrito.join('\n')).not.toContain(token);
   });
@@ -207,8 +208,8 @@ describe.skipIf(!inject('bancoDisponivel'))('the token of a v0 link', () => {
       (e: unknown) => e,
     );
     expect(erro).toBeInstanceOf(Error);
-    const { message, stack, cause } = erro as Error;
-    expect([message, stack, cause].map(String).join('\n')).not.toContain('segredo-');
+    // Its own fields and its cause too: Drizzle's error has the values of the query in `params`.
+    expect(inspect(erro, { depth: null, showHidden: true })).not.toContain('segredo-');
   });
 
   it('stays out of the request log, the referrer, shared caches and search engines', async () => {
