@@ -27,12 +27,18 @@ Uma pessoa. No v0 entrava por um link com Token, sem login; desde o passo 20 é 
 Tudo o que uma pessoa tem, a partir da sua Conta: consentimento, import, o Corpus, as gerações, as Vagas e as Candidaturas. Uma por Tester. O `estado` dela marca até onde a pessoa chegou no v0 (o funil); a partir da parte 2 ele não decide mais a tela.
 
 **Leitura**:
-O opt-in "pode ler para melhorar o produto" (`sessoes.pode_ler_em`, passo 22): só com ele o painel mostra o conteúdo da Sessão (transcrição, Corpus, tentativas, PDFs, vagas). Sem ele, só números. É uma caixa à parte no consentimento, desmarcada, e a Casa liga e desliga. Os consentimentos v1 e v2 já incluíam a leitura.
+O opt-in "pode ler para melhorar o produto" (`sessoes.pode_ler_em`, passo 22): só com ele o painel mostra o conteúdo da Sessão (transcrição, Corpus, tentativas, PDFs, vagas). Sem ele, só números. É uma caixa à parte no consentimento, desmarcada, e a área Conta liga e desliga. Os consentimentos v1 e v2 já incluíam a leitura.
 _Evite_: permissão, compartilhamento
 
 **Casa**:
-A página que a Conta abre (`/casa`): Cobertura, "Achei uma vaga", "Continuar a conversa", as Candidaturas e o currículo geral.
+A parte do app de quem entrou (`/casa` e o que fica abaixo dela). O menu tem quatro áreas: **Início**, **Conversa**, **Vagas** e **Currículo**. A área **Conta** fica no topo: Corpus, Leitura, Assinatura, sair e apagar (no `MODO=local`, também a Configuração). O nome é o mesmo de quem entra; se houver dúvida, diga "a área Conta".
 _Evite_: dashboard, home (a home é a página pública `/`)
+
+**Início**:
+A primeira tela da Casa (`/casa`): o próximo passo, a Cobertura e as Vagas recentes.
+
+**Zoom**:
+O mapa da área Currículo, em três níveis: carreira, experiência e história. Aqui, "experiência" é uma Affiliation, "história" é um Accomplishment, e os pontos de uma história são as Metrics dela. Só lê o que já está salvo.
 
 **Corpus**:
 A carreira de uma pessoa, guardada como Affiliations e Accomplishments. É a única fonte da verdade: todo currículo sai dele, e só o interrogatório e o import (do currículo ou de um Arquivo do Corpus) escrevem nele. É escrito em português (ou na língua em que a pessoa contou).
@@ -61,7 +67,7 @@ Um Accomplishment sem Metric é rascunho.
 Uma pergunta que ajuda a estimar quando a pessoa diz "não sei": quantos usuários, com que frequência, quanto tempo antes e depois, quantas pessoas no time, quanto custaria se quebrasse. A âncora usada fica registrada junto da Metric.
 
 **Linha Original**:
-Um bullet ou trecho do currículo que a pessoa importou, guardado como veio e ligado ao Accomplishment que ele virou. É o "antes" do "antes × depois".
+Um bullet ou trecho do currículo que a pessoa importou, guardado como veio e ligado ao Accomplishment que ele virou. No app, aparece na história, no Zoom. No painel, é o "antes" do "antes × depois".
 
 **Selection**:
 O subconjunto do Corpus escolhido para um currículo, com ordem e compressão, em JSON validado (`SELECTION_VERSION` do render). O modelo nunca escreve LaTeX.
@@ -110,4 +116,4 @@ Um Requisito que nenhum registro cobre. A pessoa marca "já usei" (vira Assunto 
 Em cada Versão de uma Vaga: cada Requisito → o `accomplishment_id` da linha que o responde, ou "não coberto". Montado pelo Crítico e conferido no código; nunca dispara reescrita.
 
 **Candidatura**:
-O andamento de uma Vaga: Preparando → Enviei → Em entrevista → Proposta → Encerrada (com o motivo). "Enviei" grava a Versão enviada. A lista da Casa é de Candidaturas, não de currículos.
+O andamento de uma Vaga: Preparando → Enviei → Em entrevista → Proposta → Encerrada (com o motivo). "Enviei" grava a Versão enviada. Ainda não existe na tela (passo 18): Vagas mostra só em que ponto está a leitura de cada Vaga.
