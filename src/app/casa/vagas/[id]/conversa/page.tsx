@@ -10,6 +10,7 @@ import { Conversa } from '../../../_telas/conversa';
 import { Moldura } from '../../../_telas/moldura';
 
 export const metadata = { robots: { index: false, follow: false } };
+
 /**
  * A Vaga's conversation (`/vagas/<id>/conversa`, step 16): the same chat as
  * the general one, on the Vaga's own messages. Another account's Vaga is a
