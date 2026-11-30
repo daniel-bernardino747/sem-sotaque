@@ -42,26 +42,33 @@ export function nomeDoBanco(raiz: string): string {
  */
 export function urlDeTeste(definida: string | undefined, raiz: string): string {
   const url = definida || `postgres://sem_sotaque:sem_sotaque@localhost:5432/${nomeDoBanco(raiz)}`;
-  nomeDeTeste(url);
+  exigirTeste(url);
   return url;
 }
 
-/** The database's name, only if it is a test one. */
-function nomeDeTeste(url: string): string {
+/** Throws unless `url` is of a test database; returns its name. */
+function exigirTeste(url: string): string {
   const nome = nomeEm(url);
   if (!/(^|[_-])test([_-]|$)/.test(nome) || nome.length > MAXIMO) {
     throw new Error(
       `TEST_DATABASE_URL: "${nome}" needs "test" as a word of its name (like "sem_sotaque_test") and at most ${MAXIMO} characters`,
     );
   }
+  // The driver sends the query's parameters to Postgres, and this one wins over the path.
+  if (new URL(url).searchParams.has('database')) {
+    throw new Error('TEST_DATABASE_URL: the database goes in the path, not in a "database" parameter');
+  }
   return nome;
 }
 
-/** The URL of another database on the same server, for a test that needs one to itself. */
-export function urlDerivada(url: string, sufixo: string): string {
-  const nome = nomeEm(url);
-  const inteiro = `${nome}_${sufixo}`;
-  return comNome(url, inteiro.length <= MAXIMO ? inteiro : `sem_sotaque_test_${resumo(nome)}_${sufixo}`);
+/**
+ * The URL of another database on the same server, for a test that needs one
+ * to itself. It is always of one worktree, even when `TEST_DATABASE_URL` is
+ * shared: `apagarBanco` would cut off another suite's test.
+ */
+export function urlDerivada(url: string, sufixo: string, raiz = RAIZ): string {
+  const dono = resumo(`${nomeEm(url)} ${realpathSync.native(raiz)}`);
+  return comNome(url, `sem_sotaque_test_${dono}_${sufixo}`);
 }
 
 const nomeEm = (url: string) => new URL(url).pathname.slice(1);
@@ -88,18 +95,29 @@ async function noServidor(url: string, fazer: (sql: postgres.Sql) => Promise<unk
  * are found (CLAUDE.md). Null for a database that is of no single worktree.
  */
 export async function criarBanco(url: string, pasta: string | null): Promise<void> {
-  const nome = nomeDeTeste(url);
+  const nome = exigirTeste(url);
   await noServidor(url, async (sql) => {
     const existe = await sql`select 1 from pg_database where datname = ${nome}`;
-    if (existe.length > 0) return;
-    await sql.unsafe(`create database "${nome}"`);
-    // `comment on` takes no parameters.
+    if (existe.length === 0) await sql.unsafe(`create database "${nome}"`);
+    // Every time: a run stopped between the two would leave it without one. `comment on` takes no parameters.
     if (pasta) await sql.unsafe(`comment on database "${nome}" is '${pasta.replaceAll("'", "''")}'`);
   });
+  await conferirBanco(url, nome);
+}
+
+/** Connects as the tests will, and throws if it is not to `nome`: nothing has been written yet. */
+async function conferirBanco(url: string, nome: string): Promise<void> {
+  const sql = postgres(url, { max: 1, onnotice: () => {}, connect_timeout: 3 });
+  try {
+    const [linha] = await sql`select current_database() as nome`;
+    if (linha.nome !== nome) throw new Error(`the tests would use "${linha.nome}", not "${nome}"`);
+  } finally {
+    await sql.end();
+  }
 }
 
 /** Erases the test database of `url`, even with a connection a broken run left open. */
 export async function apagarBanco(url: string): Promise<void> {
-  const nome = nomeDeTeste(url);
+  const nome = exigirTeste(url);
   await noServidor(url, (sql) => sql.unsafe(`drop database if exists "${nome}" with (force)`));
 }
