@@ -10,6 +10,9 @@ import type { Textos } from './textos';
 
 type Palavra = string | { w: string; k: 'est' | 'af' };
 
+/** The app's own marks (componentes.css). On a span: a browser paints a <mark> yellow, the colour of an estimate. */
+const MARCA = { est: 'c-estimado', af: 'c-afirmado' };
+
 /**
  * Rodrigo's three bullets (`scripts/personas.ts`, `sabe-os-numeros`): the
  * "before" is his résumé, in Portuguese on both pages; the "after" is the line
@@ -137,9 +140,9 @@ export function AntesDepois({ t }: { t: Textos['antesDepois'] }) {
                   {typeof p === 'string' ? (
                     <span className={classe}>{p}</span>
                   ) : (
-                    <mark className={`${classe} ab-n ab-${p.k}`} data-k={p.k === 'est' ? t.estimado : t.afirmado}>
+                    <span className={`${classe} ab-n ${MARCA[p.k]}`} data-k={p.k === 'est' ? t.estimado : t.afirmado}>
                       {p.w}
-                    </mark>
+                    </span>
                   )}
                   {j < exemplo.depois.length - 1 && ' '}
                 </Fragment>
@@ -152,7 +155,7 @@ export function AntesDepois({ t }: { t: Textos['antesDepois'] }) {
         <ul className="ab-origem" id="ab-origem" aria-label={t.origemAria}>
           {textos.origem.map((o, i) => (
             <li key={o.n}>
-              <span className={`ab-n ab-${i === 0 ? 'est' : 'af'}`}>{o.n}</span>
+              <span className={`ab-n ${MARCA[i === 0 ? 'est' : 'af']}`}>{o.n}</span>
               <span>{o.t}</span>
             </li>
           ))}
