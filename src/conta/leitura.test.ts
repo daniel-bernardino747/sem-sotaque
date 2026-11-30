@@ -84,16 +84,16 @@ describe.skipIf(semBanco)('o opt-in de leitura', () => {
     expect(sessao?.podeLerEm).toBeNull();
   });
 
-  it('at home, turning it on opens the panel and turning it off closes it again', async () => {
+  it('turning it on opens the panel and turning it off closes it again', async () => {
     const conta = await entrou();
     await destino(aceitar(conta, { aceito: 'sim' }));
     const id = (await sessaoDaConta(conta.id))!.id;
     expect((await sessaoParaPainel(id))?.conteudo).toBeNull();
 
-    expect(await destino(mudarLeitura(formulario({ leitura: 'ligar' })))).toBe('redirect /casa');
+    expect(await destino(mudarLeitura(formulario({ leitura: 'ligar' })))).toBe('redirect /casa/conta');
     expect((await sessaoParaPainel(id))?.conteudo).not.toBeNull();
 
-    expect(await destino(mudarLeitura(formulario({ leitura: 'desligar' })))).toBe('redirect /casa');
+    expect(await destino(mudarLeitura(formulario({ leitura: 'desligar' })))).toBe('redirect /casa/conta');
     expect((await sessaoParaPainel(id))?.conteudo).toBeNull();
   });
 

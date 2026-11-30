@@ -234,7 +234,7 @@ describe.skipIf(semBanco)('the Conta page (V3)', () => {
 describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
   it('signed out, every one sends to /entrar', async () => {
     expect(await destino(baixarCorpus())).toBe('redirect /entrar');
-    expect(await destino(mudarLeitura(leitura('ligar', 'conta')))).toBe('redirect /entrar');
+    expect(await destino(mudarLeitura(leitura('ligar')))).toBe('redirect /entrar');
     expect(await destino(gerirAssinatura())).toBe('redirect /entrar');
     expect(await destino(sairDaConta())).toBe('redirect /entrar');
     expect(await destino(apagarDados({ erro: false }, new FormData()))).toBe('redirect /entrar');
@@ -277,15 +277,14 @@ describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
   it.each(ESTADOS)('%s: "Pode ler" asks only for the sign-in, as before, and changes only this account', async (estado) => {
     const outra = await pessoa('assinando');
     const { contaId } = await pessoa(estado);
-    await destino(mudarLeitura(leitura('ligar', 'conta')));
+    await destino(mudarLeitura(leitura('ligar')));
     expect((await sessaoDaConta(contaId))!.podeLerEm).toBeInstanceOf(Date);
     expect((await sessaoDaConta(outra.contaId))!.podeLerEm).toBeNull();
   });
 
-  it('"Pode ler" goes back to the Conta when it came from there, to the home otherwise, and nowhere else', async () => {
+  it('"Pode ler" goes back to the Conta, whatever the form says', async () => {
     await pessoa('assinando');
-    expect(await destino(mudarLeitura(leitura('ligar', 'conta')))).toBe('redirect /casa/conta');
-    expect(await destino(mudarLeitura(leitura('desligar')))).toBe('redirect /casa');
-    expect(await destino(mudarLeitura(leitura('desligar', 'https://example.com')))).toBe('redirect /casa');
+    expect(await destino(mudarLeitura(leitura('ligar')))).toBe('redirect /casa/conta');
+    expect(await destino(mudarLeitura(leitura('desligar', 'https://example.com')))).toBe('redirect /casa/conta');
   });
 });
