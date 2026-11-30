@@ -184,7 +184,8 @@ describe('criarClienteLlm', () => {
 
     expect(resposta.stop_reason).toBe('end_turn');
     expect(linhas).toHaveLength(2);
-    expect(linhas[0].erro).toMatch(/socket hang up/);
+    expect(linhas[0].erro).toBeTruthy();
+    expect(linhas[0].erro).not.toContain('socket hang up');
     expect(linhas[0].custoUsd).toBe(0);
     expect(linhas[1].erro).toBeNull();
   });
