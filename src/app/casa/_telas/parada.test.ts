@@ -193,6 +193,15 @@ async function pedir(pedido: object = { tipo: 'continuar' }) {
   const r = await POST(new Request('http://localhost/casa/chat', { method: 'POST', body: JSON.stringify(pedido) }));
   return { status: r.status, fluxo: await r.text() };
 }
+/** A turn whose body the route reads only after `antes`: the checks before it have already passed. */
+function quandoLido(caminho: string, pedido: object, antes: () => Promise<void>): Request {
+  const request = new Request(`http://localhost${caminho}`, { method: 'POST' });
+  request.json = async () => {
+    await antes();
+    return pedido;
+  };
+  return request;
+}
 const falas = async (id: string) => (await mensagensDaSessao(id)).map((m) => m.conteudo);
 const aberturas = async (id: string) => (await decisoesDaSessao(id)).filter((d) => d.decisao === 'retomou' || d.decisao === 'contar_algo_novo');
 
@@ -489,6 +498,24 @@ describe.skipIf(semBanco)('a chat left open in another tab', () => {
       expect(modelo.chamadas).toBe(0);
     },
   );
+
+  it.each([{ tipo: 'continuar' }, { tipo: 'resposta', texto: 'uns 40' }, { tipo: 'pular' }])(
+    'does not open it again when it ends after the route checked: %o',
+    async (pedido) => {
+      const s = await conversando();
+      await responder(s.id);
+      let antes = {};
+      const r = await POST(
+        quandoLido('/casa/chat', pedido, async () => {
+          await terminou(s.id, 'pessoa');
+          antes = await retrato(s.id);
+        }),
+      );
+      expect({ status: r.status, fluxo: await r.text() }).toEqual({ status: 409, fluxo: '' });
+      expect(await retrato(s.id)).toEqual(antes);
+      expect(modelo.chamadas).toBe(0);
+    },
+  );
 });
 
 describe.skipIf(semBanco)('two taps, or two tabs', () => {
@@ -683,6 +710,21 @@ describe.skipIf(semBanco)("a Vaga's conversation", () => {
     const antes = await retrato(s.id);
     for (let i = 0; i < 2; i++) expect(await paraOnde(s.tela())).toBe(`/casa/vagas/${s.vaga}`);
     expect(await s.pedirDaVaga()).toEqual({ status: 409, fluxo: '' });
+    expect(await retrato(s.id)).toEqual(antes);
+    expect(modelo.chamadas).toBe(0);
+  });
+
+  it('that ends after the route checked is not opened by a chat left open', async () => {
+    const s = await comVaga();
+    await s.mudar(sobreKafka(s));
+    await s.dizer('assistente', 'Onde você usou Kafka?');
+    let antes = {};
+    const request = quandoLido('/casa/vagas/chat', { tipo: 'resposta', texto: 'na fila de pedidos' }, async () => {
+      await s.mudar(null);
+      antes = await retrato(s.id);
+    });
+    const r = await postDaVaga(request, { params: Promise.resolve({ id: s.vaga }) });
+    expect({ status: r.status, fluxo: await r.text() }).toEqual({ status: 409, fluxo: '' });
     expect(await retrato(s.id)).toEqual(antes);
     expect(modelo.chamadas).toBe(0);
   });
