@@ -224,7 +224,8 @@
   content: '';
   position: absolute;
   z-index: 2;
-  inset: 0;
+  /* Over the card's padding, so the focus does not cross the text. */
+  inset: 0 -14px;
   border-radius: 8px;
 }
 
