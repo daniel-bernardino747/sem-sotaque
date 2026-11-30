@@ -63,7 +63,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .search:focus-within{background:var(--surface);border-color:var(--accent)}
 .landing .search svg{width:16px;height:16px;flex:none}
 .landing .search input{flex:1;min-width:0;height:100%;border:0;background:none;font:inherit;color:var(--ink);outline:none}
-.landing .search input::placeholder{color:var(--muted)}
+.landing .search input::placeholder{color:var(--muted);opacity:1}
 .landing .bs-testar{flex:none;height:30px;padding:0 12px;border-radius:6px;background:var(--accent);color:var(--surface);font:600 13.5px/1 var(--font-ui);cursor:pointer}
 .landing .bs-testar:not(:disabled):hover{background:var(--accent-hover);border-color:transparent}
 .landing .bs-testar:disabled{background:var(--line-strong);cursor:default}
