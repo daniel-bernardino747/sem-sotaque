@@ -14,9 +14,9 @@ const { Espera } = await import('./espera');
 /** MODO=local has one person and no sign-in: no screen may talk of an account or of signing in. */
 describe('os textos no MODO=local (step 23, achados)', () => {
   it('erasing says the account goes only where there is one', () => {
-    expect(avisoDeApagar({ comConta: true, cancelaAssinatura: false })).toContain('a sua conta sai junto');
-    expect(avisoDeApagar({ comConta: false, cancelaAssinatura: false })).not.toMatch(/conta/);
-    expect(avisoDeApagar({ comConta: true, cancelaAssinatura: true })).toContain('A assinatura é cancelada na hora');
+    expect(avisoDeApagar('pt', { comConta: true, cancelaAssinatura: false })).toContain('a sua conta sai junto');
+    expect(avisoDeApagar('pt', { comConta: false, cancelaAssinatura: false })).not.toMatch(/conta/);
+    expect(avisoDeApagar('pt', { comConta: true, cancelaAssinatura: true })).toContain('A assinatura é cancelada na hora');
   });
 
   it('after erasing, local mode offers to start over instead of saying the account went', () => {
