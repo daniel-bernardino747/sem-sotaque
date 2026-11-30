@@ -50,6 +50,24 @@ interface TextosDasVagas {
     salvar: string;
     salvando: string;
   };
+  /** The confirmed Vaga, around its tabs and in them. */
+  conferida: {
+    abas: string;
+    curriculo: string;
+    pede: string;
+    salvo: string;
+    conversar: string;
+    abrindo: string;
+    emAberto: (n: number) => string;
+    conversarDica: string;
+  };
+  /** Its résumé. What it shares with the general one is in `curriculo.ts`. */
+  curriculo: {
+    titulo: string;
+    faltaTopo: string;
+    gerar: string;
+    gerarDica: string;
+  };
   apagar: { abrir: string; titulo: string; texto: string; confirmar: string; apagando: string; cancelar: string };
 }
 
@@ -141,6 +159,24 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       naoUsei: 'Não usei',
       salvar: 'Salvar',
       salvando: 'Salvando…',
+    },
+    conferida: {
+      abas: 'Esta vaga',
+      curriculo: 'Currículo',
+      pede: 'O que a vaga pede',
+      salvo: 'Salvo.',
+      conversar: 'Conversar sobre esta vaga',
+      abrindo: 'Abrindo…',
+      emAberto: (n) =>
+        n === 0 ? 'Nenhuma pergunta em aberto' : n === 1 ? '1 pergunta em aberto' : `${n} perguntas em aberto`,
+      conversarDica: 'O que você me contar aqui entra no seu currículo geral e nas próximas vagas também.',
+    },
+    curriculo: {
+      titulo: 'O currículo para esta vaga',
+      faltaTopo: 'Antes do primeiro currículo, falta o topo dele: seu nome e como falar com você.',
+      gerar: 'Gerar agora',
+      gerarDica:
+        'Faço com o que você já me contou, em inglês. O que a vaga pede e você não usou fica de fora: não invento.',
     },
     apagar: {
       abrir: 'Apagar esta vaga',
@@ -234,6 +270,23 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       naoUsei: 'I haven’t used it',
       salvar: 'Save',
       salvando: 'Saving…',
+    },
+    conferida: {
+      abas: 'This job',
+      curriculo: 'Résumé',
+      pede: 'What the job asks for',
+      salvo: 'Saved.',
+      conversar: 'Talk about this job',
+      abrindo: 'Opening…',
+      emAberto: (n) => (n === 0 ? 'No open questions' : n === 1 ? '1 open question' : `${n} open questions`),
+      conversarDica: 'What you tell me here also goes into your general résumé and your next jobs.',
+    },
+    curriculo: {
+      titulo: 'The résumé for this job',
+      faltaTopo: 'Before the first résumé, only the top of it is missing: your name and how to reach you.',
+      gerar: 'Generate now',
+      gerarDica:
+        'I use what you’ve already told me, in English. What the job asks for and you haven’t used stays out: I don’t make things up.',
     },
     apagar: {
       abrir: 'Delete this job',
