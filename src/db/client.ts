@@ -4,7 +4,10 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 
+import { tirarValoresDosErros } from './erro-do-banco';
 import * as schema from './schema';
+
+tirarValoresDosErros();
 
 export type Db = ReturnType<typeof criarDb>;
 

@@ -39,6 +39,7 @@ import {
   type LinhaOriginal,
   type Mensagem,
 } from '@/db';
+import { textoDoErro } from '@/erros/texto';
 import { ESTADOS_SESSAO, type EstadoSessao, type Forca } from '@/db/schema';
 import { MESES_PARA_IGNORAR_FORMACAO, mesesDeExperiencia } from '@/import/formacao';
 import { affiliationFechada, ehFormacao } from '@/interrogatorio/estado';
@@ -309,14 +310,14 @@ export async function pularAdiados(sessaoId: string): Promise<void> {
 
 // ---- the Jev, guarded ---------------------------------------------------------------
 
-/** Refuses, without calling, a payload that still names the person or an organisation. */
+/** Refuses, without calling, a payload that still names the person or an organisation. The error says how many, never which. */
 export async function classificarProtegido<Q extends Questions>(
   classificador: Classificador,
   pedido: PedidoClassificador<Q>,
   lista: Protegidos,
 ): Promise<Respostas<Q>> {
   const achados = conferirPayload({ state: pedido.state, questions: pedido.questions }, lista);
-  if (achados.length) throw new ErroClassificador('payload', `payload refused: it still has ${achados.join(', ')}`);
+  if (achados.length) throw new ErroClassificador('payload', `payload refused: it still has ${achados.length} protected term(s)`);
   return classificador.classificar(pedido);
 }
 
@@ -340,8 +341,7 @@ async function perguntar(
     );
     return { respostas: respostas as Record<string, Resposta>, erro: null };
   } catch (e) {
-    const motivo = e instanceof ErroClassificador ? `${e.motivo}: ${e.message}` : e instanceof Error ? e.message : String(e);
-    return { respostas: null, erro: motivo };
+    return { respostas: null, erro: textoDoErro(e) };
   }
 }
 

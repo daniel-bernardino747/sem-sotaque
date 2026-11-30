@@ -3,8 +3,9 @@
 
 /**
  * An error as the app keeps it (step 26, docs/decisoes.md): its shape, never
- * its content. The message and the stack stay in the container log: a zod
- * message quotes the input, a model's quotes the résumé and the conversation.
+ * its content. Hosted, the message goes nowhere, not even to the container
+ * log (`./texto`): a zod message quotes the input, a model's quotes the résumé
+ * and the conversation.
  * Like the `CAMPOS_PERMITIDOS` of a log line elsewhere, a field reaches the
  * database only on purpose: everything else is dropped here. Pure.
  */
