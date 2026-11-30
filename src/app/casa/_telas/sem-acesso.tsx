@@ -5,7 +5,7 @@ import type { TelaSemAcesso } from '@/assinatura/acesso';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { assinar, gerirAssinatura } from '../acoes';
-import { TEXTOS_SEM_ACESSO } from '../_textos/sem-acesso';
+import { TEXTOS_SEM_ACESSO, type ComLink } from '../_textos/sem-acesso';
 import { FormAssinar } from './assinar';
 import { BotaoEnviar } from './botao-enviar';
 import { Recarregar } from './recarregar';
@@ -24,11 +24,7 @@ export async function SemAcesso({ tela, temCorpus }: { tela: TelaSemAcesso; temC
   const t = TEXTOS_SEM_ACESSO[await linguaAtual()];
   const baixar = temCorpus && (
     <p>
-      {t.baixar.antes}
-      <a className="c-link" href="/casa/exportar">
-        {t.baixar.link}
-      </a>
-      {t.baixar.depois}
+      <Frase t={t.baixar} href="/casa/exportar" />
     </p>
   );
 
@@ -59,7 +55,6 @@ export async function SemAcesso({ tela, temCorpus }: { tela: TelaSemAcesso; temC
     );
   }
 
-  const { termos, privacidade } = t.assinar;
   return (
     <>
       <h1>{t.assinar.titulo}</h1>
@@ -74,17 +69,22 @@ export async function SemAcesso({ tela, temCorpus }: { tela: TelaSemAcesso; temC
         <p className="c-suave c-pequeno">{t.assinar.stripe}</p>
       </section>
       <p>
-        {termos.antes}
-        <a className="c-link" href="/termos">
-          {termos.link}
-        </a>
-        {termos.depois} {privacidade.antes}
-        <a className="c-link" href="/privacidade">
-          {privacidade.link}
-        </a>
-        {privacidade.depois}
+        <Frase t={t.assinar.termos} href="/termos" /> <Frase t={t.assinar.privacidade} href="/privacidade" />
       </p>
       {baixar}
+    </>
+  );
+}
+
+/** A sentence with its link inside. */
+function Frase({ t, href }: { t: ComLink; href: string }) {
+  return (
+    <>
+      {t.antes}
+      <a className="c-link" href={href}>
+        {t.link}
+      </a>
+      {t.depois}
     </>
   );
 }
