@@ -12,7 +12,7 @@ import { modo } from '@/modo';
 
 import { salvarConfiguracao } from '../acoes';
 import { FormConfiguracao } from '../_telas/form-configuracao';
-import { MolduraNova } from '../_telas/moldura-nova';
+import { Moldura } from '../_telas/moldura';
 import { TEXTOS_DA_CONFIGURACAO } from '../_textos/configuracao';
 
 import '../_telas/ajustes.css';
@@ -34,7 +34,7 @@ export default async function PaginaDeConfiguracao() {
   const t = TEXTOS_DA_CONFIGURACAO[lingua];
 
   return (
-    <MolduraNova area="conta">
+    <Moldura area="conta">
       <h1>{t.titulo}</h1>
       <p>{t.texto}</p>
       <FormConfiguracao
@@ -43,6 +43,6 @@ export default async function PaginaDeConfiguracao() {
         atual={configuracao.caminho}
         modeloCodex={configuracao.modeloCodex}
       />
-    </MolduraNova>
+    </Moldura>
   );
 }

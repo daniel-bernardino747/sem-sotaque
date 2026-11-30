@@ -25,7 +25,7 @@ vi.mock('next/server', async (original) => ({ ...(await original<object>()), con
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { MolduraNova } = await import('./moldura-nova');
+const { Moldura } = await import('./moldura');
 const { Abertura } = await import('./abertura');
 
 const semBanco = !inject('bancoDisponivel');
@@ -43,11 +43,11 @@ async function pessoa({ assina = true, consentiu = true } = {}) {
   navegador.set(COOKIE_CONTA, r.acesso);
 }
 
-type Props = Omit<ComponentProps<typeof MolduraNova>, 'children'>;
+type Props = Omit<ComponentProps<typeof Moldura>, 'children'>;
 
 /** The frame as the server sends it. */
 async function abrir(props: Props): Promise<string> {
-  const { prelude } = await prerender(createElement(MolduraNova, props as ComponentProps<typeof MolduraNova>, 'a tela'));
+  const { prelude } = await prerender(createElement(Moldura, props as ComponentProps<typeof Moldura>, 'a tela'));
   return new Response(prelude).text();
 }
 
@@ -173,9 +173,9 @@ describe.skipIf(semBanco)('the new frame', () => {
       return type === Abertura || temAbertura(props?.children);
     };
     await pessoa();
-    expect(temAbertura(await MolduraNova({ area: 'inicio', children: null }))).toBe(false);
+    expect(temAbertura(await Moldura({ area: 'inicio', children: null }))).toBe(false);
     await pessoa({ consentiu: false });
-    expect(temAbertura(await MolduraNova({ area: 'inicio', children: null }))).toBe(true);
+    expect(temAbertura(await Moldura({ area: 'inicio', children: null }))).toBe(true);
   });
 
   it("the top says only the word Clio, without Clio's face", async () => {

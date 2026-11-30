@@ -3,7 +3,7 @@
 
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 
-import { MolduraNova } from '../../../_telas/moldura-nova';
+import { Moldura } from '../../../_telas/moldura';
 import { TelaDaHistoria } from '../../../_telas/zoom';
 import { historiaDaRota } from '../../_zoom';
 
@@ -16,8 +16,8 @@ export default async function PaginaDaHistoria({ params }: { params: Promise<{ e
   const { experiencia, historia } = await historiaDaRota(ids.experiencia, ids.historia);
 
   return (
-    <MolduraNova area="curriculo">
+    <Moldura area="curriculo">
       <TelaDaHistoria experiencia={experiencia} historia={historia} />
-    </MolduraNova>
+    </Moldura>
   );
 }

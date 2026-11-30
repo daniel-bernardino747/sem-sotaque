@@ -7,7 +7,7 @@ import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { entradaAtual } from '@/conta/servidor';
 
 import { Conta } from '../_telas/conta';
-import { MolduraNova } from '../_telas/moldura-nova';
+import { Moldura } from '../_telas/moldura';
 
 export const metadata = { robots: { index: false, follow: false } };
 export const viewport = VIEWPORT_CLARO;
@@ -22,8 +22,8 @@ export default async function PaginaDaConta() {
   if (!entrada?.sessao) redirect('/entrar');
 
   return (
-    <MolduraNova area="conta">
+    <Moldura area="conta">
       <Conta conta={entrada.conta} sessao={entrada.sessao} />
-    </MolduraNova>
+    </Moldura>
   );
 }
