@@ -7,7 +7,7 @@
  * accepted it: the session records which version they read. A new text is a
  * new file and a new `CONSENTIMENTO_VERSAO`.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const CONSENTIMENTO_VERSAO = 'v4';
@@ -45,10 +45,11 @@ export const REACEITE_VERSAO = 'v2';
 
 /**
  * What changed from v1 to v2, for a session that began on v1 and is shown v2
- * mid-interrogation (step 10).
+ * mid-interrogation (step 10). Its English comes only with the approval (#35).
  */
-export const MUDOU_NO_V2 =
-  'Mudou uma coisa desde que você começou: agora uma segunda empresa, a TypeSafe, lê trechos das suas respostas, sem o seu nome nem o nome das empresas, para decidir quando passar para o próximo assunto. Se você não aceitar, a conversa segue do mesmo jeito, só sem essa avaliação.';
+export const MUDOU_NO_V2: { pt: string; en?: string } = {
+  pt: 'Mudou uma coisa desde que você começou: agora uma segunda empresa, a TypeSafe, lê trechos das suas respostas, sem o seu nome nem o nome das empresas, para decidir quando passar para o próximo assunto. Se você não aceitar, a conversa segue do mesmo jeito, só sem essa avaliação.',
+};
 
 /**
  * The separate consent for the Vagas (step 15, P19), asked at the first
@@ -149,7 +150,20 @@ export function paragrafos(md: string): Trecho[][] {
     );
 }
 
+const arquivoDaVersao = (versao: string) => path.join(process.cwd(), 'src', 'conteudo', `consentimento-${versao}.md`);
+
+/**
+ * The version of `texto` to offer in `lingua`. English needs its own file, and
+ * only an approved text becomes one (V24, #35); the second acceptance of v1
+ * also needs what changed. Without them, it is the Portuguese. The lock is
+ * `linguaAtual`'s: pass what it answers, never the cookie.
+ */
+export function versaoNaLingua(texto: string, lingua: LinguaDoTexto): string {
+  const versao = comLingua(texto, lingua);
+  const completa = existsSync(arquivoDaVersao(versao)) && (texto !== REACEITE_VERSAO || MUDOU_NO_V2[lingua]);
+  return completa ? versao : texto;
+}
+
 export function textoDoConsentimento(versao = CONSENTIMENTO_VERSAO): Trecho[][] {
-  const arquivo = path.join(process.cwd(), 'src', 'conteudo', `consentimento-${versao}.md`);
-  return paragrafos(readFileSync(arquivo, 'utf8'));
+  return paragrafos(readFileSync(arquivoDaVersao(versao), 'utf8'));
 }
