@@ -42,15 +42,14 @@
   --perigo: #ffb4a8;
   --perigo-fundo: rgb(255 180 168 / 0.1);
 
-  /* type: the platform's own face for reading, one mono for fields, numbers and stamps, one display face for titles */
+  /* type: the platform's own face for reading, one mono for labels and numbers */
   --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   --fonte-mono: var(--mono-carregada, ui-monospace), ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --fonte-titulo: var(--serifa, Georgia), Georgia, 'Times New Roman', serif;
   --t-rotulo: 0.75rem; /* 12px, mono caps */
   --t-pequeno: 0.9375rem; /* 15px */
   --t-corpo: 1.0625rem; /* 17px */
   --t-pergunta: 1.3125rem; /* 21px */
-  --t-titulo: 2rem; /* 32px: the display face reads small */
+  --t-titulo: 2rem;
   --rastreio-rotulo: 0.12em;
 
   /* space: 4px steps */
@@ -113,7 +112,6 @@ main {
 }
 
 h1 {
-  font-family: var(--fonte-titulo);
   font-size: var(--t-titulo);
   line-height: 1.15;
   letter-spacing: -0.005em;
@@ -128,7 +126,6 @@ h3 {
 }
 
 h2 {
-  font-family: var(--fonte-titulo);
   font-weight: 400;
   line-height: 1.2;
 }
