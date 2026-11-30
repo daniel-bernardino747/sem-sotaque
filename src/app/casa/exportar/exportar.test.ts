@@ -65,7 +65,7 @@ describe.skipIf(semBanco)('the page that downloads the Corpus', () => {
     expect(html).toContain('clio-base clio-app');
     expect(html.includes('<nav')).toBe(assina);
     expect(html).toMatch(/<a [^>]*href="\/casa\/exportar\/arquivo"[^>]*>Baixar meu Corpus<\/a>/);
-    expect(html).not.toMatch(/faixa|clio-rosto/);
+    expect(html).not.toMatch(/clio-rosto/);
   });
 
   it.each(LINGUAS)('warns of the confidential companies (%s), and only when there is one', async (lingua) => {

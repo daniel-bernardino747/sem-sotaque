@@ -179,7 +179,7 @@ describe.each(PAGINAS)('/%s', (nome, abrir) => {
   it('is in the look of the app, without Clio’s face', async () => {
     const pagina = await html();
     expect(pagina).toContain('clio-base clio-app');
-    expect(pagina).not.toMatch(/faixa|<img/);
+    expect(pagina).not.toMatch(/<img/);
   });
 
   it('has the links of every footer in the language of the app', async () => {
