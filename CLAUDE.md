@@ -34,6 +34,7 @@ A implementação é feita **um passo por janela**. Ao abrir uma sessão:
 - `npm run db:generate`: gera uma migração SQL nova em `drizzle/` a partir do diff de `src/db/schema.ts`. Revise o SQL e commite junto
 - `ANTHROPIC_API_KEY=... npx vitest run src/import/import.integration.test.ts`: o import contra o modelo de verdade (gasta: uma extração por fixture, mais o PDF). Sem a chave, o `npm test` pula esse arquivo
 - `npm run simular -- <sabe-os-numeros|nao-sei|uma-palavra> [--turnos N] [--sem-jev]`: uma persona inventada (`scripts/personas.ts`) contra o interrogatório real, no banco de dev; transcrição, checagens e custo em `storage/simulacoes/` (gasta ~US$ 1 por persona)
+- `npm run limpar-rodadas -- [--simular]`: a limpeza da rodada grátis (passo 30), no banco de `DATABASE_URL`. **Sem `--simular`, manda e-mails de verdade e apaga Contas de vez**
 - `npm run gerar -- <persona> [--sessao <id>] [--de-novo]`: a geração real (seleção, checagens, crítico, reescritas, PDF) na última sessão simulada da persona, no banco de dev; PDF e relatório em `storage/geracoes/` (gasta ~US$ 0,10–0,40 por persona)
 - `npx tsx scripts/pdf-de-fixture.ts src/llm/__fixtures__/<x>.txt`: gera o PDF de um fixture inventado com o Tectonic, para o teste "PDF = texto"
 - `npm run render:fixture [-- --out x.pdf]`: renderiza a Selection de exemplo e imprime tempo, tamanho e a medida em JSON

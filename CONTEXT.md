@@ -7,6 +7,9 @@ O vocabulário vem do `career` (`../career/CONTEXT.md`), adaptado para muitas pe
 **Conta**:
 Quem entra, pelo GitHub ou pelo Google (passo 20). Uma Conta tem um Tester, e por ele tudo o que a pessoa tem. Some junto com os dados em "Apagar meus dados".
 
+**Rodada** (a rodada grátis):
+O teste do produto antes de assinar: até 4 perguntas sobre uma linha da última experiência e 1 bullet no fim. Uma por Conta e por e-mail (passo 30).
+
 **Acesso**:
 Um navegador com login: o cookie guarda um valor aleatório e o banco só o hash dele. "Sair" encerra o Acesso daquele navegador.
 _Evite_: sessão (Sessão é outra coisa, abaixo); e não confunda com `temAcesso`, que pergunta pela Assinatura

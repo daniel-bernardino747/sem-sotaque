@@ -25,6 +25,7 @@ A app roda numa VPS com **Coolify**, ao lado de um Postgres 16 do próprio Cooli
 | `STRIPE_SECRET_KEY` | sim | A chave secreta do Stripe (`sk_live_…`; em teste, `sk_test_…`). Só o servidor a lê (`src/assinatura/stripe.ts`) |
 | `STRIPE_WEBHOOK_SECRET` | sim | O segredo do endpoint do webhook (`whsec_…`), que confere a assinatura de cada evento. Sem ele, o webhook dá 500 e o Stripe reenvia |
 | `STRIPE_PRICE_ID` | sim | O Price único: R$ 99, recorrente, a cada 3 meses (`price_…`) |
+| `RESEND_API_KEY` | só para a limpeza da rodada grátis | A chave da Resend, só de envio e só pelo domínio do remetente (`src/rodada/correio.ts`). Sem ela, `npm run limpar-rodadas` para antes de enviar ou apagar |
 | `TETO_SESSAO_USD` | não | Teto de gasto por sessão. Vazio: US$ 3 |
 | `CONTATO_WHATSAPP` | não | O número que os links de convite da landing e o "chamar no WhatsApp" abrem, só dígitos, com o 55 (`src/app/contato.ts`). Vazio: os links mandam e-mail para hello@teamdbsolutions.com |
 
@@ -52,6 +53,12 @@ Conta no CNPJ do Daniel. O app só cria a Checkout Session e a sessão do portal
 **Teste local:** com o Stripe em modo de teste (`sk_test_…` e um Price de teste no `.env`), `stripe listen --forward-to localhost:3000/api/stripe/webhook` imprime o `whsec_…` da sessão: ponha-o em `STRIPE_WEBHOOK_SECRET` e suba o `npm run dev`. Assine com o cartão `4242 4242 4242 4242` (qualquer data futura e CVC). `stripe trigger customer.subscription.updated` e afins disparam eventos, mas de assinaturas que não são de conta nenhuma: o app só os registra.
 
 O `MODO=local` não tem pagamento: nada disso vale, e `/api/stripe/webhook` dá 404.
+
+## A limpeza da rodada grátis (passo 30)
+
+**Ainda desligada.** Antes de ligar, siga a lista "Antes de ligar a limpeza em produção" do [passo 30](steps/30-fundacao-da-rodada.md).
+
+Ela é uma tarefa agendada do Coolify no container do app, uma vez por dia, com o comando `node_modules/.bin/tsx scripts/limpar-rodadas.ts`. Para só contar, sem enviar nem apagar, acrescente `--simular`. Ela termina com erro se alguma Conta falhar e tenta de novo no dia seguinte. **Sem `--simular`, as Contas vencidas são apagadas de vez.**
 
 ## Migração manual
 
