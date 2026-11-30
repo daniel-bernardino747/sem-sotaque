@@ -84,15 +84,15 @@ const corrido = (t: string) => t.replace(/\s+/g, ' ');
  * `src/conteudo` and takes this block out, on purpose.
  */
 describe('the proposals are not in the app', () => {
-  it('nothing the app runs or serves names them or holds a sentence of them', () => {
+  it('nothing the app runs or serves names them or holds a long sentence of them, word for word', () => {
     // The address is the same in both languages: it is no sign of the English text.
-    const doTexto = TEXTOS.flatMap(([portugues, proposta]) =>
+    const frasesSoDoIngles = TEXTOS.flatMap(([portugues, proposta]) =>
       linhas(blocos(emIngles(proposta)))
         .flatMap((l) => l.texto.split(/(?<=[.:])\s/))
         .filter((frase) => frase.length >= 60 && !emPortugues(portugues).includes(frase)),
     );
-    expect(doTexto.length).toBeGreaterThan(40);
-    const marcas = ['textos-legais-en', 'docs/propostas', ...TEXTOS.map(([, p]) => p), ...doTexto].map(corrido);
+    expect(frasesSoDoIngles.length).toBeGreaterThan(40);
+    const marcas = ['textos-legais-en', 'docs/propostas', ...TEXTOS.map(([, p]) => p), ...frasesSoDoIngles].map(corrido);
     const achados = doApp().flatMap((a) => {
       const conteudo = corrido(readFileSync(join(RAIZ, a), 'utf8'));
       return marcas.filter((m) => conteudo.includes(m)).map((m) => `${a}: ${m}`);
@@ -116,6 +116,7 @@ describe('the proposals are not in the app', () => {
  * The SHA-256 of each Portuguese text. An accepted consent never changes: a
  * new text is a new file. The terms and the policy can change, with Daniel's
  * approval: then the English changes with them, and so does the hash here.
+ * Their two hashes are for the proposal: #35 decides whether they stay.
  */
 const SHA256_DO_PORTUGUES = {
   'consentimento-rodada-v1.md': 'ab5104a0be538b0f7f9f67397e2068ca56cd5dd8b48691ad7d1dcca8ecd57a65',
@@ -130,7 +131,7 @@ const SHA256_DO_PORTUGUES = {
 };
 
 describe('the Portuguese texts', () => {
-  it.each(Object.entries(SHA256_DO_PORTUGUES))('%s is the one that was translated or accepted', (nome, sha256) => {
+  it.each(Object.entries(SHA256_DO_PORTUGUES))('%s is unchanged', (nome, sha256) => {
     const conteudo = emPortugues(nome).replaceAll('\r\n', '\n');
     expect(createHash('sha256').update(conteudo).digest('hex')).toBe(sha256);
   });
