@@ -32,6 +32,11 @@ export function comLingua(texto: string, lingua: LinguaDoTexto): string {
   return lingua === 'pt' ? texto : `${texto}-${lingua}`;
 }
 
+/** Every version recorded for `texto`, one per language: what a query compares with. */
+export function emCadaLingua(texto: string): string[] {
+  return [comLingua(texto, 'pt'), comLingua(texto, 'en')];
+}
+
 /**
  * The text a v1 session mid-interrogation is shown again (step 10). It stays
  * v2 after v3: what it asks is the TypeSafe, and `MUDOU_NO_V2` says so.
