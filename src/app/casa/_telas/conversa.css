@@ -369,7 +369,8 @@ html:has(.clio-app .clio-compositor) {
   z-index: 3;
   display: flex;
   flex-direction: column;
-  max-height: calc(var(--clio-altura, 100vh) - 36px);
+  /* Less the top, so it all fits with the page scrolled up, too. */
+  max-height: calc(var(--clio-altura, 100vh) - 57px);
   margin-top: auto;
   background: var(--bg);
 }
