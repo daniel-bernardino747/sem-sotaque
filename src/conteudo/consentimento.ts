@@ -12,6 +12,26 @@ import path from 'node:path';
 
 export const CONSENTIMENTO_VERSAO = 'v4';
 
+/** The languages a consent text may be accepted in (V24). */
+export type LinguaDoTexto = 'pt' | 'en';
+
+/**
+ * The only place that reads the language of an accepted version: the text it
+ * names and the language it was read in. Without a suffix it is Portuguese,
+ * as every version recorded before V24. Only a numbered text (`v4`,
+ * `rodada-v1`) has a translation: `local` is no text, and any other suffix
+ * stays in `texto`, a version no rule knows.
+ */
+export function separarLingua(versao: string): { texto: string; lingua: LinguaDoTexto } {
+  const texto = /^((?:[a-z]+-)?v[0-9]+)-en$/.exec(versao)?.[1];
+  return texto === undefined ? { texto: versao, lingua: 'pt' } : { texto, lingua: 'en' };
+}
+
+/** The version to record for `texto` read in `lingua`: what `separarLingua` reads back. */
+export function comLingua(texto: string, lingua: LinguaDoTexto): string {
+  return lingua === 'pt' ? texto : `${texto}-${lingua}`;
+}
+
 /**
  * The text a v1 session mid-interrogation is shown again (step 10). It stays
  * v2 after v3: what it asks is the TypeSafe, and `MUDOU_NO_V2` says so.
