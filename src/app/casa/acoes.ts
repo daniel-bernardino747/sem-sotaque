@@ -507,7 +507,7 @@ export async function tentarDeNovoNaVaga(vagaId: string): Promise<void> {
 }
 
 /**
- * "Responder às perguntas" on a confirmed Vaga (step 16): its conversation
+ * "Conversar sobre esta vaga" on a confirmed Vaga (step 16): its conversation
  * opens on the first of its queue. Another account's Vaga goes back home.
  */
 export async function conversarSobreAVaga(vagaId: string): Promise<void> {

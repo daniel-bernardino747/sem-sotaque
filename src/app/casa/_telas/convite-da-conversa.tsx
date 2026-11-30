@@ -12,7 +12,7 @@ import { BotaoEnviar } from './botao-enviar';
  * it, only while there is one: with none, the conversation leads straight
  * back. Only the button opens it (V6).
  */
-export async function ConversaDaVaga({
+export async function ConviteDaConversa({
   vagaId,
   emAberto,
   principal = false,
