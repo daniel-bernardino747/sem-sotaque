@@ -19,7 +19,7 @@ import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
 import { AvisoDoCaminho } from './aviso-do-caminho';
 import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
-import { ConversaDaVaga } from './conversa-da-vaga';
+import { ConviteDaConversa } from './convite-da-conversa';
 import { dataCurta } from './resultado';
 
 import './curriculo.css';
@@ -59,7 +59,7 @@ export async function CurriculoDaVaga({
   if (!(await cabecalhoDaSessao(sessaoId))) {
     return (
       <>
-        {emAberto > 0 && <ConversaDaVaga vagaId={vaga.id} emAberto={emAberto} />}
+        {emAberto > 0 && <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} />}
         <section className="c-cartao">
           <h2>{t.titulo}</h2>
           <p>{t.faltaTopo}</p>
@@ -91,7 +91,7 @@ export async function CurriculoDaVaga({
   if (!curriculo) {
     return (
       <>
-        {emAberto > 0 && <ConversaDaVaga vagaId={vaga.id} emAberto={emAberto} principal />}
+        {emAberto > 0 && <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} principal />}
         <section className="c-cartao">
           <h2>{t.titulo}</h2>
           <p>{t.gerarDica}</p>

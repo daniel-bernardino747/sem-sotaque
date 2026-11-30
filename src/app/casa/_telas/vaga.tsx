@@ -8,7 +8,7 @@ import { apagarVaga } from '../acoes';
 import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
 import { AbasDaVaga } from './abas-da-vaga';
 import { ApagarVaga } from './apagar-vaga';
-import { ConversaDaVaga } from './conversa-da-vaga';
+import { ConviteDaConversa } from './convite-da-conversa';
 import { CurriculoDaVaga } from './curriculo-da-vaga';
 import { Escrevendo } from './escrevendo';
 import { AvisoDeVagaEmPortugues, ConferirVaga, NomeDaVaga } from './partes-da-vaga';
@@ -61,7 +61,7 @@ export async function Vaga({
             painel: (
               <>
                 <PedidosDaVaga vaga={vaga} curriculo={curriculo} emAberto={emAberto} />
-                <ConversaDaVaga vagaId={vaga.id} emAberto={emAberto} />
+                <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} />
                 {salvo && <p role="status">{t.salvo}</p>}
                 <ConferirVaga vaga={vaga} />
               </>
