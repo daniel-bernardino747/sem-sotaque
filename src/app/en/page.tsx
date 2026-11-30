@@ -13,9 +13,9 @@ const DESCRICAO =
   'Clio is a career agent for Brazilian developers applying to jobs abroad, in English. By Daniel Bernardino.';
 
 export const metadata: Metadata = {
-  title: 'sem-sotaque',
+  title: 'Clio',
   description: DESCRICAO,
-  openGraph: { title: 'sem-sotaque', description: DESCRICAO, locale: 'en_US', type: 'website' },
+  openGraph: { title: 'Clio', description: DESCRICAO, locale: 'en_US', type: 'website' },
   alternates: { languages: { 'pt-BR': '/', en: '/en' } },
 };
 

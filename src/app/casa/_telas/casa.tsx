@@ -1,6 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { AVISO_DO_NOME, mostraAvisoDoNome } from '@/app/nome';
 import { Cantoneiras } from '@/app/ornamentos';
 import { cobertura as coberturaDoCorpus, emRetomada, estadoDoPlano, filaAberta } from '@/avaliador';
 import {
@@ -69,6 +70,11 @@ export async function Casa({ sessao }: { sessao: Sessao }) {
 
   return (
     <div className="casa">
+      {modo() !== 'local' && mostraAvisoDoNome(sessao.createdAt) && (
+        <p className="aviso-politica" role="note">
+          {AVISO_DO_NOME}
+        </p>
+      )}
       {/* The hosted policy changed (step 26): MODO=local has no policy. */}
       {modo() !== 'local' && mostraAvisoDaPolitica(sessao.textoConsentimentoVersao) && (
         <p className="aviso-politica" role="note">

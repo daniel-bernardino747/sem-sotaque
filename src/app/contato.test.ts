@@ -16,7 +16,7 @@ describe('linkDeContato', () => {
 
   it('falls back to an e-mail to the contact address when no number is set', () => {
     for (const env of [{}, { CONTATO_WHATSAPP: '' }, { CONTATO_WHATSAPP: ' - ' }]) {
-      expect(linkDeContato('Oi, tudo bem?', env)).toBe('mailto:hello@teamdbsolutions.com?subject=sem-sotaque&body=Oi%2C%20tudo%20bem%3F');
+      expect(linkDeContato('Oi, tudo bem?', env)).toBe('mailto:hello@teamdbsolutions.com?subject=Clio&body=Oi%2C%20tudo%20bem%3F');
     }
   });
 });

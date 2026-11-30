@@ -20,7 +20,7 @@ export async function GET() {
   return new Response(`${JSON.stringify(arquivo, null, 2)}\n`, {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Content-Disposition': `attachment; filename="corpus-sem-sotaque-${arquivo.exportadoEm.slice(0, 10)}.json"`,
+      'Content-Disposition': `attachment; filename="corpus-clio-${arquivo.exportadoEm.slice(0, 10)}.json"`,
       'Cache-Control': 'private, no-store',
     },
   });

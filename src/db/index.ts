@@ -421,7 +421,7 @@ export class ErroCorpusNaoVazio extends Error {
 }
 
 /**
- * "Tenho um arquivo do sem-sotaque" (step 27): reads the Corpus file and
+ * "Tenho um arquivo da Clio" (step 27): reads the Corpus file and
  * writes it in one transaction, like `gravarImportacao`. Each record gets a new
  * id and the refs are tied to them; the state of each record comes as it was
  * (C2), so the coverage and the open queue are the origin's. The header is

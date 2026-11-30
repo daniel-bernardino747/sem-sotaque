@@ -41,8 +41,8 @@ export default async function PaginaDeExportar() {
           </p>
           <ul>
             <li>
-              Para levar a outra instância do sem-sotaque, ou trazer de volta: na tela do currículo, escolha “Tenho um
-              arquivo do sem-sotaque”. A conversa continua de onde parou.
+              Para levar a outra instância da Clio, ou trazer de volta: na tela do currículo, escolha “Tenho um
+              arquivo da Clio”. A conversa continua de onde parou.
             </li>
             <li>Para mostrar a alguém, mande o arquivo. Ele também se lê fora do app.</li>
           </ul>

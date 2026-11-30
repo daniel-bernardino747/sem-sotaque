@@ -25,7 +25,7 @@ export function EnvioArquivoDoCorpus({
 
   return (
     <form action={acao} className="envio" aria-labelledby="arquivo-titulo">
-      <h2 id="arquivo-titulo">Tenho um arquivo do sem-sotaque</h2>
+      <h2 id="arquivo-titulo">Tenho um arquivo da Clio</h2>
       <p>
         Se você já contou a sua carreira aqui ou numa instância sua, traga o arquivo de “Baixar meu Corpus”. Ela volta
         como estava, com os números, e a conversa continua do que ficou em aberto.
@@ -39,7 +39,7 @@ export function EnvioArquivoDoCorpus({
           onChange={(e) => {
             const arquivo = e.currentTarget.files?.[0];
             const grande = arquivo !== undefined && arquivo.size > LIMITE_ARQUIVO;
-            setErroArquivo(grande ? 'Este arquivo passa de 5 MB: não é um Corpus do sem-sotaque.' : null);
+            setErroArquivo(grande ? 'Este arquivo passa de 5 MB: não é um Corpus da Clio.' : null);
             if (grande) e.currentTarget.value = '';
           }}
         />

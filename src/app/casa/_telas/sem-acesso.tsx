@@ -50,7 +50,7 @@ export function SemAcesso({ tela, temCorpus }: { tela: TelaSemAcesso; temCorpus:
     <>
       <section className="abertura placa" aria-labelledby="assinar-titulo">
         <Cantoneiras />
-        <h1 id="assinar-titulo">Assinar o sem-sotaque</h1>
+        <h1 id="assinar-titulo">Assinar a Clio</h1>
         <p>
           R$ 99 por trimestre, no cartão. É o preço do beta, e ele fica travado enquanto a sua assinatura estiver
           ativa.

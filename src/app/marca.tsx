@@ -11,7 +11,7 @@ export function Faixa() {
   return (
     <header className="faixa">
       <div className="faixa-dentro">
-        <span className="marca">sem-sotaque</span>
+        <span className="marca">Clio</span>
         <span className="autor">por Daniel Bernardino</span>
       </div>
       <Onda />

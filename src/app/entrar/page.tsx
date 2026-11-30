@@ -10,7 +10,7 @@ import { contaAtual } from '@/conta/servidor';
 
 import { BotoesDeEntrar } from './botoes';
 
-export const metadata = { title: 'Entrar · sem-sotaque', robots: { index: false, follow: false } };
+export const metadata = { title: 'Entrar · Clio', robots: { index: false, follow: false } };
 
 const ERROS: Record<string, string> = {
   '1': 'Não deu para entrar. Tente de novo.',
@@ -28,6 +28,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
       <main className="entrar placa">
         <Cantoneiras />
         <h1>Entrar</h1>
+        <p>Clio é o novo nome do sem-sotaque. Se você já tinha conta, ela continua a mesma.</p>
         <p>Entre com o GitHub ou com o Google. Não peço senha e não mando e-mail.</p>
         {erro && (
           <p className="erro" role="alert">

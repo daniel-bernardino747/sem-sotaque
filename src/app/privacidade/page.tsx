@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 
 import { Documento } from '../_documento';
 
-export const metadata: Metadata = { title: 'Política de privacidade · sem-sotaque' };
+export const metadata: Metadata = { title: 'Política de privacidade · Clio' };
 
 export default function Privacidade() {
   return <Documento nome="privacidade" />;

@@ -40,7 +40,7 @@ function aviso(para: string, data: Date): Mensagem {
     assunto: `Seus dados da rodada grátis serão apagados em ${dia}`,
     texto: `Oi!
 
-Você fez ou começou a rodada grátis do sem-sotaque e não assinou. Como combinado no aceite, a partir de ${dia} eu apago a sua conta e tudo o que está nela, inclusive a página do resultado, se houver.
+Você fez ou começou a rodada grátis da Clio e não assinou. Como combinado no aceite, a partir de ${dia} eu apago a sua conta e tudo o que está nela, inclusive a página do resultado, se houver.
 
 Para guardar o que você contou, entre com a mesma conta e baixe o seu Corpus antes dessa data: ${urlDoApp()}/casa/exportar
 
@@ -48,7 +48,7 @@ Para continuar de onde parou, assine antes dessa data, e nada é apagado: ${urlD
 
 Se você não quer guardar nada, não precisa fazer nada.
 
-Daniel, do sem-sotaque
+Daniel, da Clio
 hello@teamdbsolutions.com
 `,
   };

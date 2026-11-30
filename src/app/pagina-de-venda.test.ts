@@ -88,6 +88,21 @@ describe('a página de venda (step 29, the landing of the Clio prototype)', () =
     expect(breve.match(/em breve/g)).toHaveLength(2);
   });
 
+  it('sells the ATS reading nowhere: its tab says it does not exist yet, and nothing else in the example uses it', async () => {
+    const vaga = secao(await pagina(Inicio), 'vaga');
+    const lido = texto(vaga);
+    expect(lido).toContain('Leitura do ATS em breve');
+    expect(lido).toContain('A leitura do ATS ainda não existe no app.');
+    expect(lido).toContain('recebe duas coisas');
+    expect(lido).not.toMatch(/três coisas|9 de 12|trocando "plantão"|já entrou como/);
+
+    const en = texto(secao(await pagina(InicioEn), 'vaga'));
+    expect(en).toContain('ATS check coming soon');
+    expect(en).toContain('The ATS check isn’t in the app yet.');
+    expect(en).toContain('get two things back');
+    expect(en).not.toMatch(/three things|9 of 12|swapping "plantão"|already went in as/i);
+  });
+
   it('links the terms, the privacy policy and the source code in the footer, and offers the code beside the price', async () => {
     const html = await pagina(Inicio);
     const rodape = html.slice(html.indexOf('<footer'));

@@ -200,6 +200,9 @@ Vai para o e-mail atual da Conta, em texto simples, sem o nome, a experiência o
 
 ## Achados
 
+- **O nome mudou depois da aprovação dos textos (passo 29):** o produto agora é a Clio. O aviso por e-mail e o remetente já usam o nome novo. Nos textos acima, "sem-sotaque" vira "Clio" quando eles forem ao ar.
+- **A tela de entrada diz "não mando e-mail":** com o aviso da limpeza, isso deixa de ser verdade. Mudar a frase junto com a rodada.
+
 - **Um teste antigo falha quando a suíte roda mais de uma vez no mesmo dia:** em `src/erros/registrar.test.ts`, `limparErrosVencidos` deixa uma linha de 89 dias no banco de testes e conta as das execuções anteriores. Falha sozinho e sem os testes deste passo. Dar um `onde` único a cada execução resolve. Em `src/db/erros-painel.test.ts`, o teste que começa com "counts the frictions" também falha de vez em quando, mesmo sem `rodada.test.ts`. A causa não foi investigada.
 - **Uma janela curta que sobrou:** se a pessoa abrir um Checkout novo entre o `fecharCheckouts` e o apagamento, ele continua aberto, e ela pode pagar por uma Conta que já não existe. Para fechar essa janela, `assinar` teria que recusar uma Conta que a limpeza está apagando.
 

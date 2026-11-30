@@ -99,7 +99,7 @@ export type Textos = {
     requisitos: string;
     empresa: string;
     legendaAria: string;
-    legenda: [string, string, string];
+    legenda: [string, string];
     limpar: string;
     gerar: string;
     gerando: string;
@@ -109,9 +109,11 @@ export type Textos = {
     esbocoAria: string;
     vazio: string;
     abasAria: string;
-    abas: { cv: string; ats: string; atsN: string; gap: string };
+    abas: { cv: string; ats: string; emBreve: string; gap: string };
     cv: { persona: string; experiencia: string; versao: string; legendaTil: string; estimadoTitle: string };
     ats: {
+      /** The app does not do it yet: said before the example. */
+      aviso: string;
       caption: string;
       colunas: [string, string, string];
       linhas: { termo: string; leitura: string; tipo: 'ok' | 'warn' | 'miss'; porque: string }[];
@@ -342,14 +344,14 @@ const PT: Textos = {
     },
   },
   vaga: {
-    titulo: 'Para cada vaga, você cola o anúncio e recebe três coisas.',
+    titulo: 'Para cada vaga, você cola o anúncio e recebe duas coisas.',
     pasta: 'vagas',
     tag: 'exemplo: vaga e pessoa inventadas',
     anuncio: 'anúncio colado',
     requisitos: '12 requisitos',
     empresa: 'Lumen Ledger (empresa fictícia)',
     legendaAria: 'Legenda das marcações',
-    legenda: ['sua história mostra', 'você tem, o ATS não acha', 'não coberto'],
+    legenda: ['sua história mostra', 'não coberto'],
     limpar: 'Limpar e rodar de novo',
     gerar: 'Gerar para esta vaga',
     gerando: 'Gerando…',
@@ -357,14 +359,14 @@ const PT: Textos = {
     log: [
       'lendo o anúncio: 12 requisitos, 1 desejável',
       'cruzando com a carreira do Rodrigo: 4 histórias servem',
-      'trocando "plantão" por "on-call", que é o que o filtro procura',
+      'escrevendo o currículo em inglês, só com o que o Rodrigo contou',
       '3 pedidos da vaga sem nada na história: marcados, nenhuma linha inventada',
     ],
     pronto: 'pronto. a Clio já conhece a carreira do Rodrigo.',
     esbocoAria: 'Esboço de um currículo ainda em branco',
-    vazio: 'Saem três coisas: o currículo para esta vaga, a leitura do ATS e o que ficou sem cobertura.',
+    vazio: 'Saem duas coisas: o currículo para esta vaga e o que ficou sem cobertura.',
     abasAria: 'Resultado para esta vaga',
-    abas: { cv: 'Currículo', ats: 'Leitura do ATS', atsN: '9 de 12', gap: 'Não coberto' },
+    abas: { cv: 'Currículo', ats: 'Leitura do ATS', emBreve: 'em breve', gap: 'Não coberto' },
     cv: {
       persona: 'persona de teste, não existe',
       experiencia: 'experiência, ordenada para esta vaga',
@@ -373,17 +375,18 @@ const PT: Textos = {
       estimadoTitle: 'estimado junto com a Clio',
     },
     ats: {
-      caption: 'O que o ATS encontra no currículo para esta vaga (exemplo)',
+      aviso: 'A leitura do ATS ainda não existe no app. Este exemplo inventado mostra como ela deve ficar.',
+      caption: 'O que o ATS encontraria no currículo para esta vaga (exemplo inventado)',
       colunas: ['termo da vaga', 'leitura', 'por quê'],
       linhas: [
         { termo: 'idempotency', leitura: 'encontra e pontua', tipo: 'ok', porque: 'Está no bullet de maior resultado, com o número junto.' },
         { termo: 'payment APIs', leitura: 'encontra e pontua', tipo: 'ok', porque: 'No resumo e na primeira linha da experiência.' },
         { termo: 'Node.js, TypeScript', leitura: 'encontra e pontua', tipo: 'ok', porque: 'Escritos como a vaga escreve, não "Node" nem "TS".' },
         { termo: 'PostgreSQL, AWS', leitura: 'encontra', tipo: 'ok', porque: 'Aparecem só no resumo: contam, mas pesam menos.' },
-        { termo: 'on-call', leitura: 'passava batido', tipo: 'warn', porque: 'No currículo antigo estava "plantão". O ATS procura "on-call".' },
+        { termo: 'on-call', leitura: 'passaria batido', tipo: 'warn', porque: 'Se o currículo dissesse só "plantão", e a vaga pede "on-call".' },
         { termo: 'Kafka, Kubernetes, Go', leitura: 'não encontra', tipo: 'miss', porque: 'Nada na história do Rodrigo mostra isso. Ver "Não coberto".' },
       ],
-      callout: 'O "plantão" já entrou como "on-call" nesta versão. Você tinha a experiência; só estava escrita num idioma que o filtro não lê.',
+      callout: 'A ideia é mostrar quando você tem a experiência, mas o currículo usa uma palavra diferente da que está na vaga.',
     },
     lacunas: {
       nota: 'Isto a vaga pede e nada do que você contou mostra. A Clio não escreveu linha sobre nenhum deles.',
@@ -687,14 +690,14 @@ const EN: Textos = {
     },
   },
   vaga: {
-    titulo: 'For each job, you paste the ad and get three things back.',
+    titulo: 'For each job, you paste the ad and get two things back.',
     pasta: 'jobs',
     tag: 'example: made-up job and person',
     anuncio: 'pasted job ad',
     requisitos: '12 requirements',
     empresa: 'Lumen Ledger (fictional company)',
     legendaAria: 'Highlight legend',
-    legenda: ['your story shows it', 'you have it, the ATS misses it', 'not covered'],
+    legenda: ['your story shows it', 'not covered'],
     limpar: 'Clear and run again',
     gerar: 'Generate for this job',
     gerando: 'Generating…',
@@ -702,14 +705,14 @@ const EN: Textos = {
     log: [
       'reading the ad: 12 requirements, 1 nice-to-have',
       'matching against Rodrigo’s career: 4 stories fit',
-      'swapping "plantão" for "on-call", the term the filter looks for',
+      'writing the résumé in English, only with what Rodrigo told',
       '3 asks with nothing in the story: flagged, no line made up',
     ],
     pronto: 'ready. Clio already knows Rodrigo’s career.',
     esbocoAria: 'Sketch of a résumé that is still blank',
-    vazio: 'Three things come out: the résumé for this job, how an ATS reads it, and what’s not covered.',
+    vazio: 'Two things come out: the résumé for this job and what’s not covered.',
     abasAria: 'Result for this job',
-    abas: { cv: 'Résumé', ats: 'ATS check', atsN: '9 of 12', gap: 'Not covered' },
+    abas: { cv: 'Résumé', ats: 'ATS check', emBreve: 'coming soon', gap: 'Not covered' },
     cv: {
       persona: 'test persona, not a real person',
       experiencia: 'experience, ordered for this job',
@@ -718,7 +721,8 @@ const EN: Textos = {
       estimadoTitle: 'estimated together with Clio',
     },
     ats: {
-      caption: 'What an ATS finds in the résumé for this job (example)',
+      aviso: 'The ATS check isn’t in the app yet. This made-up example shows what it should look like.',
+      caption: 'What an ATS would find in the résumé for this job (made-up example)',
       colunas: ['term in the ad', 'result', 'why'],
       linhas: [
         { termo: 'idempotency', leitura: 'found and scored', tipo: 'ok', porque: 'It’s in the bullet with the biggest result, number included.' },
@@ -727,13 +731,13 @@ const EN: Textos = {
         { termo: 'PostgreSQL, AWS', leitura: 'found', tipo: 'ok', porque: 'Only in the summary: they count, but weigh less.' },
         {
           termo: 'on-call',
-          leitura: 'used to slip by',
+          leitura: 'would slip by',
           tipo: 'warn',
-          porque: 'The old résumé said "plantão", Portuguese for on-call. The ATS looks for "on-call".',
+          porque: 'If the résumé only said "plantão", Portuguese for on-call, and the job asks for "on-call".',
         },
         { termo: 'Kafka, Kubernetes, Go', leitura: 'not found', tipo: 'miss', porque: 'Nothing in Rodrigo’s story shows this. See "Not covered".' },
       ],
-      callout: 'In this version, "plantão" already went in as "on-call". You had the experience; it was just written in a language the filter doesn’t read.',
+      callout: 'The idea is to show when you have the experience, but your résumé uses a different word from the one in the ad.',
     },
     lacunas: {
       nota: 'The job asks for these, and nothing you’ve told Clio shows them. Clio didn’t write a single line about any of them.',

@@ -24,7 +24,7 @@ export async function FimDaSessao({ sessao }: { sessao: Sessao }) {
 
       <div className="bloco">
         <h3>Conhece outro dev que está tentando vaga lá fora?</h3>
-        <p>Me passe o contato e eu conto do sem-sotaque para essa pessoa, dizendo que foi você que indicou.</p>
+        <p>Me passe o contato e eu conto da Clio para essa pessoa, dizendo que foi você que indicou.</p>
         <FormularioIndicacao enviar={enviarIndicacoes} jaIndicou={indicacoes} />
       </div>
 

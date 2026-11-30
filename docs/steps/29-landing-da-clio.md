@@ -4,7 +4,7 @@
 
 A página de venda do passo 25 dá lugar à landing do protótipo aprovado pelo Daniel (`14-clio-avatar.html` e a versão em inglês): a caixa de entrada cheia de recusas, os rascunhos, o antes e depois de um bullet, a conversa com a Clio, o "por vaga", o "nenhum número inventado", as respostas que a pessoa quer receber, o que vem em breve e o preço. Em português na `/` e em inglês na `/en`, com o visual e o comportamento do protótipo.
 
-**A página mostra o que o app ainda não faz.** A aba "Leitura do ATS" do "por vaga" (o que o filtro encontra, o "plantão" que vira "on-call") não existe no app; o pitch e o treino para a entrevista já saem marcados "em breve". **Esta landing não vai para produção antes de a leitura do ATS existir.** Por isso o passo fica `em andamento` depois do código pronto.
+**A página mostra o que o app ainda não faz, sempre com o aviso.** A leitura do ATS, o pitch e o treino para a entrevista não existem no app e saem marcados "em breve". Até 2026-11-30, esta landing esperava a leitura do ATS. **Nesse dia, o Daniel decidiu lançar antes dela, com a aba marcada "em breve"** e sem o ATS no resto do exemplo.
 
 ## Ler antes
 
@@ -43,11 +43,18 @@ A leitura do ATS (o passo que a destrava). O pitch e o treino. Trocar a marca do
 - [x] "Assinar" do preço e todo "Entrar" vão para `/entrar`; termos, privacidade e código-fonte no rodapé.
 - [x] O teste diz o preço e as condições, a promessa de nenhum número inventado e o rótulo de exemplo em cada bloco com empresa, vaga ou pessoa inventada.
 - [x] `npm run typecheck`, `npm test` e `npm run build` passam.
-- [ ] A leitura do ATS existe no app, e o Daniel decidiu os pontos de "Achados". Só então a landing vai para produção.
+- [x] A leitura do ATS aparece só como "em breve" (decisão do Daniel em 2026-11-30), e nada mais no exemplo depende dela (teste).
+- [x] O app inteiro se chama Clio (`docs/decisoes.md`, "O nome"; teste).
 
 ## Notas de implementação
 
-**Em andamento: o código está pronto, a ida para produção espera a leitura do ATS.** Branch local `landing-clio`.
+**O lançamento (2026-11-30):**
+- **O ATS no "por vaga":** a aba leva "em breve" e abre com "A leitura do ATS ainda não existe no app", e o exemplo fala no condicional. Saíram o "9 de 12", a legenda "você tem, o ATS não acha", a troca de "plantão" por "on-call" e as "três coisas", que agora são duas. Quando a leitura existir, é aqui que ela volta.
+- **O nome:** `src/app/nome.ts` tem a faixa da casa, que aparece até o fim de 2026 para Sessões criadas antes de 2026-12-01. O `src/app/nome.test.ts` procura o nome antigo em `src/` e só aceita as exceções da lista.
+- **O preço** quebrava entre "por" e "trimestre" a 1300 px: o valor diminuiu um pouco, e o texto ao lado não quebra mais.
+- **Conferido** no build de produção, num Chrome sem janela, a 1300 e a 390 px: `/`, `/en`, `/entrar`, `/termos` e `/privacidade`, sem erro de JavaScript nem rolagem horizontal. O modal do pitch cabe na tela, e a aba do ATS mostra o aviso. O único pedido com erro foi o do `favicon.ico`, que não existe. A tela de entrada abriu sem os botões, porque o ambiente local não tinha as chaves do login.
+
+**Como foi feito:**
 
 - **Arquivos:** `src/app/page.tsx` (PT) e `src/app/en/page.tsx` (EN) chamam `<Landing lingua>` de `src/app/_landing/landing.tsx`. Componentes do cliente: `caixa-de-entrada.tsx` (o script 1), `antes-depois.tsx` (3), `fio.tsx` (4a, a linha e os números), `conversa.tsx` (4b), `por-vaga.tsx` (5), `respostas.tsx` (7), `pastas.tsx` (a pasta atual) e `troca-de-lingua.tsx`. O som (`window.clioSom` no protótipo) é o `som.ts`, um objeto único por página. A contagem de não lidas, que aparece em três lugares, é um contexto (`contagem.tsx`). `linhas.tsx` e `lingua.ts` ficam fora dos arquivos `'use client'`: uma constante exportada de um módulo do cliente chega ao servidor como referência, não como valor.
 - **Fontes:** Instrument Sans, Schibsted Grotesk e JetBrains Mono pelo `next/font/google` (`fontes.ts`), como `--l-*` no `.landing`. O Archivo e o Geist que o protótipo carrega não são usados por nenhuma regra e ficaram de fora. O SVG do "~30" usava o nome da fonte num atributo; agora usa `var(--font-display)` no `style`.
@@ -63,8 +70,11 @@ A leitura do ATS (o passo que a destrava). O pitch e o treino. Trocar a marca do
 
 ## Achados
 
-- **A marca:** a landing diz "Clio", com o avatar, e o resto do app diz "sem-sotaque" (a faixa, o título da aba, os e-mails). O `metadata` ficou `sem-sotaque`. Decidir antes de publicar.
-- **O "rodar na sua máquina" ao lado da oferta:** o protótipo põe o link do código na coluna do preço. A página do passo 25 tinha decidido o contrário (só no rodapé, nunca ao lado da oferta), e o teste antigo protegia isso. O protótipo aprovado ganhou; confirmar com o Daniel.
-- **As imagens da Clio** (`public/clio/`) vão para um repo público sob AGPL. Confirmar a origem e se podem ir com essa licença.
-- **A página antiga ficou sem uso:** `src/app/capa.tsx`, `src/app/barra-assinar.tsx` e as seções "a home" e "a capa da home" do `globals.css` (o selo e a barra de assinar estão dentro da primeira). Ficaram para facilitar a volta enquanto esta não vai ao ar; apagar quando ela for.
-- O "por vaga" mostra o "plantão" trocado por "on-call" e a nota "9 de 12": os dois dependem da leitura do ATS.
+- **A marca (resolvido em 2026-11-30):** o app inteiro se chama Clio. O visual do app continua o da cédula, diferente do da landing: só o nome mudou.
+- **O nome "Clio" e o registro de marca:** falta consultar o INPI.
+- **Falta um `favicon.ico`.**
+- **Um teste instável no webhook do Stripe:** em `src/assinatura/webhook.test.ts`, "a subscription event that arrives before the checkout one…" falhou uma vez na suíte inteira. Sozinho, passou 8 de 8, e a suíte passou 3 vezes seguidas. Causa provável, não reproduzida: os ids do `src/assinatura/falso.ts` usam só o horário e um contador, então arquivos em paralelo podem gerar o mesmo id, e o app ignora o segundo evento como repetido. Um `randomUUID` resolveria.
+- **O "rodar na sua máquina" ao lado da oferta:** o protótipo põe o link do código na coluna do preço. A página do passo 25 tinha decidido o contrário (só no rodapé, nunca ao lado da oferta), e o teste antigo protegia isso. O protótipo aprovado ganhou e foi ao ar assim; o Daniel ainda não confirmou este ponto.
+- **As imagens da Clio** (`public/clio/`) vão para um repo público sob AGPL. A licença delas ainda precisa ser definida.
+- **A página antiga ficou sem uso:** `src/app/capa.tsx`, `src/app/barra-assinar.tsx` e as seções "a home" e "a capa da home" do `globals.css` (o selo e a barra de assinar estão dentro da primeira). Dá para apagar num PR à parte, depois que a landing nova estiver no ar sem problemas.
+- Quando a leitura do ATS existir, dá para voltar com o "plantão" que vira "on-call" e a nota "9 de 12" (a versão anterior está no histórico do git).
