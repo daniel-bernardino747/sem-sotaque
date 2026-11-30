@@ -86,10 +86,10 @@ describe('the sign-in page', () => {
     expect(alerta(await abrir(erro))).toBe(en);
   });
 
-  it.each([undefined, '', '2', 'toString', '<b>oi</b>'])('shows no error for %j, and never what the address says', async (erro) => {
+  it.each([undefined, '', '2', 'toString', 'texto-do-endereco'])('shows no error for %j, and never what the address says', async (erro) => {
     const html = await abrir(erro);
     expect(alerta(html)).toBeUndefined();
-    expect(html).not.toContain('oi</b>');
+    expect(html).not.toContain('texto-do-endereco');
   });
 
   it('in English, is all in English, its title too', async () => {
