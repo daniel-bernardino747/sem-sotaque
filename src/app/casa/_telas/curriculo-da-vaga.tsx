@@ -125,7 +125,12 @@ export async function CurriculoDaVaga({
 
       <div className="clio-vaga-pdf">
         <object data={pdf(curriculo.versao)} type="application/pdf" aria-label={t.pdf}>
-          <p>{t.semVisor}</p>
+          <p>
+            {t.semVisor}{' '}
+            <a className="c-link" href={pdf(curriculo.versao)}>
+              {geral.abrir}
+            </a>
+          </p>
         </object>
       </div>
 
