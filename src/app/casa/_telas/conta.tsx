@@ -118,7 +118,6 @@ function Leitura({ ligada, t }: { ligada: boolean; t: TextosDaConta['leitura'] }
       <p>{ligada ? t.ligada : t.desligada}</p>
       <form action={mudarLeitura} className="c-botoes">
         <input type="hidden" name="leitura" value={ligada ? 'desligar' : 'ligar'} />
-        <input type="hidden" name="volta" value="conta" />
         <BotaoEnviar pendente={t.guardando} className="c-botao">
           {ligada ? t.desligar : t.ligar}
         </BotaoEnviar>
