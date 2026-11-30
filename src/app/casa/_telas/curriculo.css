@@ -21,19 +21,19 @@
 /* ---- the header form, and the ones at the end ---- */
 
 /* The screen is as wide as the map; a field is not. */
-.clio-app .clio-curriculo-form {
+.clio-app .clio-form {
   display: grid;
   gap: 16px;
   min-width: 0;
   max-width: 560px;
 }
 
-.clio-app .clio-curriculo-form > .c-botao {
+.clio-app .clio-form > .c-botao {
   justify-self: start;
 }
 
 @media (max-width: 480px) {
-  .clio-app .clio-curriculo-form > .c-botao {
+  .clio-app .clio-form > .c-botao {
     justify-self: stretch;
   }
 }
@@ -64,7 +64,7 @@
   content: '−';
 }
 
-.clio-app .clio-curriculo-topo .clio-curriculo-form {
+.clio-app .clio-curriculo-topo .clio-form {
   padding-top: 8px;
 }
 
@@ -90,7 +90,7 @@
   border-top: 1px solid var(--line);
 }
 
-.clio-app .clio-curriculo-form > .c-link {
+.clio-app .clio-form > .c-link {
   justify-self: start;
 }
 

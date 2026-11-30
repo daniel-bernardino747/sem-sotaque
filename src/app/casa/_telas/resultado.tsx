@@ -123,7 +123,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
   // One at a time on the screen: with what changed, or beside the versions (P7).
   const deNovo = (
     <form action={gerarDeNovo}>
-      <BotaoEnviar pendente={t.topo.comecando} className={mudou ? 'c-botao c-primario' : 'c-botao'}>
+      <BotaoEnviar pendente={t.comecando} className={mudou ? 'c-botao c-primario' : 'c-botao'}>
         {t.gerarDeNovo}
       </BotaoEnviar>
     </form>
@@ -133,7 +133,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
     <>
       <h1>{t.titulo}</h1>
       {mudou && (
-        <section className="c-cartao clio-curriculo-mudou">
+        <section className="c-cartao clio-curriculo-mudou" role="status">
           <p>
             <strong>{t.mudou}</strong>
           </p>
