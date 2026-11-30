@@ -120,6 +120,7 @@ async function guardado(id: string) {
 
 const CONTINUAR = ['/casa/conversa', 'Continuar a conversa'];
 const ACHEI = ['/casa/vagas/nova', 'Achei uma vaga'];
+const OFERTA: Assunto = { tipo: 'oferta', id: 'oferta', objetivo: [], desde: 0 };
 
 describe.skipIf(semBanco)('Início', () => {
   it('with nothing told yet, starts with the career, and Clio is there', async () => {
@@ -168,6 +169,15 @@ describe.skipIf(semBanco)('Início', () => {
     expect(links(await abrir())).toEqual([ACHEI, CONTINUAR]);
   });
 
+  it.each([
+    ['the offer to stop', OFERTA],
+    ['a record already answered', { ...OFERTA, tipo: 'accomplishment', id: randomUUID() }],
+    ["a company's block", { ...OFERTA, tipo: 'affiliation', id: randomUUID() }],
+  ] as const)('the subject the interrogation ended on is nothing to go back to: %s', async (_qual, assunto) => {
+    await pessoa({ estado: 'pronto', cobertura: 78, assunto });
+    expect(links(await abrir())).toEqual([ACHEI]);
+  });
+
   it.each(['interrogando', 'pronto', 'encerrado'] as const)('"Contar algo novo" is still here (%s)', async (estado) => {
     await pessoa({ estado, cobertura: 78 });
     expect(botoes(await abrir())).toEqual(['Contar algo novo']);
@@ -177,10 +187,9 @@ describe.skipIf(semBanco)('Início', () => {
   it('until the stopped Conversa has its own screen, a button still reopens what is open', async () => {
     await pessoa({ estado: 'pronto', cobertura: 78, abertas: 1 });
     expect(botoes(await abrir())).toEqual(['Voltar ao que ficou aberto', 'Contar algo novo']);
-    // With a question waiting, the link is enough.
-    const assunto: Assunto = { tipo: 'novo', id: 'x', objetivo: [], desde: 0 };
-    await pessoa({ estado: 'pronto', cobertura: 78, abertas: 1, assunto });
-    expect(botoes(await abrir())).toEqual(['Contar algo novo']);
+    // The interrogation ended on the offer to stop: the link would show it again, and only the button moves on.
+    await pessoa({ estado: 'pronto', cobertura: 78, abertas: 1, assunto: OFERTA });
+    expect(botoes(await abrir())).toEqual(['Voltar ao que ficou aberto', 'Contar algo novo']);
   });
 
   it('shows the last 3 Vagas, only of the account, and the way to all of them', async () => {
