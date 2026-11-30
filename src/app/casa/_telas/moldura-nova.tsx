@@ -88,7 +88,7 @@ export async function MolduraNova({
             </a>
           )}
           {sessao && (
-            <a className="clio-topo-link" href="/casa/conta" aria-current={marca('conta')}>
+            <a className="clio-topo-link" href={CAMINHO.conta} aria-current={marca('conta')}>
               <Icone>{DESENHO.conta}</Icone>
               {t.areas.conta}
             </a>
@@ -113,7 +113,7 @@ export async function MolduraNova({
         <main className="clio-tela">
           {!comMenu && area === 'conta' && (
             <p>
-              <a className="c-link" href="/casa">
+              <a className="c-link" href={CAMINHO.inicio}>
                 {t.voltar}
               </a>
             </p>
