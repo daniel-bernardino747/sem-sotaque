@@ -43,7 +43,7 @@ export const TEXTOS_DE_EXPORTAR: Record<Lingua, TextosDeExportar> = {
       'To take it to another Clio instance, or bring it back: on the résumé upload screen, choose “I have a Clio file”. The interview picks up where it left off.',
     mostrar: 'To show it to someone, send them the file. It can be read outside the app too.',
     fora: 'The interview, the jobs and the generated résumés aren’t in the file.',
-    confidenciais: 'The file has the names of the companies marked as confidential. Only send it to people who can know them.',
+    confidenciais: 'The file has the names of the companies marked as confidential. Only send it to people who are allowed to know them.',
     baixar: 'Download my Corpus',
   },
 };
