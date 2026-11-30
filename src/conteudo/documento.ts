@@ -3,9 +3,9 @@
 
 /**
  * The terms of use and the privacy policy (step 22, Q25): each a Markdown file
- * here, read on the server and drawn by
- * `src/app/_publica/documento.tsx`. The little Markdown they use: `# ` the title, `## ` a section, `- ` a list item, blank
- * lines between blocks, and `**bold**`.
+ * here, read on the server and drawn by `src/app/_publica/documento.tsx`. The
+ * little Markdown they use: `# ` the title, `## ` a section, `- ` a list item,
+ * blank lines between blocks, and `**bold**`.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';

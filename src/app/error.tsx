@@ -6,32 +6,34 @@
 import { useEffect } from 'react';
 
 import { enviarRelato, relatoDoNavegador } from '@/erros/relato';
+import { useLingua } from '@/lingua/cliente';
 
-import { Faixa } from './marca';
-import { Cantoneiras } from './ornamentos';
+import { TEXTOS_PUBLICOS } from './_publica/_textos/publica';
+import { MolduraPublica } from './_publica/moldura';
 
 /**
- * A screen that broke (step 26). The report carries Next's digest, the same
- * the server's error was recorded with, so the panel ties the two.
+ * A screen that broke (step 26). It shows nothing of the error. The report
+ * carries Next's digest, the same the server's error was recorded with, so
+ * the panel ties the two.
  */
 export default function DeuErrado({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const lingua = useLingua();
+  const t = TEXTOS_PUBLICOS[lingua].erro;
   useEffect(() => {
     enviarRelato(relatoDoNavegador('limite', error, window.location.pathname));
   }, [error]);
   return (
-    <>
-      <Faixa />
-      <main className="nao-encontrada placa">
-        <Cantoneiras />
-        <h1>Algo deu errado nesta tela</h1>
-        <p>O que você já tinha enviado está guardado. Tente abrir de novo; se continuar, volte daqui a pouco.</p>
-        <p>
-          <button type="button" onClick={reset}>
-            Abrir de novo
-          </button>{' '}
-          <a href="/casa">Voltar para a minha página</a>
-        </p>
-      </main>
-    </>
+    <MolduraPublica lingua={lingua}>
+      <h1>{t.titulo}</h1>
+      <p>{t.texto}</p>
+      <div className="c-botoes c-empilha">
+        <button type="button" className="c-botao c-primario" onClick={reset}>
+          {t.deNovo}
+        </button>
+        <a className="c-botao" href="/casa">
+          {t.voltar}
+        </a>
+      </div>
+    </MolduraPublica>
   );
 }
