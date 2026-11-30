@@ -69,7 +69,7 @@ const SEM_ERROS = new Set(['v1', 'v2', 'v3']);
  * (an older text, or none accepted yet).
  */
 export function gravaErrosEAtritos(versao: string | null, agora = new Date()): boolean {
-  if (versao !== null && !SEM_ERROS.has(versao)) return true;
+  if (versao !== null && !SEM_ERROS.has(separarLingua(versao).texto)) return true;
   return agora.getTime() >= ERROS_VALEM_A_PARTIR.getTime();
 }
 
@@ -87,7 +87,7 @@ export function mostraAvisoDaPolitica(versao: string | null, agora = new Date())
 
 /** v2 and later name the TypeSafe: the evaluator may run only for them. */
 export function aceitouAvaliador(versao: string | null): boolean {
-  return versao !== null && versao !== 'v1';
+  return versao !== null && separarLingua(versao).texto !== 'v1';
 }
 
 /**
@@ -95,7 +95,8 @@ export function aceitouAvaliador(versao: string | null): boolean {
  * the opt-in to the reading (step 22). From v3 the reading is a separate box.
  */
 export function textoIncluiLeitura(versao: string): boolean {
-  return versao === 'v1' || versao === 'v2';
+  const { texto } = separarLingua(versao);
+  return texto === 'v1' || texto === 'v2';
 }
 
 /** The text of the free round (step 30). No screen shows it until step 31. */
@@ -103,7 +104,7 @@ export const CONSENTIMENTO_RODADA_VERSAO = 'rodada-v1';
 
 /** The free round's own consent (R11), `rodada-*`: the one whose data the 90-day cleanup erases. */
 export function textoDaRodada(versao: string | null): boolean {
-  return versao !== null && versao.startsWith('rodada-');
+  return versao !== null && separarLingua(versao).texto.startsWith('rodada-');
 }
 
 export interface Trecho {
