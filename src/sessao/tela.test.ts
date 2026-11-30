@@ -34,4 +34,17 @@ describe('antesDaCasa', () => {
     expect(antesDaCasa({ ...v1, recusouAvaliadorEm: new Date() })).toBeNull();
     expect(antesDaCasa({ ...v1, estado: 'gerando' })).toBeNull();
   });
+
+  it('asks the same of a version in English', () => {
+    for (const texto of ['v1', 'v2', 'v3', 'v4', 'rodada-v1', 'vagas-v1', 'vagas-v2']) {
+      for (const recusouAvaliadorEm of [null, new Date()]) {
+        for (const estado of ESTADOS_SESSAO) {
+          const pede = (versao: string) => antesDaCasa({ estado, textoConsentimentoVersao: versao, recusouAvaliadorEm });
+          expect([texto, estado, pede(`${texto}-en`)]).toEqual([texto, estado, pede(texto)]);
+        }
+      }
+    }
+    expect(antesDaCasa({ estado: 'interrogando', textoConsentimentoVersao: 'v1-en', recusouAvaliadorEm: null })).toBe('reconsentimento');
+    expect(antesDaCasa({ estado: 'pronto', textoConsentimentoVersao: 'rodada-v1-en', recusouAvaliadorEm: null })).toBe('consentimento_completo');
+  });
 });
