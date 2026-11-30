@@ -178,9 +178,16 @@
 
 /* ---- a Vaga: its two tabs ---- */
 
-/* Wide, as in the prototype: the PDF is a page. */
-.clio-app .clio-tela:has(> .clio-vaga-abas) {
+/* Wide, as in the prototype, the wait too: the PDF is a page. */
+.clio-app .clio-tela:has(> .clio-vaga-tela) {
   max-width: 1000px;
+}
+
+/* The space between its parts is the frame's. */
+.clio-app .clio-vaga-tela {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
 }
 
 .clio-app .clio-vaga-abas {
