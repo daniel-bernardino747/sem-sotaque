@@ -189,8 +189,7 @@ body:has(.clio-app) {
 }
 
 /*
- * The foot, after the screen: the way to erase and, without the menu, the way
- * out (V3, V7). A phone's menu comes after it, so it never rests on the foot.
+ * The foot, after the screen: what each frame puts there. A phone's menu comes after it, so it never rests on the foot.
  */
 .clio-app .clio-pe {
   display: flex;

@@ -109,7 +109,7 @@ describe.skipIf(semBanco)('the new frame', () => {
     }
   });
 
-  it('"Sair" is in the foot only without the menu, and never at the Conta, which has its own', async () => {
+  it('"Sair" is in the foot only without the menu, and never in the area of the Conta', async () => {
     await pessoa();
     for (const area of TODAS) expect(rodape(await abrir({ area })), area).not.toContain('Sair');
     await pessoa({ assina: false });
@@ -146,7 +146,7 @@ describe.skipIf(semBanco)('the new frame', () => {
     expect(css.match(/\.clio-conversando/g)).toHaveLength(3);
   });
 
-  /** The frame's CSS, in one line: what holds for every width, and what only a computer has. */
+  /** The frame's CSS, in one line: before and from the rules of a computer. */
   const [todas, computador] = readFileSync(path.join(__dirname, '../../_visual/moldura.css'), 'utf8')
     .replace(/\s+/g, ' ')
     .split('@media (min-width: 900px)');
@@ -158,11 +158,13 @@ describe.skipIf(semBanco)('the new frame', () => {
     expect(ordem('clio-pe')).toBeLessThan(ordem('clio-menu'));
 
     expect(computador).toMatch(/\.clio-app \.clio-com-menu \{[^}]*grid-template-rows: 1fr auto;/);
+    expect(computador).toMatch(/\.clio-app \.clio-menu \{[^}]*grid-row: 1 \/ span 2;/);
     expect(computador).toMatch(/\.clio-app \.clio-com-menu \.clio-pe \{[^}]*grid-column: 2;/);
   });
 
-  it("while the foot's confirmation is open, Clio's face is not on the page (V14)", () => {
+  it("while the foot's confirmation is open, Clio's face is hidden (V14), and the page holds on to the foot", () => {
     expect(todas).toMatch(/\.clio-app:has\(\.clio-pe \[role='alertdialog'\]\) img\[src\^='\/clio\/'\] \{ visibility: hidden; \}/);
+    expect(todas).toMatch(/\.clio-app:has\(\.clio-pe \[role='alertdialog'\]\) \.clio-tela \{ overflow-anchor: none; \}/);
   });
 
   it('records the link as opened only before the menu: opening an area writes nothing', async () => {
