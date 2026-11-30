@@ -118,6 +118,7 @@ describe.skipIf(semBanco)('the import', () => {
     expect(html).not.toContain('clio-conversando');
     for (const campo of ['name="pdf"', 'name="texto"', 'name="corpus"']) expect(tela(html)).toContain(campo);
     expect(pagina).toMatchObject({ viewport: VIEWPORT_CLARO });
+    expect(html.match(/<button[^>]*>Apagar meus dados</g)).toHaveLength(1);
   });
 
   it('in English, says it all in English; with the lock closed, in Portuguese', async () => {
