@@ -1,0 +1,211 @@
+// Copyright (C) 2026 DB Software Solutions LTDA
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { randomUUID } from 'node:crypto';
+
+import { prerender } from 'react-dom/static';
+import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+
+import { arquivoInventado } from '@/arquivo-do-corpus/inventado';
+import { assinarConta, cobrancaFalsa, daAssinatura, type CobrancaFalsa } from '@/assinatura/falso';
+import { usarCobranca } from '@/assinatura/stripe';
+import { tratarEvento } from '@/assinatura/webhook';
+import { definirLeitura, entrar, importarCorpusDeArquivo, registrarConsentimento, sessaoDaConta } from '@/db';
+import { fecharDb } from '@/db/client';
+
+/** The browser's cookies, as `next/headers` would read them in a request. */
+const navegador = new Map<string, string>();
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (nome: string) => (navegador.has(nome) ? { name: nome, value: navegador.get(nome) } : undefined),
+    delete: ({ name }: { name: string }) => navegador.delete(name),
+  }),
+}));
+// `connection()` marks a page as per request; outside a request it throws.
+vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
+
+const { COOKIE_CONTA } = await import('./acesso');
+const { apagarDados, gerirAssinatura, mudarLeitura, sairDaConta } = await import('@/app/casa/acoes');
+const { GET: baixarCorpus } = await import('@/app/casa/exportar/arquivo/route');
+const { default: PaginaDaConta } = await import('@/app/casa/conta/page');
+
+const semBanco = !inject('bancoDisponivel');
+afterAll(fecharDb);
+let stripe: CobrancaFalsa;
+beforeEach(() => {
+  navegador.clear();
+  stripe = cobrancaFalsa();
+  usarCobranca(stripe);
+});
+afterEach(() => {
+  usarCobranca(null);
+  vi.unstubAllEnvs();
+});
+
+/** Where a promise redirects to, or what it returns. */
+async function destino(promessa: Promise<unknown>): Promise<unknown> {
+  try {
+    return await promessa;
+  } catch (e) {
+    const digest = (e as { digest?: string }).digest;
+    if (digest?.startsWith('NEXT_REDIRECT')) return `redirect ${digest.split(';')[2]}`;
+    throw e;
+  }
+}
+
+type Estado = 'nova, sem assinar' | 'antes do consentimento' | 'assinando' | 'assinatura acabou' | 'pagamento pendente';
+
+/** An invented person, signed in, at one of the states of the V3. Who consented has a Corpus. */
+async function pessoa(estado: Estado) {
+  const r = await entrar({ provedor: 'google', idNoProvedor: `conta-${randomUUID()}`, email: null, nome: 'Inventada' });
+  if (r.tipo !== 'entrou') throw new Error(r.tipo);
+  const sessaoId = (await sessaoDaConta(r.conta.id))!.id;
+  if (estado !== 'nova, sem assinar') {
+    const assinatura = await assinarConta(r.conta.id);
+    stripe = assinatura.stripe;
+    usarCobranca(stripe);
+    if (estado !== 'antes do consentimento') {
+      await registrarConsentimento(sessaoId, 'v4', false);
+      await importarCorpusDeArquivo(sessaoId, JSON.stringify(arquivoInventado()));
+    }
+    const { ids } = assinatura;
+    const status = { 'assinatura acabou': 'canceled', 'pagamento pendente': 'past_due' }[estado as string];
+    if (status) {
+      stripe.assinaturas.set(ids.sub, { ...stripe.assinaturas.get(ids.sub)!, status } as never);
+      await tratarEvento(
+        daAssinatura(status === 'canceled' ? 'customer.subscription.deleted' : 'customer.subscription.updated', ids),
+        stripe,
+      );
+    }
+  }
+  navegador.set(COOKIE_CONTA, r.acesso);
+  return { contaId: r.conta.id, sessaoId };
+}
+
+/** The page as the server sends it. */
+async function abrir(): Promise<string> {
+  const { prelude } = await prerender(await PaginaDaConta());
+  return new Response(prelude).text();
+}
+
+const leitura = (valor: string, volta?: string) => {
+  const form = new FormData();
+  form.set('leitura', valor);
+  if (volta) form.set('volta', volta);
+  return form;
+};
+
+const ESTADOS: Estado[] = ['nova, sem assinar', 'antes do consentimento', 'assinando', 'assinatura acabou', 'pagamento pendente'];
+const SEM_MENU: Estado[] = ESTADOS.filter((e) => e !== 'assinando');
+const COM_CORPUS: Estado[] = ['assinando', 'assinatura acabou', 'pagamento pendente'];
+const COM_ASSINATURA: Estado[] = ESTADOS.filter((e) => e !== 'nova, sem assinar');
+
+describe.skipIf(semBanco)('the Conta page (V3)', () => {
+  it('signed out, sends to /entrar', async () => {
+    expect(await destino(PaginaDaConta())).toBe('redirect /entrar');
+  });
+
+  it.each(ESTADOS)('%s: opens, with signing out, erasing and the legal pages', async (estado) => {
+    await pessoa(estado);
+    const html = await abrir();
+    expect(html).toContain('<h1>Conta</h1>');
+    for (const texto of ['Sair', 'Apagar meus dados']) expect(html.split(texto)).toHaveLength(2);
+    for (const caminho of ['/termos', '/privacidade']) expect(html).toContain(`href="${caminho}"`);
+    expect(html).not.toContain('/casa/configuracao');
+    // Clio's face is never here (V14).
+    expect(html).not.toMatch(/<img|clio-rosto/);
+    expect(html.includes('<nav')).toBe(!SEM_MENU.includes(estado));
+  });
+
+  it.each(ESTADOS)('%s: offers the Corpus only to who has one, and the portal only to who has a subscription', async (estado) => {
+    await pessoa(estado);
+    const html = await abrir();
+    // To the page that warns about the confidential companies, not straight to the file.
+    expect(html.includes('href="/casa/exportar"')).toBe(COM_CORPUS.includes(estado));
+    expect(html.includes('Gerenciar assinatura')).toBe(COM_ASSINATURA.includes(estado));
+  });
+
+  it('offers "Pode ler" once the consent was given, with or without a subscription, showing which way it is', async () => {
+    const { sessaoId } = await pessoa('assinatura acabou');
+    const desligada = await abrir();
+    expect(desligada).toContain('Ninguém lê o que você conta aqui.');
+    expect(desligada).toMatch(/name="leitura" value="ligar"/);
+    expect(desligada).toContain('Pode ler');
+
+    await definirLeitura(sessaoId, true);
+    const ligada = await abrir();
+    expect(ligada).toMatch(/name="leitura" value="desligar"/);
+    expect(ligada).toContain('Não quero mais');
+
+    // Before it, the consent form has its own box.
+    await pessoa('antes do consentimento');
+    expect(await abrir()).not.toContain('name="leitura"');
+  });
+
+  it('MODO=local has the Configuração, and nothing of the hosted service', async () => {
+    vi.stubEnv('MODO', 'local');
+    const html = await abrir();
+    expect(html).toContain('href="/casa/configuracao"');
+    expect(html).toContain('Apagar meus dados');
+    expect(html).not.toMatch(/Sair|Gerenciar assinatura|name="leitura"|\/termos|\/privacidade/);
+  });
+});
+
+describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
+  it('signed out, every one sends to /entrar', async () => {
+    expect(await destino(baixarCorpus())).toBe('redirect /entrar');
+    expect(await destino(mudarLeitura(leitura('ligar', 'conta')))).toBe('redirect /entrar');
+    expect(await destino(gerirAssinatura())).toBe('redirect /entrar');
+    expect(await destino(sairDaConta())).toBe('redirect /entrar');
+    expect(await destino(apagarDados({ erro: false }, new FormData()))).toBe('redirect /entrar');
+  });
+
+  it.each(COM_CORPUS)("%s: the Corpus downloads, and it is the person's own", async (estado) => {
+    await pessoa(estado);
+    const resposta = (await destino(baixarCorpus())) as Response;
+    expect(resposta.status).toBe(200);
+    expect((await resposta.json()).affiliations).toHaveLength(arquivoInventado().affiliations.length);
+
+    // Another account downloads its own, which is empty.
+    await pessoa('nova, sem assinar');
+    expect((await ((await destino(baixarCorpus())) as Response).json()).affiliations).toEqual([]);
+  });
+
+  it.each(ESTADOS)('%s: erasing takes only this account', async (estado) => {
+    const outra = await pessoa('nova, sem assinar');
+    const { contaId } = await pessoa(estado);
+    expect(await destino(apagarDados({ erro: false }, new FormData()))).toBe('redirect /apagado');
+    expect(await sessaoDaConta(contaId)).toBeNull();
+    expect(navegador.has(COOKIE_CONTA)).toBe(false);
+    expect(await sessaoDaConta(outra.contaId)).not.toBeNull();
+  });
+
+  it.each(ESTADOS)('%s: signing out ends only this sign-in, and erases nothing', async (estado) => {
+    const { contaId } = await pessoa(estado);
+    expect(await destino(sairDaConta())).toBe('redirect /entrar');
+    expect(navegador.has(COOKIE_CONTA)).toBe(false);
+    expect(await sessaoDaConta(contaId)).not.toBeNull();
+  });
+
+  it.each(ESTADOS)('%s: the portal opens for who has a subscription, ended or not', async (estado) => {
+    await pessoa(estado);
+    expect(await destino(gerirAssinatura())).toBe(
+      COM_ASSINATURA.includes(estado) ? 'redirect https://billing.stripe.com/p/session/test_falso' : 'redirect /casa',
+    );
+  });
+
+  it('"Pode ler" changes without a subscription, and only for this account', async () => {
+    const outra = await pessoa('assinando');
+    const { contaId } = await pessoa('assinatura acabou');
+    await destino(mudarLeitura(leitura('ligar', 'conta')));
+    expect((await sessaoDaConta(contaId))!.podeLerEm).toBeInstanceOf(Date);
+    expect((await sessaoDaConta(outra.contaId))!.podeLerEm).toBeNull();
+  });
+
+  it('"Pode ler" goes back to the Conta when it came from there, to the home otherwise, and nowhere else', async () => {
+    await pessoa('assinando');
+    expect(await destino(mudarLeitura(leitura('ligar', 'conta')))).toBe('redirect /casa/conta');
+    expect(await destino(mudarLeitura(leitura('desligar')))).toBe('redirect /casa');
+    expect(await destino(mudarLeitura(leitura('desligar', 'https://example.com')))).toBe('redirect /casa');
+  });
+});
