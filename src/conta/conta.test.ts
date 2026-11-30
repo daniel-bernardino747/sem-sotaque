@@ -114,7 +114,10 @@ describe.skipIf(semBanco)('the Conta page (V3)', () => {
     await pessoa(estado);
     const html = await abrir();
     expect(html).toContain('<h1>Conta</h1>');
-    for (const texto of ['Sair', 'Apagar meus dados']) expect(html.split(texto)).toHaveLength(2);
+    expect(html.split('Sair')).toHaveLength(2);
+    // Its own, and the one in the foot, as on every screen (#47).
+    const [tela, rodape] = html.split('<footer');
+    for (const parte of [tela, rodape]) expect(parte.split('Apagar meus dados')).toHaveLength(2);
     for (const caminho of ['/termos', '/privacidade']) expect(html).toContain(`href="${caminho}"`);
     expect(html).not.toContain('/casa/configuracao');
     // Clio's face is never here (V14).
