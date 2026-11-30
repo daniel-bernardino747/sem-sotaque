@@ -84,6 +84,9 @@ const paraOnde = async (acao: Promise<unknown>) =>
 const pedirPdf = (id: string, busca: string) =>
   rotaDoPdf(new Request(`http://localhost/casa/vagas/${id}/pdf${busca}`), { params: Promise.resolve({ id }) });
 
+/** Buttons and links by what they say. */
+const controle = (trecho: string, nome: string) => new RegExp(`<(?:a|button) [^>]*>${nome}</(?:a|button)>`).exec(trecho)?.[0];
+
 /** Each panel, which one is open and how many are hidden. What comes after the panels is in neither. */
 function paineis(tela: string) {
   const [, curriculo, pede] = tela.split(/(?=<div [^>]*role="tabpanel")/);
@@ -207,8 +210,13 @@ describe.skipIf(semBanco)('a confirmed Vaga', () => {
 
   it.each(['pt', 'en'])('never speaks of ATS, in any state (interface in %s)', async (lingua) => {
     if (lingua === 'en') emIngles();
+    const semTopo = await pessoa({ topo: false });
+    const telas = [await abrir(semTopo.vaga)];
+    const noLimite = await pessoa();
+    for (let i = 0; i < 3; i++) await versao(noLimite);
+    telas.push(await abrir(noLimite.vaga));
     const p = await pessoa();
-    const telas = [await abrir(p.vaga)];
+    telas.push(await abrir(p.vaga));
     await versao(p, { mapa: () => NAO_COBERTO });
     telas.push(await abrir(p.vaga));
     await falhada(p);
@@ -218,13 +226,37 @@ describe.skipIf(semBanco)('a confirmed Vaga', () => {
     for (const tela of telas) expect(tela).not.toMatch(/\bATS\b|applicant tracking/i);
   });
 
-  it('what was saved is said where it was marked, with that tab open', async () => {
+  it('what was saved is said above the tabs, with the next step open: before a résumé, its tab', async () => {
     const p = await pessoa();
     const tela = await abrir(p.vaga, { salvo: '1' });
-    expect(paineis(tela)).toMatchObject({ aberta: 'pede', escondidos: 1 });
-    expect(paineis(tela).pede).toMatch(/<p [^>]*role="status"[^>]*>Salvo\.<\/p>/);
-    expect(texto(paineis(tela).pede)).toContain('Confira a empresa e o cargo');
+    expect(tela.slice(0, tela.indexOf('role="tablist"'))).toMatch(/<p [^>]*role="status"[^>]*>Salvo\.<\/p>/);
+    expect(paineis(tela)).toMatchObject({ aberta: 'curriculo', escondidos: 1 });
+    expect(texto(paineis(tela).curriculo)).toContain('Gerar agora');
     expect(await abrir(p.vaga)).not.toContain('Salvo.');
+  });
+
+  it('with a résumé ready, saving keeps open the tab where it was marked, which has the conversation', async () => {
+    const p = await pessoa();
+    await versao(p);
+    await jaUsei(p, 'Kafka');
+    const tela = await abrir(p.vaga, { salvo: '1' });
+    expect(paineis(tela)).toMatchObject({ aberta: 'pede', escondidos: 1 });
+    expect(texto(paineis(tela).pede)).toContain('Conversar sobre esta vaga');
+  });
+
+  it('until there is a résumé, the conversation is the main button of either tab; after it, the PDF is', async () => {
+    const p = await pessoa({ topo: false });
+    await jaUsei(p, 'Kafka');
+    const semTopo = paineis(await abrir(p.vaga));
+    for (const painel of [semTopo.curriculo, semTopo.pede]) expect(controle(painel, 'Conversar sobre esta vaga')).toContain('c-primario');
+    expect(controle(semTopo.curriculo, 'Gerar agora')).not.toContain('c-primario');
+
+    const q = await pessoa();
+    await jaUsei(q, 'Kafka');
+    await versao(q);
+    const pronta = paineis(await abrir(q.vaga));
+    expect(controle(pronta.curriculo, 'Baixar o PDF')).toContain('c-primario');
+    expect(controle(pronta.pede, 'Conversar sobre esta vaga')).not.toContain('c-primario');
   });
 
   it('can be erased from either tab, so the button is in neither', async () => {
@@ -318,9 +350,6 @@ describe.skipIf(semBanco)('what the job asks for', () => {
     expect(texto(paineis(await abrir(p.vaga)).pede)).toContain('tell me in this job’s interview.');
   });
 });
-
-/** Buttons and links by what they say. */
-const controle = (trecho: string, nome: string) => new RegExp(`<(?:a|button) [^>]*>${nome}</(?:a|button)>`).exec(trecho)?.[0];
 
 describe.skipIf(semBanco)('its résumé, before the first version', () => {
   it('asks for the top first, and keeps what was typed after an error', async () => {
@@ -460,6 +489,9 @@ describe.skipIf(semBanco)('while its résumé is being written', () => {
     expect(tela).toMatch(/<p role="status">Ligando cada pedido da vaga/);
     expect(texto(tela)).toMatch(/^Todas as vagas Backend Engineer Lumen Inventada O currículo para esta vaga Ligando cada .*… Leva um ou dois minutos\./);
     expect(tela).not.toMatch(/<form|<button/);
+    // As wide as the screen it turns into.
+    for (const largura of [tela, await abrir((await pessoa()).vaga)]) expect(largura).toMatch(/^<main[^>]*><div class="clio-vaga-tela">/);
+    navegador.set(COOKIE_CONTA, p.acesso);
 
     emIngles();
     expect(texto(await abrir(p.vaga))).toMatch(/^All jobs Backend Engineer Lumen Inventada The résumé for this job Matching each thing/);
