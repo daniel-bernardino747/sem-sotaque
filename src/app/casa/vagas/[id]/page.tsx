@@ -52,7 +52,7 @@ export default async function PaginaDaVaga({
 
   return (
     <MolduraNova area="vagas">
-      <Vaga sessaoId={sessao.id} vaga={vaga} salvo={(await searchParams).salvo === '1'} emAberto={emAberto} />
+      <Vaga sessaoId={sessao.id} vaga={vaga} geracao={geracao} salvo={(await searchParams).salvo === '1'} emAberto={emAberto} />
     </MolduraNova>
   );
 }
