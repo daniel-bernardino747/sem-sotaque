@@ -4,9 +4,11 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 
+import { planoVazio } from '@/avaliador/plano';
 import {
   apagarSessao,
   apagarVaga,
+  atualizarCobertura,
   confirmarVaga,
   criarAccomplishment,
   criarAffiliation,
@@ -110,6 +112,53 @@ describe.skipIf(semBanco)('vagas', () => {
     await db().update(t.plano).set({ cobertura: 40 }).where(eq(t.plano.sessaoId, sessao.id));
     expect(await vagasAbertas(sessao.id)).toBe(true);
     expect(await guardado()).toEqual(quando);
+  });
+
+  describe('once open, stays open with no screen opened (P5)', () => {
+    const guardado = async (id: string) =>
+      (await db().select().from(t.sessoes).where(eq(t.sessoes.id, id)))[0].vagasLiberadasEm;
+    const comCobertura = (id: string, cobertura: number) => gravarPlano(id, { ...planoVazio(), cobertura });
+
+    it('keeps it when the coverage passes 70%, and never before', async () => {
+      const { sessao } = await criarTester({ apelido: 'Só conversou', origem: 'teste' });
+      await comCobertura(sessao.id, 70);
+      expect(await guardado(sessao.id)).toBeNull();
+      await comCobertura(sessao.id, 71);
+      const quando = await guardado(sessao.id);
+      expect(quando).toBeInstanceOf(Date);
+
+      await comCobertura(sessao.id, 40);
+      expect(await vagasAbertas(sessao.id)).toBe(true);
+      await comCobertura(sessao.id, 90);
+      expect(await guardado(sessao.id)).toEqual(quando);
+    });
+
+    it('a session already open by the rule, with no date, does not close at the next change', async () => {
+      for (const mudar of [(id: string) => comCobertura(id, 40), (id: string) => atualizarCobertura(id, 40)]) {
+        const { sessao } = await criarTester({ apelido: 'De antes', origem: 'teste' });
+        await db().insert(t.plano).values({ sessaoId: sessao.id, cobertura: 78 });
+        await mudar(sessao.id);
+        expect(await guardado(sessao.id)).toBeInstanceOf(Date);
+        expect(await vagasAbertas(sessao.id)).toBe(true);
+      }
+    });
+
+    it("keeps it when a Vaga's conversation raises the general coverage", async () => {
+      const { sessao } = await criarTester({ apelido: 'Pela vaga', origem: 'teste' });
+      await comCobertura(sessao.id, 40);
+      await atualizarCobertura(sessao.id, 71);
+      expect(await guardado(sessao.id)).toBeInstanceOf(Date);
+      await atualizarCobertura(sessao.id, 40);
+      expect(await vagasAbertas(sessao.id)).toBe(true);
+    });
+
+    it('keeps nothing for an erased session', async () => {
+      const { sessao } = await criarTester({ apelido: 'Apagou', origem: 'teste' });
+      await apagarSessao(sessao.id);
+      await comCobertura(sessao.id, 90);
+      expect(await guardado(sessao.id)).toBeNull();
+      expect(await vagasAbertas(sessao.id)).toBe(false);
+    });
   });
 
   it('creates no Vaga without the consent, and asks again after a no', async () => {
