@@ -4,18 +4,14 @@
 import { linkDeContato } from '@/app/contato';
 import {
   cabecalhoDaSessao,
-  curriculoEntregue,
+  type curriculoEntregue,
   geracoesRestantes,
   GERACOES_POR_VAGA,
-  ultimaGeracao,
   versoesEntregues,
-  type LinhaDoMapaGravada,
-  type Requisito,
+  type Geracao,
   type VagaComRequisitos,
 } from '@/db';
-import { linhaNaPagina } from '@/geracao/checagens';
 import { linguaAtual } from '@/lingua/servidor';
-import type { Selection } from '@/render';
 
 import { enviarCabecalhoDaVaga, gerarParaAVaga, tentarDeNovoNaVaga } from '../acoes';
 import { TEXTOS_DO_CURRICULO } from '../_textos/curriculo';
@@ -28,14 +24,8 @@ import { dataCurta } from './resultado';
 
 import './curriculo.css';
 
-/** Each requirement with the résumé line that answers it, as the page prints it, or null ("não coberto"). */
-export function linhasDoMapa(mapa: LinhaDoMapaGravada[], requisitos: Requisito[], selection: Selection): { requisito: Requisito; linha: string | null }[] {
-  const porRequisito = new Map(mapa.map((m) => [m.requisitoId, m]));
-  return requisitos.map((requisito) => {
-    const m = porRequisito.get(requisito.id);
-    return { requisito, linha: m ? linhaNaPagina(m, selection) : null };
-  });
-}
+/** The newest delivered Version of a Vaga's résumé. */
+export type CurriculoEntregue = NonNullable<Awaited<ReturnType<typeof curriculoEntregue>>>;
 
 /**
  * A confirmed Vaga's résumé (step 17), under its checklist: the header form
@@ -44,13 +34,27 @@ export function linhasDoMapa(mapa: LinhaDoMapaGravada[], requisitos: Requisito[]
  * while generations are left. The waiting screen is the page's (`/vagas/<id>`).
  * The interview questions are never shown here: they are Premium (P12).
  */
-export async function CurriculoDaVaga({ sessaoId, vaga, emAberto }: { sessaoId: string; vaga: VagaComRequisitos; emAberto: number }) {
+export async function CurriculoDaVaga({
+  sessaoId,
+  vaga,
+  geracao,
+  curriculo,
+  emAberto,
+}: {
+  sessaoId: string;
+  vaga: VagaComRequisitos;
+  /** Its newest generation, which is not running. */
+  geracao: Geracao | null;
+  /** None after a failure, until "Tentar de novo" goes through. */
+  curriculo: CurriculoEntregue | null;
+  /** The questions of its conversation still open. */
+  emAberto: number;
+}) {
   const lingua = await linguaAtual();
   const t = TEXTOS_DAS_VAGAS[lingua].curriculo;
   const geral = TEXTOS_DO_CURRICULO[lingua];
   const maisGeracoes = linkDeContato('Oi, Daniel! Cheguei no limite de currículos para uma vaga na Clio e queria gerar mais um.');
-  const [geracao, cabecalho, restantes] = await Promise.all([
-    ultimaGeracao(sessaoId, vaga.id),
+  const [cabecalho, restantes] = await Promise.all([
     cabecalhoDaSessao(sessaoId),
     geracoesRestantes(sessaoId, vaga.id),
   ]);
@@ -84,7 +88,6 @@ export async function CurriculoDaVaga({ sessaoId, vaga, emAberto }: { sessaoId: 
     );
   }
 
-  const [curriculo, versoes] = await Promise.all([curriculoEntregue(sessaoId, undefined, vaga.id), versoesEntregues(sessaoId, vaga.id)]);
   if (!curriculo) {
     return (
       <>
@@ -102,10 +105,8 @@ export async function CurriculoDaVaga({ sessaoId, vaga, emAberto }: { sessaoId: 
     );
   }
 
-  const selection = curriculo.selection.json as Selection;
   const pdf = `/casa/vagas/${vaga.id}/pdf?v=${curriculo.versao}`;
-  const anteriores = versoes.filter((v) => v.versao !== curriculo.versao);
-  const mapa = curriculo.mapa ? linhasDoMapa(curriculo.mapa, vaga.requisitos, selection) : null;
+  const anteriores = (await versoesEntregues(sessaoId, vaga.id)).filter((v) => v.versao !== curriculo.versao);
 
   return (
     <section className="curriculo-da-vaga" aria-labelledby="curriculo-da-vaga">
@@ -125,32 +126,6 @@ export async function CurriculoDaVaga({ sessaoId, vaga, emAberto }: { sessaoId: 
           Baixar o PDF
         </a>
       </div>
-
-      {mapa && mapa.length > 0 && (
-        <section className="mapa-da-vaga" aria-labelledby="mapa-da-vaga">
-          <h3 id="mapa-da-vaga">O que a vaga pede e onde está no currículo</h3>
-          <ul>
-            {mapa.map(({ requisito, linha }) => (
-              <li key={requisito.id}>
-                <p className="requisito">{requisito.texto}</p>
-                {linha ? (
-                  <p className="linha" lang="en">
-                    {linha}
-                  </p>
-                ) : (
-                  <p className="nao-coberto">Não coberto</p>
-                )}
-              </li>
-            ))}
-          </ul>
-          {mapa.some((m) => !m.linha) && (
-            <p className="dica">
-              Não coberto quer dizer que nada do que você me contou mostra isso, e eu não invento. Se você já fez, me conte
-              na conversa e gere de novo.
-            </p>
-          )}
-        </section>
-      )}
 
       {restantes > 0 ? (
         <div className="gerar-de-novo">

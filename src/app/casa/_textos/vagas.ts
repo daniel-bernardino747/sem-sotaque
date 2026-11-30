@@ -60,6 +60,11 @@ interface TextosDasVagas {
     abrindo: string;
     emAberto: (n: number) => string;
     conversarDica: string;
+    naoCoberto: string;
+    naoCobertoDica: string;
+    /** What to do about it: while its conversation has a question, and once it has none. */
+    conteNaVaga: string;
+    conteEGere: string;
   };
   /** Its résumé. What it shares with the general one is in `curriculo.ts`. */
   curriculo: {
@@ -170,6 +175,10 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       emAberto: (n) =>
         n === 0 ? 'Nenhuma pergunta em aberto' : n === 1 ? '1 pergunta em aberto' : `${n} perguntas em aberto`,
       conversarDica: 'O que você me contar aqui entra no seu currículo geral e nas próximas vagas também.',
+      naoCoberto: 'Não coberto',
+      naoCobertoDica: 'Não coberto quer dizer que nada do que você me contou mostra isso, e eu não invento.',
+      conteNaVaga: 'Se você já fez, me conte na conversa da vaga.',
+      conteEGere: 'Se você já fez, me conte na conversa e gere de novo.',
     },
     curriculo: {
       titulo: 'O currículo para esta vaga',
@@ -280,6 +289,10 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       abrindo: 'Opening…',
       emAberto: (n) => (n === 0 ? 'No open questions' : n === 1 ? '1 open question' : `${n} open questions`),
       conversarDica: 'What you tell me here also goes into your general résumé and your next jobs.',
+      naoCoberto: 'Not covered',
+      naoCobertoDica: 'Not covered means nothing you told me shows it, and I don’t make things up.',
+      conteNaVaga: 'If you’ve done it, tell me in this job’s interview.',
+      conteEGere: 'If you’ve done it, tell me in the interview and generate it again.',
     },
     curriculo: {
       titulo: 'The résumé for this job',

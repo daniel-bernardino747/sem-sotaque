@@ -249,7 +249,7 @@ describe.skipIf(semBanco)('what the job asks for', () => {
     const [kafka, go] = pedidos(tela);
     expect(texto(kafka)).toBe('Kafka Não coberto');
     expect(kafka).toMatch(/<span class="c-etiqueta c-falta">Não coberto<\/span>/);
-    expect(kafka).toMatch(/lang="en"[^>]*>Kafka</);
+    expect(kafka).toMatch(/lang="en"><strong>Kafka</);
     expect(texto(go)).toBe('Go Cut the queue from 4h to 25min.');
     expect(go).toMatch(/<p (?=[^>]*lang="en")[^>]*>Cut the queue/);
     // In sight: nothing to open.
