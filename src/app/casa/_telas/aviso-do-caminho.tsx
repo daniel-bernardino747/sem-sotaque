@@ -11,10 +11,9 @@ export const LINK_DA_CONFIGURACAO = '/casa/configuracao';
 
 /**
  * Under a failed generation: when it failed through a subscription (M6),
- * which one, and where to fix it. The app never falls back to the API. A
- * Vaga's page, still the old one (#30), is only in Portuguese.
+ * which one, and where to fix it. The app never falls back to the API.
  */
-export function AvisoDoCaminho({ erro, lingua = 'pt' }: { erro: string | null; lingua?: Lingua }) {
+export function AvisoDoCaminho({ erro, lingua }: { erro: string | null; lingua: Lingua }) {
   const caminho = erro ? caminhoDoErro(erro) : null;
   if (!caminho) return null;
   const t = TEXTOS_DO_CAMINHO[lingua];

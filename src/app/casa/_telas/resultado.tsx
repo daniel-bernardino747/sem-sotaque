@@ -67,7 +67,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
         <section className="c-cartao">
           <h2>{t.topo.falta}</h2>
           <p>{t.topo.faltaTexto}</p>
-          <FormularioCabecalho enviar={enviarCabecalho} inicial={valoresDo(cabecalho)} visual="novo" />
+          <FormularioCabecalho enviar={enviarCabecalho} inicial={valoresDo(cabecalho)} />
         </section>
         {mapa}
       </>
@@ -173,7 +173,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
         )}
         <details className="clio-curriculo-topo">
           <summary>{t.topo.mudar}</summary>
-          <FormularioCabecalho enviar={enviarCabecalho} inicial={valoresDo(cabecalho)} rotulo={t.topo.salvar} visual="novo" />
+          <FormularioCabecalho enviar={enviarCabecalho} inicial={valoresDo(cabecalho)} rotulo={t.topo.salvar} />
         </details>
       </section>
 

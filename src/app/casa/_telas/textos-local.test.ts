@@ -6,11 +6,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }) }));
+vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 
 const { Apagado } = await import('./apagado');
 const { TEXTOS_DE_APAGAR } = await import('../_textos/apagar');
 const { avisoDeApagar } = await import('./apagar-dados');
-const { Espera } = await import('./espera');
+const { Escrevendo } = await import('./escrevendo');
 
 /** MODO=local has one person and no sign-in: no screen may talk of an account or of signing in. */
 describe('os textos no MODO=local (step 23, achados)', () => {
@@ -27,7 +28,7 @@ describe('os textos no MODO=local (step 23, achados)', () => {
     expect(renderToStaticMarkup(createElement(Apagado, { deConta: true }))).toContain('A sua conta saiu junto.');
   });
 
-  it('the waiting screen never asks to sign in again', () => {
-    expect(renderToStaticMarkup(createElement(Espera, { etapa: null }))).not.toMatch(/entrar/);
+  it('the waiting screen never asks to sign in again', async () => {
+    expect(renderToStaticMarkup(await Escrevendo({ etapa: null }))).not.toMatch(/entrar/);
   });
 });
