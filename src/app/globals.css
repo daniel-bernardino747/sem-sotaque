@@ -171,8 +171,7 @@ footer {
 
 /* ---- controls ---- */
 
-button,
-a.botao {
+button {
   font: inherit;
   min-height: var(--alvo);
   padding: var(--e-3) var(--e-5);
@@ -188,9 +187,7 @@ a.botao {
     color 0.15s ease-out;
 }
 
-button[type='submit'],
-button.primario,
-a.botao.primario {
+button[type='submit'] {
   background: var(--acento);
   border-color: var(--acento);
   color: var(--acento-texto);
@@ -203,9 +200,7 @@ a.botao.primario {
   }
 
   /* Silver on cobalt brightens to white under the pointer. */
-  button[type='submit']:not(:disabled):hover,
-  button.primario:not(:disabled):hover,
-  a.botao.primario:hover {
+  button[type='submit']:not(:disabled):hover {
     background: #fff;
     border-color: #fff;
   }
@@ -236,21 +231,6 @@ button[type='submit']:disabled {
   to {
     background-position: -100% 0;
   }
-}
-
-button.primario {
-  width: 100%;
-}
-
-a.botao {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  text-decoration: none;
-  font-weight: 600;
-  color: var(--acento);
-  border-color: var(--acento);
 }
 
 button.discreto {
@@ -335,15 +315,6 @@ a.discreto {
 
 .envio button {
   width: 100%;
-}
-
-.visualmente-oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* ---- the import ---- */
