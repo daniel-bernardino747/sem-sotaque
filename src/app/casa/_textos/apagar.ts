@@ -3,7 +3,7 @@
 
 import type { Lingua } from '@/lingua';
 
-interface TextosDeApagar {
+export interface TextosDeApagar {
   apagar: string;
   titulo: string;
   some: string;
