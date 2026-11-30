@@ -317,16 +317,15 @@ export async function terminar(daPagina: string): Promise<void> {
   redirect('/casa');
 }
 
-/** How far the conversation was on the screen that says it ended (`ConversaParada`). The home does not send it. */
+/** How far the conversation was on the screen that says it ended (`ConversaParada`). Início does not send it. */
 function vistaDo(form: FormData): number | null {
   const vista = form.get('vista');
   return vista === null ? null : Number(vista);
 }
 
 /**
- * "Continuar a conversa", on the home and once the conversation ended. Once
- * the interrogation has ended, it opens a retomada (the open queue, the offer
- * to stop allowed again); before, the chat just goes on.
+ * "Continuar a conversa" once it ended: a retomada (the open queue, the offer
+ * to stop allowed again). An open conversation just goes on.
  */
 export async function continuarConversa(form: FormData): Promise<void> {
   const { id } = await sessaoDaAcao();
@@ -334,7 +333,7 @@ export async function continuarConversa(form: FormData): Promise<void> {
   redirect('/casa/conversa');
 }
 
-/** "Contar algo novo", in the same places: a subject for a record that is not there yet, in front of the queue. */
+/** "Contar algo novo", there and on Início: a subject for a record that is not there yet, in front of the queue. */
 export async function contarAlgo(form: FormData): Promise<void> {
   const { id } = await sessaoDaAcao();
   await reabrirConversa(id, 'novo', vistaDo(form));

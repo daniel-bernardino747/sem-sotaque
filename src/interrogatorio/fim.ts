@@ -8,18 +8,7 @@
  * what came after it. The evaluator still decides what is asked. A Vaga's
  * conversation (step 16) runs on the same functions, with the Vaga's id.
  */
-import {
-  abrirConversaDaVaga,
-  chaveDe,
-  contarAlgoNovo,
-  emRetomada,
-  estadoDoPlano,
-  fila,
-  filaAberta,
-  planoVazio,
-  retomar,
-  type EstadoPlano,
-} from '@/avaliador';
+import { abrirConversaDaVaga, contarAlgoNovo, emRetomada, estadoDoPlano, filaAberta, retomar } from '@/avaliador';
 import {
   corpusDaSessao,
   decisoesDaSessao,
@@ -28,10 +17,8 @@ import {
   registrarDecisao,
   registrarMensagem,
   sessaoPorId,
-  type Corpus,
   type Sessao,
 } from '@/db';
-import { MESES_PARA_IGNORAR_FORMACAO, mesesDeExperiencia } from '@/import/formacao';
 
 import { emSerie } from './trava';
 import { DESPEDIDA_DO_TETO, DESPEDIDA_DO_TETO_NA_RETOMADA } from './turno';
@@ -75,34 +62,24 @@ export async function conversaTerminou(sessao: DaSessao, vagaId: string | null =
   return (await lerConversa(sessao, vagaId)).terminou;
 }
 
-/** What `retomar` chooses from when it keeps no subject, as keys, in its order. */
-function filaDaRetomada(corpus: Corpus, plano: EstadoPlano): string[] {
-  const experiente = mesesDeExperiencia(corpus.affiliations) >= MESES_PARA_IGNORAR_FORMACAO;
-  return fila(corpus, { ...plano, assunto: null, retomados: [] }, { experiente, retomada: true });
-}
-
 /**
- * How many things "Continuar a conversa" can go back to: the stories, as the
- * home counts them. With none, whatever else it would open: a company's
- * block, a degree, a note, or something new the person was telling.
+ * How many things "Continuar a conversa" can go back to, as Início counts
+ * them: the stories or, with none, the note or the something new it ended on,
+ * which `retomar` keeps. The offer, a company's block and a story with its
+ * result are nothing to go back to.
  */
 export async function coisasAbertas(sessaoId: string): Promise<number> {
   const [corpus, plano] = await Promise.all([corpusDaSessao(sessaoId), estadoDoPlano(sessaoId)]);
-  const historias = filaAberta(corpus).length;
-  if (historias > 0) return historias;
-  const abertas = new Set(filaDaRetomada(corpus, plano ?? planoVazio()));
-  const atual = plano?.assunto;
-  if (atual?.tipo === 'novo' || atual?.tipo === 'anotacao') abertas.add(chaveDe(atual));
-  return abertas.size;
+  const tipo = plano?.assunto?.tipo;
+  return filaAberta(corpus).length || (tipo === 'novo' || tipo === 'anotacao' ? 1 : 0);
 }
 
 /**
  * "Continuar a conversa" or "Contar algo novo", one at a time per session.
  * Two taps or two tabs open one subject: `mensagensVistas` is how many
  * messages there were on the screen that says it ended, and only that same
- * end is opened again. The home sends null, because there both also work in
- * the middle of a conversation: only the same button again, before an answer,
- * does not open its subject twice.
+ * end is opened again. Início sends null: there, "Contar algo novo" also works
+ * in the middle of a conversation, but again before an answer it opens nothing.
  */
 export async function reabrirConversa(
   sessaoId: string,
@@ -115,13 +92,11 @@ export async function reabrirConversa(
     const estados = como === 'novo' ? ['interrogando', 'pronto', 'encerrado'] : ['pronto', 'encerrado'];
     if (!sessao || !estados.includes(sessao.estado)) return;
     const { terminou, plano, mensagens } = await lerConversa(sessao);
-    if (mensagensVistas !== null && !(terminou && mensagens.length === mensagensVistas)) return;
-
-    const atual = plano?.assunto;
-    if (!terminou && atual && !mensagens.slice(atual.desde).some((m) => m.papel !== 'assistente')) {
-      const abririaOMesmo =
-        como === 'novo' ? atual.tipo === 'novo' : filaDaRetomada(await corpusDaSessao(sessaoId), plano)[0] === chaveDe(atual);
-      if (abririaOMesmo) return;
+    if (mensagensVistas !== null && mensagens.length !== mensagensVistas) return;
+    if (!terminou) {
+      if (como === 'continuar' || mensagensVistas !== null) return;
+      const atual = plano?.assunto;
+      if (atual?.tipo === 'novo' && mensagens.slice(atual.desde).every((m) => m.papel === 'assistente')) return;
     }
 
     if (como === 'novo') {
