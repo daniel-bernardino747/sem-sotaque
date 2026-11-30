@@ -37,16 +37,16 @@ describe('statusDosCaminhos', () => {
     const { rodar } = maquina({});
     expect((await statusDosCaminhos({ env: { ANTHROPIC_API_KEY: 'sk-ant' }, rodar })).api).toMatchObject({ disponivel: true });
     const sem = (await statusDosCaminhos({ env: { ANTHROPIC_API_KEY: ' ' }, rodar })).api;
-    expect(sem).toMatchObject({ disponivel: false, motivo: expect.stringMatching(/ANTHROPIC_API_KEY.*\.env/) });
+    expect(sem).toEqual({ disponivel: false, motivo: { codigo: 'sem_chave' } });
   });
 
   it('the Claude subscription needs `claude` logged in through Claude.ai', async () => {
     const st = async (r?: Resposta) => (await statusDosCaminhos({ env: {}, rodar: maquina({ claude: r }).rodar })).assinatura_claude;
-    expect(await st(claudeLogado('claude.ai'))).toMatchObject({ disponivel: true });
-    expect(await st()).toMatchObject({ disponivel: false, motivo: expect.stringMatching(/não está instalado.*Docker/) });
-    expect(await st(claudeLogado('claude.ai', false))).toMatchObject({ disponivel: false, motivo: expect.stringMatching(/claude auth login/) });
+    expect(await st(claudeLogado('claude.ai'))).toEqual({ disponivel: true, detalhe: { codigo: 'claude', extra: 'max' } });
+    expect(await st()).toEqual({ disponivel: false, motivo: { codigo: 'claude_ausente' } });
+    expect(await st(claudeLogado('claude.ai', false))).toEqual({ disponivel: false, motivo: { codigo: 'claude_sem_login' } });
     // Logged in with an API key, `claude -p` would bill the API.
-    expect(await st(claudeLogado('apiKey'))).toMatchObject({ disponivel: false, motivo: expect.stringMatching(/chave de API/) });
+    expect(await st(claudeLogado('apiKey'))).toEqual({ disponivel: false, motivo: { codigo: 'claude_por_chave' } });
   });
 
   it('the ChatGPT subscription is off when the Codex leaves on a feature this app has not checked', async () => {
@@ -54,7 +54,7 @@ describe('statusDosCaminhos', () => {
     const versao: Resposta = { codigo: 0, saida: 'codex-cli 0.167.0', erros: '' };
     const { rodar, rodados } = maquina({ codex: logado, codexVersao: versao, codexFeatures: featuresLimpas('teleport_tool   stable   true') });
     const st = (await statusDosCaminhos({ env: {}, rodar, codexConferido: '0.167.0' })).assinatura_chatgpt;
-    expect(st).toMatchObject({ disponivel: false, motivo: expect.stringMatching(/teleport_tool/) });
+    expect(st).toEqual({ disponivel: false, motivo: { codigo: 'codex_recursos', extra: 'teleport_tool' } });
     // The list is read with the same --disable flags the calls use.
     expect(rodados.find((r) => r.includes('features list'))).toMatch(/--disable shell_tool .*--disable hooks/);
   });
@@ -67,19 +67,19 @@ describe('statusDosCaminhos', () => {
 
     expect(await st({ codex: logado, codexVersao: versao('0.167.0') })).toMatchObject({ disponivel: true });
     expect(await st({ codex: logado, codexVersao: versao('0.170.2') })).toMatchObject({ disponivel: true });
-    expect(await st({})).toMatchObject({ disponivel: false, motivo: expect.stringMatching(/não está instalado.*Docker/) });
-    expect(await st({ codex: { codigo: 1, saida: 'Not logged in', erros: '' }, codexVersao: versao('0.167.0') })).toMatchObject({
+    expect(await st({})).toEqual({ disponivel: false, motivo: { codigo: 'codex_ausente' } });
+    expect(await st({ codex: { codigo: 1, saida: 'Not logged in', erros: '' }, codexVersao: versao('0.167.0') })).toEqual({
       disponivel: false,
-      motivo: expect.stringMatching(/codex login/),
+      motivo: { codigo: 'codex_sem_login' },
     });
-    expect(await st({ codex: { codigo: 0, saida: 'Logged in using an API key', erros: '' }, codexVersao: versao('0.167.0') })).toMatchObject({
+    expect(await st({ codex: { codigo: 0, saida: 'Logged in using an API key', erros: '' }, codexVersao: versao('0.167.0') })).toEqual({
       disponivel: false,
-      motivo: expect.stringMatching(/chave de API/),
+      motivo: { codigo: 'codex_por_chave' },
     });
     // M8: a version older than the one checked may not turn off what must be off.
-    expect(await st({ codex: logado, codexVersao: versao('0.150.0') })).toMatchObject({ disponivel: false, motivo: expect.stringMatching(/0\.167\.0/) });
+    expect(await st({ codex: logado, codexVersao: versao('0.150.0') })).toEqual({ disponivel: false, motivo: { codigo: 'codex_antigo', extra: '0.167.0' } });
     // Until the flags are checked against an installed CLI, no version is enough.
-    expect(await st({ codex: logado, codexVersao: versao('0.167.0') }, null)).toMatchObject({ disponivel: false, motivo: expect.stringMatching(/conferid/) });
+    expect(await st({ codex: logado, codexVersao: versao('0.167.0') }, null)).toEqual({ disponivel: false, motivo: { codigo: 'codex_nao_conferido' } });
   });
 });
 
@@ -101,7 +101,7 @@ describe('escolhaPermitida', () => {
   it('lets only an available way be saved', async () => {
     const status = await statusDosCaminhos({ env: {}, rodar: maquina({ claude: claudeLogado('claude.ai') }).rodar });
     expect(escolhaPermitida('assinatura_claude', status)).toEqual({ ok: true });
-    expect(escolhaPermitida('api', status)).toMatchObject({ ok: false, motivo: expect.stringMatching(/ANTHROPIC_API_KEY/) });
+    expect(escolhaPermitida('api', status)).toEqual({ ok: false, motivo: { codigo: 'sem_chave' } });
     expect(escolhaPermitida('assinatura_chatgpt', status)).toMatchObject({ ok: false });
   });
 });
