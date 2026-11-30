@@ -41,7 +41,8 @@ describe('the name Clio', () => {
         .map((linha) => `${path.relative(process.cwd(), arquivo)}: ${linha.trim().slice(0, 120)}`),
     );
     expect(sobras).toEqual([]);
-  });
+    // Reads many files: with a cold disk or another suite running, more than vitest's 5 s.
+  }, 60_000);
 
   it('is announced at the home until the end of 2026, only to who knew the old one', () => {
     const antiga = new Date('2026-11-01T12:00:00Z');
