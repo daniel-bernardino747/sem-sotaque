@@ -163,7 +163,7 @@ function Trilho({ pontos, t }: { pontos: Ponto[]; t: Textos }) {
           <span className="clio-rotulo" lang="pt-BR" aria-hidden="true">
             <Rotulo ponto={p} />
           </span>
-          <span className="clio-so-leitor">
+          <span className="c-oculto">
             <span lang="pt-BR">{p.texto}</span>
             {`, ${t.origem[p.origem]}`}
           </span>
@@ -197,7 +197,7 @@ function Mais({ n, t, so }: { n: number; t: Textos; so: 'clio-fora-cel' | 'clio-
       <span className="clio-rotulo" aria-hidden="true">
         {t.mais}
       </span>
-      <span className="clio-so-leitor">{t.maisLido(n)}</span>
+      <span className="c-oculto">{t.maisLido(n)}</span>
     </li>
   );
 }

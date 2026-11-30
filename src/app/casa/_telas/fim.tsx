@@ -42,7 +42,7 @@ export function FormularioIndicacao({ enviar, jaIndicou }: { enviar: Acao; jaInd
       <form action={acao} className="clio-form">
         {Array.from({ length: total }, (_, i) => (
           <fieldset key={i} className="clio-fim-pessoa">
-            <legend className="clio-so-leitor">{t.pessoa(i + 1)}</legend>
+            <legend className="c-oculto">{t.pessoa(i + 1)}</legend>
             <label className="c-campo">
               <span>{t.nome}</span>
               <input name="nome" type="text" autoComplete="off" defaultValue={valor(estado, 'nome', i)} />
