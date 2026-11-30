@@ -59,11 +59,11 @@ export async function CurriculoDaVaga({
   if (!(await cabecalhoDaSessao(sessaoId))) {
     return (
       <>
-        {emAberto > 0 && <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} />}
+        {emAberto > 0 && <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} principal />}
         <section className="c-cartao">
           <h2>{t.titulo}</h2>
           <p>{t.faltaTopo}</p>
-          <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, vaga.id)} rotulo={t.gerar} />
+          <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, vaga.id)} rotulo={t.gerar} principal={emAberto === 0} />
         </section>
       </>
     );
