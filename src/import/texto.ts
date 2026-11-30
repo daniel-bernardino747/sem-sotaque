@@ -27,22 +27,13 @@ const MAXIMO_CARACTERES = 40_000;
 
 export type CodigoErroImport = 'grande_demais' | 'nao_e_pdf' | 'sem_texto' | 'curto' | 'longo';
 
-/** A problem with what the person sent, with the message to show them. */
+/** A problem with what the person sent. The form puts its code in words, in the language of the app. */
 export class ErroImport extends Error {
   constructor(readonly codigo: CodigoErroImport) {
-    super(MENSAGENS[codigo]);
+    super(codigo);
     this.name = 'ErroImport';
   }
 }
-
-const MENSAGENS: Record<CodigoErroImport, string> = {
-  grande_demais: 'O PDF passa de 5 MB. Tente exportar de novo ou cole o texto do currículo.',
-  nao_e_pdf: 'Esse arquivo não é um PDF. Envie o PDF do currículo ou cole o texto.',
-  sem_texto:
-    'Não consegui ler texto nesse PDF: ele parece ser uma imagem escaneada. Cole o texto do currículo na caixa de texto.',
-  curto: 'O texto está curto demais para ser um currículo. Cole o currículo inteiro.',
-  longo: 'O texto está longo demais. Cole só o currículo, ou só o "Sobre" e as experiências do LinkedIn.',
-};
 
 export function normalizarTexto(texto: string): string {
   return texto

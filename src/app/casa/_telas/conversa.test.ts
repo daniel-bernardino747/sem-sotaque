@@ -185,13 +185,13 @@ describe.skipIf(semBanco)('the conversation on the new frame', () => {
     expect(pagina).not.toContain('>Terminei<');
   });
 
-  it('before the interview, the import is still on the old frame, with no "Voltar" and no hidden menu', async () => {
+  it('before the interview, the import has no "Voltar" and no hidden menu', async () => {
     const r = await entrar({ provedor: 'github', idNoProvedor: `conversa-${randomUUID()}`, email: null, nome: 'Inventada' });
     if (r.tipo !== 'entrou') throw new Error(r.tipo);
     await assinarConta(r.conta.id);
     await registrarConsentimento((await sessaoDaConta(r.conta.id))!.id, 'v4');
     navegador.set(COOKIE_CONTA, r.acesso);
-    expect(await abrirGeral()).not.toMatch(/clio-conversando|clio-app/);
+    expect(await abrirGeral()).not.toContain('clio-conversando');
   });
 
   it('back after a while, says where it goes on from and asks the question once', async () => {

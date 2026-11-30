@@ -1,17 +1,13 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Viewport } from 'next';
-
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
-import { sessaoAtual } from '@/conta/servidor';
 import type { Sessao } from '@/db';
 import { conversaTerminou } from '@/interrogatorio/fim';
 
 import { sessaoDaRota } from '../_sessao';
 import { Conversa } from '../_telas/conversa';
 import { Importar } from '../_telas/importar';
-import { Moldura } from '../_telas/moldura';
 import { MolduraNova } from '../_telas/moldura-nova';
 import { ConversaParada } from '../_telas/parada';
 
@@ -19,11 +15,7 @@ export const metadata = { robots: { index: false, follow: false } };
 
 const importando = (sessao: Sessao) => sessao.estado === 'consentiu' || sessao.estado === 'importou';
 
-/** The import is still on the old frame, in cobalt: #27 makes this the constant of the other pages. */
-export async function generateViewport(): Promise<Viewport> {
-  const sessao = await sessaoAtual();
-  return !sessao || importando(sessao) ? {} : VIEWPORT_CLARO;
-}
+export const viewport = VIEWPORT_CLARO;
 
 /**
  * The general conversation (`/conversa`), by the session's own state: the
@@ -35,9 +27,9 @@ export default async function PaginaDaConversa() {
 
   if (importando(sessao)) {
     return (
-      <Moldura>
+      <MolduraNova area="conversa">
         <Importar sessao={sessao} />
-      </Moldura>
+      </MolduraNova>
     );
   }
 
