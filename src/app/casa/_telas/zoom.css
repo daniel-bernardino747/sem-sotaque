@@ -4,7 +4,7 @@
 /*
  * The map of the Currículo area (zoom.tsx), from the approved prototype: the
  * career, an experience and a story. Every rule is under `.clio-app`, so none
- * reaches an old screen, and over what globals.css sets on bare elements.
+ * reaches the panel, and over what globals.css sets on bare elements.
  */
 
 /* Wider than the other screens, for the points of a line. */

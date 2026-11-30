@@ -181,7 +181,7 @@ async function retrato(sessaoId: string) {
 }
 
 describe.skipIf(semBanco)('a confirmed Vaga', () => {
-  it('is on the new frame, with the way back, the role and the company above two tabs', async () => {
+  it('is in the frame, with the way back, the role and the company above two tabs', async () => {
     const p = await pessoa();
     expect(await html(await pagina(p.vaga))).toContain('clio-app');
     expect(paginaDaVaga.viewport).toEqual(VIEWPORT_CLARO);

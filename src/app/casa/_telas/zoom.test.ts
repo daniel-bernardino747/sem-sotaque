@@ -383,7 +383,7 @@ describe.skipIf(semBanco)('the two languages', () => {
 describe("the map's styles", () => {
   const css = readFileSync(path.join(__dirname, 'zoom.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('reach only the new frame, never an old screen', () => {
+  it('reach only the app, never the panel', () => {
     // Each selector of a list, without what is in parentheses: a comma inside `:is()` does not part two.
     const semParenteses = (x: string): string => (/\([^()]*\)/.test(x) ? semParenteses(x.replace(/\([^()]*\)/g, '')) : x);
     const seletores = [...css.matchAll(/([^{}]+)\{/g)]

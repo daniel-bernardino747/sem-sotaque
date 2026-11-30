@@ -452,7 +452,7 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     expect(semTags(tela(lida))).not.toMatch(/Esta vaga|Confira|Já usei|Obrigatório|Salvar|Apagar/);
   });
 
-  it('once confirmed, stays on the new frame, and what was confirmed can still be changed', async () => {
+  it('once confirmed, stays in the frame, and what was confirmed can still be changed', async () => {
     const id = await liberada();
     const v = await vaga(id, null, null);
     await ler(v);
@@ -492,7 +492,7 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
 });
 
 describe("the Vagas' styles", () => {
-  it('reach only the new frame, never an old screen', () => {
+  it('reach only the app, never the panel', () => {
     const css = readFileSync(path.join(__dirname, 'vagas.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const seletores = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@'));
     expect(seletores.length).toBeGreaterThan(10);

@@ -52,7 +52,7 @@ const emIngles = () => {
 };
 
 describe('the sign-in page', () => {
-  it('is on the new look, light, with no menu and no link to the Conta', async () => {
+  it('is in the look of the app, light, with no menu and no link to the Conta', async () => {
     const html = await abrir();
     expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);
     expect(html).not.toMatch(/<nav|\/casa|placa|faixa/);

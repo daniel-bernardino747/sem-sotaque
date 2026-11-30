@@ -342,7 +342,7 @@ button.discreto {
   }
 }
 
-/* ---- antes e depois: each old line beside the stamped line it became ---- */
+/* ---- antes e depois: each old line beside the line it became ---- */
 
 .antes-depois,
 .antes-depois ol {
@@ -382,7 +382,7 @@ button.discreto {
   border-bottom: 1px dashed var(--linha-forte);
 }
 
-/* After: the English line, on the field ground, stamped. */
+/* After: the English line, on the field ground. */
 .antes-depois .depois {
   position: relative;
   background: var(--campo-fundo);

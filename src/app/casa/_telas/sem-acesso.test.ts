@@ -111,7 +111,7 @@ const emIngles = () => {
 };
 
 describe.skipIf(semBanco)('the home without a subscription', () => {
-  it.each(TELAS)("%s is on the new look, with no menu and without Clio's face", async (tela) => {
+  it.each(TELAS)("%s is in the look of the app, with no menu and without Clio's face", async (tela) => {
     await pessoa(tela);
     const html = await abrir(tela);
     expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);

@@ -244,7 +244,7 @@ describe.skipIf(semBanco)('Início', () => {
     expect(await abrir()).not.toContain('role="note"');
   });
 
-  it('is on the new frame, marked in the menu', async () => {
+  it('is in the frame, marked in the menu', async () => {
     await pessoa({ cobertura: 34 });
     expect(await abrir()).toMatch(/<a (?=[^>]*href="\/casa")(?=[^>]*aria-current="page")/);
     expect(viewport).toEqual(VIEWPORT_CLARO);
