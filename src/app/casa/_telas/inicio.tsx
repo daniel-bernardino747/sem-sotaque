@@ -48,7 +48,9 @@ export async function Inicio({ sessao }: { sessao: Sessao }) {
   const { estado } = sessao;
   const terminou = emRetomada(estado);
   const emAberto = quantasAbertas(corpus, terminou);
-  const comPergunta = Boolean(plano?.assunto);
+  // The interrogation leaves its last subject in the plan. As in `retomar`, only these are
+  // still open by themselves; a record still open is already counted.
+  const comPergunta = plano?.assunto?.tipo === 'novo' || plano?.assunto?.tipo === 'anotacao';
   const { passo, tambem } = proximoPasso({ estado, vagasAbertas: abertas, emAberto: emAberto > 0 || comPergunta });
   // Before the first checkpoint there is no plan: an imported Corpus file (step 27) already has its coverage.
   const coberto = plano?.cobertura ?? coberturaDoCorpus(corpus);
@@ -82,7 +84,7 @@ export async function Inicio({ sessao }: { sessao: Sessao }) {
         {/* Here too while a question is open, when the Conversa does not offer it. */}
         {['interrogando', 'pronto', 'encerrado'].includes(estado) && (
           <div className="c-botoes">
-            {terminou && !comPergunta && emAberto > 0 && <AteAConversaParada />}
+            {terminou && emAberto > 0 && <AteAConversaParada />}
             <form action={contarAlgo}>
               <BotaoEnviar pendente={t.abrindo} className="c-link">
                 {t.contarNovo}
@@ -119,8 +121,8 @@ export async function Inicio({ sessao }: { sessao: Sessao }) {
 }
 
 /**
- * Temporary: until #29, `/casa/conversa` with no question open comes back
- * here, so the link alone would not reopen the conversation. Delete it, its
+ * Temporary: until #29, the link to an ended conversation comes back here, or
+ * shows the subject it ended on: only this reopens the queue. Delete it, its
  * text and its test once #29 is in.
  */
 async function AteAConversaParada() {
