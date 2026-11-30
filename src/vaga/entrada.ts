@@ -6,12 +6,16 @@
  * and the confirmation (company, role, the checklist of gaps).
  */
 import type { RespostaLacuna } from '@/db/schema';
-import type { Lido } from '@/sessao/fechamento';
 
 /** Shorter than this is a title, not a posting: there is nothing to read requirements from. */
 export const MIN_TEXTO = 200;
 /** Longer than any posting; past it, someone pasted a whole page. */
 export const MAX_TEXTO = 30_000;
+/** What is wrong with what was sent. The screen says it, in its own language (`_textos/vagas.ts`). */
+export type ErroDaVaga = 'texto_curto' | 'texto_longo' | 'uma_linha' | 'link';
+
+type Lido<T> = { ok: true; dados: T } | { ok: false; erro: ErroDaVaga };
+
 const MAX_CURTO = 200;
 const MAX_LINK = 1000;
 
@@ -33,14 +37,12 @@ export function lerVagaColada(form: FormData): Lido<VagaColada> {
   const empresa = campo(form, 'empresa');
   const cargo = campo(form, 'cargo');
   const link = campo(form, 'link');
-  if (texto.length < MIN_TEXTO) {
-    return { ok: false, erro: 'Cole o texto inteiro da vaga, com os requisitos. Só o título não dá para ler.' };
-  }
-  if (texto.length > MAX_TEXTO) return { ok: false, erro: 'Esse texto é longo demais para uma vaga. Cole só a descrição da vaga.' };
-  if (empresa.length > MAX_CURTO || cargo.length > MAX_CURTO) return { ok: false, erro: 'A empresa e o cargo cabem em uma linha.' };
+  if (texto.length < MIN_TEXTO) return { ok: false, erro: 'texto_curto' };
+  if (texto.length > MAX_TEXTO) return { ok: false, erro: 'texto_longo' };
+  if (empresa.length > MAX_CURTO || cargo.length > MAX_CURTO) return { ok: false, erro: 'uma_linha' };
   // Only a web address: the page shows it as a link, and anything else could run in the browser.
   if (link && (link.length > MAX_LINK || !/^https?:\/\/[^\s]+$/i.test(link))) {
-    return { ok: false, erro: 'O link tem que começar com http:// ou https://, ou fique em branco.' };
+    return { ok: false, erro: 'link' };
   }
   return { ok: true, dados: { texto, empresa: empresa || null, cargo: cargo || null, link: link || null } };
 }
@@ -56,7 +58,7 @@ export interface Confirmacao {
 export function lerConfirmacao(form: FormData): Lido<Confirmacao> {
   const empresa = campo(form, 'empresa');
   const cargo = campo(form, 'cargo');
-  if (empresa.length > MAX_CURTO || cargo.length > MAX_CURTO) return { ok: false, erro: 'A empresa e o cargo cabem em uma linha.' };
+  if (empresa.length > MAX_CURTO || cargo.length > MAX_CURTO) return { ok: false, erro: 'uma_linha' };
   const respostas = new Map<string, RespostaLacuna>();
   for (const [chave, valor] of form.entries()) {
     if (!chave.startsWith('lacuna-')) continue;
