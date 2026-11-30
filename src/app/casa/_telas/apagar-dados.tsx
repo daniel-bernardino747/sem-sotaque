@@ -13,7 +13,7 @@ const t = TEXTOS_DE_APAGAR.pt;
 
 /** The classes of each look. The old one goes away with the old frame (#36). */
 const CLASSES = {
-  antigo: { abrir: 'discreto', caixa: 'confirmar-apagar', erro: 'erro', botoes: 'botoes', confirmar: 'perigo', cancelar: undefined },
+  antigo: { abrir: 'discreto', caixa: 'confirmar-apagar', erro: 'erro', botoes: 'botoes', confirmar: 'perigo', cancelar: undefined, baixar: undefined },
   novo: {
     abrir: 'c-link c-risco',
     caixa: 'c-aviso c-alerta',
@@ -21,6 +21,7 @@ const CLASSES = {
     botoes: 'c-botoes c-empilha',
     confirmar: 'c-botao c-perigo',
     cancelar: 'c-botao',
+    baixar: 'c-link',
   },
 };
 
@@ -76,7 +77,7 @@ export function ApagarDados({
       {baixarAntes && (
         <p>
           {t.antes[0]}
-          <a href="/casa/exportar/arquivo" download>
+          <a href="/casa/exportar/arquivo" download className={c.baixar}>
             {t.antes[1]}
           </a>
           {t.antes[2]}

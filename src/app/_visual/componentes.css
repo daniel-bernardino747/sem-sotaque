@@ -106,10 +106,12 @@
 .clio-base :is(.c-botao, .c-link):disabled {
   background-image: none;
   animation: none;
+  cursor: progress;
 }
 
 .clio-base :is(.c-botao, .c-link):disabled:not([type='submit']) {
   opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .clio-base .c-botoes {
