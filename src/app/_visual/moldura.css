@@ -213,6 +213,11 @@ body:has(.clio-app) {
   visibility: hidden;
 }
 
+/* Nor does a question being written above push its buttons: the page holds on to the foot. */
+.clio-app:has(.clio-pe [role='alertdialog']) .clio-tela {
+  overflow-anchor: none;
+}
+
 /* ---- a question open, on a phone: no menu, and a way back (V8) ---- */
 
 .clio-app .clio-voltar {

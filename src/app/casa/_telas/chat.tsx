@@ -138,7 +138,7 @@ export function Chat({
   }, [inicial, progressoInicial, opcoesIniciais]);
 
   useEffect(() => {
-    // Deciding whether to erase, at the foot: the buttons stay under the finger.
+    // Deciding whether to erase, at the foot: the page does not scroll away from it.
     if (document.querySelector('.clio-pe [role="alertdialog"]')) return;
     conversa.current?.scrollIntoView({ block: 'end' });
     // With little height, the block scrolls on its own: the error cannot be below its fold.
