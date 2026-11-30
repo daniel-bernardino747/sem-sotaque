@@ -26,7 +26,7 @@ Um passo por janela. Cada arquivo é autossuficiente: objetivo, o que ler antes,
 | 15 | [A vaga entra](15-vaga-entra.md) | 14 | feito |
 | 16 | [A conversa da vaga](16-conversa-da-vaga.md) | 15 | feito |
 | 17 | [O currículo da vaga](17-curriculo-da-vaga.md) | 16 | feito |
-| 18 | [Candidaturas](18-candidaturas.md) | 17, 25 | pendente |
+| 18 | [Candidaturas](18-candidaturas.md) | 17, 25, 39 | pendente |
 | 19 | [O painel das vagas](19-painel-das-vagas.md) | 18 | pendente |
 
 **Parte 3: o beta pago e o código aberto** (grilling de 2026-10-28; decisões em [`decisoes.md`](../decisoes.md#parte-3-o-hospedado-e-o-código-aberto)). Vem antes do 18 e do 19. O 26 entra antes do ensaio do 09 e do 25, o 27 antes do 25 (grilling de 2026-11-08; decisões em [`decisoes.md`](../decisoes.md#exportar-e-importar-o-corpus)), e o 09 fecha antes do 25. O 28 (grilling de 2026-11-09; decisões em [`decisoes.md`](../decisoes.md#a-configuração-do-modelo)) não bloqueia o 25: o hospedado não muda.
@@ -44,9 +44,27 @@ Um passo por janela. Cada arquivo é autossuficiente: objetivo, o que ler antes,
 | 28 | [A configuração do modelo](28-configuracao-do-modelo.md) | 12, 23 | em andamento |
 | 29 | [A landing da Clio](29-landing-da-clio.md) | 25 | feito |
 | 30 | [A fundação da rodada: o direito, o consentimento e a limpeza de 90 dias](30-fundacao-da-rodada.md) | 20, 27 | em andamento |
-| 31 | [O modo rodada](31-modo-rodada.md) | 30 | pendente |
+| 31 | [O modo rodada](31-modo-rodada.md) | 30, 39 | pendente |
 | 32 | [A página da rodada e a porta de entrada](32-pagina-da-rodada.md) | 31 | pendente |
 | 33 | [Login com LinkedIn](33-login-linkedin.md) (opcional) | 30 | adiado |
+
+**O redesenho do app** (grilling de 2026-11-30; decisões V1–V26 em [`decisoes.md`](../decisoes.md#o-redesenho-do-app)). Vem antes de 18, 31 e 32. Os passos 35 a 39 estão divididos nas sub-issues da [#17](https://github.com/daniel-bernardino747/sem-sotaque/issues/17): **faça a sub-issue, não o passo inteiro.** Os PRs vão para a branch `spine/17`, e só o PR final vai para a `main` (V19).
+
+| # | Passo | Depende de | Status |
+|---|---|---|---|
+| 34 | [O protótipo do app](34-prototipo-do-app.md) | 29 | feito |
+| 35 | [A base: tokens, menu, Conta e as duas línguas](35-base-do-redesenho.md) | 34 | pendente |
+| 36 | [Início e Vagas](36-inicio-e-vagas.md) | 35 | pendente |
+| 37 | [Da entrada à conversa](37-entrada-e-conversa.md) | 35 | pendente |
+| 38 | [A vaga, o currículo e o fim](38-vaga-e-curriculo.md) | 36, 37 | pendente |
+| 39 | [As outras telas, a limpeza e o lançamento](39-lancamento-do-redesenho.md) | 38 | pendente |
+
+**A segunda entrega da área Currículo** (V26). Vem depois do lançamento do redesenho e fora da V1, com um PR por passo, contra a `main`. A ordem entre ela, a rodada (31) e as candidaturas (18) ainda está em aberto.
+
+| # | Passo | Depende de | Status |
+|---|---|---|---|
+| 40 | [Os pontos da história](40-pontos-da-historia.md) | 39 | pendente |
+| 41 | [A Viagem, os pedidos e a conversa no ponto](41-viagem-e-pedidos.md) | 40 | pendente |
 
 **Paralelo possível:** 03 ∥ 04 (depois do 02) e 08 ∥ 06/07 (depois do 05). Na Parte 3: 23 ∥ 21/22 (depois do 20), e o 09 a qualquer momento. Janelas paralelas devem trabalhar em worktrees ou branches separados e não editar o mesmo arquivo de schema ao mesmo tempo. Se um passo precisar de coluna nova, ele cria uma migração própria.
 
