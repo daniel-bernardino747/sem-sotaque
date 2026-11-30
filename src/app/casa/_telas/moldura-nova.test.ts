@@ -55,6 +55,8 @@ async function abrir(props: Props): Promise<string> {
 
 const menu = (html: string) => /<nav[\s\S]*?<\/nav>/.exec(html)?.[0] ?? null;
 const links = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1]);
+const rodape = (html: string) => /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+const TODAS = ['inicio', 'conversa', 'vagas', 'curriculo', 'conta'] as const;
 /** The links marked as where the person is. */
 const atuais = (html: string) => [...html.matchAll(/<a [^>]*?aria-current="page"[^>]*>/g)].map((m) => /href="([^"]+)"/.exec(m[0])![1]);
 
@@ -88,16 +90,39 @@ describe.skipIf(semBanco)('the new frame', () => {
     await pessoa(quem);
     const html = await abrir({ area: 'inicio' });
     expect(menu(html)).toBeNull();
-    const rodape = html.slice(html.indexOf('<footer'));
-    expect(rodape).toContain('Sair');
-    expect(rodape).toContain('Apagar meus dados');
+    expect(rodape(html)).toContain('Sair');
+    expect(rodape(html)).toContain('Apagar meus dados');
   });
 
-  it('without the menu, the Conta has the way back, and one "Apagar meus dados": its own', async () => {
+  it.each([
+    ['with the menu', {}],
+    ['at the consent', { consentiu: false }],
+    ['without a subscription', { assina: false }],
+  ])('%s, every area has one "Apagar meus dados", in the foot, after the screen', async (_quando, quem) => {
+    await pessoa(quem);
+    const areas: Props[] = [...TODAS.map((area) => ({ area })), { area: 'conversa', voltar: '/casa' }];
+    for (const props of areas) {
+      const html = await abrir(props);
+      expect(html.split('Apagar meus dados'), props.area).toHaveLength(2);
+      expect(rodape(html), props.area).toContain('Apagar meus dados');
+      expect(html.indexOf('<footer'), props.area).toBeGreaterThan(html.indexOf('</main>'));
+    }
+  });
+
+  it('"Sair" is in the foot only without the menu, and never at the Conta, which has its own', async () => {
+    await pessoa();
+    for (const area of TODAS) expect(rodape(await abrir({ area })), area).not.toContain('Sair');
     await pessoa({ assina: false });
-    const html = await abrir({ area: 'conta' });
-    expect(html).toMatch(/<a [^>]*href="\/casa"[^>]*>Voltar<\/a>/);
-    expect(html).not.toContain('Apagar meus dados');
+    for (const area of TODAS) expect(rodape(await abrir({ area })).includes('Sair'), area).toBe(area !== 'conta');
+  });
+
+  it('signed out, there is no foot', async () => {
+    expect(await abrir({ area: 'inicio' })).not.toMatch(/<footer|Apagar meus dados/);
+  });
+
+  it('without the menu, the Conta has the way back', async () => {
+    await pessoa({ assina: false });
+    expect(await abrir({ area: 'conta' })).toMatch(/<a [^>]*href="\/casa"[^>]*>Voltar<\/a>/);
   });
 
   it('with a question open, there is a "Voltar" at the top for when the phone hides the menu (V8)', async () => {
@@ -181,8 +206,12 @@ describe.skipIf(semBanco)('the new frame', () => {
     expect(html).not.toContain('Delete my data');
   });
 
-  it('MODO=local has no "Sair"', async () => {
+  it('MODO=local has no "Sair", and every area has "Apagar meus dados" in the foot', async () => {
     vi.stubEnv('MODO', 'local');
-    expect(await abrir({ area: 'inicio' })).not.toContain('Sair');
+    for (const area of TODAS) {
+      const html = await abrir({ area });
+      expect(html, area).not.toContain('Sair');
+      expect(rodape(html), area).toContain('Apagar meus dados');
+    }
   });
 });
