@@ -16,7 +16,7 @@ export function Reconsentimento() {
     <>
       <h1>Uma mudança antes de continuar</h1>
       <p className="mudou">
-        <strong>{MUDOU_NO_V2}</strong>
+        <strong>{MUDOU_NO_V2.pt}</strong>
       </p>
       <p>O texto completo, como fica agora:</p>
       <TextoDoConsentimento versao={REACEITE_VERSAO} />
