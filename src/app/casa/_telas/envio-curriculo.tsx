@@ -35,9 +35,9 @@ export function EnvioCurriculo({
   enviar: (anterior: EstadoEnvio, form: FormData) => Promise<EstadoEnvio>;
 }) {
   const { ou, curriculo: t } = TEXTOS_DE_IMPORTAR[useLingua()];
-  const { estado, mudar, form } = useEnvio<EstadoEnvio>(enviar, { erro: null, texto: '' }, { erro: 'sem_resposta', texto: '' });
+  const { estado, enviando, mudar, form } = useEnvio<EstadoEnvio>(enviar, { erro: null, texto: '' });
   const { erro } = estado;
-  const noPdf = erro === 'grande_demais' || erro === 'nao_e_pdf' || erro === 'sem_texto';
+  const noPdf = erro === 'grande_demais' || erro === 'nao_e_pdf' || erro === 'sem_texto' || erro === 'pdf_longo';
   const pdf = useArquivo(estado, noPdf);
 
   return (
@@ -49,6 +49,7 @@ export function EnvioCurriculo({
           type="file"
           name="pdf"
           accept="application/pdf"
+          disabled={enviando}
           aria-invalid={noPdf}
           onChange={(e) => {
             const arquivo = e.currentTarget.files?.[0];
@@ -64,7 +65,8 @@ export function EnvioCurriculo({
         <textarea name="texto" rows={6} aria-invalid={erro === 'curto' || erro === 'longo'} defaultValue={estado.texto} />
       </label>
 
-      {erro && (
+      {/* Not while it goes again: Clio waits there, and is never beside an error (V14). */}
+      {erro && !enviando && (
         <p role="alert" className="c-erro">
           {t.erros[erro]}
         </p>

@@ -4,11 +4,13 @@
 import type { CodigoErroImport } from '@/import/texto';
 import type { Lingua } from '@/lingua';
 
-/** What can go wrong with the résumé: what was sent, the reading of it, or no answer at all. */
-export type ErroDoEnvio = CodigoErroImport | 'vazio' | 'leitura' | 'sem_resposta';
+import type { FalhaDoEnvio } from '../_telas/envio';
+
+/** What can go wrong with the résumé. `longo` is the pasted text; `pdf_longo`, the PDF's. */
+export type ErroDoEnvio = CodigoErroImport | FalhaDoEnvio | 'vazio' | 'pdf_longo' | 'leitura';
 
 /** What can go wrong with the Corpus file. `recusado` did not pass the check, which says why. */
-export type ErroDoArquivo = 'vazio' | 'grande_demais' | 'recusado' | 'importacao' | 'sem_resposta';
+export type ErroDoArquivo = FalhaDoEnvio | 'vazio' | 'grande_demais' | 'recusado' | 'importacao';
 
 interface TextosDeImportar {
   titulo: string;
@@ -43,10 +45,21 @@ interface TextosDeImportar {
   };
 }
 
+const SEM_ENVIO: Record<Lingua, Record<FalhaDoEnvio, string>> = {
+  pt: {
+    sem_resposta: 'Não deu para enviar. Confira a sua internet e tente de novo: o que você preencheu continua aqui.',
+    pagina_antiga: 'A Clio foi atualizada depois que você abriu esta página. Copie o que você escreveu e recarregue a página.',
+  },
+  en: {
+    sem_resposta: 'It couldn’t be sent. Check your connection and try again: what you filled in is still here.',
+    pagina_antiga: 'Clio was updated after you opened this page. Copy what you wrote and reload the page.',
+  },
+};
+
 /**
  * The words of the import. The prototype has only a placeholder for it: the
- * Portuguese is what the app already said, except `recusado` and
- * `sem_resposta`. Those and the English still wait for Daniel's approval.
+ * Portuguese is what the app already said, except `recusado` and `SEM_ENVIO`.
+ * Those and the English still wait for Daniel's approval.
  */
 export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
   pt: {
@@ -68,8 +81,9 @@ export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
           'Não consegui ler texto nesse PDF: ele parece ser uma imagem escaneada. Cole o texto do currículo na caixa de texto.',
         curto: 'O texto está curto demais para ser um currículo. Cole o currículo inteiro.',
         longo: 'O texto está longo demais. Cole só o currículo, ou só o "Sobre" e as experiências do LinkedIn.',
+        pdf_longo: 'O texto do PDF está longo demais. Cole só o currículo, ou só o "Sobre" e as experiências do LinkedIn.',
         leitura: 'Não consegui ler seu currículo agora. Tente de novo em alguns minutos.',
-        sem_resposta: 'Não deu para enviar. Confira a sua internet e tente de novo: o que você preencheu continua aqui.',
+        ...SEM_ENVIO.pt,
       },
     },
     arquivo: {
@@ -84,7 +98,7 @@ export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
         grande_demais: 'Este arquivo passa de 5 MB: não é um Corpus da Clio.',
         recusado: 'Não deu para importar.',
         importacao: 'Não consegui importar o arquivo agora. Tente de novo em alguns minutos.',
-        sem_resposta: 'Não deu para enviar. Confira a sua internet e tente de novo: o que você preencheu continua aqui.',
+        ...SEM_ENVIO.pt,
       },
     },
     rascunho: {
@@ -123,8 +137,9 @@ export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
         sem_texto: 'I couldn’t read any text in that PDF: it looks like a scanned image. Paste the text of your résumé in the text box.',
         curto: 'The text is too short to be a résumé. Paste the whole résumé.',
         longo: 'The text is too long. Paste only the résumé, or only the “About” and the experience from LinkedIn.',
+        pdf_longo: 'The text in the PDF is too long. Paste only the résumé, or only the “About” and the experience from LinkedIn.',
         leitura: 'I couldn’t read your résumé right now. Try again in a few minutes.',
-        sem_resposta: 'It couldn’t be sent. Check your connection and try again: what you filled in is still here.',
+        ...SEM_ENVIO.en,
       },
     },
     arquivo: {
@@ -139,7 +154,7 @@ export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
         grande_demais: 'This file is over 5 MB: it isn’t a Clio Corpus.',
         recusado: 'The file couldn’t be imported. The reason, in Portuguese:',
         importacao: 'I couldn’t import the file right now. Try again in a few minutes.',
-        sem_resposta: 'It couldn’t be sent. Check your connection and try again: what you filled in is still here.',
+        ...SEM_ENVIO.en,
       },
     },
     rascunho: {
@@ -167,7 +182,7 @@ interface AvisoDaEntrevista {
   texto: string;
 }
 
-/** From the approved prototype. Its answer is the button to the first question. */
+/** Only who reads the app in English needs it, so there is none in Portuguese. From the approved prototype. Its answer is the button to the first question. */
 const AVISO_DA_ENTREVISTA: Record<Lingua, AvisoDaEntrevista | null> = {
   pt: null,
   en: {
