@@ -166,12 +166,12 @@ export function Chat({
       className={apertada ? 'clio-conversa clio-apertada' : 'clio-conversa'}
       style={apertada ? variaveis(apertada) : undefined}
     >
-      <h1 className="clio-oculto">{t.titulo}</h1>
+      <h1 className="c-oculto">{t.titulo}</h1>
       <div className="clio-cobertura" role="status">
         <span className="clio-cobertura-texto">
           <span>{t.cobertura}</span> <strong>{progresso.cobertura}%</strong>
         </span>
-        <span className="clio-barra" aria-hidden="true">
+        <span className="c-barra" aria-hidden="true">
           <span style={{ width: `${progresso.cobertura}%` }} />
         </span>
       </div>
@@ -193,7 +193,7 @@ export function Chat({
           )}
           {/* Where the focus goes when what had it goes away. */}
           <div className="clio-pergunta" ref={pergunta} tabIndex={-1} lang={PORTUGUES}>
-            {(atual || ocupado) && <img className="clio-rosto" src="/clio/clio-rosto.webp" alt="Clio" width={44} height={44} />}
+            {(atual || ocupado) && <img className="c-rosto" src="/clio/clio-rosto.webp" alt="Clio" width={44} height={44} />}
             {/*
              * Only a finished question is put here, so a screen reader hears it
              * once and whole: neither each piece as it streams nor the history.

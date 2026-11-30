@@ -28,15 +28,6 @@
   list-style: none;
 }
 
-.clio-app .clio-so-leitor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ---- the lines' colours: AA as text on white, and under a white number ---- */
 
 .clio-app .clio-cor-1 {
