@@ -215,7 +215,7 @@ export async function apagarDados(_anterior: EstadoApagar, _form: FormData): Pro
 
 export interface EstadoEnvio {
   erro: ErroDoEnvio | null;
-  /** What was pasted, so an error does not cost the person their paste (React resets the form). */
+  /** What was pasted, for when the form has no JavaScript to keep it (`useEnvio`). */
   texto: string;
 }
 
@@ -251,7 +251,8 @@ export async function enviarCurriculo(
     if (!(erro instanceof ErroEstadoSessao)) {
       // A file it cannot read is recorded too: it is where people get stuck (step 26).
       await registrarErro({ origem: 'servidor', onde: 'import', erro, sessaoId: sessao.id, log: `import failed for session ${sessao.id}:` });
-      return falhou(erro instanceof ErroImport ? erro.codigo : 'leitura');
+      if (!(erro instanceof ErroImport)) return falhou('leitura');
+      return falhou(erro.codigo === 'longo' && entrada.formato === 'pdf' ? 'pdf_longo' : erro.codigo);
     }
   }
   redirect('/casa/conversa');
