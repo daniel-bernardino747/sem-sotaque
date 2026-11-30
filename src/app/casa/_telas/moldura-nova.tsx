@@ -1,0 +1,158 @@
+// Copyright (C) 2026 DB Software Solutions LTDA
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { ReactNode } from 'react';
+
+import { FONTES } from '@/app/_visual/fontes';
+import { apagarCancelaAssinatura } from '@/assinatura/cancelar';
+import { entradaAtual } from '@/conta/servidor';
+import { temCorpus, type Conta, type Sessao } from '@/db';
+import { modo } from '@/modo';
+
+import { abriuOLink, apagarDados, sairDaConta } from '../acoes';
+import { CAMINHO, ITENS_DO_MENU, mostraMenu, type Area } from '../_menu';
+import { TEXTOS_DA_MOLDURA } from '../_textos/moldura';
+import { Abertura } from './abertura';
+import { ApagarDados } from './apagar-dados';
+import { OuvidoDeErros } from './ouvido-de-erros';
+
+import '@/app/_visual/tokens.css';
+import '@/app/_visual/componentes.css';
+import '@/app/_visual/moldura.css';
+
+const t = TEXTOS_DA_MOLDURA.pt;
+
+/** Each area's drawing, in a 20 × 20 box. */
+const DESENHO: Record<Area, ReactNode> = {
+  inicio: <path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z" />,
+  conversa: <path d="M3 4h14v10H9l-4 3v-3H3z" />,
+  vagas: <path d="M3 7h14v9H3zM7 7V4h6v3M3 11h14" />,
+  curriculo: <path d="M5 2.5h7l3 3v12H5zM8 9h4M8 12h4" />,
+  conta: (
+    <>
+      <circle cx="10" cy="7" r="3.2" />
+      <path d="M3.8 17c.8-3.2 3.2-4.8 6.2-4.8s5.4 1.6 6.2 4.8" />
+    </>
+  ),
+};
+
+function Icone({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </svg>
+  );
+}
+
+/**
+ * The new frame of the routes under `/casa` (V2, V3, V7, V8), which takes the
+ * place of `Moldura` one screen at a time: the top with the Conta, and the
+ * menu, at the foot of a phone and at the left of a computer. Without the
+ * menu, the foot has "Sair" and "Apagar meus dados", as the Conta does.
+ *
+ * A page that moves to it also exports `viewport = VIEWPORT_CLARO`.
+ */
+export async function MolduraNova({
+  area,
+  voltar,
+  children,
+}: {
+  /** Where the person is: marked in the menu, or at the top for the Conta. */
+  area: Area;
+  /**
+   * Only while a question is open in a conversation: where its "Voltar" goes.
+   * On a phone, the menu gives its room to the keyboard (V8).
+   */
+  voltar?: string;
+  children: ReactNode;
+}) {
+  const entrada = await entradaAtual();
+  const sessao = entrada?.sessao;
+  const comMenu = mostraMenu(entrada);
+  const marca = (a: Area) => (a === area ? 'page' : undefined);
+
+  return (
+    <div className={['clio-base clio-app', voltar && 'clio-conversando', FONTES].filter(Boolean).join(' ')} lang="pt-BR">
+      {/* Past the consent it is recorded already: opening an area writes nothing (V6). */}
+      {!comMenu && <Abertura registrar={abriuOLink} />}
+      <OuvidoDeErros />
+      <header className="clio-topo">
+        <div className="clio-topo-dentro">
+          <span className="clio-marca">Clio</span>
+          {voltar && (
+            <a className="clio-topo-link clio-voltar" href={voltar}>
+              <Icone>
+                <path d="M12 4l-6 6 6 6" />
+              </Icone>
+              {t.voltar}
+            </a>
+          )}
+          {sessao && (
+            <a className="clio-topo-link" href="/casa/conta" aria-current={marca('conta')}>
+              <Icone>{DESENHO.conta}</Icone>
+              {t.areas.conta}
+            </a>
+          )}
+        </div>
+      </header>
+      <div className={comMenu ? 'clio-corpo clio-com-menu' : 'clio-corpo'}>
+        {comMenu && (
+          <nav className="clio-menu" aria-label={t.menu}>
+            <ul>
+              {ITENS_DO_MENU.map((item) => (
+                <li key={item}>
+                  <a href={CAMINHO[item]} aria-current={marca(item)}>
+                    <Icone>{DESENHO[item]}</Icone>
+                    {t.areas[item]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <main className="clio-tela">
+          {!comMenu && area === 'conta' && (
+            <p>
+              <a className="c-link" href="/casa">
+                {t.voltar}
+              </a>
+            </p>
+          )}
+          {children}
+        </main>
+        {!comMenu && entrada && sessao && area !== 'conta' && (
+          <footer className="clio-pe">
+            <Sair />
+            <ApagarDaConta conta={entrada.conta} sessao={sessao} />
+          </footer>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** "Sair". Nothing in MODO=local, where nobody signs in. */
+export function Sair() {
+  if (modo() === 'local') return null;
+  return (
+    <form action={sairDaConta}>
+      <button type="submit" className="c-link c-neutro">
+        {t.sair}
+      </button>
+    </form>
+  );
+}
+
+/** "Apagar meus dados", which says what goes with them for this account. */
+export async function ApagarDaConta({ conta, sessao }: { conta: Pick<Conta, 'id'>; sessao: Pick<Sessao, 'id'> }) {
+  const [cancelaAssinatura, baixarAntes] = await Promise.all([apagarCancelaAssinatura(conta.id), temCorpus(sessao.id)]);
+  return (
+    <ApagarDados
+      apagar={apagarDados}
+      cancelaAssinatura={cancelaAssinatura}
+      comConta={modo() !== 'local'}
+      baixarAntes={baixarAntes}
+      visual="novo"
+    />
+  );
+}

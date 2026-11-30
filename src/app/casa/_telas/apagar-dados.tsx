@@ -6,21 +6,30 @@
 import { useActionState, useState } from 'react';
 
 import type { EstadoApagar } from '../acoes';
+import { TEXTOS_DE_APAGAR } from '../_textos/apagar';
 import { BotaoEnviar } from './botao-enviar';
+
+const t = TEXTOS_DE_APAGAR.pt;
+
+/** The classes of each look. The old one goes away with the old frame (#36). */
+const CLASSES = {
+  antigo: { abrir: 'discreto', caixa: 'confirmar-apagar', erro: 'erro', botoes: 'botoes', confirmar: 'perigo', cancelar: undefined },
+  novo: {
+    abrir: 'c-link c-risco',
+    caixa: 'c-aviso c-alerta',
+    erro: 'c-erro',
+    botoes: 'c-botoes c-empilha',
+    confirmar: 'c-botao c-perigo',
+    cancelar: 'c-botao',
+  },
+};
 
 /**
  * What the confirmation says. `comConta`: hosted, where the account goes with
  * the data; MODO=local has no account to speak of (step 23).
  */
 export function avisoDeApagar({ comConta, cancelaAssinatura }: { comConta: boolean; cancelaAssinatura: boolean }): string {
-  return [
-    `O seu currículo, as respostas e o currículo gerado somem para sempre${comConta ? ', e a sua conta sai junto' : ''}.`,
-    cancelaAssinatura &&
-      'A assinatura é cancelada na hora, e o resto do trimestre não volta: o reembolso só vale nos 7 dias depois de assinar.',
-    'Não dá para desfazer.',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  return [comConta ? t.someComConta : t.some, cancelaAssinatura && t.assinatura, t.semVolta].filter(Boolean).join(' ');
 }
 
 /**
@@ -34,46 +43,64 @@ export function ApagarDados({
   cancelaAssinatura,
   comConta,
   baixarAntes = false,
+  visual = 'antigo',
 }: {
   apagar: (anterior: EstadoApagar, form: FormData) => Promise<EstadoApagar>;
   cancelaAssinatura: boolean;
   comConta: boolean;
   /** The session has a Corpus to take. */
   baixarAntes?: boolean;
+  visual?: keyof typeof CLASSES;
 }) {
   const [confirmando, setConfirmando] = useState(false);
+  // Each step takes the place of the button that had the focus: in the new
+  // look the focus goes along, always to a button that erases nothing.
+  const [desistiu, setDesistiu] = useState(false);
+  const c = CLASSES[visual];
+  const novo = visual === 'novo';
   const [estado, acao] = useActionState(apagar, { erro: false });
 
   if (!confirmando) {
     return (
-      <button type="button" className="discreto" onClick={() => setConfirmando(true)}>
-        Apagar meus dados
+      <button type="button" className={c.abrir} autoFocus={novo && desistiu} onClick={() => setConfirmando(true)}>
+        {t.apagar}
       </button>
     );
   }
 
   return (
-    <form action={acao} className="confirmar-apagar" role="alertdialog" aria-labelledby="apagar-titulo">
+    <form action={acao} className={c.caixa} role="alertdialog" aria-labelledby="apagar-titulo">
       <p id="apagar-titulo">
-        <strong>Apagar tudo?</strong> {avisoDeApagar({ comConta, cancelaAssinatura })}
+        <strong>{t.titulo}</strong> {avisoDeApagar({ comConta, cancelaAssinatura })}
       </p>
       {baixarAntes && (
         <p>
-          Antes, se quiser, <a href="/casa/exportar/arquivo" download>baixe o seu Corpus</a>: com o arquivo, você traz
-          tudo de volta aqui ou numa instância sua.
+          {t.antes[0]}
+          <a href="/casa/exportar/arquivo" download>
+            {t.antes[1]}
+          </a>
+          {t.antes[2]}
         </p>
       )}
       {estado.erro && (
-        <p className="erro" role="alert">
-          Não deu para cancelar a assinatura, então nada foi apagado. Tente de novo.
+        <p className={c.erro} role="alert">
+          {t.erro}
         </p>
       )}
-      <div className="botoes">
-        <BotaoEnviar pendente="Apagando…" className="perigo">
-          Sim, apagar tudo
+      <div className={c.botoes}>
+        <BotaoEnviar pendente={t.apagando} className={c.confirmar}>
+          {t.confirmar}
         </BotaoEnviar>
-        <button type="button" onClick={() => setConfirmando(false)}>
-          Cancelar
+        <button
+          type="button"
+          className={c.cancelar}
+          autoFocus={novo}
+          onClick={() => {
+            setDesistiu(true);
+            setConfirmando(false);
+          }}
+        >
+          {t.cancelar}
         </button>
       </div>
     </form>

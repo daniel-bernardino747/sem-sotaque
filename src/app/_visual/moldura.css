@@ -1,0 +1,290 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The app's new frame (moldura-nova.tsx), from the approved prototype. Every
+ * rule is under a `clio-` class, so none reaches an old screen. The first
+ * block undoes what globals.css sets on bare elements, as landing.css does.
+ */
+
+/* ---- the page, and globals.css undone (#36 takes the old look away) ---- */
+
+html:has(.clio-app) {
+  background: #e8ebee;
+  scrollbar-color: auto;
+  /* What the keyboard reaches stays clear of the top, and of a phone's menu. */
+  scroll-padding: 72px 0 76px;
+}
+
+body:has(.clio-app) {
+  background: #e8ebee;
+}
+
+.clio-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-ui);
+  color-scheme: light;
+}
+
+.clio-app ::selection {
+  background: Highlight;
+  color: HighlightText;
+}
+
+.clio-app :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.clio-app :is(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.clio-app h1 {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.clio-app h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.clio-app h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.clio-app p {
+  margin: 0;
+}
+
+.clio-app a {
+  color: var(--accent);
+}
+
+/* ---- the top ---- */
+
+.clio-app .clio-topo {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.clio-app .clio-topo-dentro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1200px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 6px 16px;
+}
+
+.clio-app .clio-marca {
+  font: 800 22px/1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.clio-app .clio-topo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.clio-app .clio-topo-link[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.clio-app :is(.clio-topo-link, .clio-menu) svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- the screen, and the menu at the foot of a phone ---- */
+
+.clio-app .clio-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.clio-app .clio-tela {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  order: 1;
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+}
+
+.clio-app .clio-menu {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  order: 2;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.clio-app .clio-menu ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clio-app .clio-menu a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 60px;
+  padding: 8px 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* The bar and the weight say it too, not only the green. */
+.clio-app .clio-menu a[aria-current='page'] {
+  box-shadow: inset 0 3px 0 var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Inside, not around: the menu touches the edges of the phone. */
+.clio-app .clio-menu a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Without the menu, the foot has the way out and the way to erase (V3, V7). */
+.clio-app .clio-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  order: 2;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 16px 28px;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* ---- a question open, on a phone: no menu, and a way back (V8) ---- */
+
+.clio-app .clio-voltar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .clio-conversando .clio-menu,
+  .clio-conversando .clio-marca {
+    display: none;
+  }
+
+  .clio-conversando .clio-voltar {
+    display: inline-flex;
+  }
+}
+
+/* ---- a computer: the menu at the left ---- */
+
+@media (min-width: 900px) {
+  html:has(.clio-app) {
+    scroll-padding-bottom: 0;
+  }
+
+  .clio-app h1 {
+    font-size: 36px;
+  }
+
+  .clio-app .clio-com-menu {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .clio-app .clio-menu {
+    top: 57px;
+    bottom: auto;
+    order: 0;
+    padding-top: 28px;
+    border: 0;
+    background: none;
+  }
+
+  .clio-app .clio-menu ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .clio-app .clio-menu a {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 16px;
+  }
+
+  .clio-app .clio-menu a[aria-current='page'] {
+    background: var(--surface);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .clio-app .clio-tela {
+    gap: 20px;
+    padding-block: 28px 48px;
+  }
+
+  .clio-app .clio-com-menu .clio-tela {
+    margin: 0;
+    padding-inline: 0;
+  }
+}
+
+@media (hover: hover) {
+  .clio-app :is(.clio-topo-link, .clio-menu a):not([aria-current]):hover {
+    background: var(--surface-2);
+  }
+}
