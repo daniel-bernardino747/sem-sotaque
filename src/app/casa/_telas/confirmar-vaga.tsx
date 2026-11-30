@@ -54,7 +54,9 @@ export function ConfirmarVaga({
   const textos = TEXTOS_DAS_VAGAS[useLingua()];
   const t = textos.confirmar;
   const c = CLASSES[visual];
+  const novo = visual === 'novo';
   const [estado, acao] = useActionState(confirmar, { erro: null, valores: {} });
+  const resposta = (l: LacunaDoChecklist) => estado.valores[`lacuna-${l.id}`] ?? l.resposta;
 
   return (
     <form action={acao} className={c.form}>
@@ -62,11 +64,21 @@ export function ConfirmarVaga({
         <legend>{t.titulo}</legend>
         <label className={c.campo}>
           <span>{t.empresa}</span>
-          <input name="empresa" autoComplete="off" defaultValue={estado.valores.empresa ?? empresa ?? ''} />
+          <input
+            name="empresa"
+            autoComplete="off"
+            aria-invalid={estado.erro === 'empresa_longa' || undefined}
+            defaultValue={estado.valores.empresa ?? empresa ?? ''}
+          />
         </label>
         <label className={c.campo}>
           <span>{t.cargo}</span>
-          <input name="cargo" autoComplete="off" defaultValue={estado.valores.cargo ?? cargo ?? ''} />
+          <input
+            name="cargo"
+            autoComplete="off"
+            aria-invalid={estado.erro === 'cargo_longo' || undefined}
+            defaultValue={estado.valores.cargo ?? cargo ?? ''}
+          />
         </label>
         <p className={c.dica}>{t.cargoDica}</p>
       </fieldset>
@@ -79,16 +91,22 @@ export function ConfirmarVaga({
             {lacunas.map((l) => (
               <li key={l.id} className={c.lacuna}>
                 <p>
-                  {lang ? <span lang={lang}>{l.texto}</span> : l.texto}{' '}
+                  {novo ? (
+                    <span id={`texto-${l.id}`} lang={lang}>
+                      {l.texto}
+                    </span>
+                  ) : (
+                    l.texto
+                  )}{' '}
                   <span className={c.tipo}>{l.obrigatorio ? t.obrigatorio : t.desejavel}</span>
                 </p>
-                <div className={c.opcoes} role="radiogroup" aria-label={l.texto}>
+                <div className={c.opcoes} role="radiogroup" {...(novo ? { 'aria-labelledby': `texto-${l.id}` } : { 'aria-label': l.texto })}>
                   <label className={c.opcao}>
-                    <input type="radio" name={`lacuna-${l.id}`} value="ja_usei" defaultChecked={l.resposta === 'ja_usei'} />
+                    <input type="radio" name={`lacuna-${l.id}`} value="ja_usei" defaultChecked={resposta(l) === 'ja_usei'} />
                     {t.jaUsei}
                   </label>
                   <label className={c.opcao}>
-                    <input type="radio" name={`lacuna-${l.id}`} value="nao_usei" defaultChecked={l.resposta === 'nao_usei'} />
+                    <input type="radio" name={`lacuna-${l.id}`} value="nao_usei" defaultChecked={resposta(l) === 'nao_usei'} />
                     {t.naoUsei}
                   </label>
                 </div>

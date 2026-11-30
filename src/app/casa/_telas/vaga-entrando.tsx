@@ -50,9 +50,11 @@ async function Lendo() {
 async function Falhou({ id }: { id: string }) {
   const t = TEXTOS_DAS_VAGAS[await linguaAtual()].falhou;
   return (
-    <section className="c-aviso c-alerta" role="alert">
-      <h1>{t.titulo}</h1>
-      <p>{t.texto}</p>
+    <section className="c-aviso c-alerta">
+      <div role="alert" className="clio-vaga-falhou">
+        <h1>{t.titulo}</h1>
+        <p>{t.texto}</p>
+      </div>
       <form action={lerDeNovo.bind(null, id)}>
         <BotaoEnviar pendente={t.comecando} className="c-botao">
           {t.tentar}

@@ -35,6 +35,7 @@ export function TextoDoConsentimento({ versao }: { versao?: string }) {
   );
 }
 
-function Trechos({ trechos }: { trechos: Trecho[] }) {
+/** A paragraph of a consent, with its words in bold. */
+export function Trechos({ trechos }: { trechos: Trecho[] }) {
   return trechos.map((t, j) => (t.negrito ? <strong key={j}>{t.texto}</strong> : t.texto));
 }
