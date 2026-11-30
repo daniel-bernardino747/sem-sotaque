@@ -21,6 +21,7 @@
  */
 import { randomUUID } from 'node:crypto';
 
+import { nomeDaAffiliation, nomeDoAccomplishment } from '@/curriculo/nomes';
 import {
   atualizarAccomplishment,
   atualizarCobertura,
@@ -145,18 +146,14 @@ export interface OpcaoOferta {
   rotulo: string;
 }
 
-const MAX_ROTULO = 90;
-
 /** What the offer to stop lists under it; empty when the subject is not the offer. */
 export async function opcoesDaOferta(sessaoId: string, vagaId: string | null = null): Promise<OpcaoOferta[]> {
   const d = await carregar(sessaoId, vagaId);
   if (d.estado.assunto?.tipo !== 'oferta') return [];
   return pendentesDaOferta(d.corpus, d.estado, d.ctx).map((id) => {
     const a = d.corpus.accomplishments.find((x) => x.id === id)!;
-    const texto = d.linhas.find((l) => l.accomplishmentId === id)?.texto ?? a.enunciado;
-    const curto = texto.length > MAX_ROTULO ? `${texto.slice(0, MAX_ROTULO - 1).trimEnd()}…` : texto;
-    const af = a.affiliation;
-    const onde = af ? (af.confidencial ? af.descricaoPublica : af.organizacao) : null;
+    const curto = nomeDoAccomplishment(a.enunciado, d.linhas.filter((l) => l.accomplishmentId === id).map((l) => l.texto));
+    const onde = a.affiliation && nomeDaAffiliation(a.affiliation);
     return { id, rotulo: onde ? `${curto} (${onde})` : curto };
   });
 }
