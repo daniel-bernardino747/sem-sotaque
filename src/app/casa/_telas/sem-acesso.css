@@ -1,0 +1,14 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The home without a subscription. Every rule is under `.clio-app`, so none
+ * reaches an old screen.
+ */
+
+.clio-app .clio-condicoes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}

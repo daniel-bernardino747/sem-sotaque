@@ -21,9 +21,11 @@ import { SemAcesso } from './_telas/sem-acesso';
 
 export const metadata = { robots: { index: false, follow: false } };
 
-/** The paywall (#26) and the consents (#27) are still on the old frame, in cobalt: Início opens when the menu does. */
+/** Only the consents are still on the old frame, in cobalt (#27): then this is only `VIEWPORT_CLARO`. */
 export async function generateViewport(): Promise<Viewport> {
-  return mostraMenu(await entradaAtual()) ? VIEWPORT_CLARO : {};
+  const entrada = await entradaAtual();
+  const noConsentimento = entrada?.acesso && !mostraMenu(entrada);
+  return noConsentimento ? {} : VIEWPORT_CLARO;
 }
 
 /**
@@ -41,9 +43,9 @@ export default async function PaginaDaCasa({ searchParams }: { searchParams: Pro
   if (!entrada.acesso) {
     const tela = telaSemAcesso(situacao(await assinaturaDaConta(entrada.conta.id)), (await searchParams).assinatura === 'ok');
     return (
-      <Moldura>
-        <SemAcesso sessaoId={sessao.id} tela={tela} temCorpus={await temCorpus(sessao.id)} />
-      </Moldura>
+      <MolduraNova area="inicio">
+        <SemAcesso tela={tela} temCorpus={await temCorpus(sessao.id)} />
+      </MolduraNova>
     );
   }
 
