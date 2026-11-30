@@ -1,34 +1,37 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { CONSENTIMENTO_VERSAO } from '@/conteudo/consentimento';
+import type { Sessao } from '@/db';
+import { textoParaMostrar } from '@/sessao/texto-mostrado';
+
 import { aceitarTudo } from '../acoes';
+import { TEXTOS_DO_ACEITE } from '../_textos/aceite';
 import { BotaoEnviar } from './botao-enviar';
-import { TextoDoConsentimento } from './texto-consentimento';
+import { CaixaDoAceite, RestoDoTexto, Selo, TelaDoAceite, TextoDoConsentimento } from './texto-consentimento';
 
 /**
  * For who subscribed after the free round (step 30): the whole consent in
  * place of the round's. No reading box: that choice stays as it was, and the
- * home turns it on and off.
+ * Conta turns it on and off.
  */
-export function ConsentimentoCompleto({ sessaoId }: { sessaoId: string }) {
+export async function ConsentimentoCompleto({ sessao, deNovo }: { sessao: Pick<Sessao, 'id'>; deNovo: boolean }) {
+  const mostrado = await textoParaMostrar(sessao.id, CONSENTIMENTO_VERSAO);
+  const t = TEXTOS_DO_ACEITE[mostrado.lingua].completo;
   return (
-    <>
-      <h1>Antes de continuar</h1>
-      <p>
-        Na rodada grátis, você aceitou um texto só para ela. Agora que você assinou, vale o texto do produto inteiro. A
-        sua escolha sobre a leitura continua a mesma, e dá para mudar na sua página.
-      </p>
-      <TextoDoConsentimento />
-      <p className="dados-intro">
-        O resto está nos <a href="/termos">termos de uso</a> e na <a href="/privacidade">política de privacidade</a>.
-      </p>
-      <form action={aceitarTudo.bind(null, sessaoId)} className="consentimento">
-        <label className="caixa">
-          <input type="checkbox" name="aceito" value="sim" required />
-          <span>Li e concordo com o que está escrito acima.</span>
-        </label>
-        <BotaoEnviar pendente="Continuando…">Continuar</BotaoEnviar>
+    <TelaDoAceite mostrado={mostrado} deNovo={deNovo} titulo={t.titulo}>
+      <p>{t.abertura}</p>
+      <TextoDoConsentimento versao={mostrado.versao} />
+      <RestoDoTexto lingua={mostrado.lingua} />
+      <form action={aceitarTudo} className="clio-aceite-form">
+        <Selo selo={mostrado.selo} />
+        <CaixaDoAceite lingua={mostrado.lingua} />
+        <div className="c-botoes c-empilha">
+          <BotaoEnviar pendente={t.enviando} className="c-botao c-primario">
+            {t.botao}
+          </BotaoEnviar>
+        </div>
       </form>
-    </>
+    </TelaDoAceite>
   );
 }
