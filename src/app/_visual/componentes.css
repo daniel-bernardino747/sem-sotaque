@@ -22,6 +22,16 @@
   font-size: 14px;
 }
 
+/* Only a screen reader gets it. */
+.clio-base .c-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---- buttons: on a <button> or an <a> ---- */
 
 .clio-base .c-botao {
