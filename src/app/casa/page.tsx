@@ -21,11 +21,11 @@ import { SemAcesso } from './_telas/sem-acesso';
 
 export const metadata = { robots: { index: false, follow: false } };
 
-/** Only the consents are still on the old frame, in cobalt (#27): then this is only `VIEWPORT_CLARO`. */
+/** Only the consents are still on the old frame, in cobalt. Once #27 moves them, this is only `VIEWPORT_CLARO`. */
 export async function generateViewport(): Promise<Viewport> {
   const entrada = await entradaAtual();
-  const noConsentimento = entrada?.acesso && !mostraMenu(entrada);
-  return noConsentimento ? {} : VIEWPORT_CLARO;
+  const deveConsentimento = entrada?.acesso && !mostraMenu(entrada);
+  return deveConsentimento ? {} : VIEWPORT_CLARO;
 }
 
 /**

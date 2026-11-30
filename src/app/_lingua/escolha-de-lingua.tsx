@@ -8,7 +8,7 @@ import { inglesDisponivel, linguaAtual } from '@/lingua/servidor';
 import { TEXTOS_DA_LINGUA } from './_textos/lingua';
 
 /**
- * PT | EN (V22), in the Conta and, from #26, on the sign-in page. It goes inside `clio-base`. With
+ * PT | EN (V22), in the Conta and on the sign-in page. It goes inside `clio-base`. With
  * the lock off there is nothing to choose, so there is no button. It is a form,
  * so it works before the JavaScript loads.
  */

@@ -6,6 +6,12 @@
  * reaches an old screen.
  */
 
+/* What went wrong above the button, never beside it. */
+.clio-app .clio-assinar {
+  display: grid;
+  gap: 12px;
+}
+
 .clio-app .clio-condicoes {
   display: grid;
   gap: 6px;

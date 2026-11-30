@@ -4,7 +4,7 @@
 import type { Lingua } from '@/lingua';
 
 /** A sentence around its link. */
-interface ComLink {
+export interface ComLink {
   antes: string;
   link: string;
   depois: string;
@@ -73,11 +73,11 @@ export const TEXTOS_SEM_ACESSO: Record<Lingua, TextosSemAcesso> = {
       botao: 'Subscribe for R$ 99/quarter',
       abrindo: 'Opening the payment page…',
       erro: 'The payment page didn’t open. Try again.',
-      stripe: 'Stripe handles the payment. I don’t see your card number.',
+      stripe: 'Stripe handles the payment, and I never see your card number.',
       termos: { antes: 'When you subscribe, you agree to the ', link: 'terms of use', depois: '.' },
       privacidade: { antes: 'To see what happens to your data, read the ', link: 'privacy policy', depois: '.' },
     },
-    esperando: { titulo: 'Your payment came through', texto: 'Your page will open in a few seconds.' },
+    esperando: { titulo: 'I got your payment', texto: 'Your page will open in a few seconds.' },
     pendente: {
       titulo: 'Your payment didn’t go through',
       texto: 'Stripe wasn’t able to charge your card for the quarter. Update the card, and your page will open again.',

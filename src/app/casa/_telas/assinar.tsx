@@ -16,15 +16,17 @@ export function FormAssinar({ assinar }: { assinar: (anterior: EstadoAssinar, fo
   const t = TEXTOS_SEM_ACESSO[useLingua()].assinar;
   const [estado, acao] = useActionState(assinar, { erro: false });
   return (
-    <form action={acao} className="c-botoes c-empilha">
+    <form action={acao} className="clio-assinar">
       {estado.erro && (
         <p className="c-erro" role="alert">
           {t.erro}
         </p>
       )}
-      <BotaoEnviar pendente={t.abrindo} className="c-botao c-primario">
-        {t.botao}
-      </BotaoEnviar>
+      <div className="c-botoes c-empilha">
+        <BotaoEnviar pendente={t.abrindo} className="c-botao c-primario">
+          {t.botao}
+        </BotaoEnviar>
+      </div>
     </form>
   );
 }
