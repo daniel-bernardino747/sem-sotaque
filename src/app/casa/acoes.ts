@@ -57,6 +57,7 @@ import { CAMINHOS_MODELO, type CaminhoModelo } from '@/db/schema';
 import { escolhaPermitida, statusDosCaminhos } from '@/llm/disponibilidade';
 import { modo } from '@/modo';
 import type { ErroDaConfiguracao } from './_textos/configuracao';
+import type { ErroDoArquivo, ErroDoEnvio } from './_textos/importar';
 
 /**
  * The signed-in session of an action, read again on each call (an action is a
@@ -232,14 +233,14 @@ export async function apagarDados(daPagina: string, _anterior: EstadoApagar, _fo
 }
 
 export interface EstadoEnvio {
-  erro: string | null;
+  erro: ErroDoEnvio | null;
   /** What was pasted, so an error does not cost the person their paste (React resets the form). */
   texto: string;
 }
 
 /**
  * The import form: a PDF or pasted text. A problem with what was sent comes
- * back as a message on the form; success moves the session to `importou` and
+ * back as a code, which the form puts in words; success moves the session to `importou` and
  * the conversation shows the result.
  */
 export async function enviarCurriculo(
@@ -252,7 +253,7 @@ export async function enviarCurriculo(
 
   const texto = form.get('texto');
   const colado = typeof texto === 'string' ? texto : '';
-  const falhou = (erro: string): EstadoEnvio => ({ erro, texto: colado });
+  const falhou = (erro: ErroDoEnvio): EstadoEnvio => ({ erro, texto: colado });
 
   const arquivo = form.get('pdf');
   let entrada: EntradaImport;
@@ -261,7 +262,7 @@ export async function enviarCurriculo(
   } else if (colado.trim()) {
     entrada = { formato: 'texto', texto: colado };
   } else {
-    return falhou('Envie o PDF do currículo ou cole o texto.');
+    return falhou('vazio');
   }
 
   try {
@@ -270,14 +271,16 @@ export async function enviarCurriculo(
     if (!(erro instanceof ErroEstadoSessao)) {
       // A file it cannot read is recorded too: it is where people get stuck (step 26).
       await registrarErro({ origem: 'servidor', onde: 'import', erro, sessaoId: sessao.id, log: `import failed for session ${sessao.id}:` });
-      return falhou(erro instanceof ErroImport ? erro.message : 'Não consegui ler seu currículo agora. Tente de novo em alguns minutos.');
+      return falhou(erro instanceof ErroImport ? erro.codigo : 'leitura');
     }
   }
   redirect('/casa/conversa');
 }
 
 export interface EstadoArquivo {
-  erro: string | null;
+  erro: ErroDoArquivo | null;
+  /** Why a `recusado` file did not pass the check, in Portuguese. */
+  razao: string | null;
 }
 
 /**
@@ -291,8 +294,8 @@ export async function enviarArquivoDoCorpus(daPagina: string, _anterior: EstadoA
   if (sessao.estado !== 'consentiu') redirect('/casa/conversa');
 
   const arquivo = form.get('corpus');
-  if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: 'Escolha o arquivo .json que você baixou em “Baixar meu Corpus”.' };
-  if (arquivo.size > LIMITE_ARQUIVO) return { erro: 'Este arquivo passa de 5 MB: não é um Corpus da Clio.' };
+  if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: 'vazio', razao: null };
+  if (arquivo.size > LIMITE_ARQUIVO) return { erro: 'grande_demais', razao: null };
 
   try {
     await importarCorpusDeArquivo(sessao.id, await arquivo.text());
@@ -300,7 +303,7 @@ export async function enviarArquivoDoCorpus(daPagina: string, _anterior: EstadoA
     if (!(erro instanceof ErroEstadoSessao || erro instanceof ErroCorpusNaoVazio)) {
       // A refused file is recorded too, by its class only: it is where people get stuck (step 26).
       await registrarErro({ origem: 'servidor', onde: 'import', erro, sessaoId: sessao.id, log: `corpus file import failed for session ${sessao.id}:` });
-      return { erro: erro instanceof ErroArquivoDoCorpus ? erro.message : 'Não consegui importar o arquivo agora. Tente de novo em alguns minutos.' };
+      return erro instanceof ErroArquivoDoCorpus ? { erro: 'recusado', razao: erro.message } : { erro: 'importacao', razao: null };
     }
   }
   redirect('/casa/conversa');
