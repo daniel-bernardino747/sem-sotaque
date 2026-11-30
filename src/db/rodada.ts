@@ -19,7 +19,7 @@ import { sessaoDaConta } from './contas';
 import { assinaturas, contas, eventos, rodadas, sessoes, testers } from './schema';
 
 /** `textoDaRodada`, for a query. */
-const aceitouSoARodada = like(sessoes.textoConsentimentoVersao, `${PREFIXO_DA_RODADA}%`);
+const comTextoDaRodada = like(sessoes.textoConsentimentoVersao, `${PREFIXO_DA_RODADA}%`);
 
 /** The e-mail to keep with the account's round, as `rodadas` keeps it, or null when the account has no right to one. */
 async function emailParaRodada(contaId: string): Promise<string | null> {
@@ -69,7 +69,7 @@ export async function aceitarConsentimentoCompleto(sessaoId: string, versao: str
     const [aceitou] = await tx
       .update(sessoes)
       .set({ textoConsentimentoVersao: versao, consentiuEm: new Date() })
-      .where(and(eq(sessoes.id, sessaoId), aceitouSoARodada, isNull(sessoes.apagadaEm)))
+      .where(and(eq(sessoes.id, sessaoId), comTextoDaRodada, isNull(sessoes.apagadaEm)))
       .returning({ id: sessoes.id });
     if (aceitou) await tx.insert(eventos).values({ sessaoId, tipo: 'consentiu', dados: { versao, reaceite: true } });
   });
@@ -94,7 +94,7 @@ export function primeiraDataDaLimpeza(consentiuEm: Date, avisadaEm: Date): Date 
 }
 
 /** Who the cleanup is for: the round's consent was the last accepted, and no subscription, not even one that ended. */
-const naLimpeza = and(aceitouSoARodada, isNull(sessoes.apagadaEm), isNull(assinaturas.contaId));
+const naLimpeza = and(comTextoDaRodada, isNull(sessoes.apagadaEm), isNull(assinaturas.contaId));
 
 /** Who is to be warned now: the e-mail is the account's, or the one the round began with if the provider hides it now. */
 export async function rodadasParaAvisar(agora: Date): Promise<{ sessaoId: string; email: string | null; consentiuEm: Date }[]> {
