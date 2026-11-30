@@ -93,7 +93,7 @@ describe('the test database of a worktree', () => {
 describe.skipIf(!inject('bancoDisponivel'))('a database the tests create', () => {
   it('says which folder it is of, so the ones of removed worktrees can be found', async () => {
     const url = urlDerivada(TEST_DATABASE_URL, 'pasta');
-    const pasta = String.raw`C:\código cópia do João's`;
+    const pasta = String.raw`C:\código\a cópia do João's`;
     await apagarBanco(url);
     await criarBanco(url, null);
     const sql = postgres(url, { max: 1 });
