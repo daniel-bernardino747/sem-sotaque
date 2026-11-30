@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 
-import type { Lingua } from './lingua';
+import type { Lingua } from '@/lingua';
 
 /**
  * The landing's words, one object per language (step 29), from the approved

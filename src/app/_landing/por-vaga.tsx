@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { semMovimento } from './som';
-import type { Lingua } from './lingua';
+import type { Lingua } from '@/lingua';
 import type { Textos } from './textos';
 
 type Aba = 'cv' | 'ats' | 'gap';
