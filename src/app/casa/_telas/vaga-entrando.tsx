@@ -4,12 +4,11 @@
 import type { VagaComRequisitos } from '@/db';
 import { linguaAtual } from '@/lingua/servidor';
 
-import { apagarVaga, confirmarVaga, lerDeNovo } from '../acoes';
+import { apagarVaga, lerDeNovo } from '../acoes';
 import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
 import { ApagarVaga } from './apagar-vaga';
 import { BotaoEnviar } from './botao-enviar';
-import { ConfirmarVaga } from './confirmar-vaga';
-import { langDaVaga } from './lista-de-vagas';
+import { AvisoDeVagaEmPortugues, ConferirVaga, NomeDaVaga, ResumoDosPedidos } from './partes-da-vaga';
 import { Recarregar } from './recarregar';
 import { TodasAsVagas } from './vaga-nova';
 
@@ -64,40 +63,13 @@ async function Falhou({ id }: { id: string }) {
   );
 }
 
-async function Lida({ vaga }: { vaga: VagaComRequisitos }) {
-  const t = TEXTOS_DAS_VAGAS[await linguaAtual()].lida;
-  const lang = langDaVaga(vaga);
-  const cobertos = vaga.requisitos.filter((r) => !r.lacuna);
-  const lacunas = vaga.requisitos.filter((r) => r.lacuna);
+function Lida({ vaga }: { vaga: VagaComRequisitos }) {
   return (
     <>
-      <div className="clio-vaga-nome">
-        {vaga.cargo ? <h1 lang={lang}>{vaga.cargo}</h1> : <h1>{t.semCargo}</h1>}
-        {vaga.empresa && <p className="c-suave">{vaga.empresa}</p>}
-      </div>
-
-      {vaga.lingua === 'pt' && <p className="c-aviso">{t.emPortugues}</p>}
-
-      <p>{t.resumo(vaga.requisitos.length, cobertos.length)}</p>
-      {cobertos.length > 0 && (
-        <details className="clio-vaga-cobertos">
-          <summary>{t.cobertos}</summary>
-          <ul lang={lang}>
-            {cobertos.map((r) => (
-              <li key={r.id}>{r.texto}</li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      <ConfirmarVaga
-        confirmar={confirmarVaga.bind(null, vaga.id)}
-        empresa={vaga.empresa}
-        cargo={vaga.cargo}
-        lacunas={lacunas.map((l) => ({ id: l.id, texto: l.texto, obrigatorio: l.tipo === 'obrigatorio', resposta: l.resposta }))}
-        visual="novo"
-        lang={lang}
-      />
+      <NomeDaVaga vaga={vaga} />
+      <AvisoDeVagaEmPortugues vaga={vaga} />
+      <ResumoDosPedidos vaga={vaga} />
+      <ConferirVaga vaga={vaga} />
     </>
   );
 }

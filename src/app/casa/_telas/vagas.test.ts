@@ -47,7 +47,7 @@ const { apagarVaga: acaoApagar, colarVaga, confirmarVaga: acaoConfirmar, respond
 const { default: PaginaDaCasa } = await import('../page');
 const { default: PaginaDasVagas } = await import('../vagas/page');
 const { default: PaginaDaVagaNova } = await import('../vagas/nova/page');
-const { default: PaginaDaVaga, generateViewport } = await import('../vagas/[id]/page');
+const { default: PaginaDaVaga, viewport } = await import('../vagas/[id]/page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -462,18 +462,17 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     expect(semTags(tela(lida))).not.toMatch(/Esta vaga|Confira|Já usei|Obrigatório|Salvar|Apagar/);
   });
 
-  it('once confirmed, stays on the old frame, in Portuguese, until #30', async () => {
-    emIngles();
+  it('once confirmed, stays on the new frame, and what was confirmed can still be changed', async () => {
     const id = await liberada();
     const v = await vaga(id, null, null);
     await ler(v);
-    expect(await generateViewport(daVaga(v))).toEqual(VIEWPORT_CLARO);
+    expect(await abrirVaga(v)).not.toContain('role="tablist"');
     await confirmarVaga(id, v, { empresa: 'Lumen Inventada', cargo: 'Dev', respostas: new Map() });
     const pagina = await abrirVaga(v);
-    expect(pagina).not.toContain('clio-app');
-    expect(pagina).toContain('class="envio confirmar-vaga"');
+    expect(pagina).toContain('clio-app');
+    expect(pagina).toContain('role="tablist"');
     for (const texto of ['Confira a empresa e o cargo', 'Já usei', 'Obrigatório', 'Apagar esta vaga']) expect(pagina).toContain(texto);
-    expect(await generateViewport(daVaga(v))).toEqual({});
+    expect(viewport).toEqual(VIEWPORT_CLARO);
   });
 
   it('erasing one goes back to the list, and never reaches another account', async () => {
