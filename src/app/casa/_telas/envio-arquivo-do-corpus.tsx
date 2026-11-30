@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
 
 import { LIMITE_ARQUIVO } from '@/arquivo-do-corpus/limites';
 import { useLingua } from '@/lingua/cliente';
@@ -11,6 +11,7 @@ import { useLingua } from '@/lingua/cliente';
 import type { EstadoArquivo } from '../acoes';
 import { TEXTOS_DE_IMPORTAR } from '../_textos/importar';
 import { BotaoEnviar } from './botao-enviar';
+import { useEnvio } from './envio';
 
 /**
  * The import screen's third door (step 27): the file "Baixar meu Corpus"
@@ -22,12 +23,12 @@ export function EnvioArquivoDoCorpus({
   enviar: (anterior: EstadoArquivo, form: FormData) => Promise<EstadoArquivo>;
 }) {
   const t = TEXTOS_DE_IMPORTAR[useLingua()].arquivo;
-  const [estado, acao] = useActionState(enviar, { erro: null, razao: null });
+  const { estado, form } = useEnvio<EstadoArquivo>(enviar, { erro: null, razao: null }, { erro: 'sem_resposta', razao: null });
   const [grande, setGrande] = useState(false);
   const erro = grande ? 'grande_demais' : estado.erro;
 
   return (
-    <form action={acao} className="c-cartao clio-importar-form" aria-labelledby="arquivo-titulo">
+    <form {...form} className="c-cartao clio-importar-form" aria-labelledby="arquivo-titulo">
       <h2 id="arquivo-titulo">{t.titulo}</h2>
       <p>{t.texto}</p>
       <label className="c-campo">
