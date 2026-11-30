@@ -27,6 +27,30 @@ interface TextosDasVagas {
   };
   colar: { texto: string; empresa: string; cargo: string; link: string; linkDica: string; ler: string; guardando: string };
   erros: Record<ErroDaVaga, string>;
+  lendo: { texto: string; aviso: string };
+  falhou: { titulo: string; texto: string; tentar: string; comecando: string };
+  lida: {
+    semCargo: string;
+    /** The posting is in Portuguese; the résumé is always in English. */
+    emPortugues: string;
+    resumo: (total: number, cobertos: number) => string;
+    cobertos: string;
+  };
+  confirmar: {
+    titulo: string;
+    empresa: string;
+    cargo: string;
+    cargoDica: string;
+    lacunas: string;
+    lacunasDica: string;
+    obrigatorio: string;
+    desejavel: string;
+    jaUsei: string;
+    naoUsei: string;
+    salvar: string;
+    salvando: string;
+  };
+  apagar: { abrir: string; titulo: string; texto: string; confirmar: string; apagando: string; cancelar: string };
 }
 
 /**
@@ -80,6 +104,52 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       uma_linha: 'A empresa e o cargo cabem em uma linha.',
       link: 'O link tem que começar com http:// ou https://, ou fique em branco.',
     },
+    lendo: {
+      texto: 'Separando o que a vaga pede e o que você já me contou que cobre cada coisa…',
+      aviso: 'Leva menos de um minuto. Pode deixar esta página aberta; se fechar, a vaga fica na sua página.',
+    },
+    falhou: {
+      titulo: 'Não consegui ler a vaga',
+      texto: 'Deu um erro do meu lado, não no que você colou.',
+      tentar: 'Tentar de novo',
+      comecando: 'Começando…',
+    },
+    lida: {
+      semCargo: 'A vaga',
+      emPortugues:
+        'Esta vaga é em português, mas o currículo que eu faço é sempre em inglês. Se a empresa pedir currículo em português, este não serve para ela.',
+      resumo: (total, cobertos) =>
+        total === 0
+          ? 'Não achei requisitos no texto da vaga.'
+          : cobertos === total
+            ? `A vaga pede ${total} coisas, e tudo já está no que você me contou.`
+            : `A vaga pede ${total} coisas. ${cobertos} já estão no que você me contou.`,
+      cobertos: 'O que já está coberto',
+    },
+    confirmar: {
+      titulo: 'Confira a empresa e o cargo',
+      empresa: 'Empresa',
+      cargo: 'Cargo',
+      cargoDica: 'Mudar o cargo não muda os requisitos: eles vêm do texto da vaga.',
+      lacunas: 'O que a vaga pede e você ainda não me contou',
+      lacunasDica:
+        'Marque o que você já usou, mesmo que pouco: eu pergunto sobre isso antes de fazer o currículo. O que ficar sem marcar conta como “não usei”.',
+      obrigatorio: 'Obrigatório',
+      desejavel: 'Desejável',
+      jaUsei: 'Já usei',
+      naoUsei: 'Não usei',
+      salvar: 'Salvar',
+      salvando: 'Salvando…',
+    },
+    apagar: {
+      abrir: 'Apagar esta vaga',
+      titulo: 'Apagar esta vaga?',
+      texto:
+        'O texto da vaga, os requisitos e o que você marcou somem para sempre. Ela continua contando no limite de vagas.',
+      confirmar: 'Sim, apagar a vaga',
+      apagando: 'Apagando…',
+      cancelar: 'Cancelar',
+    },
   },
   en: {
     titulo: 'Jobs',
@@ -125,6 +195,51 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       texto_longo: 'This text is too long for a job post. Paste only the job description.',
       uma_linha: 'The company and the role have to fit on one line.',
       link: 'The link has to start with http:// or https://, or be left blank.',
+    },
+    lendo: {
+      texto: 'Listing what the job asks for and what you’ve already told me that covers each thing…',
+      aviso: 'It takes less than a minute. You can leave this page open; if you close it, the job stays on your page.',
+    },
+    falhou: {
+      titulo: 'I couldn’t read the job',
+      texto: 'Something went wrong on my side, not with what you pasted.',
+      tentar: 'Try again',
+      comecando: 'Starting…',
+    },
+    lida: {
+      semCargo: 'The job',
+      emPortugues:
+        'This job is in Portuguese, but the résumé I write is always in English. If the company wants a résumé in Portuguese, this one won’t work for it.',
+      resumo: (total, cobertos) => {
+        if (total === 0) return 'I found no requirements in the job post.';
+        const pede = `The job asks for ${total} ${total === 1 ? 'thing' : 'things'}`;
+        if (cobertos === total) return `${pede}, all in what you’ve already told me.`;
+        return `${pede}. ${cobertos} ${cobertos === 1 ? 'is' : 'are'} in what you’ve already told me.`;
+      },
+      cobertos: 'What’s already covered',
+    },
+    confirmar: {
+      titulo: 'Check the company and the role',
+      empresa: 'Company',
+      cargo: 'Role',
+      cargoDica: 'Changing the role doesn’t change the requirements: they come from the job post.',
+      lacunas: 'What the job asks for that you haven’t told me yet',
+      lacunasDica:
+        'Mark what you’ve used, even a little: I’ll ask about it before writing the résumé. Anything left unmarked counts as “I haven’t used it”.',
+      obrigatorio: 'Required',
+      desejavel: 'Nice to have',
+      jaUsei: 'I’ve used it',
+      naoUsei: 'I haven’t used it',
+      salvar: 'Save',
+      salvando: 'Saving…',
+    },
+    apagar: {
+      abrir: 'Delete this job',
+      titulo: 'Delete this job?',
+      texto: 'The job post, the requirements and what you marked are gone for good. It still counts toward your job limit.',
+      confirmar: 'Yes, delete the job',
+      apagando: 'Deleting…',
+      cancelar: 'Cancel',
     },
   },
 };

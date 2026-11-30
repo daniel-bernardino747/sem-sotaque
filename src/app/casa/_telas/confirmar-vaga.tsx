@@ -18,60 +18,78 @@ export interface LacunaDoChecklist {
   resposta: 'ja_usei' | 'nao_usei' | null;
 }
 
+/** The classes of each look. The old one is the confirmed Vaga's, until #30. */
+const CLASSES = {
+  antigo: {
+    form: 'envio confirmar-vaga', grupo: undefined, lacunas: 'lacunas', campo: 'campo', dica: 'dica', lacuna: 'lacuna',
+    tipo: 'tipo', opcoes: 'opcoes', opcao: 'opcao', erro: 'erro', salvar: undefined,
+  },
+  novo: {
+    form: 'clio-vaga-form', grupo: 'c-cartao', lacunas: 'c-cartao', campo: 'c-campo', dica: 'c-suave c-pequeno', lacuna: undefined,
+    tipo: 'c-etiqueta c-neutra', opcoes: 'c-botoes', opcao: 'c-opcao', erro: 'c-erro', salvar: 'c-botao c-primario',
+  },
+};
+
 /**
  * The company and the role to confirm, and the checklist of gaps (P8, P9).
- * `confirmar` is `confirmarVaga` bound to the Vaga.
+ * `confirmar` is `confirmarVaga` bound to the Vaga. On the old frame, the
+ * language is always Portuguese.
  */
 export function ConfirmarVaga({
   confirmar,
   empresa,
   cargo,
   lacunas,
+  visual = 'antigo',
+  lang,
 }: {
   confirmar: (anterior: EstadoVaga, form: FormData) => Promise<EstadoVaga>;
   empresa: string | null;
   cargo: string | null;
   lacunas: LacunaDoChecklist[];
+  visual?: keyof typeof CLASSES;
+  /** The posting's language, for the words that come from it. */
+  lang?: string;
 }) {
-  const t = TEXTOS_DAS_VAGAS[useLingua()];
+  const textos = TEXTOS_DAS_VAGAS[useLingua()];
+  const t = textos.confirmar;
+  const c = CLASSES[visual];
   const [estado, acao] = useActionState(confirmar, { erro: null, valores: {} });
 
   return (
-    <form action={acao} className="envio confirmar-vaga">
-      <fieldset>
-        <legend>Confira a empresa e o cargo</legend>
-        <label className="campo">
-          <span>Empresa</span>
+    <form action={acao} className={c.form}>
+      <fieldset className={c.grupo}>
+        <legend>{t.titulo}</legend>
+        <label className={c.campo}>
+          <span>{t.empresa}</span>
           <input name="empresa" autoComplete="off" defaultValue={estado.valores.empresa ?? empresa ?? ''} />
         </label>
-        <label className="campo">
-          <span>Cargo</span>
+        <label className={c.campo}>
+          <span>{t.cargo}</span>
           <input name="cargo" autoComplete="off" defaultValue={estado.valores.cargo ?? cargo ?? ''} />
         </label>
-        <p className="dica">Mudar o cargo não muda os requisitos: eles vêm do texto da vaga.</p>
+        <p className={c.dica}>{t.cargoDica}</p>
       </fieldset>
 
       {lacunas.length > 0 && (
-        <fieldset className="lacunas">
-          <legend>O que a vaga pede e você ainda não me contou</legend>
-          <p className="dica">
-            Marque o que você já usou, mesmo que pouco: eu pergunto sobre isso antes de fazer o currículo. O que ficar sem
-            marcar conta como “não usei”.
-          </p>
+        <fieldset className={c.lacunas}>
+          <legend>{t.lacunas}</legend>
+          <p className={c.dica}>{t.lacunasDica}</p>
           <ul>
             {lacunas.map((l) => (
-              <li key={l.id} className="lacuna">
+              <li key={l.id} className={c.lacuna}>
                 <p>
-                  {l.texto} <span className="tipo">{l.obrigatorio ? 'Obrigatório' : 'Desejável'}</span>
+                  {lang ? <span lang={lang}>{l.texto}</span> : l.texto}{' '}
+                  <span className={c.tipo}>{l.obrigatorio ? t.obrigatorio : t.desejavel}</span>
                 </p>
-                <div className="opcoes" role="radiogroup" aria-label={l.texto}>
-                  <label className="opcao">
+                <div className={c.opcoes} role="radiogroup" aria-label={l.texto}>
+                  <label className={c.opcao}>
                     <input type="radio" name={`lacuna-${l.id}`} value="ja_usei" defaultChecked={l.resposta === 'ja_usei'} />
-                    Já usei
+                    {t.jaUsei}
                   </label>
-                  <label className="opcao">
+                  <label className={c.opcao}>
                     <input type="radio" name={`lacuna-${l.id}`} value="nao_usei" defaultChecked={l.resposta === 'nao_usei'} />
-                    Não usei
+                    {t.naoUsei}
                   </label>
                 </div>
               </li>
@@ -81,11 +99,13 @@ export function ConfirmarVaga({
       )}
 
       {estado.erro && (
-        <p role="alert" className="erro">
-          {t.erros[estado.erro]}
+        <p role="alert" className={c.erro}>
+          {textos.erros[estado.erro]}
         </p>
       )}
-      <BotaoEnviar pendente="Salvando…">Salvar</BotaoEnviar>
+      <BotaoEnviar pendente={t.salvando} className={c.salvar}>
+        {t.salvar}
+      </BotaoEnviar>
     </form>
   );
 }
