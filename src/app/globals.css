@@ -149,9 +149,7 @@ a {
   outline-offset: 2px;
 }
 
-/* ---- the banknote's ornaments (ornamentos.tsx) ---- */
-
-/* A field label: what a data page prints above each value. */
+/* A field label, above each value. */
 .rotulo {
   display: block;
   font-family: var(--fonte-mono);
@@ -212,8 +210,8 @@ button:disabled {
 }
 
 /*
- * A submit that is working: BotaoEnviar disables it and swaps its label
- * ("Lendo seu currículo…"). It keeps its ink and a band of light runs across,
+ * A submit that is working: the form disables it and swaps its label
+ * ("Salvando…"). It keeps its ink and a band of light runs across,
  * so it reads as busy, not as broken.
  */
 button[type='submit']:disabled {
@@ -238,17 +236,6 @@ button.discreto {
   border: none;
   padding: var(--e-2) 0;
   background: none;
-  color: var(--suave);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-/* A link that sits among the footer's discreet buttons ("Configuração", step 28). */
-a.discreto {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: var(--e-2) 0;
   color: var(--suave);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -317,13 +304,9 @@ a.discreto {
   width: 100%;
 }
 
-/* ---- the import ---- */
-
 .envio .aviso {
   font-size: var(--t-pequeno);
 }
-
-/* ---- o chat do interrogatório ---- */
 
 @media (prefers-reduced-motion: reduce) {
   button[type='submit']:disabled {
@@ -331,9 +314,9 @@ a.discreto {
   }
 }
 
-/* ---- o resultado ---- */
+/* ---- the delivered PDF ---- */
 
-/* The résumé stays white paper: it is the document, not the interface. The note frames it in ochre. */
+/* The résumé stays white paper: it is the document, not the interface. */
 .pdf {
   margin: var(--e-5) 4px;
   border: 1px solid var(--ocre);
@@ -367,7 +350,7 @@ a.discreto {
   background: var(--folha);
 }
 
-/* A touch screen gets the phone's own PDF viewer instead of an embed it would leave blank. */
+/* A touch screen would leave the embed blank: there, the link above it opens the PDF. */
 @media (pointer: coarse) {
   .pdf {
     display: none;
@@ -476,8 +459,6 @@ a.discreto {
   }
 }
 
-/* ---- a casa (passo 14) ---- */
-
 /* A text action that submits keeps the look of a text action. */
 button[type='submit'].discreto {
   justify-self: start;
@@ -486,18 +467,8 @@ button[type='submit'].discreto {
 }
 
 @media (hover: hover) {
-
   button[type='submit'].discreto:not(:disabled):hover {
     background: none;
     color: var(--texto);
   }
-}
-
-/* ---- as vagas (passo 15) ---- */
-
-.campo small {
-  margin: 0;
-  color: var(--suave);
-  font-size: var(--t-pequeno);
-  font-weight: 400;
 }
