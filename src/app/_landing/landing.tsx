@@ -12,7 +12,7 @@ import { ProvedorDaContagem } from './contagem';
 import { Conversa } from './conversa';
 import { Fio } from './fio';
 import { FONTES } from '../_visual/fontes';
-import type { Lingua } from './lingua';
+import type { Lingua } from '@/lingua';
 import { NAO_LIDAS } from './linhas';
 import { Pastas } from './pastas';
 import { PorVaga } from './por-vaga';
