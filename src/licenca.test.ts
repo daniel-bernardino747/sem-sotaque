@@ -29,5 +29,6 @@ describe.skipIf(SEM_GIT)('the license notice', () => {
       return !inicio.includes(COPYRIGHT) || !inicio.includes(SPDX);
     });
     expect(sem).toEqual([]);
-  });
+    // Reads many files: with a cold disk or another suite running, more than vitest's 5 s.
+  }, 60_000);
 });

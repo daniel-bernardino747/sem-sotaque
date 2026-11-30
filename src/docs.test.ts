@@ -39,5 +39,6 @@ describe.skipIf(SEM_GIT)('the documentation', () => {
       }
     }
     expect(mortos).toEqual([]);
-  });
+    // Reads many files: with a cold disk or another suite running, more than vitest's 5 s.
+  }, 60_000);
 });
