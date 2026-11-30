@@ -72,10 +72,10 @@ const emIngles = () => {
 };
 
 /** An invented person, signed in, past the consent, with one story. */
-async function pessoa({ estado = 'pronto', topo = true }: { estado?: EstadoSessao; topo?: boolean } = {}) {
+async function pessoa({ estado = 'pronto', topo = true, assina = true }: { estado?: EstadoSessao; topo?: boolean; assina?: boolean } = {}) {
   const r = await entrar({ provedor: 'github', idNoProvedor: `curriculo-${randomUUID()}`, email: null, nome: 'Inventada' });
   if (r.tipo !== 'entrou') throw new Error(r.tipo);
-  await assinarConta(r.conta.id);
+  if (assina) await assinarConta(r.conta.id);
   const { id } = (await sessaoDaConta(r.conta.id))!;
   await registrarConsentimento(id, 'v4');
   await db().update(sessoes).set({ estado }).where(eq(sessoes.id, id));
@@ -468,6 +468,45 @@ describe.skipIf(semBanco)('the end of the session', () => {
     const secao = fim(await abrir());
     expect(texto(secao)).toMatch(/Anotado, obrigado! Se lembrar de mais alguém, é só mandar de novo\. .*Indicar Sua opinião Recebido\. Obrigado!/);
     expect(secao).not.toContain('name="depoimento"');
+  });
+});
+
+describe.skipIf(semBanco)('who may', () => {
+  const vazio = { erro: null, enviados: 0, valores: {} };
+  const completo = () => {
+    const form = new FormData();
+    const campos = { nome: 'Ada Nova', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada', local: 'Recife, Brazil', contato: 'x', depoimento: 'Gostei.' };
+    for (const [k, v] of Object.entries(campos)) form.set(k, v);
+    return form;
+  };
+  /** What the page leads to, each asked for on its own. */
+  const caminhos: [string, () => Promise<unknown>][] = [
+    ['the PDF', () => rotaDoPdf(new Request('http://localhost/casa/pdf?v=1&baixar=1'))],
+    ['the header', () => enviarCabecalho({ erro: null, valores: {} }, completo())],
+    ['"Gerar de novo"', () => gerarDeNovo()],
+    ['"Tentar de novo"', () => tentarDeNovo()],
+    ['the referral', () => enviarIndicacoes(vazio, completo())],
+    ['the opinion', () => enviarOpiniao(vazio, completo())],
+  ];
+
+  it.each(caminhos)('%s: not signed out, nor without a subscription', async (_nome, pedir) => {
+    const p = await pessoa({ assina: false });
+    await versao(p);
+    const antes = await retrato(p.id);
+    expect(await paraOnde(pedir())).toBe('/casa');
+    navegador.clear();
+    expect(await paraOnde(pedir())).toBe('/entrar');
+    expect(await retrato(p.id)).toEqual(antes);
+    expect(gerarCurriculo).not.toHaveBeenCalled();
+  });
+
+  it('the header and "Gerar de novo" start nothing before the interview ends, though the page opens then', async () => {
+    const p = await pessoa({ estado: 'interrogando' });
+    const antes = await retrato(p.id);
+    expect(await paraOnde(enviarCabecalho({ erro: null, valores: {} }, completo()))).toBe('/casa');
+    expect(await paraOnde(gerarDeNovo())).toBe('/casa/curriculo');
+    expect(await retrato(p.id)).toEqual(antes);
+    expect(gerarCurriculo).not.toHaveBeenCalled();
   });
 });
 
