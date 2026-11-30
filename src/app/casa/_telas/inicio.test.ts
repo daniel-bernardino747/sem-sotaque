@@ -173,6 +173,16 @@ describe.skipIf(semBanco)('Início', () => {
     expect(botoes(await abrir())).toEqual(['Contar algo novo']);
   });
 
+  // Only until #29: the link to a stopped conversation comes back here.
+  it('until the stopped Conversa has its own screen, a button still reopens what is open', async () => {
+    await pessoa({ estado: 'pronto', cobertura: 78, abertas: 1 });
+    expect(botoes(await abrir())).toEqual(['Voltar ao que ficou aberto', 'Contar algo novo']);
+    // With a question waiting, the link is enough.
+    const assunto: Assunto = { tipo: 'novo', id: 'x', objetivo: [], desde: 0 };
+    await pessoa({ estado: 'pronto', cobertura: 78, abertas: 1, assunto });
+    expect(botoes(await abrir())).toEqual(['Contar algo novo']);
+  });
+
   it('shows the last 3 Vagas, only of the account, and the way to all of them', async () => {
     await vaga(await pessoa({ cobertura: 78 }), 'Da outra pessoa');
     const id = await pessoa({ cobertura: 78 });
@@ -210,23 +220,22 @@ describe.skipIf(semBanco)('Início', () => {
   });
 
   it('announces the new name and the new policy, in the same words and until the same dates', async () => {
-    const em = (data: string) => vi.useFakeTimers({ toFake: ['Date'], now: new Date(data) });
-    em('2026-11-12T12:00:00Z');
-    const id = await pessoa({ cobertura: 34, texto: 'v3' });
-    await db().update(t.sessoes).set({ createdAt: new Date('2026-11-01T12:00:00Z') }).where(eq(t.sessoes.id, id));
-    const avisos = async () =>
-      [...tela(await abrir()).matchAll(/<(\w+) [^>]*role="note"[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => [
+    // A new person each time: signing in does not last until the last date.
+    const avisosEm = async (data: string) => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(data) });
+      const id = await pessoa({ cobertura: 34, texto: 'v3' });
+      await db().update(t.sessoes).set({ createdAt: new Date('2026-11-01T12:00:00Z') }).where(eq(t.sessoes.id, id));
+      return [...tela(await abrir()).matchAll(/<(\w+) [^>]*role="note"[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => [
         m[0].includes('lang="pt-BR"'),
         semTags(m[2]),
       ]);
-    expect(await avisos()).toEqual([
+    };
+    expect(await avisosEm('2026-11-13T02:59:59Z')).toEqual([
       [true, AVISO_DO_NOME],
       [true, `${AVISO_DA_POLITICA} Ler a política`],
     ]);
-    em('2026-11-13T03:00:00Z');
-    expect(await avisos()).toEqual([[true, AVISO_DO_NOME]]);
-    em('2027-01-01T03:00:00Z');
-    expect(await avisos()).toEqual([]);
+    expect(await avisosEm('2026-11-13T03:00:00Z')).toEqual([[true, AVISO_DO_NOME]]);
+    expect(await avisosEm('2027-01-01T03:00:00Z')).toEqual([]);
   });
 
   it('MODO=local has neither notice', async () => {

@@ -279,6 +279,21 @@
   height: 88px;
 }
 
+/* How much is covered: a span inside, as wide as the percentage, which is also in words. */
+.clio-base .c-barra {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.clio-base .c-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
 /* ---- tags ---- */
 
 /* Plain is progress; what is missing is red, and says so in words (V13). */
