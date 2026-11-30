@@ -12,6 +12,7 @@ import { planoVazio, type Assunto } from '@/avaliador';
 import { assinarConta } from '@/assinatura/falso';
 import {
   corpusDaSessao,
+  criarGeracao,
   entrar,
   gravarImportacao,
   gravarPlano,
@@ -21,7 +22,7 @@ import {
   sessaoDaConta,
 } from '@/db';
 import { db, fecharDb } from '@/db/client';
-import { accomplishments, affiliations, sessoes, type EstadoSessao } from '@/db/schema';
+import { accomplishments, affiliations, geracoes, sessoes, type EstadoSessao } from '@/db/schema';
 import { criarClienteLlm, type SdkMinimo } from '@/llm/cliente';
 import { MODELO_PADRAO } from '@/llm/precos';
 
@@ -257,6 +258,51 @@ describe.skipIf(semBanco)('opening a conversation that ended', () => {
     expect(botoes(pagina)).toEqual(['Continue the interview', 'Add something new']);
     vi.stubEnv('INGLES', '');
     expect(botoes(await abrir())).toEqual(['Continuar a conversa', 'Contar algo novo']);
+  });
+});
+
+describe.skipIf(semBanco)('with the general résumé still owed', () => {
+  /** The interview ended, and there is no résumé yet. */
+  async function devendo() {
+    const s = await conversando();
+    await responder(s.id);
+    await encerrarInterrogatorio(s.id, 'pessoa');
+    return s;
+  }
+
+  it.each<[string, (id: string) => Promise<unknown>]>([
+    ['its header not given', async () => {}],
+    ['its generation lost by the server', (id) => criarGeracao(id)],
+    [
+      'its generation failed',
+      async (id) => {
+        await criarGeracao(id);
+        await db().update(geracoes).set({ erro: 'falhou' }).where(eq(geracoes.sessaoId, id));
+      },
+    ],
+  ])('%s: explains it and leads to the résumé, with no generation, no writing and no model', async (_estado, preparar) => {
+    const s = await devendo();
+    await preparar(s.id);
+    const antes = await retrato(s.id);
+    const pagina = await abrir();
+    await abrir();
+    expect(texto(pagina)).toContain('Falta gerar o seu currículo');
+    expect(pagina).toMatch(/<a [^>]*href="\/casa\/curriculo"[^>]*>Ir para o currículo<\/a>/);
+    // Nothing reopens it yet.
+    expect(botoes(pagina)).toEqual([]);
+    expect(temChat(pagina)).toBe(false);
+    expect(pagina).not.toContain('clio-conversando');
+    expect(await retrato(s.id)).toEqual(antes);
+    expect(gerarCurriculo).not.toHaveBeenCalled();
+    expect(modelo.chamadas).toBe(0);
+  });
+
+  it('is in English too', async () => {
+    await devendo();
+    emIngles();
+    const pagina = await abrir();
+    expect(texto(pagina)).toContain('Your résumé comes next');
+    expect(texto(pagina)).toContain('Go to the résumé');
   });
 });
 
