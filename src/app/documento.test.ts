@@ -9,7 +9,7 @@ import { LinksLegais } from './_documento';
 
 describe('the footer links', () => {
   it('offer the source code, as the AGPL asks of a network service', () => {
-    const html = renderToStaticMarkup(createElement(LinksLegais));
+    const html = renderToStaticMarkup(createElement(LinksLegais, { lingua: 'pt' }));
     expect(html).toContain('href="/termos"');
     expect(html).toContain('href="/privacidade"');
     expect(html).toContain('href="https://github.com/daniel-bernardino747/sem-sotaque"');
