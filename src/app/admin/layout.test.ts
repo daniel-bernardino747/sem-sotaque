@@ -8,12 +8,16 @@ import { describe, expect, it } from 'vitest';
 import { ProvedorDaLingua } from '@/lingua/cliente';
 
 import DeuErradoNoPainel from './error';
-import LayoutDoPainel from './layout';
+import LayoutDoPainel, { viewport } from './layout';
 
 describe('the panel has neither the look of the app nor English (V16)', () => {
   it('is marked as Portuguese on its own', () => {
     const html = renderToStaticMarkup(createElement(LayoutDoPainel, null, 'o painel'));
     expect(html).toBe('<div class="painel" lang="pt-BR">o painel</div>');
+  });
+
+  it('keeps its dark browser bar', () => {
+    expect(viewport).toEqual({ themeColor: '#1c3d8f', colorScheme: 'dark' });
   });
 
   it('when one of its screens breaks, stays as it is, and shows nothing of the error', () => {
