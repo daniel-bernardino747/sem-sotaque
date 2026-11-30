@@ -9,7 +9,7 @@ import { linguaAtual } from '@/lingua/servidor';
 import { modo } from '@/modo';
 import { proximoPasso, type Passo } from '@/sessao/proximo-passo';
 
-import { contarAlgo, continuarConversa } from '../acoes';
+import { contarAlgo } from '../acoes';
 import { CAMINHO } from '../_menu';
 import { TEXTOS_DO_INICIO } from '../_textos/inicio';
 import { BotaoEnviar } from './botao-enviar';
@@ -84,7 +84,6 @@ export async function Inicio({ sessao }: { sessao: Sessao }) {
         {/* Here too while a question is open, when the Conversa does not offer it. */}
         {['interrogando', 'pronto', 'encerrado'].includes(estado) && (
           <div className="c-botoes">
-            {terminou && emAberto > 0 && <AteAConversaParada />}
             <form action={contarAlgo}>
               <BotaoEnviar pendente={t.abrindo} className="c-link">
                 {t.contarNovo}
@@ -117,22 +116,6 @@ export async function Inicio({ sessao }: { sessao: Sessao }) {
         </>
       )}
     </>
-  );
-}
-
-/**
- * Temporary: until #29, the link to an ended conversation comes back here, or
- * shows the subject it ended on: only this reopens the queue. Delete it, its
- * text and its test once #29 is in.
- */
-async function AteAConversaParada() {
-  const t = TEXTOS_DO_INICIO[await linguaAtual()];
-  return (
-    <form action={continuarConversa}>
-      <BotaoEnviar pendente={t.abrindo} className="c-link">
-        {t.voltarAoAberto}
-      </BotaoEnviar>
-    </form>
   );
 }
 
