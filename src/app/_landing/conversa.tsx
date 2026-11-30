@@ -133,10 +133,10 @@ export function Conversa({ t }: { t: Textos['como']['conversa'] }) {
               <span className="cvs-who">{t.linha}</span>
               <span lang="en">
                 Cut support tickets about stuck orders from{' '}
-                <span className="cvs-est" title={t.estimadoTitle}>
+                <span className="c-estimado cvs-est" title={t.estimadoTitle}>
                   ~30
                 </span>{' '}
-                a week to 1–2 by building the order-status panel the support team checks first.
+                a week to <span className="c-afirmado">1–2</span> by building the order-status panel the support team checks first.
               </span>
             </p>
           ) : (
