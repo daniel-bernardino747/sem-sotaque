@@ -488,21 +488,6 @@ a.discreto {
 
 /* ---- apagar meus dados ---- */
 
-.confirmar-apagar {
-  padding: var(--e-4);
-  border: 1px solid var(--perigo);
-  border-top-width: 3px;
-  border-radius: 0 0 var(--raio) var(--raio);
-  background: var(--perigo-fundo);
-  color: var(--texto);
-  animation: subir 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.confirmar-apagar .botoes {
-  display: grid;
-  gap: var(--e-2);
-}
-
 /* A page that is only an ending (erased, not found): one plate, centred on the note. */
 .apagado,
 .nao-encontrada {
@@ -607,12 +592,6 @@ a.discreto {
 
 .apagado p {
   color: var(--suave);
-}
-
-.confirmar-apagar button.perigo {
-  background: var(--perigo);
-  border-color: var(--perigo);
-  color: var(--fundo);
 }
 
 /* ---- the import ---- */
@@ -1097,7 +1076,6 @@ main:has(> .chat) {
 @media (prefers-reduced-motion: reduce) {
   .visto.carimbado,
   .confirmar-fim,
-  .confirmar-apagar,
   button[type='submit']:disabled,
   .mensagens .pontos::before {
     animation: none;

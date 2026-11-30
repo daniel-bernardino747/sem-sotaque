@@ -11,20 +11,6 @@ import type { EstadoApagar } from '../acoes';
 import { TEXTOS_DE_APAGAR, type TextosDeApagar } from '../_textos/apagar';
 import { BotaoEnviar } from './botao-enviar';
 
-/** The classes of each look. The old one goes away with the old frame (#36). */
-const CLASSES = {
-  antigo: { abrir: 'discreto', caixa: 'confirmar-apagar', erro: 'erro', botoes: 'botoes', confirmar: 'perigo', cancelar: undefined, baixar: undefined },
-  novo: {
-    abrir: 'c-link c-risco',
-    caixa: 'c-aviso c-alerta',
-    erro: 'c-erro',
-    botoes: 'c-botoes c-empilha',
-    confirmar: 'c-botao c-perigo',
-    cancelar: 'c-botao',
-    baixar: 'c-link',
-  },
-};
-
 /**
  * What the confirmation says. `comConta`: hosted, where the account goes with
  * the data; MODO=local has no account to speak of (step 23).
@@ -47,61 +33,57 @@ export function ApagarDados({
   cancelaAssinatura,
   comConta,
   baixarAntes = false,
-  visual = 'antigo',
 }: {
   apagar: (anterior: EstadoApagar, form: FormData) => Promise<EstadoApagar>;
   cancelaAssinatura: boolean;
   comConta: boolean;
   /** The session has a Corpus to take. */
   baixarAntes?: boolean;
-  visual?: keyof typeof CLASSES;
 }) {
   const t = TEXTOS_DE_APAGAR[useLingua()];
   // The Conta has two of these: its own and the foot's.
   const idDoTitulo = useId();
   const [confirmando, setConfirmando] = useState(false);
-  // Each step takes the place of the button that had the focus: in the new
-  // look the focus goes along, always to a button that erases nothing.
+  // Each step takes the place of the button that had the focus: the focus
+  // goes along, always to a button that erases nothing.
   const [desistiu, setDesistiu] = useState(false);
-  const c = CLASSES[visual];
-  const novo = visual === 'novo';
   const [estado, acao] = useActionState(apagar, { erro: false });
 
   if (!confirmando) {
     return (
-      <button type="button" className={c.abrir} autoFocus={novo && desistiu} onClick={() => setConfirmando(true)}>
+      <button type="button" className="c-link c-risco" autoFocus={desistiu} onClick={() => setConfirmando(true)}>
         {t.apagar}
       </button>
     );
   }
 
   return (
-    <form action={acao} className={c.caixa} role="alertdialog" aria-labelledby={idDoTitulo}>
+    <form action={acao} className="c-aviso c-alerta" role="alertdialog" aria-labelledby={idDoTitulo}>
       <p id={idDoTitulo}>
         <strong>{t.titulo}</strong> {avisoDeApagar(t, { comConta, cancelaAssinatura })}
       </p>
       {baixarAntes && (
         <p>
           {t.baixar.antes}
-          <a href="/casa/exportar/arquivo" download className={c.baixar}>
+          <a href="/casa/exportar/arquivo" download className="c-link">
             {t.baixar.link}
           </a>
           {t.baixar.depois}
         </p>
       )}
       {estado.erro && (
-        <p className={c.erro} role="alert">
+        <p className="c-erro" role="alert">
           {t.erro}
         </p>
       )}
-      <div className={c.botoes}>
-        <BotaoEnviar pendente={t.apagando} className={c.confirmar}>
+      <div className="c-botoes c-empilha">
+        <BotaoEnviar pendente={t.apagando} className="c-botao c-perigo">
           {t.confirmar}
         </BotaoEnviar>
         <button
           type="button"
-          className={c.cancelar}
-          autoFocus={novo}
+          className="c-botao"
+          autoFocus
           onClick={() => {
             setDesistiu(true);
             setConfirmando(false);

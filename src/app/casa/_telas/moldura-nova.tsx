@@ -159,7 +159,6 @@ export async function ApagarDaConta({ conta, sessao }: { conta: Pick<Conta, 'id'
       cancelaAssinatura={cancelaAssinatura}
       comConta={modo() !== 'local'}
       baixarAntes={baixarAntes}
-      visual="novo"
     />
   );
 }
