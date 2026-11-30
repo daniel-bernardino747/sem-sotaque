@@ -15,6 +15,7 @@ import {
   criarGeracao,
   entrar,
   entregarSelection,
+  fechamentoDaSessao,
   gravarCabecalho,
   gravarTentativa,
   registrarConsentimento,
@@ -43,7 +44,7 @@ vi.mock('@/geracao/pipeline', async (original) => ({ ...(await original<object>(
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { enviarCabecalho, gerarDeNovo, tentarDeNovo } = await import('../acoes');
+const { enviarCabecalho, enviarIndicacoes, enviarOpiniao, gerarDeNovo, tentarDeNovo } = await import('../acoes');
 const { GET: rotaDoPdf } = await import('../pdf/route');
 const { default: PaginaDoCurriculo } = await import('../curriculo/page');
 const { default: PaginaDaExperiencia } = await import('../curriculo/[experiencia]/page');
@@ -380,5 +381,90 @@ describe.skipIf(semBanco)('with a version ready', () => {
     expect(tela).toMatch(/Your résumé in English Download the PDF Open the PDF Test version: .* Your career/);
     expect(tela).toMatch(/Previous versions Generate again Version 1, from \p{L}+ \d+ \(PDF\)/u);
     expect(tela).not.toMatch(/Baixar|Abrir|Versão|Gerar|Mudar/);
+  });
+});
+
+describe.skipIf(semBanco)('the end of the session', () => {
+  const fim = (tela: string) => /<section id="fim"[\s\S]*/.exec(tela)![0];
+  const CAIXA = 'Pode usar meu depoimento com meu nome para divulgar.';
+  const SEM_MARCAR = 'Sem marcar, o que você escreveu fica só comigo.';
+  const pronta = async () => {
+    const p = await pessoa();
+    await versao(p);
+    return p;
+  };
+  const form = (campos: [string, string][]) => {
+    const f = new FormData();
+    for (const [k, v] of campos) f.append(k, v);
+    return f;
+  };
+  const vazio = { erro: null, enviados: 0, valores: {} };
+
+  it('is the last part, with the same words and questions, all optional, and the box unticked', async () => {
+    await pronta();
+    const tela = await abrir();
+    expect(tela.indexOf('id="fim"')).toBeGreaterThan(tela.indexOf('versoes-titulo'));
+    for (const t of [
+      'Antes de ir',
+      'Tudo aqui é opcional. O seu PDF continua aí em cima, preencha você ou não.',
+      'Conhece outro dev que está tentando vaga lá fora?',
+      'Me passe o contato e eu conto da Clio para essa pessoa, dizendo que foi você que indicou.',
+      'Nome', 'WhatsApp ou LinkedIn', '+ mais uma pessoa', 'Indicar',
+      'Sua opinião', 'O que achou? (opcional)', CAIXA, SEM_MARCAR, 'Algo deu errado ou ficou estranho? (opcional)', 'Enviar',
+    ]) expect(texto(fim(tela))).toContain(t);
+    expect([...fim(tela).matchAll(/ name="(\w+)"/g)].map((m) => m[1])).toEqual(
+      expect.arrayContaining(['nome', 'contato', 'depoimento', 'depoimento_pode_usar', 'comentario']),
+    );
+    expect(fim(tela)).not.toMatch(/ required| checked|class="(envio|campo|caixa|discreto|primario|bloco)"/);
+  });
+
+  it("has Clio's face only at its beginning, never by the consent (V14)", async () => {
+    await pronta();
+    const tela = await abrir();
+    expect(tela.split(ROSTO)).toHaveLength(2);
+    const cartao = /<div class="c-cartao">(?:(?!<div class="c-cartao">)[\s\S])*?clio-rosto\.webp[\s\S]*?<\/div>/.exec(fim(tela))![0];
+    expect(cartao).not.toContain('<form');
+  });
+
+  it('is not there before a version is ready', async () => {
+    const p = await pessoa({ estado: 'gerando' });
+    expect(await abrir()).not.toContain('id="fim"');
+    await falhada(p);
+    expect(await abrir()).not.toContain('id="fim"');
+  });
+
+  it("in English, the testimonial's consent stays in Portuguese, and says so, until it is approved (#35)", async () => {
+    await pronta();
+    emIngles();
+    const secao = fim(await abrir());
+    expect(texto(secao)).toMatch(/Before you go .* Do you know another developer .* Refer .* Your opinion .* Send/);
+    const caixa = /<label class="c-opcao" lang="pt-BR">[\s\S]*?<\/label>/.exec(secao)![0];
+    expect(caixa).toContain('name="depoimento_pode_usar"');
+    expect(texto(caixa).trim()).toBe(`${CAIXA} ${SEM_MARCAR}`);
+    expect(texto(secao.replace(caixa, ''))).not.toMatch(/Antes de ir|Conhece|opcional|Indicar|Enviar|Sua opinião/);
+  });
+
+  it('with an error, gives back all that was typed and records nothing', async () => {
+    const p = await pronta();
+    const indicou = await enviarIndicacoes(vazio, form([['nome', 'Beto'], ['contato', 'x'], ['nome', 'Duda'], ['contato', '']]));
+    expect(indicou).toEqual({ erro: { tipo: 'sem_contato', nome: 'Duda' }, enviados: 0, valores: { nome: ['Beto', 'Duda'], contato: ['x', ''] } });
+    const longo = 'x'.repeat(4001);
+    const opinou = await enviarOpiniao(vazio, form([['depoimento', longo], ['depoimento_pode_usar', 'sim'], ['comentario', 'ok']]));
+    expect(opinou).toEqual({
+      erro: { tipo: 'texto_longo' },
+      enviados: 0,
+      valores: { depoimento: [longo], depoimento_pode_usar: ['sim'], comentario: ['ok'] },
+    });
+    expect(await fechamentoDaSessao(p.id)).toEqual({ fechamento: null, indicacoes: 0 });
+  });
+
+  it('thanks for what was sent: more referrals may follow, and the testimonial is used only with its box', async () => {
+    const p = await pronta();
+    expect(await enviarIndicacoes(vazio, form([['nome', 'Beto'], ['contato', 'x']]))).toMatchObject({ erro: null, enviados: 1 });
+    expect(await enviarOpiniao(vazio, form([['depoimento', 'Gostei.'], ['aceito', 'sim']]))).toMatchObject({ erro: null, enviados: 1 });
+    expect((await fechamentoDaSessao(p.id)).fechamento).toMatchObject({ depoimento: 'Gostei.', depoimentoPodeUsar: false });
+    const secao = fim(await abrir());
+    expect(texto(secao)).toMatch(/Anotado, obrigado! Se lembrar de mais alguém, é só mandar de novo\. .*Indicar Sua opinião Recebido\. Obrigado!/);
+    expect(secao).not.toContain('name="depoimento"');
   });
 });
