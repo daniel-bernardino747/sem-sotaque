@@ -45,7 +45,7 @@ import { anotarAtrito, registrarErro } from '@/erros';
 import { ErroImport, importarCurriculo, type EntradaImport } from '@/import';
 import { lerCabecalho, type ErroDoCabecalho } from '@/geracao/cabecalho';
 import { garantirGeracao, novaGeracao } from '@/geracao/segundo-plano';
-import { abrirConversa, reabrirConversa } from '@/interrogatorio/fim';
+import { abrirDaVaga, reabrirConversa } from '@/interrogatorio/fim';
 import { emSerie } from '@/interrogatorio/trava';
 import { lerIndicacoes, lerOpiniao, type ErroDoFim, type Lido } from '@/sessao/fechamento';
 import { antesDaCasa } from '@/sessao/tela';
@@ -538,7 +538,7 @@ export async function conversarSobreAVaga(daPagina: string, vagaId: string): Pro
   const vaga = await vagaDaSessao(id, vagaId);
   if (!vaga) redirect('/casa');
   if (vaga.estagio !== 'confirmada') redirect(`/casa/vagas/${vagaId}`);
-  await abrirConversa(id, vagaId);
+  await abrirDaVaga(id, vagaId);
   redirect(`/casa/vagas/${vagaId}/conversa`);
 }
 

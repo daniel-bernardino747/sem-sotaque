@@ -44,7 +44,7 @@ interface TextosDaConversa {
 export const CONTINUANDO = 'Continuando de onde paramos';
 
 /**
- * The conversation's controls only. What is said in it stays in Portuguese
+ * The conversation's controls, and the screen once it ended. What is said in it stays in Portuguese
  * (V23): questions, answers, fixed phrases and pending subjects.
  */
 export const TEXTOS_DA_CONVERSA: Record<Lingua, TextosDaConversa> = {
