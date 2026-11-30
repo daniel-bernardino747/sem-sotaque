@@ -20,7 +20,7 @@ function Erro({ erro }: { erro: EstadoFim['erro'] }) {
   const t = TEXTOS_DO_FIM[useLingua()].erros;
   return erro ? (
     <p role="alert" className="c-erro">
-      {t[erro.tipo](erro.tipo === 'sem_contato' ? erro.nome : '')}
+      {erro.tipo === 'sem_contato' ? t.sem_contato(erro.nome) : t[erro.tipo]}
     </p>
   ) : null;
 }
@@ -39,7 +39,7 @@ export function FormularioIndicacao({ enviar, jaIndicou }: { enviar: Acao; jaInd
           {t.anotado}
         </p>
       )}
-      <form action={acao} className="clio-curriculo-form">
+      <form action={acao} className="clio-form">
         {Array.from({ length: total }, (_, i) => (
           <fieldset key={i} className="clio-fim-pessoa">
             <legend className="clio-so-leitor">{t.pessoa(i + 1)}</legend>
@@ -81,7 +81,7 @@ export function FormularioOpiniao({ enviar, jaEnviou }: { enviar: Acao; jaEnviou
     );
   }
   return (
-    <form action={acao} className="clio-curriculo-form">
+    <form action={acao} className="clio-form">
       <label className="c-campo">
         <span>{t.depoimento}</span>
         <textarea name="depoimento" rows={4} defaultValue={valor(estado, 'depoimento')} />

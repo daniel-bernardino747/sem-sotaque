@@ -22,7 +22,7 @@ const CAMPOS = [
 /** The classes of each look. The old one is a Vaga's, until #30. */
 const CLASSES = {
   antigo: { form: 'envio', campo: 'campo', erro: 'erro', enviar: 'primario' },
-  novo: { form: 'clio-curriculo-form', campo: 'c-campo', erro: 'c-erro', enviar: 'c-botao c-primario' },
+  novo: { form: 'clio-form', campo: 'c-campo', erro: 'c-erro', enviar: 'c-botao c-primario' },
 };
 
 /**
@@ -41,7 +41,7 @@ export function FormularioCabecalho({
   rotulo?: string;
   visual?: keyof typeof CLASSES;
 }) {
-  const t = TEXTOS_DO_CURRICULO[useLingua()].topo;
+  const { topo: t, comecando } = TEXTOS_DO_CURRICULO[useLingua()];
   const c = CLASSES[visual];
   const [estado, acao] = useActionState(enviar, { erro: null, valores: inicial });
   const errado = estado.erro === 'disponibilidade' ? 'local' : estado.erro;
@@ -69,7 +69,7 @@ export function FormularioCabecalho({
           {t.erros[estado.erro]}
         </p>
       )}
-      <BotaoEnviar pendente={t.comecando} className={c.enviar}>
+      <BotaoEnviar pendente={comecando} className={c.enviar}>
         {rotulo ?? t.gerar}
       </BotaoEnviar>
     </form>

@@ -6,7 +6,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-/** Reloads the page every few seconds while something runs in the background (the reading of a Vaga). */
+/** Reloads the page every few seconds while something runs in the background (the reading of a Vaga, the writing of a Version). */
 export function Recarregar({ intervaloMs = 3000 }: { intervaloMs?: number }) {
   const router = useRouter();
   useEffect(() => {

@@ -18,6 +18,8 @@ interface TextosDoCurriculo {
   abrir: string;
   mudou: string;
   gerarDeNovo: string;
+  /** On the button that starts a version, once pressed. */
+  comecando: string;
   versoes: string;
   versao: (n: number, data: string) => string;
   primeira: string;
@@ -37,7 +39,6 @@ interface TextosDoCurriculo {
     github: string;
     local: string;
     gerar: string;
-    comecando: string;
     erros: Record<ErroDoCabecalho, string>;
   };
 }
@@ -60,6 +61,7 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
     abrir: 'Abrir o PDF',
     mudou: 'Você me contou coisas novas depois deste currículo.',
     gerarDeNovo: 'Gerar de novo',
+    comecando: 'Começando…',
     versoes: 'Versões anteriores',
     versao: (n, data) => `Versão ${n}, de ${data} (PDF)`,
     primeira: 'Esta é a primeira versão.',
@@ -93,7 +95,6 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       github: 'Link do seu GitHub (opcional)',
       local: 'Cidade e país',
       gerar: 'Gerar meu currículo',
-      comecando: 'Começando…',
       erros: {
         nome: 'Escreva seu nome como quer que apareça no currículo.',
         email: 'Esse e-mail não parece certo.',
@@ -120,6 +121,7 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
     abrir: 'Open the PDF',
     mudou: 'You’ve told me new things since this résumé.',
     gerarDeNovo: 'Generate again',
+    comecando: 'Starting…',
     versoes: 'Previous versions',
     versao: (n, data) => `Version ${n}, from ${data} (PDF)`,
     primeira: 'This is the first version.',
@@ -153,7 +155,6 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       github: 'Link to your GitHub (optional)',
       local: 'City and country',
       gerar: 'Write my résumé',
-      comecando: 'Starting…',
       erros: {
         nome: 'Write your name the way you want it on the résumé.',
         email: 'That email doesn’t look right.',

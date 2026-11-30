@@ -3,7 +3,6 @@
 
 import type { CaminhoModelo } from '@/db/schema';
 import type { Lingua } from '@/lingua';
-import { NOME_DO_CAMINHO } from '@/llm/caminho';
 
 interface TextosDoCaminho {
   nome: Record<CaminhoModelo, string>;
@@ -15,7 +14,11 @@ interface TextosDoCaminho {
 /** `MODO=local`: a generation failed through a subscription. */
 export const TEXTOS_DO_CAMINHO: Record<Lingua, TextosDoCaminho> = {
   pt: {
-    nome: NOME_DO_CAMINHO,
+    nome: {
+      api: 'chave da API da Anthropic',
+      assinatura_claude: 'assinatura do Claude',
+      assinatura_chatgpt: 'assinatura do ChatGPT',
+    },
     falhou: (nome) => `Falhou pela ${nome}.`,
     confira: {
       antes: 'Confira se ela continua logada em ',

@@ -19,7 +19,7 @@ export function AvisoDoCaminho({ erro, lingua = 'pt' }: { erro: string | null; l
   if (!caminho) return null;
   const t = TEXTOS_DO_CAMINHO[lingua];
   return (
-    <p className="motivo">
+    <p>
       {t.falhou(t.nome[caminho])} {t.confira.antes}
       <a href={LINK_DA_CONFIGURACAO} className="c-link">
         {t.confira.link}
