@@ -8,7 +8,7 @@ import { entradaAtual } from '@/conta/servidor';
 import { corpusDaSessao } from '@/db';
 import { linguaAtual } from '@/lingua/servidor';
 
-import { MolduraNova } from '../_telas/moldura-nova';
+import { Moldura } from '../_telas/moldura';
 import { TEXTOS_DE_EXPORTAR } from '../_textos/exportar';
 
 import '../_telas/ajustes.css';
@@ -31,7 +31,7 @@ export default async function PaginaDeExportar() {
   const confidenciais = corpus.affiliations.some((a) => a.confidencial);
 
   return (
-    <MolduraNova area="conta">
+    <Moldura area="conta">
       <h1>{t.titulo}</h1>
       {vazio ? (
         <p>{t.vazio}</p>
@@ -57,6 +57,6 @@ export default async function PaginaDeExportar() {
           </div>
         </>
       )}
-    </MolduraNova>
+    </Moldura>
   );
 }

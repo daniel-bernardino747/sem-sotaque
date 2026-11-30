@@ -12,7 +12,7 @@ import { antesDaCasa } from '@/sessao/tela';
 import { gerirAssinatura, mudarLeitura } from '../acoes';
 import { TEXTOS_DA_CONTA, type TextosDaConta } from '../_textos/conta';
 import { BotaoEnviar } from './botao-enviar';
-import { ApagarDaConta, Sair } from './moldura-nova';
+import { ApagarDaConta, Sair } from './moldura';
 
 /**
  * What the person rarely needs, in one place (V3). Each card shows only to

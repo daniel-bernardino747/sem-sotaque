@@ -8,7 +8,7 @@ import { vagasLiberadas } from '@/db';
 
 import { CAMINHO } from '../../_menu';
 import { sessaoDaRota } from '../../_sessao';
-import { MolduraNova } from '../../_telas/moldura-nova';
+import { Moldura } from '../../_telas/moldura';
 import { VagaNova } from '../../_telas/vaga-nova';
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -20,8 +20,8 @@ export default async function PaginaDaVagaNova() {
   if (!(await vagasLiberadas(sessao.id))) redirect(CAMINHO.vagas);
 
   return (
-    <MolduraNova area="vagas">
+    <Moldura area="vagas">
       <VagaNova sessao={sessao} />
-    </MolduraNova>
+    </Moldura>
   );
 }

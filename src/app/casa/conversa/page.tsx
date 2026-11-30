@@ -8,7 +8,7 @@ import { conversaTerminou } from '@/interrogatorio/fim';
 import { sessaoDaRota } from '../_sessao';
 import { Conversa } from '../_telas/conversa';
 import { Importar } from '../_telas/importar';
-import { MolduraNova } from '../_telas/moldura-nova';
+import { Moldura } from '../_telas/moldura';
 import { ConversaParada } from '../_telas/parada';
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -27,23 +27,23 @@ export default async function PaginaDaConversa() {
 
   if (importando(sessao)) {
     return (
-      <MolduraNova area="conversa">
+      <Moldura area="conversa">
         <Importar sessao={sessao} />
-      </MolduraNova>
+      </Moldura>
     );
   }
 
   if (await conversaTerminou(sessao)) {
     return (
-      <MolduraNova area="conversa">
+      <Moldura area="conversa">
         <ConversaParada sessao={sessao} />
-      </MolduraNova>
+      </Moldura>
     );
   }
 
   return (
-    <MolduraNova area="conversa" voltar="/casa">
+    <Moldura area="conversa" voltar="/casa">
       <Conversa sessao={sessao} />
-    </MolduraNova>
+    </Moldura>
   );
 }
