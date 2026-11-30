@@ -119,7 +119,7 @@ function emIngles() {
 
 /** Only the screen, without the frame around it. */
 const tela = (pagina: string) => /<main[\s\S]*<\/main>/.exec(pagina)![0];
-const semTags = (trecho: string) => trecho.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const semTags = (trecho: string) => trecho.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 /** The links of the screen, and what each one says. */
 const links = (pagina: string) =>
   [...tela(pagina).matchAll(/<a [^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], semTags(m[2])]);
@@ -329,7 +329,7 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
     const pagina = await abrirNova();
     for (const texto of ['I found a job', 'Company (optional)', 'Read the job', 'All jobs']) expect(pagina).toContain(texto);
     expect(semTags(tela(pagina))).toContain('You can still paste 15 jobs this quarter. The count goes back to zero on');
-    expect(tela(pagina)).not.toMatch(/vaga[^s/]|opcional|trimestre/);
+    expect(semTags(tela(pagina))).not.toMatch(/vaga|opcional|trimestre/i);
 
     await db().update(t.sessoes).set({ limiteVagas: 0 }).where(eq(t.sessoes.id, id));
     expect(await abrirNova()).toContain('You’ve used all 0 of this quarter’s jobs');
