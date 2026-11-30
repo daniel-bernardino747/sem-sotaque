@@ -34,6 +34,13 @@ vi.mock('@/llm/cliente', async (original) => ({
   }),
 }));
 
+// The real import, unless a test says how it fails.
+vi.mock('@/import', async (original) => {
+  const real = await original<typeof import('@/import')>();
+  return { ...real, importarCurriculo: vi.fn(real.importarCurriculo) };
+});
+
+const { ErroImport, importarCurriculo } = await import('@/import');
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { enviarArquivoDoCorpus, enviarCurriculo } = await import('../acoes');
@@ -204,6 +211,15 @@ describe.skipIf(semBanco)('an import that fails', () => {
     expect(await enviar(' ')).toEqual({ erro: 'vazio', texto: ' ' });
     expect(await enviar('curto')).toEqual({ erro: 'curto', texto: 'curto' });
     expect(await enviar(longo)).toEqual({ erro: 'leitura', texto: longo });
+  });
+
+  it('says when it is the PDF that has too much text: it has to go before the pasted text is read', async () => {
+    await pessoa();
+    vi.mocked(importarCurriculo).mockRejectedValueOnce(new ErroImport('longo')).mockRejectedValueOnce(new ErroImport('longo'));
+    const form = new FormData();
+    form.set('pdf', new File(['%PDF-inventado'], 'cv.pdf'));
+    expect(await enviarCurriculo({ erro: null, texto: '' }, form)).toEqual({ erro: 'pdf_longo', texto: '' });
+    expect(await enviar('longo')).toEqual({ erro: 'longo', texto: 'longo' });
   });
 
   it('for a Corpus file, also says why the check refused it', async () => {

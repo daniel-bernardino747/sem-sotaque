@@ -103,6 +103,13 @@ describe('the version an answer is for', () => {
     expect(versaoMostrada(SESSAO, 'v4', await selo('pt', SESSAO, REACEITE_VERSAO))).toBeNull();
   });
 
+  it('is none after a restart: the key is random, so nobody outside the server can make a seal', async () => {
+    const antes = await selo('pt');
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('clio.chave-do-texto-mostrado')];
+    expect(versaoMostrada(SESSAO, 'v4', antes)).toBeNull();
+    expect(versaoMostrada(SESSAO, 'v4', await selo('pt'))).toBe('v4');
+  });
+
   it('is none once it is no longer offered: the lock went off, its file went away, or the text is another', async () => {
     aprovar('v4-en');
     const emIngles = await selo('en');
