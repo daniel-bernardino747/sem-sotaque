@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 
-const { Apagado } = await import('./apagado');
+const { DadosApagados } = await import('@/app/_publica/apagado');
 const { TEXTOS_DE_APAGAR } = await import('../_textos/apagar');
 const { avisoDeApagar } = await import('./apagar-dados');
 const { Escrevendo } = await import('./escrevendo');
@@ -22,10 +22,10 @@ describe('os textos no MODO=local (step 23, achados)', () => {
   });
 
   it('after erasing, local mode offers to start over instead of saying the account went', () => {
-    const local = renderToStaticMarkup(createElement(Apagado, { deConta: true, local: true }));
+    const local = renderToStaticMarkup(createElement(DadosApagados, { lingua: 'pt', deConta: true, local: true }));
     expect(local).not.toMatch(/conta|testado/);
     expect(local).toContain('href="/casa"');
-    expect(renderToStaticMarkup(createElement(Apagado, { deConta: true }))).toContain('A sua conta saiu junto.');
+    expect(renderToStaticMarkup(createElement(DadosApagados, { lingua: 'pt', deConta: true }))).toContain('A sua conta saiu junto.');
   });
 
   it('the waiting screen never asks to sign in again', async () => {
