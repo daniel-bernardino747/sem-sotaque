@@ -26,7 +26,7 @@ export async function VagaEntrando({ vaga }: { vaga: VagaComRequisitos }) {
       <TodasAsVagas />
       {vaga.estagio === 'lendo' ? <Lendo /> : vaga.estagio === 'leitura_falhou' ? <Falhou id={vaga.id} /> : <Lida vaga={vaga} />}
       <div>
-        <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} visual="novo" />
+        <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} />
       </div>
     </>
   );

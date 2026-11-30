@@ -63,7 +63,7 @@ export async function CurriculoDaVaga({
         <section className="c-cartao">
           <h2>{t.titulo}</h2>
           <p>{t.faltaTopo}</p>
-          <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, vaga.id)} rotulo={t.gerar} visual="novo" />
+          <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, vaga.id)} rotulo={t.gerar} />
         </section>
       </>
     );
