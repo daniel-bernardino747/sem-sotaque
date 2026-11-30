@@ -4,6 +4,7 @@
 import { CODIGO_FONTE } from '@/app/_documento';
 import { assinaturaDaConta, temCorpus, type Conta as ContaDaPessoa, type Sessao } from '@/db';
 import { modo } from '@/modo';
+import { antesDaCasa } from '@/sessao/tela';
 
 import { gerirAssinatura, mudarLeitura } from '../acoes';
 import { TEXTOS_DA_CONTA } from '../_textos/conta';
@@ -20,6 +21,7 @@ const t = TEXTOS_DA_CONTA.pt;
  */
 export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: Sessao }) {
   const local = modo() === 'local';
+  const ligada = sessao.podeLerEm !== null;
   const [corpus, assinatura] = await Promise.all([temCorpus(sessao.id), local ? null : assinaturaDaConta(conta.id)]);
 
   return (
@@ -39,8 +41,8 @@ export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: S
         </section>
       )}
 
-      {/* Before the consent, its form has this box (step 22). */}
-      {!local && sessao.estado !== 'novo' && <Leitura ligada={sessao.podeLerEm !== null} />}
+      {/* While a consent is owed, it can only be turned off: turning it on asks for more than was accepted. */}
+      {!local && (ligada || !antesDaCasa(sessao)) && <Leitura ligada={ligada} />}
 
       {/* Any subscription, ended ones too: the portal keeps the invoices. */}
       {assinatura && (
