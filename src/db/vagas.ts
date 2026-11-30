@@ -173,7 +173,7 @@ export async function criarVaga(
   });
 }
 
-/** The session's live Vagas, newest first, for the home. */
+/** The session's live Vagas, newest first. */
 export async function vagasDaSessao(sessaoId: string): Promise<Vaga[]> {
   return db()
     .select()
