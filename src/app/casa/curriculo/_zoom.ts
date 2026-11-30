@@ -1,21 +1,13 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 
-import { emRetomada } from '@/avaliador';
 import { montarZoom, SEM_EXPERIENCIA, type Experiencia, type Historia, type Zoom } from '@/curriculo/zoom';
-import { corpusDaSessao, curriculoEntregue, linhasDaSessao, type Sessao } from '@/db';
+import { corpusDaSessao, curriculoEntregue, linhasDaSessao } from '@/db';
 import type { Selection } from '@/render';
 
 import { sessaoDaRota } from '../_sessao';
-
-/** The session of the Currículo area, which opens once the interrogation has ended; before, the home says so. */
-export async function sessaoDoCurriculo(): Promise<Sessao> {
-  const sessao = await sessaoDaRota();
-  if (!emRetomada(sessao.estado)) redirect('/casa');
-  return sessao;
-}
 
 /** The session's map. Only reads. */
 export async function zoomDaSessao(sessaoId: string): Promise<Zoom> {
@@ -33,7 +25,7 @@ export async function zoomDaSessao(sessaoId: string): Promise<Zoom> {
  * the same 404.
  */
 export async function experienciaDaRota(id: string): Promise<Experiencia> {
-  const { carreira, formacao, soltas } = await zoomDaSessao((await sessaoDoCurriculo()).id);
+  const { carreira, formacao, soltas } = await zoomDaSessao((await sessaoDaRota()).id);
   const experiencia = id === SEM_EXPERIENCIA ? soltas : [...carreira, ...formacao].find((e) => e.id === id);
   return experiencia ?? notFound();
 }

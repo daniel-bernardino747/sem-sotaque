@@ -3,21 +3,22 @@
 
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 
+import { sessaoDaRota } from '../_sessao';
 import { MolduraNova } from '../_telas/moldura-nova';
 import { Curriculo } from '../_telas/resultado';
 import { MapaDaCarreira } from '../_telas/zoom';
-import { sessaoDoCurriculo, zoomDaSessao } from './_zoom';
+import { zoomDaSessao } from './_zoom';
 
 export const metadata = { robots: { index: false, follow: false } };
 export const viewport = VIEWPORT_CLARO;
 
 /**
  * The Currículo area (`/casa/curriculo`): the career, the first level of the
- * map, with the general résumé around it (the header, the waiting screen, the
- * newest Version and its history, "gerar de novo" and the end of the v0).
+ * map, with the general résumé around it. It opens before there is a résumé
+ * too, to say what is missing (V6).
  */
 export default async function PaginaDoCurriculo() {
-  const sessao = await sessaoDoCurriculo();
+  const sessao = await sessaoDaRota();
   const zoom = await zoomDaSessao(sessao.id);
 
   return (
