@@ -21,6 +21,12 @@ export interface Cobranca {
   cancelar(id: string): Promise<void>;
   /** A Checkout Session for the one Price; returns the URL to send the person to. */
   checkout(dados: { contaId: string; email: string | null; cliente: string | null }): Promise<string>;
+  /**
+   * Before the cleanup erases an account (step 30): its open Checkouts are
+   * closed, so nobody pays for an account that is gone. True when one was
+   * already paid, even if the webhook has not arrived yet: do not erase.
+   */
+  fecharCheckouts(contaId: string): Promise<boolean>;
   /** A Customer Portal session; returns its URL. */
   portal(cliente: string): Promise<string>;
 }
@@ -87,6 +93,18 @@ function cobrancaDaStripe(): Cobranca {
       });
       if (!sessao.url) throw new Error('checkout session without a url');
       return sessao.url;
+    },
+    async fecharCheckouts(contaId) {
+      // A session lasts 24 h and Stripe retries a webhook for 3 days: 5 covers both.
+      const desde = Math.floor(Date.now() / 1000) - 5 * 24 * 60 * 60;
+      let pago = false;
+      for await (const s of stripe.checkout.sessions.list({ created: { gte: desde }, limit: 100 })) {
+        if (s.client_reference_id !== contaId) continue;
+        // Paid between the list and this call: Stripe refuses to expire it, and the throw keeps the account.
+        if (s.status === 'open') await stripe.checkout.sessions.expire(s.id);
+        if (s.status === 'complete') pago = true;
+      }
+      return pago;
     },
     async portal(cliente) {
       const sessao = await stripe.billingPortal.sessions.create({ customer: cliente, return_url: `${urlDoApp()}/casa` });

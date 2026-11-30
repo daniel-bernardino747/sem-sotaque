@@ -1,6 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { textoDaRodada } from '@/conteudo/consentimento';
 import type { Sessao } from '@/db';
 
 /**
@@ -8,7 +9,7 @@ import type { Sessao } from '@/db';
  * session's `estado` records how far the person got (the funnel reads it); it
  * no longer decides the screen (step 14). Each route decides by its own state.
  */
-export type AntesDaCasa = 'consentimento' | 'reconsentimento';
+export type AntesDaCasa = 'consentimento' | 'consentimento_completo' | 'reconsentimento';
 
 type Portao = Pick<Sessao, 'estado' | 'textoConsentimentoVersao' | 'recusouAvaliadorEm'>;
 
@@ -20,8 +21,13 @@ export function precisaReaceitar(sessao: Portao): boolean {
   return sessao.estado === 'interrogando' && sessao.textoConsentimentoVersao === 'v1' && !sessao.recusouAvaliadorEm;
 }
 
-/** What the person owes before the home, or null when the home opens. */
+/**
+ * What the person owes before the home, or null when the home opens. Asked
+ * only past the paywall: who accepted just the free round's text and
+ * subscribed owes the whole consent (step 30).
+ */
 export function antesDaCasa(sessao: Portao): AntesDaCasa | null {
   if (sessao.estado === 'novo') return 'consentimento';
+  if (textoDaRodada(sessao.textoConsentimentoVersao)) return 'consentimento_completo';
   return precisaReaceitar(sessao) ? 'reconsentimento' : null;
 }

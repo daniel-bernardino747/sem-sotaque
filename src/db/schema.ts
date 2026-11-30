@@ -227,6 +227,21 @@ export const assinaturas = pgTable('assinaturas', {
   createdAt: createdAt(),
 });
 
+/**
+ * The free round each account used (step 30, docs/decisoes.md R2): once per
+ * account and once per e-mail, and the two keys are what enforce it. Goes with
+ * the account (`on delete cascade`), which frees the e-mail too.
+ */
+export const rodadas = pgTable('rodadas', {
+  contaId: uuid('conta_id')
+    .primaryKey()
+    .references(() => contas.id, { onDelete: 'cascade' }),
+  /** The account's e-mail when the round started, lowercase. Only refuses a round, never joins accounts (R3). */
+  email: text('email').notNull().unique(),
+  /** When the round started. */
+  createdAt: createdAt(),
+});
+
 /** The Stripe events already handled, by id: a second delivery changes nothing. */
 export const eventosStripe = pgTable('eventos_stripe', {
   id: text('id').primaryKey(),
@@ -311,6 +326,11 @@ export const sessoes = pgTable(
      * résumé). It never closes after that, even if the coverage drops.
      */
     vagasLiberadasEm: timestamp('vagas_liberadas_em', { withTimezone: true }),
+    /**
+     * When the e-mail service took the warning of the free round's cleanup
+     * (step 30, R11): nothing is erased before 7 days from it. Cleared on erasure.
+     */
+    rodadaAvisadaEm: timestamp('rodada_avisada_em', { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [

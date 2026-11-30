@@ -10,6 +10,7 @@ import { antesDaCasa } from '@/sessao/tela';
 
 import { Casa } from './_telas/casa';
 import { Consentimento } from './_telas/consentimento';
+import { ConsentimentoCompleto } from './_telas/consentimento-completo';
 import { Moldura } from './_telas/moldura';
 import { Reconsentimento } from './_telas/reconsentimento';
 import { SemAcesso } from './_telas/sem-acesso';
@@ -40,7 +41,15 @@ export default async function PaginaDaCasa({ searchParams }: { searchParams: Pro
   const antes = antesDaCasa(sessao);
   return (
     <Moldura>
-      {antes === 'consentimento' ? <Consentimento /> : antes === 'reconsentimento' ? <Reconsentimento /> : <Casa sessao={sessao} />}
+      {antes === 'consentimento' ? (
+        <Consentimento />
+      ) : antes === 'consentimento_completo' ? (
+        <ConsentimentoCompleto />
+      ) : antes === 'reconsentimento' ? (
+        <Reconsentimento />
+      ) : (
+        <Casa sessao={sessao} />
+      )}
     </Moldura>
   );
 }

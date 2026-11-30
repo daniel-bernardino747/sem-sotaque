@@ -20,6 +20,9 @@ export interface CobrancaFalsa extends Cobranca {
   canceladas: string[];
   checkouts: Parameters<Cobranca['checkout']>[0][];
   portais: string[];
+  /** The accounts whose open Checkouts were closed, and those with one already paid. */
+  fechados: string[];
+  pagos: Set<string>;
   /** Makes every call fail, like Stripe being down. */
   falhar: boolean;
 }
@@ -31,6 +34,8 @@ export function cobrancaFalsa(): CobrancaFalsa {
     canceladas: [],
     checkouts: [],
     portais: [],
+    fechados: [],
+    pagos: new Set(),
     falhar: false,
     async assinatura(id) {
       if (falsa.falhar) throw new Error('stripe is down');
@@ -49,6 +54,11 @@ export function cobrancaFalsa(): CobrancaFalsa {
       if (falsa.falhar) throw new Error('stripe is down');
       falsa.checkouts.push(dados);
       return 'https://checkout.stripe.com/c/pay/cs_test_falso';
+    },
+    async fecharCheckouts(contaId) {
+      if (falsa.falhar) throw new Error('stripe is down');
+      falsa.fechados.push(contaId);
+      return falsa.pagos.has(contaId);
     },
     async portal(cliente) {
       if (falsa.falhar) throw new Error('stripe is down');

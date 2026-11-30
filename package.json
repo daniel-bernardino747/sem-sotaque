@@ -17,6 +17,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/db-migrate.ts",
     "token:new": "tsx --env-file-if-exists=.env scripts/token-new.ts",
+    "limpar-rodadas": "tsx --env-file-if-exists=.env scripts/limpar-rodadas.ts",
     "simular": "tsx --env-file-if-exists=.env scripts/simular.ts",
     "gerar": "tsx --env-file-if-exists=.env scripts/gerar.ts"
   },

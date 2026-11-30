@@ -11,6 +11,7 @@ import { and, asc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 
 import { lerArquivoDeCorpus } from '../arquivo-do-corpus';
 import { textoIncluiLeitura } from '../conteudo/consentimento';
+import { venceuARodada } from './rodada';
 
 import { db } from './client';
 import {
@@ -48,6 +49,7 @@ export * from './contas';
 export * from './assinaturas';
 export * from './erros';
 export * from './configuracao';
+export * from './rodada';
 
 export type Tester = typeof testers.$inferSelect;
 export type Sessao = typeof sessoes.$inferSelect;
@@ -608,15 +610,21 @@ export async function registrarChamadaLlm(
  *
  * A table added later that holds content must be added here; the test that
  * sweeps every `sessao_id` column fails until it is. Idempotent.
+ *
+ * The free round's cleanup (step 30) passes `limpeza`: the account is locked
+ * and checked again in this same transaction, so a subscription written
+ * meanwhile spares it, and the event says why it went. Returns whether it
+ * erased.
  */
-export async function apagarSessao(sessaoId: string): Promise<void> {
-  await db().transaction(async (tx) => {
+export async function apagarSessao(sessaoId: string, { limpeza }: { limpeza?: Date } = {}): Promise<boolean> {
+  return db().transaction(async (tx) => {
     const [sessao] = await tx
       .select()
       .from(sessoes)
       .where(eq(sessoes.id, sessaoId))
       .for('update');
-    if (!sessao || sessao.apagadaEm) return;
+    if (!sessao || sessao.apagadaEm) return false;
+    if (limpeza && !(await venceuARodada(tx, sessao, limpeza))) return false;
 
     // Which steps of the funnel they had reached (event types, no content), so
     // the panel still counts them at every step they passed.
@@ -665,6 +673,7 @@ export async function apagarSessao(sessaoId: string): Promise<void> {
         testerId: null,
         apagadaEm: new Date(),
         notasDaniel: null,
+        rodadaAvisadaEm: null,
         tokenApagadoSha256: tester ? sha256(tester.token) : null,
       })
       .where(eq(sessoes.id, sessaoId));
@@ -672,6 +681,11 @@ export async function apagarSessao(sessaoId: string): Promise<void> {
     // The account goes with its Tester (step 20), and its sign-ins with it (cascade).
     if (tester?.contaId) await tx.delete(contas).where(eq(contas.id, tester.contaId));
 
-    await tx.insert(eventos).values({ sessaoId, tipo: 'apagou', dados: { estado: sessao.estado, etapas } });
+    await tx.insert(eventos).values({
+      sessaoId,
+      tipo: 'apagou',
+      dados: { estado: sessao.estado, etapas, ...(limpeza ? { motivo: 'limpeza' } : {}) },
+    });
+    return true;
   });
 }
