@@ -1,7 +1,6 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import type { Sessao } from '@/db';
 import { conversaTerminou } from '@/interrogatorio/fim';
 
@@ -14,8 +13,6 @@ import { ConversaParada } from '../_telas/parada';
 export const metadata = { robots: { index: false, follow: false } };
 
 const importando = (sessao: Sessao) => sessao.estado === 'consentiu' || sessao.estado === 'importou';
-
-export const viewport = VIEWPORT_CLARO;
 
 /**
  * The general conversation (`/conversa`), by the session's own state: the

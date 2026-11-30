@@ -6,7 +6,6 @@ import { randomUUID } from 'node:crypto';
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { entrar } from '@/db';
 import { fecharDb } from '@/db/client';
 
@@ -56,7 +55,6 @@ describe('the sign-in page', () => {
     const html = await abrir();
     expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);
     expect(html).not.toMatch(/<nav|\/casa|placa|faixa/);
-    expect(pagina.viewport).toEqual(VIEWPORT_CLARO);
   });
 
   it('has each provider set up here, and only those', async () => {

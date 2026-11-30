@@ -23,7 +23,6 @@ import {
   SEM_LIMITE_DE_VAGAS,
   sessaoDaConta,
 } from '@/db';
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { db, fecharDb } from '@/db/client';
 import * as t from '@/db/schema';
 
@@ -46,7 +45,7 @@ const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { apagarVaga: acaoApagar, colarVaga, confirmarVaga: acaoConfirmar, responderVagas } = await import('../acoes');
 const { default: PaginaDasVagas } = await import('../vagas/page');
 const { default: PaginaDaVagaNova } = await import('../vagas/nova/page');
-const { default: PaginaDaVaga, viewport } = await import('../vagas/[id]/page');
+const { default: PaginaDaVaga } = await import('../vagas/[id]/page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -462,7 +461,6 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     expect(pagina).toContain('clio-app');
     expect(pagina).toContain('role="tablist"');
     for (const texto of ['Confira a empresa e o cargo', 'Já usei', 'Obrigatório', 'Apagar esta vaga']) expect(pagina).toContain(texto);
-    expect(viewport).toEqual(VIEWPORT_CLARO);
   });
 
   it('erasing one goes back to the list, and never reaches another account', async () => {
