@@ -15,7 +15,7 @@ vi.mock('next/headers', () => ({
 
 const { useLingua } = await import('@/lingua/cliente');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { default: RootLayout } = await import('./layout');
+const { default: RootLayout, viewport } = await import('./layout');
 
 beforeEach(() => {
   navegador.clear();
@@ -50,8 +50,18 @@ describe('the language of the page (V22)', () => {
     expect(html).toContain('<i>pt</i>');
   });
 
-  it('in English, a screen that does not say its language is marked as Portuguese: the old ones are', async () => {
+  it('is said once, on the page: each screen says its own inside', async () => {
     navegador.set(COOKIE_LINGUA, 'en');
-    expect(await pagina()).toContain('<body lang="pt-BR">');
+    expect(await pagina()).toContain('<body><i>');
+  });
+});
+
+describe('the browser around the page', () => {
+  it('is light on every page, the error screen too, which cannot set its own', () => {
+    expect(viewport).toMatchObject({ themeColor: '#ffffff', colorScheme: 'light' });
+  });
+
+  it('shrinks the page when the keyboard opens, so the field of the conversation stays above it', () => {
+    expect(viewport).toMatchObject({ interactiveWidget: 'resizes-content' });
   });
 });
