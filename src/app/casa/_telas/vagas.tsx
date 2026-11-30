@@ -49,7 +49,7 @@ export async function Vagas({ sessao }: { sessao: Sessao }) {
 async function OQueFalta({ sessao }: { sessao: Sessao }) {
   const [plano, corpus, lingua] = await Promise.all([estadoDoPlano(sessao.id), corpusDaSessao(sessao.id), linguaAtual()]);
   const t = TEXTOS_DAS_VAGAS[lingua].falta;
-  // Before the first checkpoint there is no plan: counted as the home does.
+  // Before the first checkpoint there is no plan: counted as Início does.
   const coberto = plano?.cobertura ?? coberturaDoCorpus(corpus);
   // Once the interview ended, what is missing is the résumé.
   const [caminho, texto] = emRetomada(sessao.estado)

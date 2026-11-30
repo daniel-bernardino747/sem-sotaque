@@ -365,7 +365,7 @@ export async function enviarCabecalho(daPagina: string, _anterior: EstadoCabecal
   redirect('/casa/curriculo');
 }
 
-/** "Gerar de novo", on the home and on the résumé page: a new Version with the header already given. */
+/** "Gerar de novo", on the résumé page: a new Version with the header already given. */
 export async function gerarDeNovo(): Promise<void> {
   const sessao = await sessaoDaAcao();
   if (emRetomada(sessao.estado)) await novaGeracao(sessao.id);
