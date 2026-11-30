@@ -19,6 +19,7 @@ import { PorVaga } from './por-vaga';
 import { Respostas } from './respostas';
 import { TEXTOS } from './textos';
 import { TrocaDeLingua } from './troca-de-lingua';
+import '../_visual/tokens.css';
 import './landing.css';
 
 /** Where every "Entrar" goes, and the price's "Assinar": sign in, then the paywall in the home (step 21). */
@@ -79,7 +80,7 @@ function Numeral({ i }: { i: number }) {
 export function Landing({ lingua }: { lingua: Lingua }) {
   const t = TEXTOS[lingua];
   return (
-    <div className={`landing ${FONTES}`} lang={t.htmlLang}>
+    <div className={`landing clio-base ${FONTES}`} lang={t.htmlLang}>
       <ProvedorDaContagem inicial={NAO_LIDAS}>
         <a className="skip" href="#conteudo">
           {t.pular}
@@ -177,10 +178,10 @@ export function Landing({ lingua }: { lingua: Lingua }) {
                       <p>{t.como.passos[0].p}</p>
                       <span className="attach">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#fff" stroke="#545c67" strokeWidth="1.5" strokeLinejoin="round" />
-                          <path d="M14 2.5V7h4.5" fill="none" stroke="#545c67" strokeWidth="1.5" />
-                          <rect x="3.5" y="12" width="11" height="6" rx="1.2" fill="#a3302a" />
-                          <text x="9" y="16.6" textAnchor="middle" fontSize="4.6" fontFamily="Arial,sans-serif" fontWeight="700" fill="#fff">
+                          <path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="var(--surface)" stroke="var(--muted)" strokeWidth="1.5" strokeLinejoin="round" />
+                          <path d="M14 2.5V7h4.5" fill="none" stroke="var(--muted)" strokeWidth="1.5" />
+                          <rect x="3.5" y="12" width="11" height="6" rx="1.2" fill="var(--reject)" />
+                          <text x="9" y="16.6" textAnchor="middle" fontSize="4.6" fontFamily="Arial,sans-serif" fontWeight="700" fill="var(--surface)">
                             PDF
                           </text>
                         </svg>
@@ -219,11 +220,11 @@ export function Landing({ lingua }: { lingua: Lingua }) {
               <div className="numbers">
                 <svg className="tilde-art" viewBox="0 0 200 120" role="img" aria-label={t.numero.aria}>
                   {/* The fonts come from next/font under generated names: the SVG reaches them through the page's variables. */}
-                  <text x="4" y="86" style={{ fontFamily: 'var(--font-display)' }} fontWeight="800" fontSize="84" fill="#13161b" letterSpacing="-4">
+                  <text x="4" y="86" style={{ fontFamily: 'var(--font-display)' }} fontWeight="800" fontSize="84" fill="var(--ink)" letterSpacing="-4">
                     ~30
                   </text>
-                  <path d="M18 96c10 8 30 10 48 4" fill="none" stroke="#0a6a5a" strokeWidth="2.5" strokeLinecap="round" />
-                  <text x="10" y="116" style={{ fontFamily: 'var(--font-mono)' }} fontSize="11.5" fill="#0a6a5a">
+                  <path d="M18 96c10 8 30 10 48 4" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" />
+                  <text x="10" y="116" style={{ fontFamily: 'var(--font-mono)' }} fontSize="11.5" fill="var(--accent)">
                     {t.numero.citacao}
                   </text>
                 </svg>
