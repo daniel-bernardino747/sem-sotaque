@@ -1,28 +1,28 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { redirect } from 'next/navigation';
+import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 
-import { emRetomada } from '@/avaliador';
-
-import { sessaoDaRota } from '../_sessao';
-import { Moldura } from '../_telas/moldura';
+import { MolduraNova } from '../_telas/moldura-nova';
 import { Curriculo } from '../_telas/resultado';
+import { MapaDaCarreira } from '../_telas/zoom';
+import { sessaoDoCurriculo, zoomDaSessao } from './_zoom';
 
 export const metadata = { robots: { index: false, follow: false } };
+export const viewport = VIEWPORT_CLARO;
 
 /**
- * The general résumé (`/curriculo`): the header, the waiting screen, the
- * newest Version and its history, "gerar de novo" and the end of the v0. It
- * exists once the interrogation has ended; before, the home says so.
+ * The Currículo area (`/casa/curriculo`): the career, the first level of the
+ * map, with the general résumé around it (the header, the waiting screen, the
+ * newest Version and its history, "gerar de novo" and the end of the v0).
  */
 export default async function PaginaDoCurriculo() {
-  const sessao = await sessaoDaRota();
-  if (!emRetomada(sessao.estado)) redirect('/casa');
+  const sessao = await sessaoDoCurriculo();
+  const zoom = await zoomDaSessao(sessao.id);
 
   return (
-    <Moldura>
-      <Curriculo sessao={sessao} />
-    </Moldura>
+    <MolduraNova area="curriculo">
+      <Curriculo sessao={sessao} mapa={<MapaDaCarreira zoom={zoom} />} />
+    </MolduraNova>
   );
 }
