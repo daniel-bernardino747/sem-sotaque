@@ -43,7 +43,7 @@ import { abrirConversaDaVaga, contarAlgoNovo, emRetomada, retomar } from '@/aval
 import { CONSENTIMENTO_VERSAO, REACEITE_VERSAO } from '@/conteudo/consentimento';
 import { anotarAtrito, registrarErro } from '@/erros';
 import { ErroImport, importarCurriculo, type EntradaImport } from '@/import';
-import { lerCabecalho } from '@/geracao/cabecalho';
+import { lerCabecalho, type ErroDoCabecalho } from '@/geracao/cabecalho';
 import { garantirGeracao, novaGeracao } from '@/geracao/segundo-plano';
 import { emSerie } from '@/interrogatorio/trava';
 import { lerIndicacoes, lerOpiniao, type Lido } from '@/sessao/fechamento';
@@ -340,7 +340,7 @@ export async function contarAlgo(daPagina: string): Promise<void> {
 }
 
 export interface EstadoCabecalho {
-  erro: string | null;
+  erro: ErroDoCabecalho | null;
   /** What was typed, so an error does not cost the person the form. */
   valores: Record<string, string>;
 }
