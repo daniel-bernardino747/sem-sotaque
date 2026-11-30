@@ -118,9 +118,12 @@ export function textoIncluiLeitura(versao: string): boolean {
 /** The text of the free round (step 30). No screen shows it until step 31. */
 export const CONSENTIMENTO_RODADA_VERSAO = 'rodada-v1';
 
+/** What every version of the round's text begins with, in any language: what a query compares with. */
+export const PREFIXO_DA_RODADA = 'rodada-';
+
 /** The free round's own consent (R11), `rodada-*`: the one whose data the 90-day cleanup erases. */
 export function textoDaRodada(versao: string | null): boolean {
-  return versao !== null && separarLingua(versao).texto.startsWith('rodada-');
+  return versao !== null && separarLingua(versao).texto.startsWith(PREFIXO_DA_RODADA);
 }
 
 export interface Trecho {
