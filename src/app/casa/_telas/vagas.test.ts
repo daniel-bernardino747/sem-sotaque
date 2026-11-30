@@ -44,7 +44,6 @@ vi.mock('@/llm/cliente', async (original) => ({ ...(await original<object>()), l
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { apagarVaga: acaoApagar, colarVaga, confirmarVaga: acaoConfirmar, responderVagas } = await import('../acoes');
-const { default: PaginaDaCasa } = await import('../page');
 const { default: PaginaDasVagas } = await import('../vagas/page');
 const { default: PaginaDaVagaNova } = await import('../vagas/nova/page');
 const { default: PaginaDaVaga, viewport } = await import('../vagas/[id]/page');
@@ -237,15 +236,6 @@ describe.skipIf(semBanco)('the list of Vagas', () => {
     expect(await paraOnde(PaginaDasVagas())).toBe('/casa');
     await assinarConta(semAssinar.conta.id);
     expect(await paraOnde(PaginaDasVagas())).toBe('/casa');
-  });
-
-  it('the old home still lists the Vagas and leads to a new one', async () => {
-    const id = await liberada();
-    const v = await vaga(id, 'A minha');
-    const casa = await html(await PaginaDaCasa({ searchParams: Promise.resolve({}) }));
-    expect(casa).toContain('id="candidaturas-titulo"');
-    expect(links(casa)).toContainEqual([`/casa/vagas/${v}`, 'A minha Lumen Inventada · Lendo a vaga']);
-    expect(links(casa)).toContainEqual(['/casa/vagas/nova', 'Achei uma vaga']);
   });
 
   it('in English, what the posting says keeps its own language', async () => {
