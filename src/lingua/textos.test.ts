@@ -12,17 +12,18 @@ import { LINGUAS } from '.';
 
 const APP = path.join(__dirname, '../app');
 
-/** Every file of words: whatever is in a folder named `_textos`, anywhere in the app. A new one needs no list. */
+/** The files of words: whatever is in a folder named `_textos`, anywhere in the app. A new one needs no list. Words kept elsewhere, as the landing's, are not read. */
 const ARQUIVOS = readdirSync(APP, { recursive: true, encoding: 'utf8' })
   .map((arquivo) => arquivo.replaceAll('\\', '/'))
-  .filter((arquivo) => /(^|\/)_textos\/[^/]+\.tsx?$/.test(arquivo) && !/\.test\.tsx?$/.test(arquivo));
+  .filter((arquivo) => /(^|\/)_textos\/.+\.tsx?$/.test(arquivo) && !/\.test\.tsx?$/.test(arquivo));
 
 const grupo = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !isValidElement(v);
 
 /**
  * Where the two languages do not match: a text in only one of them, an empty
- * one, or a whole sentence left the same. The typecheck misses the last two,
- * and an optional field. A function's words are not read, only that both have it.
+ * one, or a phrase left the same. The typecheck misses the last two, and an
+ * optional field. One word or a name may be the same in both. The words
+ * inside a function or an element are not read, only that both have it.
  */
 function faltas(pt: unknown, en: unknown, onde = ''): string[] {
   if (grupo(pt) && grupo(en)) {
@@ -31,7 +32,8 @@ function faltas(pt: unknown, en: unknown, onde = ''): string[] {
   }
   const vazio = (v: unknown) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
   if (vazio(pt) || vazio(en) || typeof pt !== typeof en || grupo(pt) !== grupo(en)) return [onde];
-  const frase = typeof pt === 'string' && /\p{L}+\s+\p{L}+\s+\p{L}+/u.test(pt);
+  // A word that goes on in lower case: "Apagar tudo", not "Claude Code".
+  const frase = typeof pt === 'string' && /\p{L}\s+\p{Ll}/u.test(pt);
   return frase && pt === en ? [onde] : [];
 }
 
@@ -43,7 +45,8 @@ describe('what counts as a text without a translation (V25)', () => {
     ['a shorter list', { a: ['um', 'dois'] }, { a: ['one'] }, ['.a.1']],
     ['a function on one side only', { a: () => 'Sair' }, { a: 'Sign out' }, ['.a']],
     ['a sentence left as it was', { a: 'Não dá para desfazer.' }, { a: 'Não dá para desfazer.' }, ['.a']],
-    ['nothing: a name is the same in both', { a: 'Clio', b: () => 'x' }, { a: 'Clio', b: () => 'y' }, []],
+    ['a short label left as it was', { a: 'Apagar tudo?' }, { a: 'Apagar tudo?' }, ['.a']],
+    ['nothing: a name is the same in both', { a: 'Claude Code', b: () => 'x' }, { a: 'Claude Code', b: () => 'y' }, []],
   ])('%s', (_caso, pt, en, esperado) => {
     expect(faltas(pt, en)).toEqual(esperado);
   });

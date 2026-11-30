@@ -29,6 +29,10 @@ const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { apagarDados, gerirAssinatura, mudarLeitura, sairDaConta } = await import('@/app/casa/acoes');
 const { GET: baixarCorpus } = await import('@/app/casa/exportar/arquivo/route');
 const { default: PaginaDaConta } = await import('@/app/casa/conta/page');
+const { TEXTOS_DA_LINGUA } = await import('@/app/_lingua/_textos/lingua');
+const { TEXTOS_DE_APAGAR } = await import('@/app/casa/_textos/apagar');
+const { TEXTOS_DA_CONTA } = await import('@/app/casa/_textos/conta');
+const { TEXTOS_DA_MOLDURA } = await import('@/app/casa/_textos/moldura');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -175,6 +179,36 @@ describe.skipIf(semBanco)('the Conta page (V3)', () => {
     expect((await abrir()).match(/name="lingua"/g)).toHaveLength(2);
   });
 
+  /** Every text in a table of words, however deep. */
+  const palavras = (t: unknown): string[] => (typeof t === 'string' ? [t] : Object.values(t as object).flatMap(palavras));
+  const TABELAS = [TEXTOS_DA_CONTA, TEXTOS_DA_MOLDURA, TEXTOS_DE_APAGAR, TEXTOS_DA_LINGUA];
+  const EM_PORTUGUES = TABELAS.flatMap((t) => palavras(t.pt));
+  /** What the page shows or names in Portuguese, whole: a text of a tag, or a label. */
+  const sobrouEmPortugues = (html: string) =>
+    [...html.matchAll(/>([^<]+)<|aria-label="([^"]+)"/g)].map((m) => m[1] ?? m[2]).filter((texto) => EM_PORTUGUES.includes(texto));
+
+  it('in Portuguese, the check below does find the Portuguese', async () => {
+    await pessoa('assinando');
+    const achados = sobrouEmPortugues(await abrir());
+    for (const texto of ['Menu principal', 'Seu Corpus', 'Para melhorar o produto', 'Assinatura', 'Código-fonte', 'Apagar meus dados'])
+      expect(achados).toContain(texto);
+  });
+
+  it('in English, with the reading on, and in MODO=local, nothing is left in Portuguese', async () => {
+    vi.stubEnv('INGLES', 'ligado');
+    navegador.set(COOKIE_LINGUA, 'en');
+    const { sessaoId } = await pessoa('assinando');
+    await definirLeitura(sessaoId, true);
+    const ligada = await abrir();
+    expect(ligada).toContain('Stop allowing it');
+    expect(sobrouEmPortugues(ligada)).toEqual([]);
+
+    vi.stubEnv('MODO', 'local');
+    const local = await abrir();
+    expect(local).toContain('Open settings');
+    expect(sobrouEmPortugues(local)).toEqual([]);
+  });
+
   it.each(ESTADOS)('%s: in English, says everything in English', async (estado) => {
     vi.stubEnv('INGLES', 'ligado');
     navegador.set(COOKIE_LINGUA, 'en');
@@ -182,7 +216,7 @@ describe.skipIf(semBanco)('the Conta page (V3)', () => {
     const html = await abrir();
     expect(html).toContain('<h1>Account</h1>');
     for (const texto of ['Sign out', 'Delete my data', 'Terms of use', 'Privacy']) expect(html).toContain(texto);
-    expect(html).not.toMatch(/Conta\b|Sair|Apagar|Baixar|Gerenciar|Pode ler|Termos de uso|Privacidade/);
+    expect(sobrouEmPortugues(html)).toEqual([]);
   });
 
   it('MODO=local has the Configuração, and nothing of the hosted service', async () => {
