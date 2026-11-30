@@ -4,11 +4,11 @@
 import type { CodigoErroImport } from '@/import/texto';
 import type { Lingua } from '@/lingua';
 
-/** What can go wrong with the résumé: what was sent, or the reading of it. */
-export type ErroDoEnvio = CodigoErroImport | 'vazio' | 'leitura';
+/** What can go wrong with the résumé: what was sent, the reading of it, or no answer at all. */
+export type ErroDoEnvio = CodigoErroImport | 'vazio' | 'leitura' | 'sem_resposta';
 
 /** What can go wrong with the Corpus file. `recusado` did not pass the check, which says why. */
-export type ErroDoArquivo = 'vazio' | 'grande_demais' | 'recusado' | 'importacao';
+export type ErroDoArquivo = 'vazio' | 'grande_demais' | 'recusado' | 'importacao' | 'sem_resposta';
 
 interface TextosDeImportar {
   titulo: string;
@@ -45,8 +45,8 @@ interface TextosDeImportar {
 
 /**
  * The words of the import. The prototype has only a placeholder for it: the
- * Portuguese is what the app already said, except `recusado`. That one and the
- * English still wait for Daniel's approval.
+ * Portuguese is what the app already said, except `recusado` and
+ * `sem_resposta`. Those and the English still wait for Daniel's approval.
  */
 export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
   pt: {
@@ -69,6 +69,7 @@ export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
         curto: 'O texto está curto demais para ser um currículo. Cole o currículo inteiro.',
         longo: 'O texto está longo demais. Cole só o currículo, ou só o "Sobre" e as experiências do LinkedIn.',
         leitura: 'Não consegui ler seu currículo agora. Tente de novo em alguns minutos.',
+        sem_resposta: 'Não deu para enviar. Confira a sua internet e tente de novo: o que você preencheu continua aqui.',
       },
     },
     arquivo: {
@@ -83,6 +84,7 @@ export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
         grande_demais: 'Este arquivo passa de 5 MB: não é um Corpus da Clio.',
         recusado: 'Não deu para importar.',
         importacao: 'Não consegui importar o arquivo agora. Tente de novo em alguns minutos.',
+        sem_resposta: 'Não deu para enviar. Confira a sua internet e tente de novo: o que você preencheu continua aqui.',
       },
     },
     rascunho: {
@@ -122,6 +124,7 @@ export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
         curto: 'The text is too short to be a résumé. Paste the whole résumé.',
         longo: 'The text is too long. Paste only the résumé, or only the “About” and the experience from LinkedIn.',
         leitura: 'I couldn’t read your résumé right now. Try again in a few minutes.',
+        sem_resposta: 'It couldn’t be sent. Check your connection and try again: what you filled in is still here.',
       },
     },
     arquivo: {
@@ -136,6 +139,7 @@ export const TEXTOS_DE_IMPORTAR: Record<Lingua, TextosDeImportar> = {
         grande_demais: 'This file is over 5 MB: it isn’t a Clio Corpus.',
         recusado: 'The file couldn’t be imported. The reason, in Portuguese:',
         importacao: 'I couldn’t import the file right now. Try again in a few minutes.',
+        sem_resposta: 'It couldn’t be sent. Check your connection and try again: what you filled in is still here.',
       },
     },
     rascunho: {
