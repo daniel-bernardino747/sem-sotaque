@@ -419,8 +419,10 @@ describe.skipIf(semBanco).each<[string, (s: Conversando) => Promise<Assunto>]>([
   [
     "a company's block",
     async (s) => {
+      // Still owed: `retomar` would open it, but it does not count, as on the home before.
+      await db().update(affiliations).set({ periodoConfirmado: false }).where(eq(affiliations.sessaoId, s.id));
       const [loja] = (await corpusDaSessao(s.id)).affiliations;
-      return { tipo: 'affiliation', id: loja.id, objetivo: [], desde: 0, bloco: { feitos: [], pendente: 'periodo', modelo: false } };
+      return { tipo: 'affiliation', id: loja.id, objetivo: [], desde: 0 };
     },
   ],
   [
