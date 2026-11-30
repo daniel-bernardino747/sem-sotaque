@@ -33,13 +33,31 @@ const CONECTORES = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'di', 'du']);
 const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
 const normalizar = (s: string) => semAcento(s).toLowerCase();
 
-/** The first line of the resume, when it reads as a name: 2 to 6 capitalised words, no digits. */
+/**
+ * Words of a résumé's headings and roles, never part of a name. The evaluator's
+ * questions have some of them: taken for a name, they would refuse every payload.
+ */
+const FORA_DO_NOME = new Set(
+  `curriculo curriculum vitae resumo resume perfil objetivo sobre experiencia experiencias profissional profissionais
+  formacao academica educacao dados pessoais contato contatos habilidades competencias software engineer developer
+  desenvolvedor desenvolvedora engenheiro engenheira programador programadora analista senior pleno backend back-end
+  frontend front-end fullstack full-stack`.split(/\s+/),
+);
+const foraDoNome = (p: string) => CONECTORES.has(p.toLowerCase()) || FORA_DO_NOME.has(normalizar(p));
+
+/**
+ * The first line of the resume, when it reads as a name: 2 to 6 words that
+ * begin with a capital, whatever the case of the rest, or initials; no digits.
+ * A doubtful line counts as a name: hiding a word too many is better than
+ * sending a name.
+ */
 export function nomeDaPessoa(curriculo: string): string | null {
-  const primeira = curriculo.split('\n').map((l) => l.trim()).find(Boolean) ?? '';
+  // A PDF may give an accent as a character of its own.
+  const primeira = (curriculo.split('\n').map((l) => l.trim()).find(Boolean) ?? '').normalize('NFC');
   const palavras = primeira.split(/\s+/);
   if (palavras.length < 2 || palavras.length > 6) return null;
-  const ehNome = palavras.every((p) => CONECTORES.has(p.toLowerCase()) || /^\p{Lu}[\p{Ll}'’-]+$/u.test(p));
-  return ehNome ? primeira : null;
+  const ehNome = palavras.every((p) => CONECTORES.has(p.toLowerCase()) || /^\p{Lu}(?:\.|[\p{L}'’-]*)$/u.test(p));
+  return ehNome && !palavras.every(foraDoNome) ? primeira : null;
 }
 
 /** The letters of the Corpus's labels: X is the Vaga's company. */
@@ -48,13 +66,13 @@ const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWYZ';
 const termosDe = (o: string) => [o.trim(), ...o.split(/[^\p{L}\p{N}]+/u).filter((p) => p.length >= 4 && !GENERICAS.has(normalizar(p)))];
 
 /**
- * What never goes to the Jev as it is. The person's name comes from the
- * résumé's first line, or else from the header (`nome`): a Corpus file (step
- * 27) has no name on its first line.
+ * What never goes to the Jev as it is. The person's name comes from both the
+ * résumé's first line and the header (`nome`): the first line may be something
+ * else that reads as a name, and a Corpus file (step 27) has no name there.
  */
 export function protegidos(dados: { curriculo: string; nome?: string | null; organizacoes: string[]; vaga?: string | null }): Protegidos {
-  const nome = nomeDaPessoa(dados.curriculo) ?? (dados.nome?.trim() || null);
-  const pessoa = nome ? nome.split(/\s+/).filter((p) => p.length >= 3 && !CONECTORES.has(p.toLowerCase())) : [];
+  const palavras = [nomeDaPessoa(dados.curriculo), dados.nome].flatMap((n) => n?.trim().split(/\s+/) ?? []);
+  const pessoa = [...new Set(palavras)].filter((p) => p.length >= 3 && !foraDoNome(p));
   const vistas = new Set<string>();
   const organizacoes = dados.organizacoes
     .filter((o) => o.trim() && !vistas.has(normalizar(o)) && vistas.add(normalizar(o)))
