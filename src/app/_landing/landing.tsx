@@ -219,16 +219,10 @@ export function Landing({ lingua }: { lingua: Lingua }) {
             {/* 6. Número */}
             <section className="pane pane-pad" aria-labelledby="h-numero">
               <div className="numbers">
-                <svg className="tilde-art" viewBox="0 0 200 120" role="img" aria-label={t.numero.aria}>
-                  {/* The fonts come from next/font under generated names: the SVG reaches them through the page's variables. */}
-                  <text x="4" y="86" style={{ fontFamily: 'var(--font-display)' }} fontWeight="800" fontSize="84" fill="var(--ink)" letterSpacing="-4">
-                    ~30
-                  </text>
-                  <path d="M18 96c10 8 30 10 48 4" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" />
-                  <text x="10" y="116" style={{ fontFamily: 'var(--font-mono)' }} fontSize="11.5" fill="var(--accent)">
-                    {t.numero.citacao}
-                  </text>
-                </svg>
+                <div className="tilde-art" role="img" aria-label={t.numero.aria}>
+                  <span className="c-estimado tilde-n">~30</span>
+                  <span className="tilde-q">{t.numero.citacao}</span>
+                </div>
                 <div>
                   <h2 id="h-numero">{t.numero.titulo}</h2>
                   <p style={{ marginTop: 14 }}>{t.numero.texto}</p>
