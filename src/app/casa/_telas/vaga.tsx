@@ -3,20 +3,17 @@
 
 import type { VagaComRequisitos } from '@/db';
 
-import { apagarVaga, confirmarVaga, conversarSobreAVaga, lerDeNovo } from '../acoes';
+import { apagarVaga, confirmarVaga, conversarSobreAVaga } from '../acoes';
 import { ApagarVaga } from './apagar-vaga';
 import { BotaoEnviar } from './botao-enviar';
 import { ConfirmarVaga } from './confirmar-vaga';
 import { CurriculoDaVaga } from './curriculo-da-vaga';
 import { VoltarParaACasa } from './moldura';
-import { Recarregar } from './recarregar';
 
 /**
- * A Vaga (`/vagas/<id>`), by its stage: the reading running (the page reloads
- * until it is done), the reading failed, or read: the company and the role to
- * confirm, the language warning and the checklist of gaps. Once confirmed, how
- * many questions its conversation still has (step 16) and its résumé (step
- * 17). "Apagar esta vaga" is there in every stage.
+ * A confirmed Vaga (`/casa/vagas/<id>`; before, it is `VagaEntrando`): how many
+ * questions its conversation still has (step 16), its résumé (step 17), and
+ * the company, the role and the gaps, which can still be changed.
  */
 export function Vaga({
   sessaoId,
@@ -27,8 +24,8 @@ export function Vaga({
   sessaoId: string;
   vaga: VagaComRequisitos;
   salvo: boolean;
-  /** The questions of its conversation still open; null before the Vaga is confirmed. */
-  emAberto: number | null;
+  /** The questions of its conversation still open. */
+  emAberto: number;
 }) {
   return (
     <>
@@ -52,36 +49,8 @@ function Estagio({
   sessaoId: string;
   vaga: VagaComRequisitos;
   salvo: boolean;
-  emAberto: number | null;
+  emAberto: number;
 }) {
-  if (vaga.estagio === 'lendo') {
-    return (
-      <>
-        <Recarregar />
-        <h1>Lendo a vaga</h1>
-        <p className="etapa" aria-live="polite">
-          <span className="pontos" aria-hidden="true" />
-          Separando o que a vaga pede e o que você já me contou que cobre cada coisa…
-        </p>
-        <p className="aviso">
-          Leva menos de um minuto. Pode deixar esta página aberta; se fechar, a vaga fica na sua página.
-        </p>
-      </>
-    );
-  }
-
-  if (vaga.estagio === 'leitura_falhou') {
-    return (
-      <>
-        <h1>Não consegui ler a vaga</h1>
-        <p>Deu um erro do meu lado, não no que você colou.</p>
-        <form action={lerDeNovo.bind(null, vaga.id)} className="seguir">
-          <BotaoEnviar pendente="Começando…">Tentar de novo</BotaoEnviar>
-        </form>
-      </>
-    );
-  }
-
   const cobertos = vaga.requisitos.filter((r) => !r.lacuna);
   const lacunas = vaga.requisitos.filter((r) => r.lacuna);
   return (
@@ -114,23 +83,21 @@ function Estagio({
         </details>
       )}
 
-      {emAberto !== null && (
-        <div className="acao conversa-da-vaga">
-          {emAberto > 0 && (
-            <form action={conversarSobreAVaga.bind(null, vaga.id)}>
-              <BotaoEnviar pendente="Abrindo…" className="primario">
-                Responder às perguntas
-              </BotaoEnviar>
-            </form>
-          )}
-          <p className="em-aberto">{perguntas(emAberto)}</p>
-          {emAberto > 0 && (
-            <p className="dica">O que você me contar aqui entra no seu currículo geral e nas próximas vagas também.</p>
-          )}
-        </div>
-      )}
+      <div className="acao conversa-da-vaga">
+        {emAberto > 0 && (
+          <form action={conversarSobreAVaga.bind(null, vaga.id)}>
+            <BotaoEnviar pendente="Abrindo…" className="primario">
+              Responder às perguntas
+            </BotaoEnviar>
+          </form>
+        )}
+        <p className="em-aberto">{perguntas(emAberto)}</p>
+        {emAberto > 0 && (
+          <p className="dica">O que você me contar aqui entra no seu currículo geral e nas próximas vagas também.</p>
+        )}
+      </div>
 
-      {emAberto !== null && <CurriculoDaVaga sessaoId={sessaoId} vaga={vaga} principal={emAberto === 0} />}
+      <CurriculoDaVaga sessaoId={sessaoId} vaga={vaga} principal={emAberto === 0} />
 
       {salvo && <p className="recebido">Salvo.</p>}
       <ConfirmarVaga
