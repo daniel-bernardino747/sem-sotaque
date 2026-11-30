@@ -12,8 +12,6 @@ interface TextosDoInicio {
   abertas: (n: number) => string;
   contarNovo: string;
   abrindo: string;
-  /** Only until #29: see `AteAConversaParada`. */
-  voltarAoAberto: string;
   cobertura: string;
   coberturaDica: string;
   recentes: string;
@@ -22,8 +20,8 @@ interface TextosDoInicio {
 
 /**
  * The words of Início, from the approved prototype. Not in it, and still to be
- * approved: the résumé step, one thing open, `voltarAoAberto`, and what the
- * buttons say while they work. The notices are not here: they stay in Portuguese (#35).
+ * approved: the résumé step, one thing open, and what the buttons say while
+ * they work. The notices are not here: they stay in Portuguese (#35).
  */
 export const TEXTOS_DO_INICIO: Record<Lingua, TextosDoInicio> = {
   pt: {
@@ -55,7 +53,6 @@ export const TEXTOS_DO_INICIO: Record<Lingua, TextosDoInicio> = {
     abertas: (n) => (n === 1 ? '1 coisa ainda aberta na conversa.' : `${n} coisas ainda abertas na conversa.`),
     contarNovo: 'Contar algo novo',
     abrindo: 'Abrindo…',
-    voltarAoAberto: 'Voltar ao que ficou aberto',
     cobertura: 'Currículo coberto',
     coberturaDica: 'O quanto da sua carreira já tem o que o currículo precisa.',
     recentes: 'Vagas recentes',
@@ -90,7 +87,6 @@ export const TEXTOS_DO_INICIO: Record<Lingua, TextosDoInicio> = {
     abertas: (n) => (n === 1 ? '1 thing still open in the interview.' : `${n} things still open in the interview.`),
     contarNovo: 'Add something new',
     abrindo: 'Opening…',
-    voltarAoAberto: 'Go back to what’s still open',
     cobertura: 'Résumé coverage',
     coberturaDica: 'How much of your career already has what the résumé needs.',
     recentes: 'Recent jobs',
