@@ -10,7 +10,6 @@
 const fonte = () => ({ className: '', variable: '', style: { fontFamily: '' } });
 
 export const Azeret_Mono = fonte;
-export const Libre_Caslon_Display = fonte;
 export const Instrument_Sans = fonte;
 export const Schibsted_Grotesk = fonte;
 export const JetBrains_Mono = fonte;
