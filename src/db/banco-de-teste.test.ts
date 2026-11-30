@@ -5,9 +5,11 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { afterAll, describe, expect, it } from 'vitest';
+import postgres from 'postgres';
+import { afterAll, describe, expect, inject, it } from 'vitest';
 
-import { nomeDoBanco, urlDerivada, urlDeTeste } from './banco-de-teste';
+import { apagarBanco, criarBanco, nomeDoBanco, urlDerivada, urlDeTeste } from './banco-de-teste';
+import { TEST_DATABASE_URL } from './test-setup';
 
 const base = mkdtempSync(path.join(tmpdir(), 'bancos-'));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -76,5 +78,31 @@ describe('the test database of a worktree', () => {
     expect(derivado.slice(0, 63)).not.toBe(longo);
     expect(derivado).not.toBe(banco(urlDerivada(em(`${longo.slice(0, -1)}b`), 'migracao')));
     expect(() => urlDeTeste(em(derivado), base)).not.toThrow();
+  });
+});
+
+describe.skipIf(!inject('bancoDisponivel'))('a database the tests create', () => {
+  it('says which folder it is of, so the ones of removed worktrees can be found', async () => {
+    const url = urlDerivada(TEST_DATABASE_URL, 'pasta');
+    const pasta = "C:\código\a cópia do João's";
+    await apagarBanco(url);
+    await criarBanco(url, pasta);
+    const sql = postgres(url, { max: 1 });
+    try {
+      // Already there: it stays as it is.
+      await criarBanco(url, 'outra');
+      const [linha] = await sql`
+        select shobj_description(oid, 'pg_database') as pasta from pg_database where datname = current_database()`;
+      expect(linha.pasta).toBe(pasta);
+    } finally {
+      await sql.end();
+      await apagarBanco(url);
+    }
+  });
+
+  it('refuses to create or erase one that is not a test database', async () => {
+    const dev = em('sem_sotaque');
+    await expect(criarBanco(dev, base)).rejects.toThrow('needs "test"');
+    await expect(apagarBanco(dev)).rejects.toThrow('needs "test"');
   });
 });
