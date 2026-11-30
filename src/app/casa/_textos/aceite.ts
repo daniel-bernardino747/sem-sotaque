@@ -57,7 +57,7 @@ export const TEXTOS_DO_ACEITE: Record<Lingua, TextosDoAceite> = {
     aceito: 'I have read and agree to the text above.',
     podeLer: 'Allow reading to improve the product.',
     podeLerDica:
-      'Daniel reads the interview, the résumés and the jobs to find where the tool goes wrong. Optional, and you can turn it off on your page anytime.',
+      'Daniel reads the interview, the résumés and the jobs to find where the tool goes wrong. Optional, and you can turn it off on your page whenever you want.',
     comecar: {
       titulo: 'Before you start',
       abertura:

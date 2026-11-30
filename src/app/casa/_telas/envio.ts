@@ -1,23 +1,26 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { unstable_rethrow } from 'next/navigation';
+import { unstable_isUnrecognizedActionError, unstable_rethrow } from 'next/navigation';
 import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
+
+/** Why no answer came: nothing got through, or the page is from before a deploy, which no retry fixes. */
+export type FalhaDoEnvio = 'sem_resposta' | 'pagina_antiga';
 
 type Enviar<Estado> = (anterior: Estado, form: FormData) => Promise<Estado>;
 
-/** Sends the form. If no answer comes, it is `semResposta`; a redirect still goes through. */
-export async function tentar<Estado>(
+/** Sends the form. If no answer comes, the state says why; a redirect still goes through. */
+export async function tentar<Estado extends { erro: string | null }>(
   enviar: Enviar<Estado>,
   anterior: Estado,
   form: FormData,
-  semResposta: Estado,
 ): Promise<Estado> {
   try {
     return await enviar(anterior, form);
-  } catch (erro) {
-    unstable_rethrow(erro);
-    return semResposta;
+  } catch (falha) {
+    unstable_rethrow(falha);
+    const erro: FalhaDoEnvio = unstable_isUnrecognizedActionError(falha) ? 'pagina_antiga' : 'sem_resposta';
+    return { ...anterior, erro };
   }
 }
 
@@ -29,7 +32,7 @@ export async function tentar<Estado>(
  * one that answers makes React reset the form. Either one loses what the
  * person filled in, the chosen file included.
  */
-export function useEnvio<Estado>(enviar: Enviar<Estado>, inicial: Estado, semResposta: Estado) {
+export function useEnvio<Estado extends { erro: string | null }>(enviar: Enviar<Estado>, inicial: Estado) {
   // React's type awaits the state, and a form's state is never a promise.
   const [semJavaScript, action] = useActionState(enviar as Enviar<unknown>, inicial);
   const [estado, setEstado] = useState(semJavaScript as Estado);
@@ -41,12 +44,12 @@ export function useEnvio<Estado>(enviar: Enviar<Estado>, inicial: Estado, semRes
     const form = new FormData(e.currentTarget);
     // A transition in a prevented submit is what `useFormStatus` waits for.
     comecar(async () => {
-      const novo = await tentar(enviar, estado, form, semResposta);
+      const novo = await tentar(enviar, estado, form);
       comecar(() => setEstado(novo));
     });
   }
 
-  return { estado, mudar: setEstado, form: { action, onSubmit } };
+  return { estado, enviando, mudar: setEstado, form: { action, onSubmit } };
 }
 
 /**
