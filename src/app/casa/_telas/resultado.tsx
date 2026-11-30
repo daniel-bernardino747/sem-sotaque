@@ -1,6 +1,8 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import type { ReactNode } from 'react';
+
 import { semMarcador } from '@/curriculo/nomes';
 import {
   cabecalhoDaSessao,
@@ -25,7 +27,6 @@ import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
 import { Espera } from './espera';
 import { FimDaSessao, ID_FIM } from './fim-da-sessao';
-import { VoltarParaACasa } from './moldura';
 
 /** "27 de outubro" or "October 27", in Brazil's time. The old screens are only in Portuguese. */
 export const dataCurta = (d: Date, lingua: Lingua = 'pt') =>
@@ -36,43 +37,57 @@ export const dataCurta = (d: Date, lingua: Lingua = 'pt') =>
  * generation, the waiting screen while one runs in the background, then the
  * newest Version with each bullet next to what the person's resume said
  * before, "gerar de novo", the older Versions and the end of the v0.
+ *
+ * `mapa` (zoom.tsx) is always there: under the PDF, or under what there is in
+ * its place. The rest is still the old screen, in Portuguese, until #32.
  */
-export async function Curriculo({ sessao }: { sessao: Sessao }) {
+export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactNode }) {
   const [geracao, cabecalho] = await Promise.all([ultimaGeracao(sessao.id), cabecalhoDaSessao(sessao.id)]);
   const enviar = enviarCabecalho.bind(null, sessao.id);
 
   if (!geracao) {
     return (
       <>
-        <VoltarParaACasa />
-        <h1>Falta só o topo do currículo</h1>
-        <p>
-          O que vai no cabeçalho: seu nome e como falar com você. Não pergunto se você quer trabalho remoto
-          ou como PJ: isso se negocia na entrevista, não no currículo.
-        </p>
-        <FormularioCabecalho enviar={enviar} inicial={valoresDo(cabecalho)} />
+        <Antigo>
+          <h1>Falta só o topo do currículo</h1>
+          <p>
+            O que vai no cabeçalho: seu nome e como falar com você. Não pergunto se você quer trabalho remoto
+            ou como PJ: isso se negocia na entrevista, não no currículo.
+          </p>
+          <FormularioCabecalho enviar={enviar} inicial={valoresDo(cabecalho)} />
+        </Antigo>
+        {mapa}
       </>
     );
   }
   if (geracao.erro) {
     return (
       <>
-        <VoltarParaACasa />
-        <h1>Não consegui terminar seu currículo</h1>
-        <p>Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.</p>
-        <AvisoDoCaminho erro={geracao.erro} />
-        <form action={tentarDeNovo.bind(null, sessao.id)} className="seguir">
-          <BotaoEnviar pendente="Recomeçando…" className="primario">
-            Tentar de novo
-          </BotaoEnviar>
-        </form>
+        <Antigo>
+          <h1>Não consegui terminar seu currículo</h1>
+          <p>Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.</p>
+          <AvisoDoCaminho erro={geracao.erro} />
+          <form action={tentarDeNovo} className="seguir">
+            <BotaoEnviar pendente="Recomeçando…" className="primario">
+              Tentar de novo
+            </BotaoEnviar>
+          </form>
+        </Antigo>
+        {mapa}
       </>
     );
   }
   if (emAndamento(geracao)) {
     // Resumes a run the server lost (a restart); does nothing while one is running.
     await garantirGeracao(sessao.id);
-    return <Espera etapa={geracao.etapa} />;
+    return (
+      <>
+        <Antigo>
+          <Espera etapa={geracao.etapa} />
+        </Antigo>
+        {mapa}
+      </>
+    );
   }
 
   const [curriculo, linhas, versoes, mudou] = await Promise.all([
@@ -84,9 +99,11 @@ export async function Curriculo({ sessao }: { sessao: Sessao }) {
   if (!curriculo) {
     return (
       <>
-        <VoltarParaACasa />
-        <h1>Seu currículo em inglês</h1>
-        <p>Não encontrei o PDF desta sessão. Me chame no WhatsApp que eu resolvo.</p>
+        <Antigo>
+          <h1>Seu currículo em inglês</h1>
+          <p>Não encontrei o PDF desta sessão. Me chame no WhatsApp que eu resolvo.</p>
+        </Antigo>
+        {mapa}
       </>
     );
   }
@@ -97,75 +114,90 @@ export async function Curriculo({ sessao }: { sessao: Sessao }) {
 
   return (
     <>
-      <VoltarParaACasa />
-      <h1>Seu currículo em inglês</h1>
-      <p className="aviso-teste">Versão de teste: se algo estiver errado, me conta.</p>
-      {violacoes.preenchimento_insuficiente && (
-        <p>
-          A página ficou mais curta que o ideal. Preferi deixar assim a inventar: tudo o que está nela veio do
-          que você me contou.
-        </p>
-      )}
-
-      <div className="pdf">
-        <object data={pdf} type="application/pdf" aria-label="O seu currículo em PDF">
+      <Antigo>
+        <h1>Seu currículo em inglês</h1>
+        <p className="aviso-teste">Versão de teste: se algo estiver errado, me conta.</p>
+        {violacoes.preenchimento_insuficiente && (
           <p>
-            Este navegador não mostra o PDF aqui. <a href={pdf}>Abrir o PDF</a>
+            A página ficou mais curta que o ideal. Preferi deixar assim a inventar: tudo o que está nela veio do
+            que você me contou.
           </p>
-        </object>
-      </div>
-      <div className="botoes-pdf">
-        {/* Phones rarely show a PDF inside a page: there the embed is hidden and this opens the phone's viewer. */}
-        <a href={pdf} target="_blank" rel="noopener" className="botao abrir-pdf">
-          Abrir o PDF
-        </a>
-        <a href={`${pdf}&baixar=1`} download="resume.pdf" className="botao primario">
-          Baixar o PDF
-        </a>
-      </div>
+        )}
 
-      {mudou && (
-        <div className="gerar-de-novo mudou">
-          <p>Você me contou coisas novas depois deste currículo.</p>
-          <form action={gerarDeNovo.bind(null, sessao.id)}>
-            <BotaoEnviar pendente="Começando…" className="vazado">
-              Gerar de novo
-            </BotaoEnviar>
-          </form>
+        <div className="pdf">
+          <object data={pdf} type="application/pdf" aria-label="O seu currículo em PDF">
+            <p>
+              Este navegador não mostra o PDF aqui. <a href={pdf}>Abrir o PDF</a>
+            </p>
+          </object>
         </div>
-      )}
+        <div className="botoes-pdf">
+          {/* Phones rarely show a PDF inside a page: there the embed is hidden and this opens the phone's viewer. */}
+          <a href={pdf} target="_blank" rel="noopener" className="botao abrir-pdf">
+            Abrir o PDF
+          </a>
+          <a href={`${pdf}&baixar=1`} download="resume.pdf" className="botao primario">
+            Baixar o PDF
+          </a>
+        </div>
 
-      <details className="de-novo">
-        <summary>Mudar o topo do currículo (nome, contato, cidade)</summary>
-        <FormularioCabecalho enviar={enviar} inicial={valoresDo(cabecalho)} rotulo="Gerar de novo" />
-      </details>
+        {mudou && (
+          <div className="gerar-de-novo mudou">
+            <p>Você me contou coisas novas depois deste currículo.</p>
+            <form action={gerarDeNovo}>
+              <BotaoEnviar pendente="Começando…" className="vazado">
+                Gerar de novo
+              </BotaoEnviar>
+            </form>
+          </div>
+        )}
 
-      {anteriores.length > 0 && (
-        <section className="versoes" aria-labelledby="versoes-titulo">
-          <h2 id="versoes-titulo">Versões anteriores</h2>
-          <ul>
-            {anteriores.map((v) => (
-              <li key={v.versao}>
-                Versão {v.versao}, de {dataCurta(v.terminadaEm)} —{' '}
-                <a href={`/casa/pdf?v=${v.versao}`} target="_blank" rel="noopener">
-                  Abrir o PDF
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      </Antigo>
 
-      <p className="ir-ao-fim">
-        <a href={`#${ID_FIM}`}>Antes de ir: umas perguntas rápidas, todas opcionais</a>
-      </p>
+      {mapa}
 
-      <h2 className="antes-depois-titulo">Antes e depois</h2>
-      <p>Cada linha nova ao lado do que o seu currículo dizia antes.</p>
-      <AntesDepois selection={selection} linhas={linhas} />
+      <Antigo>
+        <details className="de-novo">
+          <summary>Mudar o topo do currículo (nome, contato, cidade)</summary>
+          <FormularioCabecalho enviar={enviar} inicial={valoresDo(cabecalho)} rotulo="Gerar de novo" />
+        </details>
 
-      <FimDaSessao sessao={sessao} />
+        {anteriores.length > 0 && (
+          <section className="versoes" aria-labelledby="versoes-titulo">
+            <h2 id="versoes-titulo">Versões anteriores</h2>
+            <ul>
+              {anteriores.map((v) => (
+                <li key={v.versao}>
+                  Versão {v.versao}, de {dataCurta(v.terminadaEm)} —{' '}
+                  <a href={`/casa/pdf?v=${v.versao}`} target="_blank" rel="noopener">
+                    Abrir o PDF
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <p className="ir-ao-fim">
+          <a href={`#${ID_FIM}`}>Antes de ir: umas perguntas rápidas, todas opcionais</a>
+        </p>
+
+        <h2 className="antes-depois-titulo">Antes e depois</h2>
+        <p>Cada linha nova ao lado do que o seu currículo dizia antes.</p>
+        <AntesDepois selection={selection} linhas={linhas} />
+
+        <FimDaSessao sessao={sessao} />
+      </Antigo>
     </>
+  );
+}
+
+/** A part of the old screen on the new frame, in Portuguese whatever the language (zoom.css). #32 takes it away. */
+function Antigo({ children }: { children: ReactNode }) {
+  return (
+    <div className="clio-antigo" lang="pt-BR">
+      {children}
+    </div>
   );
 }
 
