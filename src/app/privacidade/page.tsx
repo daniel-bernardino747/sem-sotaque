@@ -8,5 +8,5 @@ export const generateMetadata = () => tituloDoDocumento('privacidade');
 export const viewport = VIEWPORT_CLARO;
 
 export default function Privacidade() {
-  return Documento({ nome: 'privacidade' });
+  return <Documento nome="privacidade" />;
 }
