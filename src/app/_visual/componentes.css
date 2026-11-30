@@ -72,6 +72,11 @@
   cursor: pointer;
 }
 
+/* Inside a sentence: no gap before what comes after it. */
+.clio-base p .c-link {
+  padding: 0;
+}
+
 .clio-base .c-link.c-neutro {
   color: var(--muted);
 }
