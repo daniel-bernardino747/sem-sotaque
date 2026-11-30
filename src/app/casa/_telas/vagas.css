@@ -54,40 +54,6 @@
 
 /* ---- Clio, and how much is covered ---- */
 
-.clio-app .clio-vagas-rosto {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #efe9fb;
-  object-fit: cover;
-}
-
-.clio-app .clio-vagas-rosto.clio-grande {
-  width: 88px;
-  height: 88px;
-}
-
-.clio-app .clio-vagas-centro {
-  align-items: center;
-  padding: 32px 18px;
-  text-align: center;
-}
-
-.clio-app .clio-vagas-barra {
-  height: 10px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: var(--line);
-}
-
-.clio-app .clio-vagas-barra span {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: var(--accent);
-}
-
 /* ---- a new one: the consent, and the forms ---- */
 
 .clio-app .clio-vaga-aceite,
