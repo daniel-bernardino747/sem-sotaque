@@ -37,3 +37,21 @@ export function espacoApertado(
     topo: Math.max(0, Math.round(visivel.offsetTop)),
   };
 }
+
+/**
+ * Whether the chat may scroll to its end by itself. Not while someone decides
+ * whether to erase, at the foot (#47): the confirmation is in view, and the
+ * focus is out of the conversation. Left open and forgotten, it stops nothing.
+ */
+export function rolaSozinho({
+  topoDaConfirmacao,
+  altura,
+  focoNaConversa,
+}: {
+  /** From the top of the screen, in px; null with no confirmation open. */
+  topoDaConfirmacao: number | null;
+  altura: number;
+  focoNaConversa: boolean;
+}): boolean {
+  return topoDaConfirmacao === null || topoDaConfirmacao >= altura || focoNaConversa;
+}

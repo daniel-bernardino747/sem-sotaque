@@ -21,7 +21,7 @@ import { useLingua } from '@/lingua/cliente';
 
 import { CONTINUANDO, TEXTOS_DA_CONVERSA } from '../_textos/conversa';
 import { BotaoEnviar } from './botao-enviar';
-import { ampliada, espacoApertado, type Espaco } from './espaco-da-tela';
+import { ampliada, espacoApertado, rolaSozinho, type Espaco } from './espaco-da-tela';
 import { fazerTurno, mudarTela, perguntaAtual, telaInicial, type MensagemDoChat, type Pedido } from './turno-na-tela';
 
 import './conversa.css';
@@ -138,8 +138,13 @@ export function Chat({
   }, [inicial, progressoInicial, opcoesIniciais]);
 
   useEffect(() => {
-    // Deciding whether to erase, at the foot: the page does not scroll away from it.
-    if (document.querySelector('.clio-pe [role="alertdialog"]')) return;
+    const confirmacao = document.querySelector('.clio-pe [role="alertdialog"]');
+    const rola = rolaSozinho({
+      topoDaConfirmacao: confirmacao?.getBoundingClientRect().top ?? null,
+      altura: window.innerHeight,
+      focoNaConversa: Boolean(conversa.current?.contains(document.activeElement)),
+    });
+    if (!rola) return;
     conversa.current?.scrollIntoView({ block: 'end' });
     // With little height, the block scrolls on its own: the error cannot be below its fold.
     if (erro) aviso.current?.scrollIntoView({ block: 'nearest' });
