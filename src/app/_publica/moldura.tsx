@@ -12,7 +12,7 @@ import '@/app/_visual/moldura.css';
 import './publica.css';
 
 /**
- * The new look around a screen that knows nobody: the sign-in, the v0 link,
+ * The frame around a screen that knows nobody: the sign-in, the v0 link,
  * the documents, the errors and "dados apagados". Only the wordmark at the
  * top, with PT/EN at the sign-in (`topo`): no account, no menu and never
  * Clio's face (V14). It reads nothing, so the error screen, in the

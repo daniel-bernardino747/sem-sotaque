@@ -5,8 +5,7 @@
  * The conversation (chat.tsx), from the approved prototype: one question owns
  * the screen, with Clio's face. What came before is compact, and each answer
  * is on a soft ground; no bubbles (V9). Every rule is under `.clio-app`, so
- * none reaches an old screen, and over what globals.css sets on bare elements
- * (#36 takes both away).
+ * none reaches the panel, and over what globals.css sets on bare elements.
  */
 
 .clio-app .clio-tela:has(> .clio-conversa) {

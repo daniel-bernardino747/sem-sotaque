@@ -59,7 +59,7 @@ describe.skipIf(semBanco)('the page that downloads the Corpus', () => {
   it.each([
     ['without a subscription', false],
     ['with one', true],
-  ])('opens %s, in the new look, and leads to the file', async (_quando, assina) => {
+  ])('opens %s, in the look of the app, and leads to the file', async (_quando, assina) => {
     await pessoa({ assina });
     const html = await abrir();
     expect(html).toContain('clio-base clio-app');

@@ -9,7 +9,7 @@ import { enviarRelato, relatoDoNavegador } from '@/erros/relato';
 
 /**
  * A screen of the panel that broke. Inside the panel's layout, so it keeps the
- * panel's look and Portuguese: the app's `error.tsx` has the new look and the
+ * panel's look and Portuguese: the app's `error.tsx` has the app's look and the
  * language chosen (V16). It shows nothing of the error.
  */
 export default function DeuErradoNoPainel({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

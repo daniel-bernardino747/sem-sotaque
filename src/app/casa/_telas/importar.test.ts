@@ -111,7 +111,7 @@ const palavras = (html: string) =>
     .replace(/\s+/g, ' ');
 
 describe.skipIf(semBanco)('the import', () => {
-  it('is on the new frame, with the menu, and has the three ways in', async () => {
+  it('is in the frame, with the menu, and has the three ways in', async () => {
     await pessoa();
     const html = await abrir();
     expect(html).toMatch(/<a (?=[^>]*href="\/casa\/conversa")(?=[^>]*aria-current="page")/);

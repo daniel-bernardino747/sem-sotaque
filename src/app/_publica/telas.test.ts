@@ -80,7 +80,7 @@ const TELAS: [nome: string, abrir: (lingua: Lingua) => Promise<string>, titulo: 
 ];
 
 describe.each(TELAS)('%s', (_nome, abrir, titulo) => {
-  it.each(LINGUAS)('is in the new look and in the language chosen (%s), without Clio’s face', async (lingua) => {
+  it.each(LINGUAS)('is in the look of the app and in the language chosen (%s), without Clio’s face', async (lingua) => {
     const html = await abrir(lingua);
     expect(html).toMatch(new RegExp(`<div class="clio-base clio-app[^"]*" lang="${HTML_LANG[lingua]}">`));
     expect(html).toContain(`<h1>${titulo[lingua]}</h1>`);

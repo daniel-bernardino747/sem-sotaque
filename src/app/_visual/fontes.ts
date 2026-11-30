@@ -3,9 +3,8 @@
 
 import { Instrument_Sans, JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
 
-// The three faces of the redesign, for the landing and the new frame (V12).
-// Only their wrappers carry these variables, which tokens.css reads; the old
-// screens keep their banknote faces (layout.tsx) until #36.
+// The three faces of the landing and the app (V12). Only their wrappers carry
+// these variables, which tokens.css reads; the panel has its own (layout.tsx).
 const ui = Instrument_Sans({
   weight: ['400', '500', '600', '700'],
   subsets: ['latin', 'latin-ext'],

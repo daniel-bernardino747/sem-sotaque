@@ -3,13 +3,13 @@
 
 /*
  * The pieces the app and the landing share, on the tokens (tokens.css). Each
- * is a class starting with `c-` (globals.css has `.botao`, `.campo`, `.caixa`
- * of the old screens), under `.clio-base`, so none reaches an old screen.
+ * is a class starting with `c-` (globals.css has the panel's `.campo` and
+ * `.aviso`), under `.clio-base`, so none reaches the panel.
  *
- * globals.css still styles bare elements, down to
+ * For the panel, globals.css styles bare elements, down to
  * `button[type='submit']:not(:disabled):hover`: each state below is written
- * to win over it, and sets everything it sets. So every button of a new
- * screen needs a class. The old rules go away in #36.
+ * to win over it, and sets everything it sets. So every button
+ * needs a class.
  */
 
 /* ---- text ---- */
