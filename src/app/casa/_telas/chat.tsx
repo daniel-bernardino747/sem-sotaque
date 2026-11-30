@@ -19,15 +19,17 @@ import type { OpcaoOferta } from '@/avaliador';
 import type { Progresso } from '@/interrogatorio/estado';
 import { useLingua } from '@/lingua/cliente';
 
-import { TEXTOS_DA_CONVERSA } from '../_textos/conversa';
+import { CONTINUANDO, TEXTOS_DA_CONVERSA } from '../_textos/conversa';
 import { BotaoEnviar } from './botao-enviar';
-import { espacoApertado, type Espaco } from './espaco-da-tela';
-import { fazerTurno, mudar, telaInicial, type MensagemDoChat, type Pedido } from './turno-na-tela';
+import { ampliada, espacoApertado, type Espaco } from './espaco-da-tela';
+import { fazerTurno, mudarTela, perguntaAtual, telaInicial, type MensagemDoChat, type Pedido } from './turno-na-tela';
 
 import './conversa.css';
 
 /** The questions, the answers and the fixed phrases are never translated (V23). */
 const PORTUGUES = 'pt-BR';
+/** After a 409, how long until the page looks again: about what a reload took. */
+const ESPERA_OCUPADO_MS = 1000;
 
 /**
  * The interrogation chat, mobile first: one question at a time, streamed as
@@ -73,11 +75,11 @@ export function Chat({
   const t = TEXTOS_DA_CONVERSA[useLingua()];
   const rota = useRouter();
   const [tela, despachar] = useReducer(
-    mudar,
+    mudarTela,
     { mensagens: inicial, progresso: progressoInicial, opcoes: opcoesIniciais },
     telaInicial,
   );
-  const { mensagens, escrevendo, rascunho, progresso, opcoes, erro, encerrado } = tela;
+  const { mensagens, escrevendo, rascunho, progresso, opcoes, erro, encerrado, reler } = tela;
   const [confirmandoFim, setConfirmandoFim] = useState(false);
   const [desistiuDoFim, setDesistiuDoFim] = useState(false);
 
@@ -87,8 +89,6 @@ export function Chat({
   const comecou = useRef(false);
   /** A turn is running: two taps before the next render are one turn. */
   const emCurso = useRef(false);
-  /** The page is reading the database again. */
-  const relendo = useRef(false);
 
   const espaco = useEspaco(conversa);
   const apertada = encerrado ? null : espaco;
@@ -100,28 +100,15 @@ export function Chat({
   const abertos = progresso.total - progresso.fechadas;
   const semPergunta = !mensagens.some((m) => m.papel === 'assistente');
   // The question waiting for an answer is set apart; everything before it recedes.
-  const ultima = mensagens.at(-1);
-  const atual = !ocupado && ultima?.papel === 'assistente' ? ultima : null;
+  const atual = perguntaAtual(tela);
   const historico = atual ? mensagens.slice(0, -1) : mensagens;
   const rotuloVolta = daVaga ? t.voltarParaAVaga : t.voltarParaAPagina;
 
   async function enviar(pedido: Pedido) {
     if (emCurso.current) return;
     emCurso.current = true;
-    relendo.current = false;
-    const fim = await fazerTurno(endereco, pedido, despachar);
-    if (fim === 'ocupado') {
-      // The session moved on (ended in another tab) or a turn is running:
-      // reload the page, so the screen shows what was saved and nothing else.
-      window.location.reload();
-      return;
-    }
+    await fazerTurno(endereco, pedido, despachar);
     emCurso.current = false;
-    if (fim === 'nada') {
-      // What is saved never got here: read the page again, keeping what is being typed.
-      relendo.current = true;
-      rota.refresh();
-    }
   }
 
   useEffect(() => {
@@ -132,10 +119,22 @@ export function Chat({
     // Only on the first render: the page decides whether a question is owed.
   }, []);
 
+  // Read the page again, so the screen shows what was saved and nothing else.
+  // Unlike a reload, it keeps what is being typed; like one, the page may lead
+  // somewhere else (the session ended in another tab).
   useEffect(() => {
-    if (!relendo.current) return;
-    relendo.current = false;
+    if (!reler) return;
+    const espera = setTimeout(() => rota.refresh(), reler === 'ocupado' ? ESPERA_OCUPADO_MS : 0);
+    return () => clearTimeout(espera);
+  }, [reler, rota]);
+
+  useEffect(() => {
+    if (!reler) return;
     despachar({ t: 'salvas', mensagens: inicial, progresso: progressoInicial, opcoes: opcoesIniciais });
+    // Only after a 409, which called no model, go on as the reload did. After
+    // a turn, asking again by itself could call the model without end.
+    if (reler === 'ocupado' && continuarAoAbrir) void enviar({ tipo: 'continuar' });
+    // Only when the page brings what it read.
   }, [inicial, progressoInicial, opcoesIniciais]);
 
   useEffect(() => {
@@ -179,7 +178,7 @@ export function Chat({
         <div className="clio-agora-rola">
           {atual && atual.texto === repetir && (
             <p className="clio-divisor" lang={PORTUGUES}>
-              Continuando de onde paramos
+              {CONTINUANDO}
             </p>
           )}
           {/* Where the focus goes when what had it goes away. */}
@@ -374,7 +373,7 @@ function useEspaco(conversa: Ref): Espaco | null {
     const mudouDeTamanho = () => {
       medir();
       // The keyboard opened: the foot of the page moved, and the question with it.
-      if (document.activeElement instanceof HTMLTextAreaElement && visivel.scale <= 1.01) {
+      if (document.activeElement instanceof HTMLTextAreaElement && !ampliada(visivel)) {
         conversa.current?.scrollIntoView({ block: 'end' });
       }
     };
@@ -406,7 +405,9 @@ function useFocoQueNaoSePerde(conversa: Ref, pergunta: Ref) {
       // Chrome says so before it takes an element off the page, too: only
       // after the change can it be told from a focus that left on its own.
       queueMicrotask(() => {
-        if (e.target === comFoco.current && comFoco.current?.isConnected) comFoco.current = null;
+        const alvo = e.target as Element;
+        // Going to another window, it is still the page's active element.
+        if (alvo === comFoco.current && alvo.isConnected && alvo !== document.activeElement) comFoco.current = null;
       });
     };
     raiz.addEventListener('focusin', entrou);

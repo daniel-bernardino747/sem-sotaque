@@ -29,6 +29,9 @@ interface TextosDaConversa {
   };
 }
 
+/** Said in the conversation, so never translated. */
+export const CONTINUANDO = 'Continuando de onde paramos';
+
 /**
  * The conversation's controls only. What is said in it stays in Portuguese
  * (V23): questions, answers, fixed phrases and pending subjects.
