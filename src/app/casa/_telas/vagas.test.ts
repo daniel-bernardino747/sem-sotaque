@@ -43,7 +43,7 @@ vi.mock('@/llm/cliente', async (original) => ({ ...(await original<object>()), l
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { colarVaga, confirmarVaga: acaoConfirmar, responderVagas } = await import('../acoes');
+const { apagarVaga: acaoApagar, colarVaga, confirmarVaga: acaoConfirmar, responderVagas } = await import('../acoes');
 const { default: PaginaDaCasa } = await import('../page');
 const { default: PaginaDasVagas } = await import('../vagas/page');
 const { default: PaginaDaVagaNova } = await import('../vagas/nova/page');
@@ -474,6 +474,19 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     expect(pagina).toContain('class="envio confirmar-vaga"');
     for (const texto of ['Confira a empresa e o cargo', 'Já usei', 'Obrigatório', 'Apagar esta vaga']) expect(pagina).toContain(texto);
     expect(await generateViewport(daVaga(v))).toEqual({});
+  });
+
+  it('erasing one goes back to the list, and never reaches another account', async () => {
+    const dela = await liberada();
+    const outra = await vaga(dela, 'Da outra pessoa');
+    const id = await liberada();
+    const v = await vaga(id, 'A que apaguei');
+    expect(await paraOnde(acaoApagar(v))).toBe('/casa/vagas');
+    expect(listadas(await abrirLista())).toEqual([]);
+
+    const antes = await guardado(dela);
+    expect(await paraOnde(acaoApagar(outra))).toBe('/casa/vagas');
+    expect(await guardado(dela)).toEqual(antes);
   });
 
   it("another account's, or an erased one, is a 404 and starts nothing", async () => {
