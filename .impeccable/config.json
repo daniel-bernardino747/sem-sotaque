@@ -101,6 +101,15 @@
         ],
         "createdAt": "2026-11-30T18:38:14.491Z",
         "reason": "agent: the metro line between career stops, from the approved prototype (Curriculo.dc.html, .cv-empresa::before), not a card border"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/app/casa/_telas/vagas.css"
+        ],
+        "createdAt": "2026-11-30T20:04:05.812Z",
+        "reason": "agent: the line under the open tab, from the approved prototype (clio.css, .abas button); the tab has square corners (border-radius: 0), with the focus too"
       }
     ]
   }
