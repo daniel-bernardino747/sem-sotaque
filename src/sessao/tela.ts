@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { textoDaRodada } from '@/conteudo/consentimento';
+import { separarLingua, textoDaRodada } from '@/conteudo/consentimento';
 import type { Sessao } from '@/db';
 
 /**
@@ -18,7 +18,8 @@ type Portao = Pick<Sessao, 'estado' | 'textoConsentimentoVersao' | 'recusouAvali
  * v2 yet: it sees the new text before the next question (step 10).
  */
 export function precisaReaceitar(sessao: Portao): boolean {
-  return sessao.estado === 'interrogando' && sessao.textoConsentimentoVersao === 'v1' && !sessao.recusouAvaliadorEm;
+  const versao = sessao.textoConsentimentoVersao;
+  return sessao.estado === 'interrogando' && versao !== null && separarLingua(versao).texto === 'v1' && !sessao.recusouAvaliadorEm;
 }
 
 /**
