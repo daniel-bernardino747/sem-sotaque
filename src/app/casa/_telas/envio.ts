@@ -1,0 +1,49 @@
+// Copyright (C) 2026 DB Software Solutions LTDA
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { unstable_rethrow } from 'next/navigation';
+import { useActionState, useState, useTransition, type FormEvent } from 'react';
+
+type Enviar<Estado> = (anterior: Estado, form: FormData) => Promise<Estado>;
+
+/** Sends the form. If no answer comes, it is `semResposta`; a redirect still goes through. */
+export async function tentar<Estado>(
+  enviar: Enviar<Estado>,
+  anterior: Estado,
+  form: FormData,
+  semResposta: Estado,
+): Promise<Estado> {
+  try {
+    return await enviar(anterior, form);
+  } catch (erro) {
+    unstable_rethrow(erro);
+    return semResposta;
+  }
+}
+
+/**
+ * The state of an import form, and the props of its `<form>`. Without
+ * JavaScript, it is the plain action. With it, the send is here, for two
+ * reasons: an action that fails replaces the page with the error screen, and
+ * one that answers makes React reset the form. Either one loses what the
+ * person filled in, the chosen file included.
+ */
+export function useEnvio<Estado>(enviar: Enviar<Estado>, inicial: Estado, semResposta: Estado) {
+  // React's type awaits the state, and a form's state is never a promise.
+  const [semJavaScript, action] = useActionState(enviar as Enviar<unknown>, inicial);
+  const [estado, setEstado] = useState(semJavaScript as Estado);
+  const [enviando, comecar] = useTransition();
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (enviando) return;
+    const form = new FormData(e.currentTarget);
+    // A transition in a prevented submit is what `useFormStatus` waits for.
+    comecar(async () => {
+      const novo = await tentar(enviar, estado, form, semResposta);
+      comecar(() => setEstado(novo));
+    });
+  }
+
+  return { estado, form: { action, onSubmit } };
+}
