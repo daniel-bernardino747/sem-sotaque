@@ -1,6 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { semMarcador } from '@/curriculo/nomes';
 import {
   cabecalhoDaSessao,
   corpusMudou,
@@ -193,8 +194,7 @@ export function AntesDepois({ selection, linhas }: { selection: Selection; linha
                   <div className="antes">
                     <span className="rotulo">Antes</span>
                     {originais.length ? (
-                      // A list marker the old résumé carried ("- ", "• ") is layout, not the line.
-                      originais.map((t, k) => <p key={k}>{t.replace(/^\s*[-–•*]\s+/, '')}</p>)
+                      originais.map((t, k) => <p key={k}>{semMarcador(t)}</p>)
                     ) : (
                       <p className="novo">Novo: veio das suas respostas.</p>
                     )}
