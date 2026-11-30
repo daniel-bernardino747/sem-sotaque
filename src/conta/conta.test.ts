@@ -137,9 +137,18 @@ describe.skipIf(semBanco)('the Conta page (V3)', () => {
     expect(ligada).toMatch(/name="leitura" value="desligar"/);
     expect(ligada).toContain('Não quero mais');
 
-    // Before it, the consent form has its own box.
+  });
+
+  it('while a consent is owed, "Pode ler" can only be turned off', async () => {
     await pessoa('antes do consentimento');
     expect(await abrir()).not.toContain('name="leitura"');
+
+    // Only the free round's text accepted: it covers less than what the Conta asks for.
+    const { sessaoId } = await pessoa('antes do consentimento');
+    await registrarConsentimento(sessaoId, 'rodada-v1', false);
+    expect(await abrir()).not.toContain('name="leitura"');
+    await definirLeitura(sessaoId, true);
+    expect(await abrir()).toMatch(/name="leitura" value="desligar"/);
   });
 
   it('MODO=local has the Configuração, and nothing of the hosted service', async () => {
@@ -194,9 +203,9 @@ describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
     );
   });
 
-  it('"Pode ler" changes without a subscription, and only for this account', async () => {
+  it.each(ESTADOS)('%s: "Pode ler" asks only for the sign-in, as before, and changes only this account', async (estado) => {
     const outra = await pessoa('assinando');
-    const { contaId } = await pessoa('assinatura acabou');
+    const { contaId } = await pessoa(estado);
     await destino(mudarLeitura(leitura('ligar', 'conta')));
     expect((await sessaoDaConta(contaId))!.podeLerEm).toBeInstanceOf(Date);
     expect((await sessaoDaConta(outra.contaId))!.podeLerEm).toBeNull();
