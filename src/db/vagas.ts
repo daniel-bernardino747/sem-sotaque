@@ -35,18 +35,14 @@ type Tx = Parameters<Parameters<ReturnType<typeof db>['transaction']>[0]>[0];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * Whether "Achei uma vaga" is open: the coverage passed 70% or a general résumé
- * was delivered. Once open it stays open (`vagas_liberadas_em`), even when a
- * skipped record comes back and the coverage drops.
- */
-export async function vagasLiberadas(sessaoId: string): Promise<boolean> {
+/** Whether "Achei uma vaga" is open (P5), and whether that is already kept for good. */
+async function portao(sessaoId: string): Promise<{ abertas: boolean; guardado: boolean }> {
   const [sessao] = await db()
     .select({ liberadas: sessoes.vagasLiberadasEm, apagada: sessoes.apagadaEm })
     .from(sessoes)
     .where(eq(sessoes.id, sessaoId));
-  if (!sessao || sessao.apagada) return false;
-  if (sessao.liberadas) return true;
+  if (!sessao || sessao.apagada) return { abertas: false, guardado: false };
+  if (sessao.liberadas) return { abertas: true, guardado: true };
 
   const [[cobertura], [entregue]] = await Promise.all([
     db().select({ valor: plano.cobertura }).from(plano).where(eq(plano.sessaoId, sessaoId)),
@@ -56,12 +52,28 @@ export async function vagasLiberadas(sessaoId: string): Promise<boolean> {
       .where(and(eq(geracoes.sessaoId, sessaoId), isNotNull(geracoes.selectionId), isNotNull(geracoes.terminadaEm)))
       .limit(1),
   ]);
-  if ((cobertura?.valor ?? 0) <= COBERTURA_PARA_VAGAS && !entregue) return false;
-  await db()
-    .update(sessoes)
-    .set({ vagasLiberadasEm: new Date() })
-    .where(and(eq(sessoes.id, sessaoId), isNull(sessoes.vagasLiberadasEm)));
-  return true;
+  return { abertas: (cobertura?.valor ?? 0) > COBERTURA_PARA_VAGAS || Boolean(entregue), guardado: false };
+}
+
+/** `vagasLiberadas` without keeping it open: for a screen that is only opened, which writes nothing (V6). */
+export async function vagasAbertas(sessaoId: string): Promise<boolean> {
+  return (await portao(sessaoId)).abertas;
+}
+
+/**
+ * Whether "Achei uma vaga" is open: the coverage passed 70% or a general résumé
+ * was delivered. Once open it stays open (`vagas_liberadas_em`), even when a
+ * skipped record comes back and the coverage drops.
+ */
+export async function vagasLiberadas(sessaoId: string): Promise<boolean> {
+  const { abertas, guardado } = await portao(sessaoId);
+  if (abertas && !guardado) {
+    await db()
+      .update(sessoes)
+      .set({ vagasLiberadasEm: new Date() })
+      .where(and(eq(sessoes.id, sessaoId), isNull(sessoes.vagasLiberadasEm)));
+  }
+  return abertas;
 }
 
 /**
