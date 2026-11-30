@@ -268,12 +268,16 @@ describe.skipIf(semBanco)('who sees it', () => {
 
   it('signed out, without a subscription or before the end of the interview, every level leads away', async () => {
     const semAssinatura = await pessoa({ assina: false });
-    const abrirTudo = (p: { loja: string; fila: string }) => [abrirCarreira(), abrirExperiencia(p.loja), abrirHistoria(p.loja, p.fila)];
-    for (const pagina of abrirTudo(semAssinatura)) expect(await interrompe(pagina)).toBe('redirect /casa');
+    const abrirTudo = (p: { loja: string; fila: string }) => [
+      abrirCarreira,
+      () => abrirExperiencia(p.loja),
+      () => abrirHistoria(p.loja, p.fila),
+    ];
+    for (const abrir of abrirTudo(semAssinatura)) expect(await interrompe(abrir())).toBe('redirect /casa');
     const conversando = await pessoa({ estado: 'interrogando' });
-    for (const pagina of abrirTudo(conversando)) expect(await interrompe(pagina)).toBe('redirect /casa');
+    for (const abrir of abrirTudo(conversando)) expect(await interrompe(abrir())).toBe('redirect /casa');
     navegador.clear();
-    for (const pagina of abrirTudo(conversando)) expect(await interrompe(pagina)).toBe('redirect /entrar');
+    for (const abrir of abrirTudo(conversando)) expect(await interrompe(abrir())).toBe('redirect /entrar');
   });
 
   it("a confidential company's real name is in no level", async () => {
@@ -287,36 +291,31 @@ describe.skipIf(semBanco)('who sees it', () => {
 });
 
 describe.skipIf(semBanco)('opening a level', () => {
-  /** Every row of every table, except the sign-in's own. */
-  async function tudo() {
-    const tabelas = await db().execute<{ nome: string }>(sql`select tablename as nome from pg_tables where schemaname = 'public' order by 1`);
-    const linhas: Record<string, unknown> = {};
+  /** Every row of this session, in every table that has one: other test files share the database. */
+  async function retrato(sessaoId: string) {
+    const tabelas = await db().execute<{ nome: string }>(
+      sql`select table_name as nome from information_schema.columns where table_schema = 'public' and column_name = 'sessao_id'`,
+    );
+    const linhas: Record<string, unknown> = {
+      sessoes: await db().select().from(sessoes).where(eq(sessoes.id, sessaoId)),
+      // With the metrics, which have no session of their own.
+      corpus: await corpusDaSessao(sessaoId),
+    };
     for (const { nome } of tabelas) {
-      if (!/sessoes|affiliations|accomplishments|metrics|linhas_originais|eventos|mensagens|planos?|decisoes|geracoes|selections|renders|chamadas_llm|cabecalhos/.test(nome)) continue;
-      linhas[nome] = nome;
+      linhas[nome] = await db().execute(sql`select t::text from ${sql.identifier(nome)} t where sessao_id = ${sessaoId} order by 1`);
     }
-    return Object.keys(linhas);
+    return linhas;
   }
 
   it('writes nothing, and starts no generation', async () => {
     const p = await pessoa();
     await versao(p.id, [[p.fila, 'Ready line.']]);
-    /** This session's rows alone: other test files share the database. */
-    const retrato = async () => {
-      const porTabela: Record<string, unknown> = { corpus: await corpusDaSessao(p.id) };
-      for (const nome of await tudo()) {
-        const colunas = await db().execute<{ c: string }>(sql`select column_name as c from information_schema.columns where table_name = ${nome}`);
-        const dona = nome === 'sessoes' ? 'id' : colunas.some((x) => x.c === 'sessao_id') ? 'sessao_id' : null;
-        if (dona) porTabela[nome] = await db().execute(sql`select * from ${sql.identifier(nome)} t where ${sql.identifier(dona)} = ${p.id} order by t::text`);
-      }
-      return porTabela;
-    };
-    const antes = await retrato();
-    expect(Object.keys(antes)).toEqual(expect.arrayContaining(['sessoes', 'eventos', 'mensagens', 'geracoes', 'chamadas_llm', 'accomplishments']));
+    const antes = await retrato(p.id);
+    expect(Object.keys(antes)).toEqual(expect.arrayContaining(['eventos', 'mensagens', 'geracoes', 'chamadas_llm', 'accomplishments']));
     await abrirCarreira();
     await abrirExperiencia(p.loja);
     await abrirHistoria(p.loja, p.fila);
-    expect(await retrato()).toEqual(antes);
+    expect(await retrato(p.id)).toEqual(antes);
     expect(garantirGeracao).not.toHaveBeenCalled();
   });
 
@@ -365,7 +364,6 @@ describe.skipIf(semBanco)('the rest of the page, until #32', () => {
 
   it('says it is in Portuguese, even with the app in English', async () => {
     vi.stubEnv('INGLES', 'ligado');
-    navegador.set(COOKIE_LINGUA, 'en');
     const p = await pessoa();
     navegador.set(COOKIE_LINGUA, 'en');
     await versao(p.id, [[p.fila, 'Ready line.']]);
