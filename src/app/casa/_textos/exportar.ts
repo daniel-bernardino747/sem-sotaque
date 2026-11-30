@@ -19,7 +19,7 @@ interface TextosDeExportar {
  * The words of "Baixar meu Corpus" (step 27). Not in the prototype: the
  * Portuguese is what the app already said, and the English still waits for
  * Daniel's approval. `levar` quotes the heading of the Corpus file in the
- * import, which is still only in Portuguese: its English has to match (#27).
+ * import (`importar.ts`): a test keeps the two the same.
  */
 export const TEXTOS_DE_EXPORTAR: Record<Lingua, TextosDeExportar> = {
   pt: {

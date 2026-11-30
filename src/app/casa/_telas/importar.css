@@ -1,0 +1,38 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The import: the ways in, and the draft of what it read. Every rule is under
+ * `.clio-app`, so none reaches an old screen.
+ */
+
+.clio-app .clio-importar-ou {
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.clio-app .clio-importar-form .clio-importar-ou {
+  text-align: left;
+}
+
+/* Clio waits with the person while the résumé is read (V14). */
+.clio-app .clio-importar-espera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.clio-app .clio-importar-rascunho {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.clio-app .clio-importar-rascunho ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
