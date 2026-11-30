@@ -3,6 +3,7 @@
 
 import type { ReactNode } from 'react';
 
+import { emRetomada } from '@/avaliador';
 import { semMarcador } from '@/curriculo/nomes';
 import {
   cabecalhoDaSessao,
@@ -19,9 +20,12 @@ import { ehStack } from '@/geracao/checagens';
 import type { Violacoes } from '@/geracao/pipeline';
 import { garantirGeracao } from '@/geracao/segundo-plano';
 import { HTML_LANG, type Lingua } from '@/lingua';
+import { linguaAtual } from '@/lingua/servidor';
 import type { Selection } from '@/render';
 
 import { enviarCabecalho, gerarDeNovo, tentarDeNovo } from '../acoes';
+import { CAMINHO } from '../_menu';
+import { TEXTOS_DO_CURRICULO } from '../_textos/curriculo';
 import { AvisoDoCaminho } from './aviso-do-caminho';
 import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
@@ -42,6 +46,24 @@ export const dataCurta = (d: Date, lingua: Lingua = 'pt') =>
  * its place. The rest is still the old screen, in Portuguese, until #32.
  */
 export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactNode }) {
+  const t = TEXTOS_DO_CURRICULO[await linguaAtual()];
+  if (!emRetomada(sessao.estado)) {
+    return (
+      <>
+        <h1>{t.titulo}</h1>
+        <section className="c-cartao c-centro">
+          <img className="c-rosto c-grande" src="/clio/clio-rosto.webp" alt="" width={88} height={88} />
+          <h2>{t.falta.titulo}</h2>
+          <p>{t.falta.texto}</p>
+          <a className="c-botao c-primario" href={CAMINHO.conversa}>
+            {sessao.estado === 'consentiu' ? t.falta.comecar : t.falta.continuar}
+          </a>
+        </section>
+        {mapa}
+      </>
+    );
+  }
+
   const [geracao, cabecalho] = await Promise.all([ultimaGeracao(sessao.id), cabecalhoDaSessao(sessao.id)]);
   const enviar = enviarCabecalho.bind(null, sessao.id);
 
