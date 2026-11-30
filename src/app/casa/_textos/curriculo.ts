@@ -9,6 +9,18 @@ interface TextosDoCurriculo {
   titulo: string;
   /** Before the interview ends (V6). */
   falta: { titulo: string; texto: string; comecar: string; continuar: string };
+  /** A delivered Version whose PDF is not there. */
+  semPdf: string;
+  teste: string;
+  /** The page came out shorter than it should. */
+  curta: string;
+  baixar: string;
+  abrir: string;
+  mudou: string;
+  gerarDeNovo: string;
+  versoes: string;
+  versao: (n: number, data: string) => string;
+  primeira: string;
   /** While a Version is written, a Vaga's too. */
   espera: { titulo: string; etapas: Record<EtapaDaGeracao, string>; aviso: string };
   falhou: { titulo: string; texto: string; tentar: string; recomecando: string };
@@ -16,6 +28,9 @@ interface TextosDoCurriculo {
   topo: {
     falta: string;
     faltaTexto: string;
+    /** Once there is a version. Its button is not another "Gerar de novo". */
+    mudar: string;
+    salvar: string;
     nome: string;
     email: string;
     linkedin: string;
@@ -37,6 +52,17 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       comecar: 'Começar pela sua carreira',
       continuar: 'Continuar a conversa',
     },
+    semPdf: 'Não encontrei o PDF desta sessão. Me chame no WhatsApp que eu resolvo.',
+    teste: 'Versão de teste: se algo estiver errado, me conta.',
+    curta:
+      'A página ficou mais curta que o ideal. Preferi deixar assim a inventar: tudo o que está nela veio do que você me contou.',
+    baixar: 'Baixar o PDF',
+    abrir: 'Abrir o PDF',
+    mudou: 'Você me contou coisas novas depois deste currículo.',
+    gerarDeNovo: 'Gerar de novo',
+    versoes: 'Versões anteriores',
+    versao: (n, data) => `Versão ${n}, de ${data} (PDF)`,
+    primeira: 'Esta é a primeira versão.',
     espera: {
       titulo: 'Escrevendo seu currículo',
       etapas: {
@@ -59,6 +85,8 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       falta: 'Falta só o topo do currículo',
       faltaTexto:
         'O que vai no cabeçalho: seu nome e como falar com você. Não pergunto se você quer trabalho remoto ou como PJ: isso se negocia na entrevista, não no currículo.',
+      mudar: 'Mudar o topo do currículo (nome, contato, cidade)',
+      salvar: 'Salvar e gerar outra versão',
       nome: 'Seu nome, como vai no currículo',
       email: 'E-mail',
       linkedin: 'Link do seu LinkedIn',
@@ -84,6 +112,17 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       comecar: 'Start with your career',
       continuar: 'Continue the interview',
     },
+    semPdf: 'I couldn’t find this session’s PDF. Message me on WhatsApp and I’ll fix it.',
+    teste: 'Test version: if anything is wrong, tell me.',
+    curta:
+      'The page came out shorter than ideal. I’d rather leave it that way than make things up: everything on it came from what you told me.',
+    baixar: 'Download the PDF',
+    abrir: 'Open the PDF',
+    mudou: 'You’ve told me new things since this résumé.',
+    gerarDeNovo: 'Generate again',
+    versoes: 'Previous versions',
+    versao: (n, data) => `Version ${n}, from ${data} (PDF)`,
+    primeira: 'This is the first version.',
     espera: {
       titulo: 'Writing your résumé',
       etapas: {
@@ -106,6 +145,8 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       falta: 'Only the top of the résumé is missing',
       faltaTexto:
         'What goes in the header: your name and how to reach you. I don’t ask whether you want to work remotely or as a contractor: you negotiate that in the job interview, not on the résumé.',
+      mudar: 'Change the top of the résumé (name, contact, city)',
+      salvar: 'Save and generate another version',
       nome: 'Your name, as it goes on the résumé',
       email: 'Email',
       linkedin: 'Link to your LinkedIn',

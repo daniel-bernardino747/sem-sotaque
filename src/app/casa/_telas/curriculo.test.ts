@@ -377,7 +377,7 @@ describe.skipIf(semBanco)('with a version ready', () => {
     await versao(p);
     emIngles();
     const tela = texto(await abrir());
-    expect(tela).toMatch(/Your résumé in English .*Download the PDF Open the PDF Your career/);
+    expect(tela).toMatch(/Your résumé in English Download the PDF Open the PDF Test version: .* Your career/);
     expect(tela).toMatch(/Previous versions Generate again Version 1, from \p{L}+ \d+ \(PDF\)/u);
     expect(tela).not.toMatch(/Baixar|Abrir|Versão|Gerar|Mudar/);
   });
