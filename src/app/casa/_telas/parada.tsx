@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { filaAberta } from '@/avaliador';
-import { corpusDaSessao, type Sessao } from '@/db';
+import { corpusDaSessao, mensagensDaSessao, type Sessao } from '@/db';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { contarAlgo, continuarConversa } from '../acoes';
@@ -17,7 +17,11 @@ import { BotaoEnviar } from './botao-enviar';
  * leads there instead, and starts no generation.
  */
 export async function ConversaParada({ sessao }: { sessao: Sessao }) {
-  const [lingua, corpus] = await Promise.all([linguaAtual(), corpusDaSessao(sessao.id)]);
+  const [lingua, corpus, mensagens] = await Promise.all([
+    linguaAtual(),
+    corpusDaSessao(sessao.id),
+    mensagensDaSessao(sessao.id),
+  ]);
   const t = TEXTOS_DA_CONVERSA[lingua];
   if (sessao.estado === 'gerando') {
     return (
@@ -35,6 +39,8 @@ export async function ConversaParada({ sessao }: { sessao: Sessao }) {
     );
   }
   const abertas = filaAberta(corpus).length;
+  // Only the end shown here is opened again: not one from another tab.
+  const vista = <input type="hidden" name="vista" value={mensagens.length} />;
   return (
     <>
       <h1>{t.titulo}</h1>
@@ -45,12 +51,14 @@ export async function ConversaParada({ sessao }: { sessao: Sessao }) {
         <div className="c-botoes c-empilha">
           {abertas > 0 && (
             <form action={continuarConversa}>
+              {vista}
               <BotaoEnviar pendente={t.parada.abrindo} className="c-botao c-primario">
                 {t.parada.continuar}
               </BotaoEnviar>
             </form>
           )}
           <form action={contarAlgo}>
+            {vista}
             <BotaoEnviar pendente={t.parada.abrindo} className={abertas > 0 ? 'c-botao' : 'c-botao c-primario'}>
               {t.parada.contarNovo}
             </BotaoEnviar>
