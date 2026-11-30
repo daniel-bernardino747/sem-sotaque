@@ -3,6 +3,7 @@
 
 import { lerCorpoDaPagina } from '@/conta/pagina';
 import { sessaoComAcesso } from '@/conta/servidor';
+import { conversaTerminou } from '@/interrogatorio/fim';
 import { antesDaCasa } from '@/sessao/tela';
 
 import { turnoEmFluxo } from '../_chat';
@@ -23,5 +24,7 @@ export async function POST(request: Request) {
   if (!['interrogando', 'pronto', 'encerrado'].includes(sessao.estado) || antesDaCasa(sessao)) {
     return new Response(null, { status: 409 });
   }
-  return turnoEmFluxo(corpo, sessao.id);
+  // Once it ended, only its buttons open it again (V6): not a chat left open in another tab.
+  if (await conversaTerminou(sessao)) return new Response(null, { status: 409 });
+  return turnoEmFluxo(request, sessao.id);
 }
