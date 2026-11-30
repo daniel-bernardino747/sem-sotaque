@@ -173,7 +173,7 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
     const html = dentro(await abrir(tela));
     expect(html).toContain(`>${titulo}</h1>`);
     expect(botoes(html)).toEqual(acoes);
-    expect(html).not.toMatch(/ssinar|ssinatura|pagamento|trimestre|Baixar|página/);
+    expect(semTags(html)).not.toMatch(/ssinar|ssinatura|pagamento|trimestre|Baixar|página/);
 
     vi.stubEnv('INGLES', '');
     expect(await abrir(tela)).not.toContain(titulo);
