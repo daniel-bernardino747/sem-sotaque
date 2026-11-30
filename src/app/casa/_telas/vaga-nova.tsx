@@ -10,6 +10,7 @@ import { CAMINHO } from '../_menu';
 import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
 import { ColarVaga } from './colar-vaga';
 import { dataCurta } from './resultado';
+import { Trechos } from './texto-consentimento';
 
 import './vagas.css';
 
@@ -78,7 +79,9 @@ function Aceite() {
       <h1>Antes da primeira vaga</h1>
       <div className="c-cartao">
         {textoDoConsentimento(CONSENTIMENTO_VAGAS_VERSAO).map((paragrafo, i) => (
-          <p key={i}>{paragrafo.map((p, j) => (p.negrito ? <strong key={j}>{p.texto}</strong> : p.texto))}</p>
+          <p key={i}>
+            <Trechos trechos={paragrafo} />
+          </p>
         ))}
       </div>
       <form action={responderVagas} className="c-botoes c-empilha">

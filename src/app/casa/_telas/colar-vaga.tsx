@@ -26,11 +26,11 @@ export function ColarVaga({ colar }: { colar: (anterior: EstadoVaga, form: FormD
       </label>
       <label className="c-campo">
         {t.colar.empresa}
-        <input name="empresa" autoComplete="off" defaultValue={valor('empresa')} />
+        <input name="empresa" autoComplete="off" aria-invalid={estado.erro === 'empresa_longa'} defaultValue={valor('empresa')} />
       </label>
       <label className="c-campo">
         {t.colar.cargo}
-        <input name="cargo" autoComplete="off" defaultValue={valor('cargo')} />
+        <input name="cargo" autoComplete="off" aria-invalid={estado.erro === 'cargo_longo'} defaultValue={valor('cargo')} />
       </label>
       <div className="clio-vaga-link">
         <label className="c-campo">
