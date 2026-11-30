@@ -3,8 +3,8 @@
 
 /**
  * An error as the app keeps it (step 26, docs/decisoes.md): its shape, never
- * its content. Hosted, the message goes nowhere, not even to the container
- * log (`./texto`): a zod message quotes the input, a model's quotes the résumé
+ * its content. Hosted, `registrarErro` keeps the message out of the container
+ * log too (`./texto`): a zod message quotes the input, a model's the résumé
  * and the conversation.
  * Like the `CAMPOS_PERMITIDOS` of a log line elsewhere, a field reaches the
  * database only on purpose: everything else is dropped here. Pure.
