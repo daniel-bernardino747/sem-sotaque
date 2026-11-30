@@ -8,6 +8,7 @@ import { Faixa } from '@/app/marca';
 import { apagarCancelaAssinatura } from '@/assinatura/cancelar';
 import { assinaturaDaConta, sessaoDaConta, temCorpus } from '@/db';
 import { contaAtual } from '@/conta/servidor';
+import { ProvedorDaLingua } from '@/lingua/cliente';
 import { modo } from '@/modo';
 
 import { abriuOLink, apagarDados, gerirAssinatura, sairDaConta } from '../acoes';
@@ -19,8 +20,7 @@ import { OuvidoDeErros } from './ouvido-de-erros';
  * What every route under `/casa` draws around its screen: the band, and
  * "Gerenciar assinatura" (with a subscription, step 21), "Sair" and "apagar
  * meus dados" at the foot. `MODO=local` has neither of the first two: nobody
- * signs in or pays. Keyed by the session: a page drawn again in place for
- * another one starts over.
+ * signs in or pays. Always in Portuguese, for the client components too.
  */
 export async function Moldura({ children }: { children: ReactNode }) {
   const conta = await contaAtual();
@@ -34,8 +34,8 @@ export async function Moldura({ children }: { children: ReactNode }) {
   // What the frame's actions take first. With no session, none of them is for this page.
   const daPagina = sessao?.id ?? '';
   return (
-    <Fragment key={daPagina}>
-      <Abertura registrar={abriuOLink.bind(null, daPagina)} />
+    <ProvedorDaLingua lingua="pt">
+      <Abertura registrar={abriuOLink} />
       <OuvidoDeErros />
       <Faixa />
       <main>{children}</main>
@@ -70,7 +70,7 @@ export async function Moldura({ children }: { children: ReactNode }) {
         {/* The terms and the policy are the hosted service's: MODO=local has neither. */}
         {!local && <LinksLegais />}
       </footer>
-    </Fragment>
+    </ProvedorDaLingua>
   );
 }
 

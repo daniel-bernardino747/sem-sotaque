@@ -1,9 +1,9 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Lingua } from '@/app/_landing/lingua';
+import type { Lingua } from '@/lingua';
 
-interface TextosDaConta {
+export interface TextosDaConta {
   titulo: string;
   corpus: { titulo: string; texto: string; baixar: string };
   leitura: { titulo: string; desligada: string; ligada: string; ligar: string; desligar: string; guardando: string };
@@ -17,7 +17,7 @@ interface TextosDaConta {
 /**
  * The Conta's words, from the approved prototype. Not in it, and still to be
  * approved: the reading turned on, the Configuração, the source code and what
- * a button says while it works. Only `pt` shows until #21.
+ * a button says while it works.
  */
 export const TEXTOS_DA_CONTA: Record<Lingua, TextosDaConta> = {
   pt: {
