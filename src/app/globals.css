@@ -318,29 +318,6 @@ a.discreto {
   opacity: 1;
 }
 
-.caixa {
-  display: flex;
-  gap: var(--e-3);
-  align-items: flex-start;
-  padding: var(--e-3) var(--e-4);
-  border: 1px solid var(--linha-forte);
-  border-radius: var(--raio);
-  background: var(--campo-fundo);
-  cursor: pointer;
-}
-
-.caixa:has(input:checked) {
-  border-color: var(--acento);
-}
-
-.caixa input {
-  width: 1.4rem;
-  height: 1.4rem;
-  margin: 0.1rem 0 0;
-  flex: none;
-  accent-color: var(--acento);
-}
-
 .ou,
 .aviso {
   margin: 0;
@@ -373,117 +350,6 @@ a.discreto {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* ---- the consent: a data page, one field per thing that happens to your data ---- */
-
-/* The opening: who is asking, what you get, and the three terms, before any fine print. */
-.abertura {
-  margin-block: var(--e-4) var(--e-6);
-}
-
-.abertura p {
-  font-size: 1.1875rem;
-  line-height: 1.5;
-  letter-spacing: -0.005em;
-  margin-bottom: var(--e-4);
-}
-
-.garantias {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e-2);
-}
-
-.garantias li {
-  font-family: var(--fonte-mono);
-  font-size: var(--t-rotulo);
-  text-transform: uppercase;
-  padding: var(--e-1) var(--e-2);
-  border: 1px solid var(--ocre);
-  border-radius: var(--raio-carimbo);
-  color: var(--ocre);
-  letter-spacing: 0.06em;
-}
-
-.dados-intro {
-  color: var(--suave);
-}
-
-.pagina-de-dados {
-  margin: 0 4px;
-  background: var(--folha);
-  border: 1px solid var(--ocre);
-  outline: 1px solid rgb(216 178 76 / 0.4);
-  outline-offset: 3px;
-}
-
-/* The field labels print in the ornaments' ochre (6:1 on the page's darker panel). */
-.pagina-de-dados dt {
-  color: var(--ocre);
-}
-
-.pagina-de-dados > div {
-  padding: var(--e-4);
-}
-
-.pagina-de-dados > div + div {
-  border-top: 1px solid var(--linha);
-}
-
-.pagina-de-dados dt {
-  margin-bottom: var(--e-1);
-}
-
-.pagina-de-dados dd {
-  margin: 0;
-  text-wrap: pretty;
-}
-
-/* The file writes "Quem lê: o Daniel…"; set as a field, the value starts its own sentence. */
-.pagina-de-dados dd::first-letter {
-  text-transform: uppercase;
-}
-
-/* Wide screens read it as a form: label column, value column. */
-@media (min-width: 40rem) {
-  .pagina-de-dados > div {
-    display: grid;
-    grid-template-columns: 10rem 1fr;
-    gap: var(--e-4);
-  }
-
-  .pagina-de-dados dt {
-    margin: 0.2rem 0 0;
-  }
-}
-
-/* What changed: an ochre notice. Violet stays the ink of an estimated number. */
-.mudou {
-  padding: var(--e-4);
-  border: 2px dashed var(--ocre);
-  border-radius: var(--raio);
-  background: rgb(216 178 76 / 0.1);
-}
-
-.consentimento {
-  margin-top: var(--e-5);
-  display: grid;
-  gap: var(--e-3);
-}
-
-.consentimento button {
-  width: 100%;
-}
-
-/* Until the box is ticked, "Começar" reads as not yet. */
-.consentimento:has(input[name='aceito']:not(:checked)) button[type='submit'] {
-  background: transparent;
-  border-color: var(--linha-forte);
-  color: var(--suave);
 }
 
 /* ---- the import ---- */
@@ -1298,14 +1164,6 @@ a.botao.abrir-pdf {
   accent-color: var(--acento);
 }
 
-.fim .caixa small {
-  display: block;
-  margin-top: var(--e-1);
-  color: var(--suave);
-  font-size: var(--t-pequeno);
-  font-weight: 400;
-}
-
 .fim button.discreto {
   justify-self: start;
 }
@@ -1318,14 +1176,6 @@ a.botao.abrir-pdf {
   border-radius: var(--raio-carimbo);
   background: rgb(216 178 76 / 0.1);
   color: var(--texto);
-}
-
-/* Consent v2 shown again: "no" is a real choice, so it reads as a plain button, not a submit. */
-.consentimento button.secundario {
-  background: transparent;
-  color: var(--texto);
-  border-color: var(--linha-forte);
-  font-weight: 400;
 }
 
 /* ---- a casa (passo 14) ---- */
