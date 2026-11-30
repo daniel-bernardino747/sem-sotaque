@@ -1,0 +1,214 @@
+// Copyright (C) 2026 DB Software Solutions LTDA
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { randomUUID } from 'node:crypto';
+
+import { prerender } from 'react-dom/static';
+import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+
+import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
+import { arquivoInventado } from '@/arquivo-do-corpus/inventado';
+import { assinarConta, cobrancaFalsa, daAssinatura } from '@/assinatura/falso';
+import { usarCobranca } from '@/assinatura/stripe';
+import { tratarEvento } from '@/assinatura/webhook';
+import { contaDoAcesso, entrar, importarCorpusDeArquivo, registrarConsentimento, sessaoDaConta } from '@/db';
+import { fecharDb } from '@/db/client';
+
+/** The browser's cookies, as `next/headers` reads and writes them in a request. */
+const navegador = new Map<string, string>();
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (nome: string) => (navegador.has(nome) ? { name: nome, value: navegador.get(nome) } : undefined),
+    delete: (c: string | { name: string }) => void navegador.delete(typeof c === 'string' ? c : c.name),
+  }),
+}));
+// `connection()` marks a page as per request; outside a request it throws.
+vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
+vi.mock('next/navigation', async (original) => ({ ...(await original<object>()), useRouter: () => ({ refresh() {} }) }));
+
+const { COOKIE_CONTA } = await import('@/conta/acesso');
+const { COOKIE_LINGUA } = await import('@/lingua/servidor');
+const { apagarDados, sairDaConta } = await import('../acoes');
+const { default: PaginaDaCasa, generateViewport } = await import('../page');
+const { default: PaginaDaConta } = await import('../conta/page');
+const { GET: baixarCorpus } = await import('../exportar/arquivo/route');
+
+const semBanco = !inject('bancoDisponivel');
+afterAll(fecharDb);
+beforeEach(() => {
+  navegador.clear();
+  vi.stubEnv('MODO', 'hospedado');
+  vi.stubEnv('INGLES', '');
+  usarCobranca(cobrancaFalsa());
+});
+afterEach(() => {
+  usarCobranca(null);
+  vi.unstubAllEnvs();
+});
+
+const TELAS = ['assinar', 'esperando', 'pendente'] as const;
+type Tela = (typeof TELAS)[number];
+
+/** An invented person, signed in, whom the home shows `tela`. */
+async function pessoa(tela: Tela, { comCorpus = false } = {}) {
+  const r = await entrar({ provedor: 'github', idNoProvedor: `sem-acesso-${randomUUID()}`, email: null, nome: 'Inventada' });
+  if (r.tipo !== 'entrou') throw new Error(r.tipo);
+  const { id } = (await sessaoDaConta(r.conta.id))!;
+  if (comCorpus) {
+    await registrarConsentimento(id, 'v4');
+    await importarCorpusDeArquivo(id, JSON.stringify(arquivoInventado()));
+  }
+  if (tela === 'pendente') {
+    const { ids, stripe } = await assinarConta(r.conta.id);
+    stripe.assinaturas.set(ids.sub, { ...stripe.assinaturas.get(ids.sub)!, status: 'past_due' });
+    await tratarEvento(daAssinatura('customer.subscription.updated', ids), stripe);
+    usarCobranca(stripe);
+  }
+  navegador.set(COOKIE_CONTA, r.acesso);
+  return { acesso: r.acesso, contaId: r.conta.id };
+}
+
+async function desenhar(pagina: Awaited<ReturnType<typeof PaginaDaCasa>>): Promise<string> {
+  const { prelude } = await prerender(pagina);
+  return new Response(prelude).text();
+}
+
+/** The home, as the server sends it: back from a paid Checkout for `esperando`. */
+const abrir = async (tela: Tela) =>
+  desenhar(await PaginaDaCasa({ searchParams: Promise.resolve(tela === 'esperando' ? { assinatura: 'ok' } : {}) }));
+
+const semTags = (trecho: string) => trecho.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+/** Only the screen, without the frame around it. */
+const dentro = (html: string) => /<main[\s\S]*<\/main>/.exec(html)![0];
+const links = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1]);
+const botoes = (html: string) => [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => semTags(m[1]));
+
+/** Where `redirect()` sent the browser: Next reads the digest. */
+async function destino(promessa: Promise<unknown>): Promise<string> {
+  const erro = (await promessa.then(
+    () => null,
+    (e: unknown) => e,
+  )) as { digest?: string } | null;
+  if (!erro?.digest?.startsWith('NEXT_REDIRECT')) throw new Error(`expected a redirect, got ${String(erro)}`);
+  return erro.digest.split(';')[2];
+}
+
+const emIngles = () => {
+  vi.stubEnv('INGLES', 'ligado');
+  navegador.set(COOKIE_LINGUA, 'en');
+};
+
+describe.skipIf(semBanco)('the home without a subscription', () => {
+  it.each(TELAS)("%s is on the new look, with no menu and without Clio's face", async (tela) => {
+    await pessoa(tela);
+    const html = await abrir(tela);
+    expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);
+    expect(html).not.toMatch(/<nav|<img|c-rosto|clio-rosto|class="[^"]*(placa|faixa)/);
+    expect(await generateViewport()).toEqual(VIEWPORT_CLARO);
+  });
+
+  it('asks to subscribe with the same price and conditions', async () => {
+    await pessoa('assinar');
+    const tela = dentro(await abrir('assinar'));
+    const texto = semTags(tela);
+    for (const frase of [
+      'Assinar a Clio',
+      'R$ 99 por trimestre, no cartão. É o preço do beta, e ele fica travado enquanto a sua assinatura estiver ativa.',
+      '15 vagas por trimestre, cada uma com até 3 versões',
+      'Cancela quando quiser: o acesso vai até o fim do trimestre pago',
+      'Nos 7 dias depois de assinar, devolvo tudo: é só me mandar um e-mail',
+      'O pagamento é pelo Stripe. Eu não vejo o número do seu cartão.',
+      'Ao assinar, você concorda com os termos de uso',
+    ]) {
+      expect(texto).toContain(frase);
+    }
+    expect(botoes(tela)).toEqual(['Assinar por R$ 99/trimestre']);
+    expect(links(tela)).toEqual(['/termos', '/privacidade']);
+  });
+
+  it('back from the Checkout, says the payment came and offers no second one', async () => {
+    await pessoa('esperando');
+    const tela = dentro(await abrir('esperando'));
+    expect(semTags(tela)).toBe('Recebi o seu pagamento A sua página abre em alguns segundos.');
+    expect(botoes(tela)).toEqual([]);
+  });
+
+  it('with a payment that did not go through, only leads to the portal', async () => {
+    await pessoa('pendente');
+    const tela = dentro(await abrir('pendente'));
+    expect(semTags(tela)).toContain(
+      'O Stripe não conseguiu cobrar o trimestre no seu cartão. Atualize o cartão e a sua página abre de novo.',
+    );
+    expect(botoes(tela)).toEqual(['Gerenciar assinatura']);
+    expect(tela).not.toContain('R$ 99');
+  });
+
+  it.each([
+    ['assinar', 'Subscribe to Clio', ['Subscribe for R$ 99/quarter']],
+    ['esperando', 'Your payment came through', []],
+    ['pendente', 'Your payment didn’t go through', ['Manage subscription']],
+  ] as const)('%s is in English when chosen, and in Portuguese with the lock off', async (tela, titulo, acoes) => {
+    await pessoa(tela, { comCorpus: true });
+    emIngles();
+    const html = dentro(await abrir(tela));
+    expect(html).toContain(`>${titulo}</h1>`);
+    expect(botoes(html)).toEqual(acoes);
+    expect(html).not.toMatch(/ssinar|ssinatura|pagamento|trimestre|Baixar|página/);
+
+    vi.stubEnv('INGLES', '');
+    expect(await abrir(tela)).not.toContain(titulo);
+  });
+
+  it('offers the Corpus on the screen itself only when there is one', async () => {
+    for (const tela of ['assinar', 'pendente'] as const) {
+      await pessoa(tela);
+      expect(links(dentro(await abrir(tela)))).not.toContain('/casa/exportar');
+      await pessoa(tela, { comCorpus: true });
+      expect(links(dentro(await abrir(tela)))).toContain('/casa/exportar');
+    }
+  });
+});
+
+describe.skipIf(semBanco)('without a subscription, in every state', () => {
+  it.each(TELAS)('%s: the Corpus is one tap away, in the Conta, and downloads', async (tela) => {
+    await pessoa(tela, { comCorpus: true });
+    expect(links(await abrir(tela))).toContain('/casa/conta');
+    expect(links(await desenhar(await PaginaDaConta()))).toContain('/casa/exportar');
+
+    const resposta = await baixarCorpus();
+    expect(resposta.status).toBe(200);
+    expect((await resposta.json()).affiliations).toHaveLength(arquivoInventado().affiliations.length);
+  });
+
+  it.each(TELAS)('%s: "Sair" is at the foot, once, and ends the sign-in', async (tela) => {
+    const { acesso } = await pessoa(tela);
+    expect(botoes(await abrir(tela)).filter((b) => b === 'Sair')).toHaveLength(1);
+    expect(await destino(sairDaConta())).toBe('/entrar');
+    expect(navegador.has(COOKIE_CONTA)).toBe(false);
+    expect(await contaDoAcesso(acesso)).toBeNull();
+  });
+
+  it.each(TELAS)('%s: "Apagar meus dados" is at the foot, once, and erases', async (tela) => {
+    const { acesso, contaId } = await pessoa(tela, { comCorpus: true });
+    expect(botoes(await abrir(tela)).filter((b) => b === 'Apagar meus dados')).toHaveLength(1);
+    expect(await destino(apagarDados({ erro: false }, new FormData()))).toBe('/apagado');
+    expect(await sessaoDaConta(contaId)).toBeNull();
+    expect(await contaDoAcesso(acesso)).toBeNull();
+  });
+});
+
+describe.skipIf(semBanco)('around the home without a subscription', () => {
+  it('the consent is still on the old look, with its own viewport (#27)', async () => {
+    const { contaId } = await pessoa('assinar');
+    await assinarConta(contaId);
+    expect(await abrir('assinar')).not.toContain('clio-app');
+    expect(await generateViewport()).toEqual({});
+  });
+
+  it('MODO=local never asks to sign in or to subscribe, back from a Checkout or not', async () => {
+    vi.stubEnv('MODO', 'local');
+    for (const tela of ['assinar', 'esperando'] as const) {
+      expect(await abrir(tela)).not.toMatch(/R\$ 99|Assinar a Clio|Recebi o seu pagamento|Gerenciar assinatura|Sair/);
+    }
+  });
+});

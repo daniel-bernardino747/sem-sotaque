@@ -244,18 +244,12 @@ describe.skipIf(semBanco)('Início', () => {
     expect(await abrir()).not.toContain('role="note"');
   });
 
-  it('is on the new frame, marked in the menu; the consent and the paywall stay on the old one', async () => {
+  it('is on the new frame, marked in the menu; only the consent stays on the old one', async () => {
     const id = await pessoa({ cobertura: 34 });
     expect(await abrir()).toMatch(/<a (?=[^>]*href="\/casa")(?=[^>]*aria-current="page")/);
     expect(await generateViewport()).toEqual(VIEWPORT_CLARO);
 
     await db().update(t.sessoes).set({ estado: 'novo', textoConsentimentoVersao: null }).where(eq(t.sessoes.id, id));
-    expect(await abrir()).not.toContain('clio-app');
-    expect(await generateViewport()).toEqual({});
-
-    const semAssinar = await entrar({ provedor: 'github', idNoProvedor: `inicio-${randomUUID()}`, email: null, nome: 'Inventada' });
-    if (semAssinar.tipo !== 'entrou') throw new Error(semAssinar.tipo);
-    navegador.set(COOKIE_CONTA, semAssinar.acesso);
     expect(await abrir()).not.toContain('clio-app');
     expect(await generateViewport()).toEqual({});
   });
