@@ -360,23 +360,7 @@ a.discreto {
   }
 }
 
-/* ---- a espera ---- */
-
-/* The policy's change, announced at the home before it applies (step 26). */
-.aviso-politica {
-  margin: 0 0 var(--e-4);
-  padding: var(--e-3) var(--e-4);
-  border: 1px solid var(--ocre);
-  color: var(--suave);
-  font-size: var(--t-pequeno);
-}
-
 /* ---- o resultado ---- */
-
-.aviso-teste {
-  color: var(--suave);
-  font-size: var(--t-pequeno);
-}
 
 /* The résumé stays white paper: it is the document, not the interface. The note frames it in ochre. */
 .pdf {
@@ -412,45 +396,14 @@ a.discreto {
   background: var(--folha);
 }
 
-.botoes-pdf {
-  display: grid;
-  gap: var(--e-3);
-}
-
-a.botao.abrir-pdf {
-  display: none;
-}
-
 /* A touch screen gets the phone's own PDF viewer instead of an embed it would leave blank. */
 @media (pointer: coarse) {
   .pdf {
     display: none;
   }
-
-  a.botao.abrir-pdf {
-    display: flex;
-  }
-
-  .botoes-pdf {
-    margin-top: var(--e-5);
-  }
-}
-
-.ir-ao-fim {
-  margin: var(--e-4) 0 0;
-  text-align: center;
-  font-size: var(--t-pequeno);
 }
 
 /* ---- antes e depois: each old line beside the stamped line it became ---- */
-
-.antes-depois-titulo {
-  font-size: 1.375rem;
-  line-height: 1.25;
-  margin: var(--e-7) 0 var(--e-2);
-  padding-top: var(--e-5);
-  border-top: 2px solid var(--ocre);
-}
 
 .antes-depois,
 .antes-depois ol {
@@ -550,116 +503,6 @@ a.botao.abrir-pdf {
     border-bottom: none;
     border-right: 1px dashed var(--linha-forte);
   }
-}
-
-/* ---- o fim da sessão ---- */
-
-.fim {
-  margin-top: var(--e-7);
-  padding-top: var(--e-5);
-  border-top: 1px solid var(--linha);
-  scroll-margin-top: calc(var(--faixa-total) + var(--e-4));
-}
-
-.fim h2 {
-  font-size: 1.375rem;
-  margin: 0 0 var(--e-2);
-}
-
-.fim > p {
-  color: var(--suave);
-}
-
-.fim .bloco {
-  margin-top: var(--e-5);
-  padding: var(--e-5) var(--e-4);
-  background: var(--folha);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-}
-
-.fim h3 {
-  font-size: 1.125rem;
-  line-height: 1.35;
-  margin: 0 0 var(--e-2);
-}
-
-.fim .envio {
-  margin-top: var(--e-4);
-  gap: var(--e-4);
-}
-
-.fim fieldset {
-  margin: 0;
-  padding: 0;
-  border: none;
-  min-width: 0;
-}
-
-.fim .indicacao {
-  display: grid;
-  gap: var(--e-3);
-}
-
-.fim .indicacao + .indicacao {
-  padding-top: var(--e-4);
-  border-top: 1px dashed var(--linha-forte);
-}
-
-.fim .pagaria legend {
-  font-weight: 600;
-  margin-bottom: var(--e-3);
-}
-
-.fim .opcoes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--e-2);
-}
-
-.fim .opcao {
-  display: flex;
-  gap: var(--e-2);
-  align-items: center;
-  justify-content: center;
-  min-height: var(--alvo);
-  padding: var(--e-2);
-  border: 1px solid var(--linha-forte);
-  border-radius: var(--raio);
-  background: var(--campo-fundo);
-  cursor: pointer;
-}
-
-.fim .opcao:has(input:checked) {
-  border-color: var(--acento);
-  outline: 1px solid var(--acento);
-  font-weight: 600;
-}
-
-.fim .opcao:has(input:focus-visible) {
-  outline: 3px solid var(--foco);
-  outline-offset: 2px;
-}
-
-.fim .opcao input {
-  width: 1.2rem;
-  height: 1.2rem;
-  margin: 0;
-  accent-color: var(--acento);
-}
-
-.fim button.discreto {
-  justify-self: start;
-}
-
-/* What was sent, stamped as received in ochre (green stays the ink of a stated number). */
-.recebido {
-  margin: var(--e-4) 0 0;
-  padding: var(--e-3) var(--e-4);
-  border: 2px solid var(--ocre);
-  border-radius: var(--raio-carimbo);
-  background: rgb(216 178 76 / 0.1);
-  color: var(--texto);
 }
 
 /* ---- a casa (passo 14) ---- */
@@ -801,10 +644,6 @@ button[type='submit'].discreto {
   font-size: var(--t-pequeno);
 }
 
-.botoes-pdf + .gerar-de-novo {
-  margin-top: var(--e-5);
-}
-
 /* ---- as vagas (passo 15) ---- */
 
 .subtitulo {
@@ -866,43 +705,6 @@ button[type='submit'].discreto {
   text-transform: uppercase;
   color: var(--suave);
   white-space: nowrap;
-}
-
-.lacuna .opcoes {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--e-2);
-}
-
-.lacuna .opcao {
-  display: flex;
-  gap: var(--e-2);
-  align-items: center;
-  justify-content: center;
-  min-height: var(--alvo);
-  padding: var(--e-2);
-  border: 1px solid var(--linha-forte);
-  border-radius: var(--raio);
-  background: var(--campo-fundo);
-  cursor: pointer;
-}
-
-.lacuna .opcao:has(input:checked) {
-  border-color: var(--acento);
-  outline: 1px solid var(--acento);
-  font-weight: 600;
-}
-
-.lacuna .opcao:has(input:focus-visible) {
-  outline: 3px solid var(--foco);
-  outline-offset: 2px;
-}
-
-.lacuna .opcao input {
-  width: 1.2rem;
-  height: 1.2rem;
-  margin: 0;
-  accent-color: var(--acento);
 }
 
 .cobertos {
