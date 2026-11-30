@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { lerConfirmacao, lerVagaColada, MIN_TEXTO } from './entrada';
+import { lerConfirmacao, lerVagaColada, MAX_TEXTO, MIN_TEXTO } from './entrada';
 
 const form = (campos: Record<string, string>) => {
   const f = new FormData();
@@ -20,8 +20,14 @@ describe('lerVagaColada', () => {
     });
   });
 
-  it('refuses a title instead of a posting', () => {
-    expect(lerVagaColada(form({ texto: 'Senior Backend Engineer' }))).toMatchObject({ ok: false });
+  it.each([
+    ['a title instead of a posting', { texto: 'Senior Backend Engineer' }, 'texto_curto'],
+    ['a whole page', { texto: 'x'.repeat(MAX_TEXTO + 1) }, 'texto_longo'],
+    ['a company that does not fit in a line', { texto: POSTING, empresa: 'x'.repeat(201) }, 'uma_linha'],
+    ['a role that does not fit in a line', { texto: POSTING, cargo: 'x'.repeat(201) }, 'uma_linha'],
+    ['a link that is no web address', { texto: POSTING, link: 'javascript:alert(1)' }, 'link'],
+  ])('refuses %s with a code, so each screen says it in its own language', (_caso, campos, erro) => {
+    expect(lerVagaColada(form(campos as unknown as Record<string, string>))).toEqual({ ok: false, erro });
   });
 
   it('accepts only a web address as the link', () => {
@@ -39,5 +45,9 @@ describe('lerConfirmacao', () => {
       ok: true,
       dados: { empresa: 'Acme', cargo: null, respostas: new Map([['r1', 'ja_usei'], ['r2', 'nao_usei']]) },
     });
+  });
+
+  it('refuses a company or a role that does not fit in a line', () => {
+    expect(lerConfirmacao(form({ empresa: 'x'.repeat(201), cargo: '' }))).toEqual({ ok: false, erro: 'uma_linha' });
   });
 });
