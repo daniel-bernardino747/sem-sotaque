@@ -33,7 +33,7 @@ export async function Documento({ nome }: { nome: NomeDoDocumento }) {
   const lingua = await linguaAtual();
   const texto = documentoNaLingua(nome, lingua);
   return (
-    <MolduraPublica lingua={lingua} rodape={<LinksLegais lingua={lingua} visual="novo" />}>
+    <MolduraPublica lingua={lingua} rodape={<LinksLegais lingua={lingua} />}>
       <article className="c-cartao clio-documento" lang={HTML_LANG[texto.lingua]}>
         {texto.blocos.map((b, i) => {
           if (b.tipo === 'titulo') return <h1 key={i}>{b.texto}</h1>;

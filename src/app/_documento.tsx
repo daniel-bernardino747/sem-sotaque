@@ -11,27 +11,20 @@ import { TEXTOS_PUBLICOS } from './_publica/_textos/publica';
  */
 export const CODIGO_FONTE = 'https://github.com/daniel-bernardino747/sem-sotaque';
 
-/** The links every footer carries (steps 22 and 24). The old look, only in Portuguese, goes away in #36. */
-export function LinksLegais({ lingua = 'pt', visual = 'antigo' }: { lingua?: Lingua; visual?: 'antigo' | 'novo' }) {
+/** The links to the terms, the policy and the code, in the footer of the sign-in and of the legal texts (steps 22 and 24). */
+export function LinksLegais({ lingua }: { lingua: Lingua }) {
   const t = TEXTOS_PUBLICOS[lingua].links;
-  if (visual === 'novo') {
-    return (
-      <div className="c-botoes">
-        <a className="c-link c-neutro" href="/termos">
-          {t.termos}
-        </a>
-        <a className="c-link c-neutro" href="/privacidade">
-          {t.privacidade}
-        </a>
-        <a className="c-link c-neutro" href={CODIGO_FONTE}>
-          {t.codigo}
-        </a>
-      </div>
-    );
-  }
   return (
-    <p className="links-legais">
-      <a href="/termos">{t.termos}</a> · <a href="/privacidade">{t.privacidade}</a> · <a href={CODIGO_FONTE}>{t.codigo}</a>
-    </p>
+    <div className="c-botoes">
+      <a className="c-link c-neutro" href="/termos">
+        {t.termos}
+      </a>
+      <a className="c-link c-neutro" href="/privacidade">
+        {t.privacidade}
+      </a>
+      <a className="c-link c-neutro" href={CODIGO_FONTE}>
+        {t.codigo}
+      </a>
+    </div>
   );
 }
