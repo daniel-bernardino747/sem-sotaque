@@ -21,7 +21,7 @@ A implementação é feita **um passo por janela**. Ao abrir uma sessão:
 - **Chamada paga ao modelo** (`simular`, `gerar`, o teste de integração do import): diga o custo estimado antes de rodar. No dia a dia, escolha a assinatura do Claude na Configuração do `MODO=local`.
 - **Next.js 16:** confira a documentação da versão instalada antes de usar uma API do framework. Ela mudou em relação ao que o treino conhece.
 - Interrogatório em **português**; currículo em **inglês**. A interface tem os textos em português e em inglês, lado a lado, e o inglês continua desligado (`INGLES`, abaixo).
-- **Visual:** o app e a landing usam `src/app/_visual/` (`DESIGN.md`). O `globals.css` é do painel, mas as regras dele em elementos sem classe alcançam todas as telas: **todo botão precisa de uma classe.**
+- **Visual:** o app e a landing usam `src/app/_visual/` (`DESIGN.md`). O `globals.css` é do painel, mas as regras dele em elementos sem classe alcançam todas as telas: **no app, todo botão precisa de uma classe.**
 
 ## Comandos
 
