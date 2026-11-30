@@ -22,12 +22,19 @@ function classesComRegra(css: string): Set<string> {
 }
 
 it('no class of a screen has its own rule in two files: together, one would change the other', () => {
-  const arquivos = readdirSync(__dirname).filter((arquivo) => arquivo.endsWith('.css'));
-  expect(arquivos).toEqual(expect.arrayContaining(['conversa.css', 'curriculo.css', 'vagas.css', 'zoom.css']));
+  // The sign-in's count too: going from one page to the other, a browser keeps the CSS of both.
+  const arquivos = [__dirname, path.join(__dirname, '../../entrar')].flatMap((pasta) =>
+    readdirSync(pasta)
+      .filter((arquivo) => arquivo.endsWith('.css'))
+      .map((arquivo) => path.join(pasta, arquivo)),
+  );
+  expect(arquivos.map((arquivo) => path.basename(arquivo))).toEqual(
+    expect.arrayContaining(['conversa.css', 'curriculo.css', 'entrar.css', 'sem-acesso.css', 'vagas.css', 'zoom.css']),
+  );
 
   const onde = new Map<string, string[]>();
   for (const arquivo of arquivos) {
-    const classes = classesComRegra(readFileSync(path.join(__dirname, arquivo), 'utf8'));
+    const classes = classesComRegra(readFileSync(arquivo, 'utf8'));
     expect(classes.size, arquivo).toBeGreaterThan(0);
     for (const classe of classes) onde.set(classe, [...(onde.get(classe) ?? []), arquivo]);
   }
