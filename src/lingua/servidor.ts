@@ -42,3 +42,8 @@ export async function guardarLingua(lingua: Lingua): Promise<void> {
   if (!inglesDisponivel()) return;
   (await cookies()).set(COOKIE_LINGUA, lingua, opcoesDoCookie(VALIDADE_LINGUA_S));
 }
+
+/** Coming from the landing in English: start in it, unless this browser already chose. */
+export async function comecarEmIngles(): Promise<void> {
+  if (!(await escolhida())) await guardarLingua('en');
+}
