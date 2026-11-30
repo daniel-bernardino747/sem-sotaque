@@ -15,7 +15,6 @@ import { eq } from 'drizzle-orm';
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { assinarConta } from '@/assinatura/falso';
 import { usarCobranca } from '@/assinatura/stripe';
 import { MUDOU_NO_V2, textoDoConsentimento } from '@/conteudo/consentimento';
@@ -35,7 +34,7 @@ vi.mock('next/headers', () => ({
 const { COOKIE_CONTA } = await import('./acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { aceitarConsentimento, aceitarTudo, apagarDados, reaceitarConsentimento } = await import('@/app/casa/acoes');
-const { default: PaginaDaCasa, viewport } = await import('@/app/casa/page');
+const { default: PaginaDaCasa } = await import('@/app/casa/page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -262,7 +261,6 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
     const pagina = await abrir();
     expect(pagina).toContain('clio-base clio-app');
     expect(pagina).not.toMatch(/<nav|<img/);
-    expect(viewport).toEqual(VIEWPORT_CLARO);
     const rodape = /<footer[\s\S]*<\/footer>/.exec(pagina)![0];
     for (const botao of [/<button[^>]*>Sair</g, /<button[^>]*>Apagar meus dados</g]) {
       expect(rodape.match(botao)).toHaveLength(1);

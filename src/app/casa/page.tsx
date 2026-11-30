@@ -3,7 +3,6 @@
 
 import { redirect } from 'next/navigation';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { telaSemAcesso } from '@/assinatura/acesso';
 import { entradaAtual } from '@/conta/servidor';
 import { assinaturaDaConta, situacao, temCorpus } from '@/db';
@@ -17,8 +16,6 @@ import { Reconsentimento } from './_telas/reconsentimento';
 import { SemAcesso } from './_telas/sem-acesso';
 
 export const metadata = { robots: { index: false, follow: false } };
-
-export const viewport = VIEWPORT_CLARO;
 
 /**
  * The signed-in person's home (`/casa`). Signed out goes to `/entrar`.

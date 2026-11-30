@@ -3,7 +3,6 @@
 
 import { redirect } from 'next/navigation';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { conversaTerminou } from '@/interrogatorio/fim';
 
 import { vagaDaRota } from '../../../_sessao';
@@ -11,8 +10,6 @@ import { Conversa } from '../../../_telas/conversa';
 import { Moldura } from '../../../_telas/moldura';
 
 export const metadata = { robots: { index: false, follow: false } };
-export const viewport = VIEWPORT_CLARO;
-
 /**
  * A Vaga's conversation (`/vagas/<id>/conversa`, step 16): the same chat as
  * the general one, on the Vaga's own messages. Another account's Vaga is a

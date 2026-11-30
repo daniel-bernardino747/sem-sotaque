@@ -7,14 +7,11 @@ import { redirect } from 'next/navigation';
 import { LinksLegais } from '@/app/_documento';
 import { EscolhaDeLingua } from '@/app/_lingua/escolha-de-lingua';
 import { MolduraPublica } from '@/app/_publica/moldura';
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { contaAtual } from '@/conta/servidor';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { TEXTOS_DA_ENTRADA } from './_textos/entrar';
 import { BotoesDeEntrar } from './botoes';
-
-export const viewport = VIEWPORT_CLARO;
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${TEXTOS_DA_ENTRADA[await linguaAtual()].titulo} · Clio`, robots: { index: false, follow: false } };
