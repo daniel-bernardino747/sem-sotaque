@@ -25,6 +25,7 @@ vi.mock('next/headers', () => ({
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
 
 const { COOKIE_CONTA } = await import('./acesso');
+const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { apagarDados, gerirAssinatura, mudarLeitura, sairDaConta } = await import('@/app/casa/acoes');
 const { GET: baixarCorpus } = await import('@/app/casa/exportar/arquivo/route');
 const { default: PaginaDaConta } = await import('@/app/casa/conta/page');
@@ -149,6 +150,16 @@ describe.skipIf(semBanco)('the Conta page (V3)', () => {
     expect(await abrir()).not.toContain('name="leitura"');
     await definirLeitura(sessaoId, true);
     expect(await abrir()).toMatch(/name="leitura" value="desligar"/);
+  });
+
+  it.each(ESTADOS)('%s: in English, says everything in English', async (estado) => {
+    vi.stubEnv('INGLES', 'ligado');
+    navegador.set(COOKIE_LINGUA, 'en');
+    await pessoa(estado);
+    const html = await abrir();
+    expect(html).toContain('<h1>Account</h1>');
+    for (const texto of ['Sign out', 'Delete my data', 'Terms of use', 'Privacy']) expect(html).toContain(texto);
+    expect(html).not.toMatch(/Conta\b|Sair|Apagar|Baixar|Gerenciar|Pode ler|Termos de uso|Privacidade/);
   });
 
   it('MODO=local has the Configuração, and nothing of the hosted service', async () => {
