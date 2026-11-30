@@ -87,8 +87,6 @@ const abrir = (token: string) =>
     return new Response(prelude).text();
   });
 
-const viewport = (token: string) => pagina.generateViewport({ params: Promise.resolve({ token }) });
-
 describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
   it('not linked yet, asks for a sign-in on the new look, signed in or not', async () => {
     const { token } = await linkAntigo();
@@ -99,7 +97,7 @@ describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
       expect(html).toContain('<h1>Agora o seu link pede uma conta</h1>');
       expect(html).not.toMatch(/<nav|<img|placa|faixa/);
     }
-    expect(await viewport(token)).toEqual(VIEWPORT_CLARO);
+    expect(pagina.viewport).toEqual(VIEWPORT_CLARO);
   });
 
   it('linked, goes home for its account, to the sign-in signed out, and is a 404 for another account', async () => {
@@ -112,15 +110,18 @@ describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
     expect(await abrir(token)).toBe('404');
   });
 
-  it('erased, says so; one that never existed is a 404', async () => {
+  it('erased, says so on the new look; one that never existed is a 404', async () => {
     const { token, sessao } = await linkAntigo();
     await apagarSessao(sessao.id);
     const html = await abrir(token);
+    expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);
+    expect(html).not.toMatch(/<nav|<img|placa|faixa/);
     expect(html).toContain('Seus dados foram apagados');
     expect(html).toContain('Este link não abre mais nada.');
     expect(html).not.toContain(token);
-    // Still on the old look (#33).
-    expect(await viewport(token)).toEqual({});
+    vi.stubEnv('INGLES', 'ligado');
+    navegador.set(COOKIE_LINGUA, 'en');
+    expect(await abrir(token)).toContain('Your data was deleted');
 
     expect(await abrir(`nunca-existiu-${randomUUID()}`)).toBe('404');
   });
@@ -141,7 +142,6 @@ describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
   it('MODO=local opens the home, whatever the link', async () => {
     vi.stubEnv('MODO', 'local');
     expect(await abrir('qualquer')).toBe('/casa');
-    expect(await viewport('qualquer')).toEqual({});
   });
 });
 
@@ -200,17 +200,15 @@ describe.skipIf(!inject('bancoDisponivel'))('the token of a v0 link', () => {
     expect(escrito.join('\n')).not.toContain(token);
   });
 
-  it('is not in the error of the page or of its viewport', async () => {
+  it('is not in the error the page throws when the database refuses the query', async () => {
     const token = `segredo-${randomUUID()}\u0000`;
-    for (const tentar of [() => pagina.default({ params: Promise.resolve({ token }) }), () => viewport(token)]) {
-      const erro = await tentar().then(
-        () => null,
-        (e: unknown) => e,
-      );
-      expect(erro).toBeInstanceOf(Error);
-      const { message, stack, cause } = erro as Error;
-      expect([message, stack, cause].map(String).join('\n')).not.toContain('segredo-');
-    }
+    const erro = await pagina.default({ params: Promise.resolve({ token }) }).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(erro).toBeInstanceOf(Error);
+    const { message, stack, cause } = erro as Error;
+    expect([message, stack, cause].map(String).join('\n')).not.toContain('segredo-');
   });
 
   it('stays out of the request log, the referrer, shared caches and search engines', async () => {
