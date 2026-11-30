@@ -38,12 +38,13 @@ import {
   vagasLiberadas,
   type Sessao,
 } from '@/db';
-import { abrirConversaDaVaga, contarAlgoNovo, emRetomada, retomar } from '@/avaliador';
+import { abrirConversaDaVaga, emRetomada } from '@/avaliador';
 import { CONSENTIMENTO_VERSAO, REACEITE_VERSAO } from '@/conteudo/consentimento';
 import { anotarAtrito, registrarErro } from '@/erros';
 import { ErroImport, importarCurriculo, type EntradaImport } from '@/import';
 import { lerCabecalho, type ErroDoCabecalho } from '@/geracao/cabecalho';
 import { garantirGeracao, novaGeracao } from '@/geracao/segundo-plano';
+import { reabrirConversa } from '@/interrogatorio/fim';
 import { emSerie } from '@/interrogatorio/trava';
 import { lerIndicacoes, lerOpiniao, type ErroDoFim, type Lido } from '@/sessao/fechamento';
 import { encerrarInterrogatorio } from '@/interrogatorio/turno';
@@ -296,27 +297,27 @@ export async function terminar(): Promise<void> {
   redirect('/casa');
 }
 
+/** How far the conversation was on the screen that says it ended (`ConversaParada`). The home does not send it. */
+function vistaDo(form: FormData): number | null {
+  const vista = form.get('vista');
+  return vista === null ? null : Number(vista);
+}
+
 /**
- * "Continuar a conversa" on the home. Once the interrogation has ended, it
- * opens a retomada (the open queue, the offer to stop allowed again); before,
- * the chat just goes on.
+ * "Continuar a conversa", on the home and once the conversation ended. Once
+ * the interrogation has ended, it opens a retomada (the open queue, the offer
+ * to stop allowed again); before, the chat just goes on.
  */
-export async function continuarConversa(): Promise<void> {
-  const sessao = await sessaoDaAcao();
-  if (emRetomada(sessao.estado) && sessao.estado !== 'gerando') {
-    const { id } = sessao;
-    await emSerie(id, () => retomar(id));
-  }
+export async function continuarConversa(form: FormData): Promise<void> {
+  const { id } = await sessaoDaAcao();
+  await reabrirConversa(id, 'continuar', vistaDo(form));
   redirect('/casa/conversa');
 }
 
-/** "Contar algo novo" on the home: a subject for a record that is not there yet, in front of the queue. */
-export async function contarAlgo(): Promise<void> {
-  const sessao = await sessaoDaAcao();
-  if (['interrogando', 'pronto', 'encerrado'].includes(sessao.estado)) {
-    const { id } = sessao;
-    await emSerie(id, () => contarAlgoNovo(id));
-  }
+/** "Contar algo novo", in the same places: a subject for a record that is not there yet, in front of the queue. */
+export async function contarAlgo(form: FormData): Promise<void> {
+  const { id } = await sessaoDaAcao();
+  await reabrirConversa(id, 'novo', vistaDo(form));
   redirect('/casa/conversa');
 }
 
