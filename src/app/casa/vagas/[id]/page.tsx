@@ -12,6 +12,7 @@ import { Vaga, VagaEscrevendo } from '../../_telas/vaga';
 import { VagaEntrando } from '../../_telas/vaga-entrando';
 
 export const metadata = { robots: { index: false, follow: false } };
+
 /**
  * A Vaga (`/casa/vagas/<id>`; another account's is a 404, `vagaDaRota`). A reading or a
  * generation that died with the process starts again here; while the Vaga's

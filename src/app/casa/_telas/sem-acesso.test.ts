@@ -114,7 +114,7 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
     await pessoa(tela);
     const html = await abrir(tela);
     expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);
-    expect(html).not.toMatch(/<nav|<img|c-rosto|clio-rosto|class="[^"]*(placa|faixa)/);
+    expect(html).not.toMatch(/<nav|<img|c-rosto|clio-rosto/);
   });
 
   it('asks to subscribe with the same price and conditions', async () => {

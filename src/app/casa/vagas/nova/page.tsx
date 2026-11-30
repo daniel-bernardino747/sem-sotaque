@@ -11,6 +11,7 @@ import { Moldura } from '../../_telas/moldura';
 import { VagaNova } from '../../_telas/vaga-nova';
 
 export const metadata = { robots: { index: false, follow: false } };
+
 /** "Achei uma vaga" (`/casa/vagas/nova`). Closed until the gate opens (P5); the list says why. */
 export default async function PaginaDaVagaNova() {
   const sessao = await sessaoDaRota();
