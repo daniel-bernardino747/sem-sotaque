@@ -4,7 +4,7 @@
 import { redirect } from 'next/navigation';
 
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
-import { estadoDoPlano } from '@/avaliador';
+import { conversaTerminou } from '@/interrogatorio/fim';
 
 import { vagaDaRota } from '../../../_sessao';
 import { Conversa } from '../../../_telas/conversa';
@@ -16,11 +16,12 @@ export const viewport = VIEWPORT_CLARO;
 /**
  * A Vaga's conversation (`/vagas/<id>/conversa`, step 16): the same chat as
  * the general one, on the Vaga's own messages. Another account's Vaga is a
- * 404; a Vaga not yet confirmed, or with nothing open, goes back to its page.
+ * 404; a Vaga not yet confirmed, or whose conversation is not open, goes back
+ * to its page. Only the button there opens it (V6).
  */
 export default async function ConversaDaVaga({ params }: { params: Promise<{ id: string }> }) {
   const { sessao, vaga } = await vagaDaRota((await params).id);
-  if (vaga.estagio !== 'confirmada' || !(await estadoDoPlano(sessao.id, vaga.id))?.assunto) {
+  if (vaga.estagio !== 'confirmada' || (await conversaTerminou(sessao, vaga.id))) {
     redirect(`/casa/vagas/${vaga.id}`);
   }
 

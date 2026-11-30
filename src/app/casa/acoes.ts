@@ -38,13 +38,13 @@ import {
   vagasLiberadas,
   type Sessao,
 } from '@/db';
-import { abrirConversaDaVaga, emRetomada } from '@/avaliador';
+import { emRetomada } from '@/avaliador';
 import { CONSENTIMENTO_VERSAO, REACEITE_VERSAO } from '@/conteudo/consentimento';
 import { anotarAtrito, registrarErro } from '@/erros';
 import { ErroImport, importarCurriculo, type EntradaImport } from '@/import';
 import { lerCabecalho, type ErroDoCabecalho } from '@/geracao/cabecalho';
 import { garantirGeracao, novaGeracao } from '@/geracao/segundo-plano';
-import { reabrirConversa } from '@/interrogatorio/fim';
+import { abrirConversa, reabrirConversa } from '@/interrogatorio/fim';
 import { emSerie } from '@/interrogatorio/trava';
 import { lerIndicacoes, lerOpiniao, type ErroDoFim, type Lido } from '@/sessao/fechamento';
 import { encerrarInterrogatorio } from '@/interrogatorio/turno';
@@ -516,7 +516,7 @@ export async function conversarSobreAVaga(vagaId: string): Promise<void> {
   const vaga = await vagaDaSessao(id, vagaId);
   if (!vaga) redirect('/casa');
   if (vaga.estagio !== 'confirmada') redirect(`/casa/vagas/${vagaId}`);
-  await emSerie(id, () => abrirConversaDaVaga(id, vagaId));
+  await abrirConversa(id, vagaId);
   redirect(`/casa/vagas/${vagaId}/conversa`);
 }
 
