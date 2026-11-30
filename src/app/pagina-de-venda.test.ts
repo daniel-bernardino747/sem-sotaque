@@ -171,6 +171,15 @@ describe('a página de venda (step 29, the landing of the Clio prototype)', () =
     expect(virada).not.toContain('<mark');
   });
 
+  it('marks the big ~30 as an estimate too, with no green line or words (V13)', async () => {
+    for (const abrir of [Inicio, InicioEn]) {
+      const html = await pagina(abrir);
+      const arte = html.slice(html.indexOf('class="tilde-art"'), html.indexOf('id="h-numero"'));
+      expect(numeros(arte, 'estimado')).toEqual(['~30']);
+      expect(arte).not.toContain('--accent');
+    }
+  });
+
   it('switches to the same page in the other language', async () => {
     const pt = await pagina(Inicio);
     expect(pt).toContain('<a href="/" lang="pt-BR" aria-current="true" data-lang="pt">PT</a>');
