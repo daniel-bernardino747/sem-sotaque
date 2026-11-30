@@ -80,7 +80,12 @@ function classificadorFalso(): Classificador {
   return {
     async classificar(p) {
       const responder = (nome: string, tipo: string) => {
-        if (tipo === 'score') return { type: 'score', score: 1 };
+        if (tipo === 'score') {
+          // The record of the old system ("legado") is the weak one.
+          const itens = (p.state as { items?: { id: string }[] }).items;
+          const dele = JSON.stringify(itens?.find((i) => `strength_${i.id}` === nome) ?? p.state);
+          return { type: 'score', score: dele.includes('legado') ? 0 : 2 };
+        }
         if (tipo === 'choice') return { type: 'choice', choice: nome === 'decision' ? falso.decisao : 'none' };
         return { type: 'noul', noul: 0.1 };
       };
