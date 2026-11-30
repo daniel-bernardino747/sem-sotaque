@@ -53,7 +53,7 @@ As áreas novas. Chamadas pagas ao modelo.
 - **Saíram:** a capa, a barra de assinar e a gravura da landing antiga; a moldura antiga, com a faixa e os ornamentos; as versões antigas de "Apagar meus dados" e dos links do rodapé; a fonte Libre Caslon Display; e as regras e os tokens que ninguém mais usava no `globals.css`.
 - **Ficou no `globals.css`** só o que o painel usa: as classes, os tokens, a Azeret Mono e as regras em elementos sem classe. Por causa dessas regras, também ficaram o bloco de isolamento do `landing.css`, o começo do `moldura.css` e os estados dos botões em `componentes.css`.
 - **Uma classe repetida por acaso:** a regra antiga `.casa` também dava 16 px de margem às histórias escolhidas no modal do pitch, na landing (`.an-hist.casa`). A margem foi para o `landing.css`, e nada mudou na tela. Antes de apagar uma classe, procure também nos nomes montados no código.
-- **A única mudança visível pedida:** a barra do navegador na tela de erro era azul, porque o `error.tsx` não pode definir a própria cor. Agora é branca, como no resto do app.
+- **Nada mudou na tela.** A barra do navegador também não: ela já era branca na tela de erro, que usa o `viewport` da página que falhou, e continua azul no painel. Em inglês, o `<body>` agora segue a língua da página.
 - **Peças iguais viraram uma só:** `c-rosto`, `c-centro`, `c-barra` e `c-oculto`.
 - **Os arquivos auxiliares de design saíram** (`.impeccable/design.json` e o contrato da tela do link antigo), porque só descreviam o visual antigo. O `DESIGN.md` é a referência.
 - As capturas do README são novas e só mostram dados inventados.
