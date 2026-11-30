@@ -37,6 +37,9 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--surface);padding:10px 14px;border-radius:8px;z-index:50;text-decoration:none}
 .landing .skip:focus{top:12px;color:var(--surface)}
 
+/* a marked number, with its line, stays in one piece: "1–2" would break at the dash */
+.landing :is(.c-afirmado,.c-estimado){white-space:nowrap}
+
 /* ---------- botões ---------- */
 .landing .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;font:600 16px/1 var(--font-ui);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .landing .btn-primary{background:var(--accent);color:var(--surface)}
@@ -203,7 +206,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .ab-antes .ab-gloss{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted);text-decoration:none}
 .landing .ab-gloss-k{font:600 11px/1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;margin-right:6px}
 .landing .ab-depois .ab-k{color:var(--accent)}
-.landing .ab-depois p{margin:0;font:700 clamp(22px,2.6vw,32px)/1.45 var(--font-display);letter-spacing:-.015em;color:var(--ink)}
+.landing .ab-depois p{margin:0;font:700 clamp(22px,2.6vw,32px)/1.45 var(--font-display);letter-spacing:-.015em;color:var(--ink);padding-right:28px} /* room for the label of a short number at the end of a line */
 .landing .ab-w{display:inline}
 .landing .ab.ab-anim .ab-w{opacity:0}
 .landing .ab.ab-anim .ab-w.on{opacity:1;transition:opacity .18s ease}
