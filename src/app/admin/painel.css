@@ -1,12 +1,12 @@
 /* Copyright (C) 2026 DB Software Solutions LTDA */
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
-/* Daniel's panel: read on a laptop, so wider than the Tester's screens. Same tokens as globals.css. */
+/* Daniel's panel: read on a laptop, so wider than the app. Its tokens are in globals.css. */
 .painel main {
   max-width: 72rem;
 }
 
-/* The panel takes the banknote's colours only: its titles stay in the system face, no ornaments. */
+/* The titles are in the system face. */
 .painel h1,
 .painel h2 {
   font-family: var(--fonte);
