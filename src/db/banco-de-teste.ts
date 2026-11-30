@@ -10,6 +10,8 @@ import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import postgres from 'postgres';
+
 /** Postgres cuts a longer name without failing, and two could become one. */
 const MAXIMO = 63;
 
@@ -40,13 +42,19 @@ export function nomeDoBanco(raiz: string): string {
  */
 export function urlDeTeste(definida: string | undefined, raiz: string): string {
   const url = definida || `postgres://sem_sotaque:sem_sotaque@localhost:5432/${nomeDoBanco(raiz)}`;
+  nomeDeTeste(url);
+  return url;
+}
+
+/** The database's name, only if it is a test one. */
+function nomeDeTeste(url: string): string {
   const nome = nomeEm(url);
   if (!/(^|[_-])test([_-]|$)/.test(nome) || nome.length > MAXIMO) {
     throw new Error(
       `TEST_DATABASE_URL: "${nome}" needs "test" as a word of its name (like "sem_sotaque_test") and at most ${MAXIMO} characters`,
     );
   }
-  return url;
+  return nome;
 }
 
 /** The URL of another database on the same server, for a test that needs one to itself. */
@@ -56,10 +64,42 @@ export function urlDerivada(url: string, sufixo: string): string {
   return comNome(url, inteiro.length <= MAXIMO ? inteiro : `sem_sotaque_test_${resumo(nome)}_${sufixo}`);
 }
 
-export const nomeEm = (url: string) => new URL(url).pathname.slice(1);
+const nomeEm = (url: string) => new URL(url).pathname.slice(1);
 
-export function comNome(url: string, nome: string): string {
+function comNome(url: string, nome: string): string {
   const u = new URL(url);
   u.pathname = `/${nome}`;
   return u.toString();
+}
+
+/** Runs `fazer` connected to the server of `url`, outside the test database. */
+async function noServidor(url: string, fazer: (sql: postgres.Sql) => Promise<unknown>): Promise<void> {
+  const sql = postgres(comNome(url, 'postgres'), { max: 1, onnotice: () => {}, connect_timeout: 3 });
+  try {
+    await fazer(sql);
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * Creates the test database of `url`, unless it exists. `pasta`, the worktree
+ * it is of, stays as its comment: that is how the ones of removed worktrees
+ * are found (CLAUDE.md). Null for a database that is of no single worktree.
+ */
+export async function criarBanco(url: string, pasta: string | null): Promise<void> {
+  const nome = nomeDeTeste(url);
+  await noServidor(url, async (sql) => {
+    const existe = await sql`select 1 from pg_database where datname = ${nome}`;
+    if (existe.length > 0) return;
+    await sql.unsafe(`create database "${nome}"`);
+    // `comment on` takes no parameters.
+    if (pasta) await sql.unsafe(`comment on database "${nome}" is '${pasta.replaceAll("'", "''")}'`);
+  });
+}
+
+/** Erases the test database of `url`, even with a connection a broken run left open. */
+export async function apagarBanco(url: string): Promise<void> {
+  const nome = nomeDeTeste(url);
+  await noServidor(url, (sql) => sql.unsafe(`drop database if exists "${nome}" with (force)`));
 }
