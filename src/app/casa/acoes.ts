@@ -246,7 +246,7 @@ export interface EstadoArquivo {
 }
 
 /**
- * "Tenho um arquivo do sem-sotaque" (step 27): a Corpus file into the empty
+ * "Tenho um arquivo da Clio" (step 27): a Corpus file into the empty
  * Corpus, behind the subscription like the PDF. A file that does not pass the
  * check comes back with the reason; nothing is written. A session that already
  * has a Corpus never sees the form: a stale tab goes to the conversation.
@@ -257,7 +257,7 @@ export async function enviarArquivoDoCorpus(_anterior: EstadoArquivo, form: Form
 
   const arquivo = form.get('corpus');
   if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: 'Escolha o arquivo .json que você baixou em “Baixar meu Corpus”.' };
-  if (arquivo.size > LIMITE_ARQUIVO) return { erro: 'Este arquivo passa de 5 MB: não é um Corpus do sem-sotaque.' };
+  if (arquivo.size > LIMITE_ARQUIVO) return { erro: 'Este arquivo passa de 5 MB: não é um Corpus da Clio.' };
 
   try {
     await importarCorpusDeArquivo(sessao.id, await arquivo.text());

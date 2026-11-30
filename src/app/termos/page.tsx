@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 
 import { Documento } from '../_documento';
 
-export const metadata: Metadata = { title: 'Termos de uso · sem-sotaque' };
+export const metadata: Metadata = { title: 'Termos de uso · Clio' };
 
 export default function Termos() {
   return <Documento nome="termos" />;

@@ -7,7 +7,7 @@
  */
 import type { Mensagem } from './limpeza';
 
-const DE = 'sem-sotaque <avisos@semsotaque.teamdbsolutions.com>';
+const DE = 'Clio <avisos@semsotaque.teamdbsolutions.com>';
 const RESPONDER_PARA = 'hello@teamdbsolutions.com';
 
 /** A refusal, as its HTTP status: Resend's message can carry the person's address. */

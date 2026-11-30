@@ -130,7 +130,7 @@ export type ArquivoLido = { ok: true; arquivo: ArquivoDoCorpus } | { ok: false; 
 /** zod's own messages (a wrong type, an unknown option) in Portuguese; ours are already. */
 const EM_PORTUGUES = z.locales.pt().localeError;
 
-const NAO_E_CORPUS = 'Este arquivo não é um Corpus do sem-sotaque. Ele é o .json que sai de “Baixar meu Corpus”.';
+const NAO_E_CORPUS = 'Este arquivo não é um Corpus da Clio. Ele é o .json que sai de “Baixar meu Corpus”.';
 
 /** `accomplishments[0].metrics[1].ancora`, from zod's path. */
 const caminho = (path: PropertyKey[]) =>
@@ -158,7 +158,7 @@ export function lerArquivoDeCorpus(texto: string): ArquivoLido {
     return {
       ok: false,
       razao: mais
-        ? `Este arquivo é de ${qual} do formato, mais nova que esta instância do sem-sotaque. Atualize a instância e tente de novo.`
+        ? `Este arquivo é de ${qual} do formato, mais nova que esta instância da Clio. Atualize a instância e tente de novo.`
         : `Este arquivo é de ${qual} do formato, que eu não sei ler.`,
     };
   }

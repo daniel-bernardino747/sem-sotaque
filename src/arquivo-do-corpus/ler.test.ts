@@ -32,8 +32,8 @@ describe('lerArquivoDeCorpus', () => {
   });
 
   it('refuses what is not JSON, or not a Corpus', () => {
-    expect(recusa('%PDF-1.7')).toMatch(/não é um Corpus do sem-sotaque/);
-    expect(recusa(texto({ formato: 'outra-coisa', versao: 1 }))).toMatch(/não é um Corpus do sem-sotaque/);
+    expect(recusa('%PDF-1.7')).toMatch(/não é um Corpus da Clio/);
+    expect(recusa(texto({ formato: 'outra-coisa', versao: 1 }))).toMatch(/não é um Corpus da Clio/);
   });
 
   it('refuses a version it does not know', () => {

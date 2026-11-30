@@ -24,7 +24,7 @@ const serifa = Libre_Caslon_Display({
 });
 
 export const metadata = {
-  title: 'sem-sotaque',
+  title: 'Clio',
 };
 
 export const viewport: Viewport = {

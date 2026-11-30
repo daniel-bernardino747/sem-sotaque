@@ -54,7 +54,7 @@ describe.skipIf(semBanco)('Baixar meu Corpus', () => {
     const resposta = await baixar();
 
     expect(resposta.status).toBe(200);
-    expect(resposta.headers.get('Content-Disposition')).toMatch(/^attachment; filename="corpus-sem-sotaque-\d{4}-\d{2}-\d{2}\.json"$/);
+    expect(resposta.headers.get('Content-Disposition')).toMatch(/^attachment; filename="corpus-clio-\d{4}-\d{2}-\d{2}\.json"$/);
     expect(resposta.headers.get('Cache-Control')).toBe('private, no-store');
     const arquivo = await resposta.json();
     expect(arquivo.formato).toBe('sem-sotaque/corpus');

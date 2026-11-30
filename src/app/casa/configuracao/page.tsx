@@ -17,7 +17,7 @@ export const metadata = { robots: { index: false, follow: false } };
 /**
  * The configuration of `MODO=local` (step 28, M3): how the app reaches the
  * model. Hosted it does not exist: there the way is always the API, on the
- * sem-sotaque account. Each way is checked on this machine as the page opens.
+ * Clio account. Each way is checked on this machine as the page opens.
  */
 export default async function PaginaDeConfiguracao() {
   // Per request, before reading the mode: one image serves hosted and MODO=local, and its build has no MODO,
@@ -53,7 +53,7 @@ export default async function PaginaDeConfiguracao() {
       <VoltarParaACasa />
       <h1>Configuração</h1>
       <p>
-        Escolha por onde o sem-sotaque fala com o modelo. Pelas assinaturas, o uso é seu, sob os termos da Anthropic ou da
+        Escolha por onde a Clio fala com o modelo. Pelas assinaturas, o uso é seu, sob os termos da Anthropic ou da
         OpenAI: o README explica.
       </p>
       <FormConfiguracao

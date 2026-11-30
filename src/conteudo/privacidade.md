@@ -1,12 +1,12 @@
 # Política de privacidade
 
-Última atualização: 9 de novembro de 2026.
+Última atualização: 30 de novembro de 2026.
 
-**Antes de tudo:** eu escrevi este texto a partir do que o sem-sotaque faz de verdade, mas ele ainda não passou por um advogado. Se algo aqui não bater com o que o app faz, vale o que for mais protetor para você, e eu corrijo o texto.
+**Antes de tudo:** eu escrevi este texto a partir do que a Clio faz de verdade, mas ele ainda não passou por um advogado. Se algo aqui não bater com o que o app faz, vale o que for mais protetor para você, e eu corrijo o texto.
 
 ## Quem cuida dos seus dados
 
-O sem-sotaque é feito pelo Daniel, dev, e mantido pela DB Software Solutions LTDA, CNPJ 63.169.584/0001-43, com sede na Av. Sete de Setembro, 2775, Rebouças, Curitiba (PR), CEP 80230-010, que é a controladora dos seus dados pela LGPD. Para qualquer pedido sobre os seus dados, escreva para hello@teamdbsolutions.com.
+A Clio, antes chamada sem-sotaque, é feita pelo Daniel, dev, e mantida pela DB Software Solutions LTDA, CNPJ 63.169.584/0001-43, com sede na Av. Sete de Setembro, 2775, Rebouças, Curitiba (PR), CEP 80230-010, que é a controladora dos seus dados pela LGPD. Para qualquer pedido sobre os seus dados, escreva para hello@teamdbsolutions.com.
 
 ## O que eu guardo
 
@@ -51,11 +51,11 @@ Enquanto a sua conta existir. "Apagar meus dados", no rodapé de toda tela, apag
 
 ## Os seus direitos
 
-Pela LGPD (art. 18), você pode confirmar se eu tenho dados seus, ver quais são, corrigir, levar uma cópia, apagar, saber com quem eles passam e retirar um consentimento. Dois são botões na sua página: "Baixar meu Corpus" entrega num arquivo o que você me contou da sua carreira, que entra de novo aqui ou numa instância sua do sem-sotaque, e "Apagar meus dados" apaga tudo. O resto, inclusive uma cópia do que não vai no arquivo (a conversa, as vagas e os currículos), peça por e-mail em hello@teamdbsolutions.com, e eu respondo em até 15 dias. Você também pode reclamar na ANPD, a Autoridade Nacional de Proteção de Dados.
+Pela LGPD (art. 18), você pode confirmar se eu tenho dados seus, ver quais são, corrigir, levar uma cópia, apagar, saber com quem eles passam e retirar um consentimento. Dois são botões na sua página: "Baixar meu Corpus" entrega num arquivo o que você me contou da sua carreira, que entra de novo aqui ou numa instância sua da Clio, e "Apagar meus dados" apaga tudo. O resto, inclusive uma cópia do que não vai no arquivo (a conversa, as vagas e os currículos), peça por e-mail em hello@teamdbsolutions.com, e eu respondo em até 15 dias. Você também pode reclamar na ANPD, a Autoridade Nacional de Proteção de Dados.
 
 ## Idade
 
-O sem-sotaque é para quem tem 18 anos ou mais.
+A Clio é para quem tem 18 anos ou mais.
 
 ## Mudanças
 

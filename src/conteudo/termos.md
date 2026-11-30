@@ -1,12 +1,12 @@
 # Termos de uso
 
-Última atualização: 3 de novembro de 2026.
+Última atualização: 30 de novembro de 2026.
 
-**Antes de tudo:** eu escrevi estes termos a partir do que o sem-sotaque faz de verdade, mas eles ainda não passaram por um advogado. Se algo aqui contrariar o Código de Defesa do Consumidor ou a LGPD, vale a lei.
+**Antes de tudo:** eu escrevi estes termos a partir do que a Clio faz de verdade, mas eles ainda não passaram por um advogado. Se algo aqui contrariar o Código de Defesa do Consumidor ou a LGPD, vale a lei.
 
 ## O que é
 
-O sem-sotaque te pergunta, em português, sobre o que você fez, e escreve o seu currículo em inglês, em PDF, com um número de verdade em cada linha. É feito pelo Daniel e vendido pela DB Software Solutions LTDA, CNPJ 63.169.584/0001-43, com sede na Av. Sete de Setembro, 2775, Rebouças, Curitiba (PR), CEP 80230-010. Contato: hello@teamdbsolutions.com.
+A Clio, antes chamada sem-sotaque, te pergunta, em português, sobre o que você fez, e escreve o seu currículo em inglês, em PDF, com um número de verdade em cada linha. É feita pelo Daniel e vendida pela DB Software Solutions LTDA, CNPJ 63.169.584/0001-43, com sede na Av. Sete de Setembro, 2775, Rebouças, Curitiba (PR), CEP 80230-010. Contato: hello@teamdbsolutions.com.
 
 ## A conta
 
@@ -34,7 +34,7 @@ Nos 7 dias depois de assinar, você pode desistir e eu devolvo tudo, como manda 
 
 ## O que você promete
 
-Contar o que é verdade sobre a sua carreira. O sem-sotaque não inventa número, mas ele só sabe o que você diz.
+Contar o que é verdade sobre a sua carreira. A Clio não inventa número, mas ela só sabe o que você diz.
 
 ## O que eu prometo, e o que não
 

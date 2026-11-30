@@ -31,7 +31,7 @@ describe('correioDaResend', () => {
     // Resend refuses a request without a User-Agent.
     expect(headers).toMatchObject({ Authorization: 'Bearer re_teste', 'User-Agent': 'sem-sotaque' });
     expect(JSON.parse(String(body))).toEqual({
-      from: 'sem-sotaque <avisos@semsotaque.teamdbsolutions.com>',
+      from: 'Clio <avisos@semsotaque.teamdbsolutions.com>',
       to: ['rodrigo@exemplo.dev'],
       reply_to: 'hello@teamdbsolutions.com',
       subject: 'Assunto',

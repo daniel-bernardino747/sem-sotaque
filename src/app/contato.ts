@@ -10,5 +10,5 @@
 export function linkDeContato(texto: string, env: Record<string, string | undefined> = process.env): string {
   const numero = (env.CONTATO_WHATSAPP ?? '').replace(/\D/g, '');
   if (numero) return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
-  return `mailto:hello@teamdbsolutions.com?subject=sem-sotaque&body=${encodeURIComponent(texto)}`;
+  return `mailto:hello@teamdbsolutions.com?subject=Clio&body=${encodeURIComponent(texto)}`;
 }

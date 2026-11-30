@@ -384,6 +384,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .uv-st-miss{background:var(--uv-miss-bg);color:var(--uv-miss)}
 .landing .uv-ats .uv-why{color:var(--uv-muted)}
 .landing .uv-tool .uv-callout{margin-top:14px;padding:12px 14px;border-left:2px solid var(--uv-warn);background:var(--uv-warn-bg);color:#e9e2cc;font-size:14px;border-radius:0 4px 4px 0}
+.landing .uv-tool .uv-callout.uv-aviso{margin:0 0 16px;font-weight:600}
 
 .landing .uv-gaps{display:grid;gap:12px;margin-top:14px}
 .landing .uv-gap{border:1px solid var(--uv-line);border-radius:6px;padding:12px 14px;background:var(--uv-bg-2)}
@@ -521,8 +522,8 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 /* ---------- preço ---------- */
 .landing .price{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0}
 .landing .price-main{padding:40px;border-right:1px solid var(--line)}
-.landing .amount{font:800 clamp(52px,7vw,84px)/1 var(--font-display);letter-spacing:-.04em;margin:14px 0 6px}
-.landing .amount small{font-size:.32em;letter-spacing:-.01em;font-weight:600;color:var(--muted);margin-left:0} /* the space inside <small> is the gap, so the price reads "R$ 99 por trimestre" */
+.landing .amount{font:800 clamp(52px,5.2vw,68px)/1 var(--font-display);letter-spacing:-.04em;margin:14px 0 6px}
+.landing .amount small{white-space:nowrap;font-size:.32em;letter-spacing:-.01em;font-weight:600;color:var(--muted);margin-left:0} /* the space inside <small> is the gap, so the price reads "R$ 99 por trimestre" */
 .landing .per{font-size:17px;color:var(--ink-2);margin-bottom:26px}
 .landing .price-main .btn{width:100%;max-width:340px}
 .landing .signin{margin-top:14px;font-size:15px;color:var(--muted)}

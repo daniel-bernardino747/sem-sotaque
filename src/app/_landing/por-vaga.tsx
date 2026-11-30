@@ -14,7 +14,7 @@ const ABAS: Aba[] = ['cv', 'ats', 'gap'];
 type Estado = 'idle' | 'running' | 'done';
 
 /** A term of the ad, coloured by what the reading found once it has run. */
-function K({ s, children }: { s: 'ok' | 'warn' | 'miss'; children: string }) {
+function K({ s, children }: { s: 'ok' | 'miss'; children: string }) {
   return (
     <span className="uv-k" data-s={s}>
       {children}
@@ -29,8 +29,8 @@ function K({ s, children }: { s: 'ok' | 'warn' | 'miss'; children: string }) {
  * log, then the three tabs (résumé, the ATS reading, what is not covered).
  * The tabs follow the ARIA tabs pattern (arrows, Home, End).
  *
- * It shows the ATS reading, which the app does not do yet (step 29: the page
- * does not go live before it does).
+ * The app does not read like an ATS yet: its tab says so, and nothing else
+ * here may use it (step 29).
  */
 export function PorVaga({ t, lingua }: { t: Textos['vaga']; lingua: Lingua }) {
   // Portuguese words inside the English blocks carry their own lang, on the Portuguese page only.
@@ -198,7 +198,7 @@ export function PorVaga({ t, lingua }: { t: Textos['vaga']; lingua: Lingua }) {
                 Deploy on <K s="ok">AWS</K>, with <K s="miss">Kubernetes</K>
               </li>
               <li>
-                Join the <K s="warn">on-call</K> rotation
+                Join the <K s="ok">on-call</K> rotation
               </li>
               <li>
                 Work closely with <K s="ok">support</K> and <K s="ok">finance</K> teams
@@ -214,12 +214,8 @@ export function PorVaga({ t, lingua }: { t: Textos['vaga']; lingua: Lingua }) {
               {t.legenda[0]}
             </span>
             <span role="listitem">
-              <i style={{ background: 'var(--uv-warn)' }}></i>
-              {t.legenda[1]}
-            </span>
-            <span role="listitem">
               <i style={{ background: 'var(--uv-miss)' }}></i>
-              {t.legenda[2]}
+              {t.legenda[1]}
             </span>
           </div>
           <div className="uv-run-row">
@@ -283,7 +279,7 @@ export function PorVaga({ t, lingua }: { t: Textos['vaga']; lingua: Lingua }) {
                   {a === 'cv' && t.abas.cv}
                   {a === 'ats' && (
                     <>
-                      {t.abas.ats} <span className="uv-n">{t.abas.atsN}</span>
+                      {t.abas.ats} <span className="uv-n">{t.abas.emBreve}</span>
                     </>
                   )}
                   {a === 'gap' && (
@@ -342,6 +338,7 @@ export function PorVaga({ t, lingua }: { t: Textos['vaga']; lingua: Lingua }) {
             </div>
 
             <div className="uv-tabpanel" role="tabpanel" id="uv-p-ats" aria-labelledby="uv-t-ats" tabIndex={0} hidden={aba !== 'ats'}>
+              <p className="uv-callout uv-aviso">{t.ats.aviso}</p>
               <table className="uv-ats">
                 <caption className="sr-only">{t.ats.caption}</caption>
                 <thead>

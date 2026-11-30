@@ -157,6 +157,16 @@ Decidido num grilling em 2026-11-23 (passos 30 a 32). **Em 2026-11-30, a rodada 
 
 Os valores dos dois tetos (R5, R12) saem da medição de 3 ou 4 rodadas simuladas na API, no passo 31.
 
+## O nome
+
+Decidido em 2026-11-30, com o lançamento da landing da Clio (passo 29).
+
+| # | Decisão | Por quê |
+|---|---|---|
+| N1 | **O produto se chama Clio**, como a agente da landing. Antes, "sem-sotaque" | A landing já dizia Clio e o app dizia sem-sotaque: dois nomes para a mesma coisa |
+| N2 | **Só muda o que a pessoa lê.** Ficam o domínio, o repositório, o formato do arquivo do Corpus (`sem-sotaque/corpus`) e o que o código usa por dentro | O login, o Stripe, os links e os arquivos já baixados continuam funcionando. O `src/app/nome.test.ts` lista onde o nome antigo pode ficar |
+| N3 | **Quem conhecia o nome antigo fica sabendo:** uma faixa na casa até o fim de 2026, uma frase na tela de entrada e "antes chamada sem-sotaque" nos termos e na política | Quem tem conta não pode achar que entrou em outro site, nem que os termos mudaram em outra coisa |
+
 ## Em aberto
 
 - Edição do Corpus pela pessoa.

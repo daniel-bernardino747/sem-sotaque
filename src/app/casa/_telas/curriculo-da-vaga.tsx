@@ -39,7 +39,7 @@ export function linhasDoMapa(mapa: LinhaDoMapaGravada[], requisitos: Requisito[]
  * The interview questions are never shown here: they are Premium (P12).
  */
 export async function CurriculoDaVaga({ sessaoId, vaga, principal }: { sessaoId: string; vaga: VagaComRequisitos; principal: boolean }) {
-  const maisGeracoes = linkDeContato('Oi, Daniel! Cheguei no limite de currículos para uma vaga no sem-sotaque e queria gerar mais um.');
+  const maisGeracoes = linkDeContato('Oi, Daniel! Cheguei no limite de currículos para uma vaga na Clio e queria gerar mais um.');
   const [geracao, cabecalho, restantes] = await Promise.all([
     ultimaGeracao(sessaoId, vaga.id),
     cabecalhoDaSessao(sessaoId),
