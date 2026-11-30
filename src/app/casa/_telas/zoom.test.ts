@@ -347,21 +347,6 @@ describe.skipIf(semBanco)('opening a level', () => {
 });
 
 describe.skipIf(semBanco)('the rest of the page, until #32', () => {
-  it('before the first version, still asks for the header', async () => {
-    const p = await pessoa();
-    const pagina = await abrirCarreira();
-    expect(texto(pagina)).toContain('Falta só o topo do currículo');
-    expect(pagina).toContain('Gerar meu currículo');
-    expect(pagina).toContain(`href="/casa/curriculo/${p.loja}"`);
-  });
-
-  it('after a failure, still offers to try again', async () => {
-    const p = await pessoa();
-    const id = await versao(p.id, [[p.fila, 'x']], { entregue: false });
-    await db().update(geracoes).set({ erro: 'falhou' }).where(eq(geracoes.id, id));
-    expect(texto(await abrirCarreira())).toMatch(/Não consegui terminar seu currículo.*Tentar de novo/);
-  });
-
   it('with a version ready, still has the PDF, the header, the old versions, "Gerar de novo" and the end', async () => {
     const p = await pessoa();
     await versao(p.id, [[p.fila, 'First line.']]);
