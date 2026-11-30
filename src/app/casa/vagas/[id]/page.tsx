@@ -1,12 +1,9 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Viewport } from 'next';
-
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { perguntasEmAberto } from '@/avaliador';
-import { sessaoAtual } from '@/conta/servidor';
-import { emAndamento, ultimaGeracao, vagaDaSessao } from '@/db';
+import { emAndamento, ultimaGeracao } from '@/db';
 import { garantirGeracao } from '@/geracao/segundo-plano';
 import { garantirLeitura } from '@/vaga';
 
@@ -18,13 +15,7 @@ import { Vaga } from '../../_telas/vaga';
 import { VagaEntrando } from '../../_telas/vaga-entrando';
 
 export const metadata = { robots: { index: false, follow: false } };
-
-/** The confirmed Vaga is still on the old frame, in cobalt: #30 makes this the constant of the other pages. */
-export async function generateViewport({ params }: { params: Promise<{ id: string }> }): Promise<Viewport> {
-  const sessao = await sessaoAtual();
-  const vaga = sessao && (await vagaDaSessao(sessao.id, (await params).id));
-  return !vaga || vaga.estagio === 'confirmada' ? {} : VIEWPORT_CLARO;
-}
+export const viewport = VIEWPORT_CLARO;
 
 /**
  * A Vaga (`/casa/vagas/<id>`; another account's is a 404, `vagaDaRota`). A reading or a
@@ -60,8 +51,8 @@ export default async function PaginaDaVaga({
   const emAberto = await perguntasEmAberto(sessao.id, vaga.id);
 
   return (
-    <Moldura>
+    <MolduraNova area="vagas">
       <Vaga sessaoId={sessao.id} vaga={vaga} salvo={(await searchParams).salvo === '1'} emAberto={emAberto} />
-    </Moldura>
+    </MolduraNova>
   );
 }

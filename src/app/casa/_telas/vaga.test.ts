@@ -48,7 +48,7 @@ vi.mock('@/geracao/pipeline', async (original) => ({ ...(await original<object>(
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const paginaDaVaga: Record<string, unknown> & typeof import('../vagas/[id]/page') = await import('../vagas/[id]/page');
+const paginaDaVaga = await import('../vagas/[id]/page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);

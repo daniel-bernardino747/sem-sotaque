@@ -14,13 +14,19 @@ import {
   type VagaComRequisitos,
 } from '@/db';
 import { linhaNaPagina } from '@/geracao/checagens';
+import { linguaAtual } from '@/lingua/servidor';
 import type { Selection } from '@/render';
 
 import { enviarCabecalhoDaVaga, gerarParaAVaga, tentarDeNovoNaVaga } from '../acoes';
+import { TEXTOS_DO_CURRICULO } from '../_textos/curriculo';
+import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
+import { AvisoDoCaminho } from './aviso-do-caminho';
 import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
+import { ConversaDaVaga } from './conversa-da-vaga';
 import { dataCurta } from './resultado';
-import { AvisoDoCaminho } from './aviso-do-caminho';
+
+import './curriculo.css';
 
 /** Each requirement with the résumé line that answers it, as the page prints it, or null ("não coberto"). */
 export function linhasDoMapa(mapa: LinhaDoMapaGravada[], requisitos: Requisito[], selection: Selection): { requisito: Requisito; linha: string | null }[] {
@@ -38,7 +44,10 @@ export function linhasDoMapa(mapa: LinhaDoMapaGravada[], requisitos: Requisito[]
  * while generations are left. The waiting screen is the page's (`/vagas/<id>`).
  * The interview questions are never shown here: they are Premium (P12).
  */
-export async function CurriculoDaVaga({ sessaoId, vaga, principal }: { sessaoId: string; vaga: VagaComRequisitos; principal: boolean }) {
+export async function CurriculoDaVaga({ sessaoId, vaga, emAberto }: { sessaoId: string; vaga: VagaComRequisitos; emAberto: number }) {
+  const lingua = await linguaAtual();
+  const t = TEXTOS_DAS_VAGAS[lingua].curriculo;
+  const geral = TEXTOS_DO_CURRICULO[lingua];
   const maisGeracoes = linkDeContato('Oi, Daniel! Cheguei no limite de currículos para uma vaga na Clio e queria gerar mais um.');
   const [geracao, cabecalho, restantes] = await Promise.all([
     ultimaGeracao(sessaoId, vaga.id),
@@ -49,11 +58,14 @@ export async function CurriculoDaVaga({ sessaoId, vaga, principal }: { sessaoId:
 
   if (!cabecalho) {
     return (
-      <section className="curriculo-da-vaga" aria-labelledby="curriculo-da-vaga">
-        <h2 id="curriculo-da-vaga">O currículo para esta vaga</h2>
-        <p>Antes do primeiro currículo, falta o topo dele: seu nome e como falar com você.</p>
-        <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, vaga.id)} rotulo="Gerar agora" />
-      </section>
+      <>
+        {emAberto > 0 && <ConversaDaVaga vagaId={vaga.id} emAberto={emAberto} />}
+        <section className="c-cartao">
+          <h2>{t.titulo}</h2>
+          <p>{t.faltaTopo}</p>
+          <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, vaga.id)} rotulo={t.gerar} visual="novo" />
+        </section>
+      </>
     );
   }
 
@@ -75,17 +87,18 @@ export async function CurriculoDaVaga({ sessaoId, vaga, principal }: { sessaoId:
   const [curriculo, versoes] = await Promise.all([curriculoEntregue(sessaoId, undefined, vaga.id), versoesEntregues(sessaoId, vaga.id)]);
   if (!curriculo) {
     return (
-      <section className="curriculo-da-vaga" aria-labelledby="curriculo-da-vaga">
-        <h2 id="curriculo-da-vaga">O currículo para esta vaga</h2>
-        <form action={gerar} className="gerar-de-novo">
-          <BotaoEnviar pendente="Começando…" className={principal ? 'primario' : 'vazado'}>
-            Gerar agora
-          </BotaoEnviar>
-        </form>
-        <p className="dica">
-          Faço com o que você já me contou, em inglês. O que a vaga pede e você não usou fica de fora: não invento.
-        </p>
-      </section>
+      <>
+        {emAberto > 0 && <ConversaDaVaga vagaId={vaga.id} emAberto={emAberto} principal />}
+        <section className="c-cartao">
+          <h2>{t.titulo}</h2>
+          <p>{t.gerarDica}</p>
+          <form action={gerar} className="c-botoes c-empilha">
+            <BotaoEnviar pendente={geral.comecando} className={emAberto > 0 ? 'c-botao' : 'c-botao c-primario'}>
+              {t.gerar}
+            </BotaoEnviar>
+          </form>
+        </section>
+      </>
     );
   }
 
