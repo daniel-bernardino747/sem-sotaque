@@ -1,6 +1,6 @@
 # Protótipo do redesenho (passo 34)
 
-**Branch descartável: não junte com a `main` nem com a `redesign`.** Guarda o protótipo aprovado e os spikes que levaram a ele. O código do app é escrito do zero nos passos 35 em diante, a partir das decisões V1–V26 em `docs/decisoes.md`, na branch `redesign`.
+**Branch descartável: não junte com a `main` nem com a `spine/17`.** Guarda o protótipo aprovado e os spikes que levaram a ele. O código do app é escrito do zero nos passos 35 em diante, a partir das decisões V1–V26 em `docs/decisoes.md`, na `main`. O trabalho está dividido na issue #17.
 
 Todas as pessoas, empresas, vagas e números são inventados.
 
