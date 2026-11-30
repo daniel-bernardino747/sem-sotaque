@@ -3,6 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
+import { createElement } from 'react';
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
@@ -13,6 +14,13 @@ import { usarCobranca } from '@/assinatura/stripe';
 import { tratarEvento } from '@/assinatura/webhook';
 import { contaDoAcesso, entrar, importarCorpusDeArquivo, registrarConsentimento, sessaoDaConta } from '@/db';
 import { fecharDb } from '@/db/client';
+
+/** What a form's action answered, when a test sets it. */
+let estadoDaAction: { erro: boolean } | null = null;
+vi.mock('react', async (original) => {
+  const react = await original<typeof import('react')>();
+  return { ...react, useActionState: (_acao: unknown, inicial: unknown) => [estadoDaAction ?? inicial, () => {}, false] };
+});
 
 /** The browser's cookies, as `next/headers` reads and writes them in a request. */
 const navegador = new Map<string, string>();
@@ -30,6 +38,7 @@ const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { apagarDados, sairDaConta } = await import('../acoes');
 const { default: PaginaDaCasa, generateViewport } = await import('../page');
+const { FormAssinar } = await import('./assinar');
 const { default: PaginaDaConta } = await import('../conta/page');
 const { GET: baixarCorpus } = await import('../exportar/arquivo/route');
 
@@ -42,6 +51,7 @@ beforeEach(() => {
   usarCobranca(cobrancaFalsa());
 });
 afterEach(() => {
+  estadoDaAction = null;
   usarCobranca(null);
   vi.unstubAllEnvs();
 });
@@ -82,6 +92,8 @@ const semTags = (trecho: string) => trecho.replace(/<[^>]+>/g, ' ').replace(/\s+
 const dentro = (html: string) => /<main[\s\S]*<\/main>/.exec(html)![0];
 const links = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1]);
 const botoes = (html: string) => [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => semTags(m[1]));
+
+const rodape = (html: string) => /<footer[\s\S]*<\/footer>/.exec(html)![0];
 
 /** Where `redirect()` sent the browser: Next reads the digest. */
 async function destino(promessa: Promise<unknown>): Promise<string> {
@@ -126,6 +138,14 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
     expect(links(tela)).toEqual(['/termos', '/privacidade']);
   });
 
+  it('when the Checkout does not open, says so above the button, never beside it', async () => {
+    estadoDaAction = { erro: true };
+    const form = createElement(FormAssinar, { assinar: async () => ({ erro: true }) });
+    const { prelude } = await prerender(form);
+    const html = await new Response(prelude).text();
+    expect(html).toMatch(/role="alert">Não deu para abrir o pagamento\. Tente de novo\.<\/p><div class="c-botoes c-empilha"><button/);
+  });
+
   it('back from the Checkout, says the payment came and offers no second one', async () => {
     await pessoa('esperando');
     const tela = dentro(await abrir('esperando'));
@@ -145,7 +165,7 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
 
   it.each([
     ['assinar', 'Subscribe to Clio', ['Subscribe for R$ 99/quarter']],
-    ['esperando', 'Your payment came through', []],
+    ['esperando', 'I got your payment', []],
     ['pendente', 'Your payment didn’t go through', ['Manage subscription']],
   ] as const)('%s is in English when chosen, and in Portuguese with the lock off', async (tela, titulo, acoes) => {
     await pessoa(tela, { comCorpus: true });
@@ -182,7 +202,9 @@ describe.skipIf(semBanco)('without a subscription, in every state', () => {
 
   it.each(TELAS)('%s: "Sair" is at the foot, once, and ends the sign-in', async (tela) => {
     const { acesso } = await pessoa(tela);
-    expect(botoes(await abrir(tela)).filter((b) => b === 'Sair')).toHaveLength(1);
+    const html = await abrir(tela);
+    expect(botoes(rodape(html))).toContain('Sair');
+    expect(botoes(html).filter((b) => b === 'Sair')).toHaveLength(1);
     expect(await destino(sairDaConta())).toBe('/entrar');
     expect(navegador.has(COOKIE_CONTA)).toBe(false);
     expect(await contaDoAcesso(acesso)).toBeNull();
@@ -190,7 +212,9 @@ describe.skipIf(semBanco)('without a subscription, in every state', () => {
 
   it.each(TELAS)('%s: "Apagar meus dados" is at the foot, once, and erases', async (tela) => {
     const { acesso, contaId } = await pessoa(tela, { comCorpus: true });
-    expect(botoes(await abrir(tela)).filter((b) => b === 'Apagar meus dados')).toHaveLength(1);
+    const html = await abrir(tela);
+    expect(botoes(rodape(html))).toContain('Apagar meus dados');
+    expect(botoes(html).filter((b) => b === 'Apagar meus dados')).toHaveLength(1);
     expect(await destino(apagarDados({ erro: false }, new FormData()))).toBe('/apagado');
     expect(await sessaoDaConta(contaId)).toBeNull();
     expect(await contaDoAcesso(acesso)).toBeNull();
@@ -198,17 +222,23 @@ describe.skipIf(semBanco)('without a subscription, in every state', () => {
 });
 
 describe.skipIf(semBanco)('around the home without a subscription', () => {
-  it('the consent is still on the old look, with its own viewport (#27)', async () => {
+  it('after a subscription ended, asks to subscribe, and the Conta still leads to the portal', async () => {
     const { contaId } = await pessoa('assinar');
-    await assinarConta(contaId);
-    expect(await abrir('assinar')).not.toContain('clio-app');
-    expect(await generateViewport()).toEqual({});
+    const { ids, stripe } = await assinarConta(contaId);
+    stripe.assinaturas.set(ids.sub, { ...stripe.assinaturas.get(ids.sub)!, status: 'canceled' });
+    await tratarEvento(daAssinatura('customer.subscription.deleted', ids), stripe);
+    const html = await abrir('assinar');
+    expect(html).toContain('Assinar a Clio</h1>');
+    expect(links(html)).toContain('/casa/conta');
+    expect(botoes(await desenhar(await PaginaDaConta()))).toContain('Gerenciar assinatura');
   });
 
   it('MODO=local never asks to sign in or to subscribe, back from a Checkout or not', async () => {
     vi.stubEnv('MODO', 'local');
     for (const tela of ['assinar', 'esperando'] as const) {
-      expect(await abrir(tela)).not.toMatch(/R\$ 99|Assinar a Clio|Recebi o seu pagamento|Gerenciar assinatura|Sair/);
+      const html = await abrir(tela);
+      expect(html).toMatch(/<nav[\s\S]*href="\/casa\/conversa"/);
+      expect(html).not.toMatch(/R\$ 99|Assinar a Clio|Recebi o seu pagamento|Gerenciar assinatura|Sair/);
     }
   });
 });
