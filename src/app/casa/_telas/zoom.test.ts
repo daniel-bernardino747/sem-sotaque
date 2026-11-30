@@ -27,6 +27,7 @@ import {
   responderConsentimentoVagas,
   sessaoDaConta,
 } from '@/db';
+import { CORES } from '@/curriculo/zoom';
 import { db, fecharDb } from '@/db/client';
 import { geracoes, linhasOriginais, sessoes } from '@/db/schema';
 import sample from '@/render/__fixtures__/sample-selection.json';
@@ -171,6 +172,9 @@ describe.skipIf(semBanco)('the three levels', () => {
     ]) expect(texto(pagina)).toContain(trecho);
 
     const semNada = texto(await abrirHistoria(p.loja, p.painel));
+    // Without a line, it may still have come from the résumé: it is not called new.
+    expect(semNada).toContain('Nenhuma linha ligada a esta história.');
+    expect(semNada).not.toContain('Novo:');
     expect(semNada).toContain('Ainda sem bullet');
     expect(semNada).toContain('Ainda sem resultado');
   });
@@ -202,6 +206,16 @@ describe.skipIf(semBanco)('the three levels', () => {
     expect(pagina).toMatch(new RegExp(`<span class="clio-so-leitor"><span lang="pt-BR">${inteiro}</span>, estimado com você`));
     expect(pagina).toMatch(/<span class="clio-rotulo[^"]*"[^>]*aria-hidden="true"/);
     expect(texto(await abrirHistoria(p.loja, p.fila))).toContain(inteiro);
+  });
+
+  it('any long word of a point can end in "…", whatever it starts with or has in it, and a number never does', async () => {
+    const p = await pessoa();
+    for (const t of ['Deploy (automatizado)', 'pós-processamento', 'R$900.000 ao ano']) {
+      await registrarMetric(p.painel, { texto: t, valores: [], origem: 'qualitativo' });
+    }
+    const pagina = await abrirExperiencia(p.loja);
+    for (const longa of ['(automatizado)', 'pós-processamento']) expect(pagina).toContain(`<span class="clio-longa">${longa}</span>`);
+    expect(pagina).not.toContain('<span class="clio-longa">R$900.000</span>');
   });
 
   it('shows up to 4 points on a phone and 8 on a computer, with a "+N" for each, and all of them in the story', async () => {
@@ -357,9 +371,19 @@ describe.skipIf(semBanco)('the rest of the page, until #32', () => {
       '/casa/pdf?v=2&amp;baixar=1', '/casa/pdf?v=1', 'Mudar o topo do currículo', 'Gerar de novo', 'Versões anteriores',
       'Antes e depois', 'Antes de ir', 'Indicar', 'depoimento_pode_usar',
     ]) expect(pagina).toContain(parte);
+    expect(pagina).not.toContain('Você me contou coisas novas');
     // The PDF is above the map, and the rest is below it (V11).
     const ordem = ['baixar=1', 'id="carreira"', 'Versões anteriores', 'id="fim"'].map((x) => pagina.indexOf(x));
     expect(ordem).toEqual([...ordem].sort((a, b) => a - b));
+  });
+
+  it('after the Corpus changes, still says so and offers "Gerar de novo" above the map', async () => {
+    const p = await pessoa();
+    await versao(p.id, [[p.fila, 'First line.']]);
+    await registrarMetric(p.painel, { texto: '3 telas', valores: [3], origem: 'afirmado' });
+    const pagina = await abrirCarreira();
+    const antesDoMapa = texto(pagina.slice(0, pagina.indexOf('id="carreira"')));
+    expect(antesDoMapa).toMatch(/Você me contou coisas novas depois deste currículo\. Gerar de novo/);
   });
 
   it('says it is in Portuguese, even with the app in English', async () => {
@@ -410,19 +434,23 @@ describe("the map's styles", () => {
   const css = readFileSync(path.join(__dirname, 'zoom.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
   it('reach only the new frame, never an old screen', () => {
-    const seletores = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@'));
+    // Each selector of a list; a comma inside `:is()` does not part two.
+    const seletores = [...css.matchAll(/([^{}]+)\{/g)]
+      .filter((m) => !m[1].trim().startsWith('@'))
+      .flatMap((m) => m[1].split(/,(?![^(]*\))/))
+      .map((s) => s.trim());
     expect(seletores.length).toBeGreaterThan(20);
     expect(seletores.filter((s) => !s.startsWith('.clio-app'))).toEqual([]);
   });
 
   it('never break a word of a point in two', () => {
-    expect(css).not.toMatch(/hyphens: *auto|word-break: *break|overflow-wrap: *(anywhere|break-word)[^}]*}[^}]*clio-rotulo/);
+    expect(css).not.toMatch(/hyphens: *auto|word-break: *break|overflow-wrap: *anywhere/);
     expect(/\.clio-rotulo \{([^}]*)\}/.exec(css)?.[1]).toMatch(/overflow-wrap: normal/);
   });
 
   it('every colour of a line reaches AA as text on white, and its number in white on it', () => {
     const cores = [...css.matchAll(/--linha-cor: *#([0-9a-f]{6})/gi)].map((m) => m[1]);
-    expect(cores).toHaveLength(7);
+    expect(cores).toHaveLength(CORES);
     for (const hex of cores) {
       const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       expect(1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05), hex).toBeGreaterThanOrEqual(4.5);
