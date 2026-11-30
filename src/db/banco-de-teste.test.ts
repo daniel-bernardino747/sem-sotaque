@@ -36,9 +36,6 @@ describe('the test database of a worktree', () => {
       const nome = nomeDoBanco(pasta);
       expect(nome).toMatch(/^sem_sotaque_test_[a-z0-9_]+$/);
       expect(nome.length).toBeLessThanOrEqual(63);
-      // So do the ones other tests create from it.
-      expect(banco(urlDerivada(em(nome), 'migracao'))).toBe(`${nome}_migracao`);
-      expect(`${nome}_migracao`.length).toBeLessThanOrEqual(63);
     }
   });
 
@@ -67,30 +64,42 @@ describe('the test database of a worktree', () => {
     for (const nome of ['sem_sotaque', 'postgres', 'producao', 'contest', '']) {
       expect(() => urlDeTeste(em(nome), pasta), nome).toThrow('TEST_DATABASE_URL');
     }
+    // The driver's `database` parameter wins over the path; empty, it becomes the user's name.
+    for (const desvio of ['?database=sem_sotaque', '?database=', '?ssl=false&database=sem_sotaque']) {
+      expect(() => urlDeTeste(em(`x_test${desvio}`), pasta), desvio).toThrow('database');
+    }
     // Postgres would cut it, and the database created would be another.
     expect(() => urlDeTeste(em(`test_${'a'.repeat(60)}`), pasta)).toThrow('TEST_DATABASE_URL');
   });
 
-  it('never shares its name with one derived from it, even when the name is the longest', () => {
-    const longo = `test_${'a'.repeat(58)}`;
-    const derivado = banco(urlDerivada(em(longo), 'migracao'));
-    expect(derivado.length).toBeLessThanOrEqual(63);
-    expect(derivado.slice(0, 63)).not.toBe(longo);
-    expect(derivado).not.toBe(banco(urlDerivada(em(`${longo.slice(0, -1)}b`), 'migracao')));
-    expect(() => urlDeTeste(em(derivado), base)).not.toThrow();
+  it('has others derived from it, each of one worktree even when TEST_DATABASE_URL is shared', () => {
+    const [um, outro] = [worktree('deriva', 'um'), worktree('deriva', 'outro')];
+    for (const url of [em('x_test'), em(`test_${'a'.repeat(58)}`), em(nomeDoBanco(um))]) {
+      const derivadas = [
+        urlDerivada(url, 'migracao', um),
+        urlDerivada(url, 'migracao', outro),
+        urlDerivada(url, 'painel', um),
+      ];
+      expect(new Set([url, ...derivadas].map(banco)).size).toBe(4);
+      for (const d of derivadas) {
+        expect(banco(d).length).toBeLessThanOrEqual(63);
+        expect(() => urlDeTeste(d, um)).not.toThrow();
+      }
+      expect(urlDerivada(url, 'migracao', um)).toBe(derivadas[0]);
+    }
   });
 });
 
 describe.skipIf(!inject('bancoDisponivel'))('a database the tests create', () => {
   it('says which folder it is of, so the ones of removed worktrees can be found', async () => {
     const url = urlDerivada(TEST_DATABASE_URL, 'pasta');
-    const pasta = "C:\código\a cópia do João's";
+    const pasta = String.raw`C:\código cópia do João's`;
     await apagarBanco(url);
-    await criarBanco(url, pasta);
+    await criarBanco(url, null);
     const sql = postgres(url, { max: 1 });
     try {
-      // Already there: it stays as it is.
-      await criarBanco(url, 'outra');
+      // A run that stopped right after creating it left it without the folder.
+      await criarBanco(url, pasta);
       const [linha] = await sql`
         select shobj_description(oid, 'pg_database') as pasta from pg_database where datname = current_database()`;
       expect(linha.pasta).toBe(pasta);
