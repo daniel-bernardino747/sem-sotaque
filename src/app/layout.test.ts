@@ -1,6 +1,9 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,6 +19,7 @@ vi.mock('next/headers', () => ({
 const { useLingua } = await import('@/lingua/cliente');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { default: RootLayout, viewport } = await import('./layout');
+const viewportDo404 = (await import('./not-found') as { viewport?: unknown }).viewport;
 
 beforeEach(() => {
   navegador.clear();
@@ -50,15 +54,23 @@ describe('the language of the page (V22)', () => {
     expect(html).toContain('<i>pt</i>');
   });
 
-  it('is said once, on the page: each screen says its own inside', async () => {
+  it('is said on the page, and not again on the body, which would mark what is English as Portuguese', async () => {
     navegador.set(COOKIE_LINGUA, 'en');
     expect(await pagina()).toContain('<body><i>');
   });
 });
 
 describe('the browser around the page', () => {
-  it('is light on every page, the error screen too, which cannot set its own', () => {
+  it('is light, the 404 too: it comes after the layouts, and the panel has a dark one', () => {
     expect(viewport).toMatchObject({ themeColor: '#ffffff', colorScheme: 'light' });
+    expect(viewportDo404).toEqual({ themeColor: '#ffffff', colorScheme: 'light' });
+  });
+
+  it('is set nowhere else but in the panel', () => {
+    const define = readdirSync(__dirname, { recursive: true, encoding: 'utf8' })
+      .filter((a) => a.endsWith('.tsx') && /export (const viewport|(async )?function generateViewport)/.test(readFileSync(path.join(__dirname, a), 'utf8')))
+      .map((a) => a.split(path.sep).join('/'));
+    expect(define.sort()).toEqual(['admin/layout.tsx', 'layout.tsx', 'not-found.tsx']);
   });
 
   it('shrinks the page when the keyboard opens, so the field of the conversation stays above it', () => {
