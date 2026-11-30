@@ -12,6 +12,7 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 
 import { db } from './client';
 import { decisoesAvaliador, plano } from './schema';
+import { mudandoACobertura } from './vagas';
 
 export type LinhaPlano = typeof plano.$inferSelect;
 export type DecisaoAvaliador = typeof decisoesAvaliador.$inferSelect;
@@ -30,18 +31,22 @@ export async function gravarPlano(
   vagaId: string | null = null,
 ): Promise<void> {
   const valores = { ...dados, atualizadoEm: new Date() };
-  await db()
-    .insert(plano)
-    .values({ ...valores, sessaoId, vagaId })
-    .onConflictDoUpdate({ target: [plano.sessaoId, plano.vagaId], set: valores });
+  await mudandoACobertura(sessaoId, (tx) =>
+    tx
+      .insert(plano)
+      .values({ ...valores, sessaoId, vagaId })
+      .onConflictDoUpdate({ target: [plano.sessaoId, plano.vagaId], set: valores }),
+  );
 }
 
 /** The general conversation's coverage, after a Vaga's conversation recorded into the Corpus (step 16). */
 export async function atualizarCobertura(sessaoId: string, cobertura: number): Promise<void> {
-  await db()
-    .update(plano)
-    .set({ cobertura, atualizadoEm: new Date() })
-    .where(and(eq(plano.sessaoId, sessaoId), isNull(plano.vagaId)));
+  await mudandoACobertura(sessaoId, (tx) =>
+    tx
+      .update(plano)
+      .set({ cobertura, atualizadoEm: new Date() })
+      .where(and(eq(plano.sessaoId, sessaoId), isNull(plano.vagaId))),
+  );
 }
 
 export async function registrarDecisao(
