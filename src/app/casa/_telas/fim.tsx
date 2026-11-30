@@ -111,9 +111,10 @@ export function FormularioOpiniao({ enviar, jaEnviou }: { enviar: Acao; jaEnviou
 
 /**
  * Leaving the section without sending closes the session too: once the
- * section has been on screen, the page going away (tab closed, app switched)
- * sends a beacon, with the session the page was made for in its body (a
- * string goes as text/plain, with no CORS preflight). Renders nothing.
+ * person has reached the section, the page going away (tab closed, app
+ * switched) sends a beacon. On a tall screen it may be in sight from the
+ * start, and opening the page changes nothing (V6): reaching it takes a
+ * scroll, or the focus getting there. Renders nothing.
  */
 export function SaidaDaSecao({ alvo, url, daPagina }: { alvo: string; url: string; daPagina: string }) {
   const visto = useRef(false);
@@ -121,10 +122,10 @@ export function SaidaDaSecao({ alvo, url, daPagina }: { alvo: string; url: strin
     const secao = document.getElementById(alvo);
     if (!secao) return;
     let enviado = false;
-    const observador = new IntersectionObserver((entradas) => {
-      if (entradas.some((e) => e.isIntersecting)) visto.current = true;
-    });
-    observador.observe(secao);
+    const aoChegar = () => {
+      const { top, bottom } = secao.getBoundingClientRect();
+      if (top < window.innerHeight && bottom > 0) visto.current = true;
+    };
     const sair = () => {
       if (!visto.current || enviado) return;
       enviado = navigator.sendBeacon(url, JSON.stringify({ daPagina }));
@@ -132,10 +133,13 @@ export function SaidaDaSecao({ alvo, url, daPagina }: { alvo: string; url: strin
     const aoMudar = () => {
       if (document.visibilityState === 'hidden') sair();
     };
+    window.addEventListener('scroll', aoChegar, { passive: true });
+    secao.addEventListener('focusin', aoChegar);
     document.addEventListener('visibilitychange', aoMudar);
     window.addEventListener('pagehide', sair);
     return () => {
-      observador.disconnect();
+      window.removeEventListener('scroll', aoChegar);
+      secao.removeEventListener('focusin', aoChegar);
       document.removeEventListener('visibilitychange', aoMudar);
       window.removeEventListener('pagehide', sair);
     };
