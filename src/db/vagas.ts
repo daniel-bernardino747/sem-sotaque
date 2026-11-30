@@ -65,7 +65,12 @@ export async function vagasAbertas(sessaoId: string): Promise<boolean> {
  * was delivered. Once open it stays open (`vagas_liberadas_em`), even when a
  * skipped record comes back and the coverage drops.
  */
-export async function vagasLiberadas(sessaoId: string, tx: Tx | ReturnType<typeof db> = db()): Promise<boolean> {
+export async function vagasLiberadas(sessaoId: string): Promise<boolean> {
+  return guardarLiberacao(sessaoId, db());
+}
+
+/** `vagasLiberadas` inside the transaction of what may have opened it. */
+export async function guardarLiberacao(sessaoId: string, tx: Tx | ReturnType<typeof db>): Promise<boolean> {
   const { abertas, guardado } = await portao(sessaoId, tx);
   if (abertas && !guardado) {
     await tx
@@ -80,14 +85,15 @@ export async function vagasLiberadas(sessaoId: string, tx: Tx | ReturnType<typeo
  * Changes the coverage and keeps the Vagas open if it opened them (P5), so no
  * screen has to. Asked before the change too: a session already open by the
  * rule, with no date yet, must not close when the coverage drops. The session
- * row is locked first, as in `apagarSessao`.
+ * row is locked first, as in `apagarSessao`, but not its key: `apagarVaga`
+ * writes rows that point to it after deleting a plan, and would deadlock.
  */
 export async function mudandoACobertura(sessaoId: string, mudar: (tx: Tx) => Promise<unknown>): Promise<void> {
   await db().transaction(async (tx) => {
-    await tx.select({ id: sessoes.id }).from(sessoes).where(eq(sessoes.id, sessaoId)).for('update');
-    await vagasLiberadas(sessaoId, tx);
+    await tx.select({ id: sessoes.id }).from(sessoes).where(eq(sessoes.id, sessaoId)).for('no key update');
+    await guardarLiberacao(sessaoId, tx);
     await mudar(tx);
-    await vagasLiberadas(sessaoId, tx);
+    await guardarLiberacao(sessaoId, tx);
   });
 }
 
