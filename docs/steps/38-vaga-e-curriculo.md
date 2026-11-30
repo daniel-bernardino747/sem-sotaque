@@ -30,17 +30,71 @@ Candidaturas (18), ATS e qualquer mudança no banco, nos prompts, na geração o
 
 ## Pronto quando
 
-- [ ] As abas da vaga funcionam pelo teclado, e nenhuma fala de ATS (teste).
-- [ ] Número afirmado e número estimado se distinguem sem depender da cor (teste da marcação).
-- [ ] O Zoom mostra o bullet da última versão pronta do currículo geral, ou "Ainda sem bullet", e as histórias seguem a força (teste).
-- [ ] A cor e o número de uma história não mudam quando a força muda (teste).
-- [ ] Abrir qualquer nível do Zoom não grava nada nem chama o modelo, e só mostra dados da própria Conta (teste).
-- [ ] Sem currículo, a tela mostra o que falta e não começa uma geração (teste).
+- [x] As abas da vaga funcionam pelo teclado, e nenhuma fala de ATS (teste).
+- [x] Número afirmado e número estimado se distinguem sem depender da cor (teste da marcação).
+- [x] O Zoom mostra o bullet da última versão pronta do currículo geral, ou "Ainda sem bullet", e as histórias seguem a força (teste).
+- [x] A cor e o número de uma história não mudam quando a força muda (teste).
+- [x] Abrir qualquer nível do Zoom não grava nada nem chama o modelo, e só mostra dados da própria Conta (teste).
+- [x] Sem currículo, a tela mostra o que falta e não começa uma geração (teste).
 - [ ] O PDF abre e baixa no celular e no computador, e continua igual.
 - [ ] Cada tela e cada estado deste passo conferidos a 360, 390 e 1300 px, em português e em inglês, com teclado e movimento reduzido, sem rolagem horizontal.
 - [ ] Os textos novos têm o sim do Daniel nas duas línguas.
-- [ ] `npm run typecheck`, `npm test` e `npm run build` passam, e o PR vai para a `spine/17`.
+- [x] `npm run typecheck`, `npm test` e `npm run build` passam, e o PR vai para a `spine/17`.
 
 ## Notas de implementação
 
+Os PRs dizem o que foi conferido em cada tela, com os números e os limites. Aqui ficam só as notas que servem a quem mexer no código depois.
+
+**Em andamento.** Falta a aprovação dos textos e a conferência completa, que fica para a #37 e a #38. Cada PR lista o que ficou de fora: em geral, celular de verdade, leitor de tela e parte dos estados.
+
+**O que ficou sem marcar, e por quê:** abrir e baixar o PDF num celular de verdade (#38). Os testes mostram que as rotas entregam os mesmos bytes e conferem de quem é o PDF, mas usam um PDF falso.
+
+**Onde está cada prova:** as abas em `abas-da-vaga.test.ts` e `vaga.test.ts`; a marcação dos números e os níveis em `zoom.test.ts`, em `casa/_telas/`; as regras do mapa em `src/curriculo/zoom.test.ts`; o que falta, as gerações e o PDF em `casa/_telas/curriculo.test.ts`. "Não grava nada" vale quando nenhuma geração ficou perdida: a página do currículo ainda retoma uma geração que o servidor perdeu, como antes.
+
+**O Zoom (PR #53, #31):**
+- `montarZoom` (`src/curriculo/zoom.ts`) monta os três níveis. Não grava nem chama o modelo.
+- **Formação e cursos** ficam numa lista própria, abaixo da carreira. **As histórias sem experiência** ficam em `/casa/curriculo/outras`.
+- A força ainda não avaliada conta como média, como na Cobertura. A carreira vai da mais recente para a mais antiga. Um trabalho só é "atual" se a pessoa confirmou ou se o currículo diz isso.
+- "Pulada" só aparece num emprego que a pessoa pulou e que não tem histórias.
+- **O texto sob um ponto** só tem palavras inteiras, até 28 caracteres, e um número nunca é cortado. O resultado inteiro aparece na história e chega inteiro ao leitor de tela. Se uma estimativa foi salva sem `~`, a tela o acrescenta, sem mudar o dado.
+- `c-afirmado` e `c-estimado` marcam o resultado inteiro, porque a origem é dele.
+- Os ids do endereço são procurados só no mapa da própria Sessão. Um id que não está nele dá 404.
+
+**O currículo geral e o fim (PR #54, #32):**
+- **Abrir a página não começa nada novo.** Como antes, ela só retoma uma geração que o servidor perdeu.
+- O "antes e depois" saiu do app. O componente está em `src/app/admin/_antes-depois.tsx`.
+- Só há um "Gerar de novo" por vez. O formulário do topo tem "Salvar e gerar outra versão".
+- `SaidaDaSecao` só fecha a Sessão se a pessoa rolou até o fim ou pôs o foco nele. Sem isso, abrir e sair num monitor alto já encerraria a Sessão. Esse caso foi conferido só no navegador.
+- O consentimento do depoimento fica em português, mesmo com a interface em inglês.
+- Uma classe `clio-*` só pode ter regra própria num arquivo (`estilos.test.ts`).
+
+**Uma vaga (PR #55, #30):**
+- Os dois painéis das abas ficam na página, um deles escondido. O que foi marcado ou digitado continua lá ao trocar de aba.
+- Um pedido atendido só pela lista de tecnologias é coberto (`linhaNaPagina`).
+- Até haver um currículo, "Conversar sobre esta vaga" é o botão principal, se houver pergunta. Depois de salvar, a tela abre a aba do próximo passo.
+- A conversa da vaga só abre pelo botão, e só se houver pergunta em aberto.
+- "Apagar esta vaga" fica fora das abas e leva a `/casa/vagas`.
+- O PDF só aparece na página a partir de 900 px e sem toque.
+
+**A limpeza (#36):** o mapa e o fim usam `c-oculto`.
+
+### A conferir
+
+- **Textos:** os que estão fora do protótipo, nos PRs #53, #54 e #55.
+- **Um resultado longo sob um ponto:** a proposta está no PR #53, com a imagem `docs/imagens/pontos-da-historia.png`. Ela fica no repositório até o Daniel responder.
+- **Uma empresa confidencial citada no texto da própria pessoa** (PR #53): hoje, a tela troca o nome da empresa pela descrição pública, mas não muda o que a pessoa escreveu. O Daniel decide se isso basta.
+- **Quem fala (V15):** "me conta", "Me chame no WhatsApp que eu resolvo", "me chame no WhatsApp" e a indicação foram escritos como o Daniel e aparecem em telas da Clio. O "eu" da indicação e o "comigo" do consentimento do depoimento precisam continuar sendo ele, que recebe esses dados.
+- **PDF e versões durante uma geração ou depois de um erro:** eles somem da tela, no currículo geral e na vaga, mas continuam guardados. O Daniel decide as duas telas juntas.
+- **"Não coberto" com "nada do que você me contou mostra isso":** a história pode existir e ter ficado fora da página. Mudar o texto precisa do sim do Daniel.
+- **A mensagem pronta do WhatsApp** continua em português no app em inglês, e "this job's interview" pode parecer a entrevista com a empresa.
+- **Diferenças do protótipo:** o mapa também aparece sem uma versão pronta; na vaga, as abas continuam no erro, e o formulário para conferir fica em "O que a vaga pede". Veja os PRs.
+
 ## Achados
+
+- **Uma estimativa pode ser salva sem `~`:** a gravação não exige o sinal. O Zoom só resolve isso na tela.
+- **No limite de 3 gerações de uma vaga,** a dica ainda pode dizer "gere de novo". Já era assim.
+- **Sem `CONTATO_WHATSAPP`,** "Chamar o Daniel no WhatsApp" abre um e-mail. Já era assim.
+- **Campos de texto longos no celular:** com o Tab, a parte de baixo do campo pode ficar atrás do menu. A linha do cursor continua visível. `scroll-margin-bottom` não resolveu.
+- **Sem JavaScript, as abas da vaga não trocam.** Antes, tudo ficava numa página só. No currículo geral, um erro no topo volta com o formulário fechado depois da primeira versão. Pela leitura do código, isso já era assim.
+- **O PDF que existe no banco, mas não é encontrado:** esse estado não tem teste nem foi aberto no navegador.
+- **Resolvido na #29:** "Ir para a Conversa" abre a tela da conversa parada, em vez de levar ao Início.
