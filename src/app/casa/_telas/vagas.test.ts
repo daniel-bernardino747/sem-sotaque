@@ -44,6 +44,7 @@ vi.mock('@/llm/cliente', async (original) => ({ ...(await original<object>()), l
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { colarVaga, confirmarVaga: acaoConfirmar, responderVagas } = await import('../acoes');
+const { default: PaginaDaCasa } = await import('../page');
 const { default: PaginaDasVagas } = await import('../vagas/page');
 const { default: PaginaDaVagaNova } = await import('../vagas/nova/page');
 const { default: PaginaDaVaga, generateViewport } = await import('../vagas/[id]/page');
@@ -57,14 +58,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 /** An invented person, signed in, past the first consent. */
-async function pessoa({ estado = 'interrogando', cobertura }: { estado?: t.EstadoSessao; cobertura: number }) {
+async function pessoa({ estado = 'interrogando', cobertura }: { estado?: t.EstadoSessao; cobertura: number | null }) {
   const r = await entrar({ provedor: 'github', idNoProvedor: `vagas-${randomUUID()}`, email: null, nome: 'Inventada' });
   if (r.tipo !== 'entrou') throw new Error(r.tipo);
   await assinarConta(r.conta.id);
   const { id } = (await sessaoDaConta(r.conta.id))!;
   await registrarConsentimento(id, 'v4');
   await db().update(t.sessoes).set({ estado }).where(eq(t.sessoes.id, id));
-  await db().insert(t.plano).values({ sessaoId: id, cobertura });
+  if (cobertura !== null) await db().insert(t.plano).values({ sessaoId: id, cobertura });
   navegador.set(COOKIE_CONTA, r.acesso);
   return id;
 }
@@ -135,7 +136,7 @@ const links = (pagina: string) =>
 /** The Vagas of the list, without the link to add one. */
 const listadas = (pagina: string) => links(pagina).filter(([href]) => href !== '/casa/vagas/nova');
 
-/** Everything the database holds of the person. */
+/** What a screen of the Vagas could write of the person. */
 async function guardado(id: string) {
   return {
     sessao: await db().select().from(t.sessoes).where(eq(t.sessoes.id, id)),
@@ -146,6 +147,8 @@ async function guardado(id: string) {
     geracoes: await db().select().from(t.geracoes).where(eq(t.geracoes.sessaoId, id)),
     eventos: await db().select().from(t.eventos).where(eq(t.eventos.sessaoId, id)),
     chamadas: await db().select().from(t.chamadasLlm).where(eq(t.chamadasLlm.sessaoId, id)),
+    affiliations: await db().select().from(t.affiliations).where(eq(t.affiliations.sessaoId, id)),
+    accomplishments: await db().select().from(t.accomplishments).where(eq(t.accomplishments.sessaoId, id)),
   };
 }
 
@@ -203,20 +206,46 @@ describe.skipIf(semBanco)('the list of Vagas', () => {
     expect(links(pagina)).toEqual([[caminho, texto]]);
   });
 
-  it('opening it writes nothing and calls no model: locked, open, or with a Vaga being read', async () => {
-    const fechada = await travada();
-    const antesFechada = await guardado(fechada);
-    await abrirLista();
-    expect(await guardado(fechada)).toEqual(antesFechada);
+  it.each([
+    ['locked', 34],
+    ['locked, before the first plan', null],
+  ])('opening it %s writes nothing', async (_quando, cobertura) => {
+    const id = await pessoa({ estado: 'importou', cobertura });
+    const antes = await guardado(id);
+    expect(await abrirLista()).toContain('As vagas ainda não liberaram');
+    expect(await guardado(id)).toEqual(antes);
+  });
 
+  it('opening it with a Vaga being read writes nothing and calls no model', async () => {
     const id = await liberada();
     await vaga(id, 'Sendo lida');
     const antes = await guardado(id);
     expect(antes.sessao[0].vagasLiberadasEm).toBeNull();
     await abrirLista();
     await abrirLista();
+    // A reading would start in the background.
+    await new Promise((fim) => setTimeout(fim, 200));
     expect(await guardado(id)).toEqual(antes);
     expect(chamar).not.toHaveBeenCalled();
+  });
+
+  it('opens only to who may: signed out, unpaid or owing the consent, it is the way in', async () => {
+    expect(await paraOnde(PaginaDasVagas())).toBe('/entrar');
+    const semAssinar = await entrar({ provedor: 'github', idNoProvedor: `vagas-${randomUUID()}`, email: null, nome: 'Inventada' });
+    if (semAssinar.tipo !== 'entrou') throw new Error(semAssinar.tipo);
+    navegador.set(COOKIE_CONTA, semAssinar.acesso);
+    expect(await paraOnde(PaginaDasVagas())).toBe('/casa');
+    await assinarConta(semAssinar.conta.id);
+    expect(await paraOnde(PaginaDasVagas())).toBe('/casa');
+  });
+
+  it('the old home still lists the Vagas and leads to a new one', async () => {
+    const id = await liberada();
+    const v = await vaga(id, 'A minha');
+    const casa = await html(await PaginaDaCasa({ searchParams: Promise.resolve({}) }));
+    expect(casa).toContain('id="candidaturas-titulo"');
+    expect(links(casa)).toContainEqual([`/casa/vagas/${v}`, 'A minha Lumen Inventada · Lendo a vaga']);
+    expect(links(casa)).toContainEqual(['/casa/vagas/nova', 'Achei uma vaga']);
   });
 
   it('in English, what the posting says keeps its own language', async () => {
@@ -227,6 +256,9 @@ describe.skipIf(semBanco)('the list of Vagas', () => {
     for (const texto of ['Jobs', 'I found a job', 'Not checked yet']) expect(pagina).toContain(texto);
     expect(pagina).not.toMatch(/Achei uma vaga|Falta conferir/);
     expect(pagina).toMatch(/<strong lang="en">Backend Engineer<\/strong>/);
+    // A third language: it is none of the app's, so it is said to be unknown.
+    await ler(await vaga(id, 'Ingeniero'), 'outra');
+    expect(await abrirLista()).toMatch(/<strong lang="">Ingeniero<\/strong>/);
 
     await liberada();
     expect(await abrirLista()).toContain('No jobs yet');
@@ -270,6 +302,7 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
   it('a no goes back to the list and is kept; coming back asks again, and a yes goes on to the paste', async () => {
     emIngles();
     const id = await liberada();
+    const antes = await guardado(id);
     expect(await paraOnde(responderVagas(form({ resposta: 'nao' })))).toBe('/casa/vagas');
     const recusou = (await guardado(id)).sessao[0];
     expect(recusou.recusouVagasEm).toBeInstanceOf(Date);
@@ -280,7 +313,7 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
     const { sessao, eventos } = await guardado(id);
     // Only the date, as always: no version, language or event of its own.
     expect(sessao[0]).toEqual({ ...recusou, vagasLiberadasEm: expect.any(Date), vagasConsentiuEm: expect.any(Date) });
-    expect(eventos.filter((e) => e.tipo.includes('vaga'))).toEqual([]);
+    expect(eventos).toEqual(antes.eventos);
     expect(await abrirNova()).toContain('<textarea');
   });
 
@@ -310,7 +343,7 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
     expect((await guardado(id)).vagas).toHaveLength(2);
   });
 
-  it('MODO=local has no limit to say', async () => {
+  it('without a limit, as in MODO=local, says nothing of it', async () => {
     const id = await liberada();
     await responderConsentimentoVagas(id, true);
     await db().update(t.sessoes).set({ limiteVagas: SEM_LIMITE_DE_VAGAS }).where(eq(t.sessoes.id, id));
@@ -370,7 +403,8 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     await marcarEstagioDaLeitura(v, 'leitura_falhou');
     const antes = await guardado(id);
     const pagina = await abrirVaga(v);
-    expect(pagina).toMatch(/<section [^>]*role="alert"[^>]*>[\s\S]*Não consegui ler a vaga/);
+    const alerta = /<div role="alert"[^>]*>([\s\S]*?)<\/div>/.exec(pagina)![1];
+    expect(semTags(alerta)).toBe('Não consegui ler a vaga Deu um erro do meu lado, não no que você colou.');
     expect(pagina).toContain('Tentar de novo');
     expect(pagina).toContain('Apagar esta vaga');
     expect(tela(pagina)).not.toContain('clio-rosto');
@@ -396,6 +430,11 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     }
     expect(chamar).not.toHaveBeenCalled();
 
+    // An error gives back what was typed and marked: unmarked, a gap would count as "não usei".
+    const errado = { empresa: 'x'.repeat(201), cargo: 'Dev', [`lacuna-${requisitos[0].id}`]: 'ja_usei' };
+    expect(await acaoConfirmar(v, VAZIO, form(errado))).toEqual({ erro: 'empresa_longa', valores: errado });
+    expect((await guardado(id)).vagas[0].estagio).toBe('lida');
+
     const dados = form({ empresa: 'Lumen Inventada', cargo: 'Backend Engineer', [`lacuna-${requisitos[0].id}`]: 'ja_usei' });
     expect(await paraOnde(acaoConfirmar(v, VAZIO, dados))).toBe(`/casa/vagas/${v}?salvo=1`);
     const depois = await guardado(id);
@@ -417,7 +456,9 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     for (const texto of ['This job is in Portuguese', 'Check the company and the role', 'I’ve used it', 'Required', 'Save']) {
       expect(lida).toContain(texto);
     }
-    expect(lida).toMatch(/<p[^>]*><span lang="pt-BR">Kafka<\/span>/);
+    // The group of each gap is named by the gap's own words, in their language.
+    const nome = /<span id="([^"]+)" lang="pt-BR">Kafka<\/span>/.exec(lida)![1];
+    expect(lida).toMatch(new RegExp(`<div [^>]*role="radiogroup"[^>]*aria-labelledby="${nome}"`));
     expect(semTags(tela(lida))).not.toMatch(/Esta vaga|Confira|Já usei|Obrigatório|Salvar|Apagar/);
   });
 
