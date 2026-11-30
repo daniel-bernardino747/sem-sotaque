@@ -346,41 +346,6 @@ describe.skipIf(semBanco)('opening a level', () => {
   });
 });
 
-describe.skipIf(semBanco)('the rest of the page, until #32', () => {
-  it('with a version ready, still has the PDF, the header, the old versions, "Gerar de novo" and the end', async () => {
-    const p = await pessoa();
-    await versao(p.id, [[p.fila, 'First line.']]);
-    await versao(p.id, [[p.fila, 'Second line.']]);
-    const pagina = await abrirCarreira();
-    for (const parte of [
-      '/casa/pdf?v=2&amp;baixar=1', '/casa/pdf?v=1', 'Mudar o topo do currículo', 'Gerar de novo', 'Versões anteriores',
-      'Antes e depois', 'Antes de ir', 'Indicar', 'depoimento_pode_usar',
-    ]) expect(pagina).toContain(parte);
-    expect(pagina).not.toContain('Você me contou coisas novas');
-    // The PDF is above the map, and the rest is below it (V11).
-    const ordem = ['baixar=1', 'id="carreira"', 'Versões anteriores', 'id="fim"'].map((x) => pagina.indexOf(x));
-    expect(ordem).toEqual([...ordem].sort((a, b) => a - b));
-  });
-
-  it('after the Corpus changes, still says so and offers "Gerar de novo" above the map', async () => {
-    const p = await pessoa();
-    await versao(p.id, [[p.fila, 'First line.']]);
-    await registrarMetric(p.painel, { texto: '3 telas', valores: [3], origem: 'afirmado' });
-    const pagina = await abrirCarreira();
-    const antesDoMapa = texto(pagina.slice(0, pagina.indexOf('id="carreira"')));
-    expect(antesDoMapa).toMatch(/Você me contou coisas novas depois deste currículo\. Gerar de novo/);
-  });
-
-  it('says it is in Portuguese, even with the app in English', async () => {
-    vi.stubEnv('INGLES', 'ligado');
-    const p = await pessoa();
-    navegador.set(COOKIE_LINGUA, 'en');
-    await versao(p.id, [[p.fila, 'Ready line.']]);
-    const pagina = await abrirCarreira();
-    expect(pagina.match(/<div class="clio-antigo" lang="pt-BR">/g)).toHaveLength(2);
-  });
-});
-
 describe.skipIf(semBanco)('the two languages', () => {
   it('in English, only the interface changes: what the person told stays in Portuguese, and says so', async () => {
     vi.stubEnv('INGLES', 'ligado');

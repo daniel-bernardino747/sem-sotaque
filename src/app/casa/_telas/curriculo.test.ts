@@ -18,10 +18,11 @@ import {
   gravarCabecalho,
   gravarTentativa,
   registrarConsentimento,
+  registrarMetric,
   sessaoDaConta,
 } from '@/db';
 import { db, fecharDb } from '@/db/client';
-import { geracoes, sessoes, type EstadoSessao } from '@/db/schema';
+import { geracoes, linhasOriginais, sessoes, type EstadoSessao } from '@/db/schema';
 import { ErroDoCaminho } from '@/llm/caminho';
 import sample from '@/render/__fixtures__/sample-selection.json';
 
@@ -42,7 +43,8 @@ vi.mock('@/geracao/pipeline', async (original) => ({ ...(await original<object>(
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { enviarCabecalho, tentarDeNovo } = await import('../acoes');
+const { enviarCabecalho, gerarDeNovo, tentarDeNovo } = await import('../acoes');
+const { GET: rotaDoPdf } = await import('../pdf/route');
 const { default: PaginaDoCurriculo } = await import('../curriculo/page');
 const { default: PaginaDaExperiencia } = await import('../curriculo/[experiencia]/page');
 const { default: PaginaDaHistoria } = await import('../curriculo/[experiencia]/[historia]/page');
@@ -275,5 +277,108 @@ describe.skipIf(semBanco)('after a failure', () => {
     expect(await paraOnde(tentarDeNovo())).toBe('/casa/curriculo');
     expect(await versoesDe(p.id)).toEqual([{ versao: 1 }]);
     expect(gerarCurriculo).toHaveBeenCalledTimes(1);
+  });
+});
+
+const GERAR_DE_NOVO = />Gerar de novo</g;
+
+describe.skipIf(semBanco)('with a version ready', () => {
+  it('has the PDF above the map, to download and to open, on a phone and on a computer', async () => {
+    const p = await pessoa();
+    await versao(p);
+    const tela = await abrir();
+    const pdf = tela.slice(0, tela.indexOf('id="carreira"'));
+    expect(pdf).toMatch(/<a (?=[^>]*href="\/casa\/pdf\?v=1&amp;baixar=1")(?=[^>]*download="resume\.pdf")[^>]*>Baixar o PDF<\/a>/);
+    expect(pdf).toMatch(/<a (?=[^>]*href="\/casa\/pdf\?v=1")(?=[^>]*target="_blank")[^>]*>Abrir o PDF<\/a>/);
+    // It shows the material, not the document (V11); nothing is for one width only.
+    expect(tela).not.toMatch(/<object|abrir-pdf|clio-antigo/);
+  });
+
+  it('leads to the same PDF as ever, byte by byte, and only for its own account', async () => {
+    const outra = await pessoa();
+    await versao(outra);
+    await pessoa();
+    const pedir = (busca: string) => rotaDoPdf(new Request(`http://localhost/casa/pdf${busca}`));
+    expect((await pedir('?v=1')).status).toBe(404);
+
+    const p = await pessoa();
+    await versao(p);
+    const [aberto, baixado] = [await pedir('?v=1'), await pedir('?v=1&baixar=1')];
+    for (const r of [aberto, baixado]) {
+      expect(r.headers.get('Content-Type')).toBe('application/pdf');
+      expect(Buffer.from(await r.arrayBuffer())).toEqual(Buffer.from('%PDF-fake'));
+    }
+    expect(aberto.headers.get('Content-Disposition')).toBe('inline; filename="resume-v1.pdf"');
+    expect(baixado.headers.get('Content-Disposition')).toBe('attachment; filename="resume-v1.pdf"');
+  });
+
+  it('has one "Gerar de novo", beside the versions, and says it is the first one', async () => {
+    const p = await pessoa();
+    await versao(p);
+    const tela = await abrir();
+    expect(tela.match(GERAR_DE_NOVO)).toHaveLength(1);
+    expect(tela.search(GERAR_DE_NOVO)).toBeGreaterThan(tela.indexOf('id="carreira"'));
+    expect(texto(tela)).toMatch(/Versões anteriores Gerar de novo Esta é a primeira versão\./);
+    expect(texto(tela)).not.toContain('Você me contou coisas novas');
+    expect(tela).toMatch(/class="c-botao c-primario"[^>]*>Baixar o PDF/);
+  });
+
+  it('once the Corpus changes, says so above the PDF, and the one "Gerar de novo" goes there (P7)', async () => {
+    const p = await pessoa();
+    await versao(p);
+    await registrarMetric(p.fila, { texto: '4h → 25min', valores: [4, 25], origem: 'afirmado' });
+    const tela = await abrir();
+    expect(tela.match(GERAR_DE_NOVO)).toHaveLength(1);
+    expect(texto(tela.slice(0, tela.indexOf('baixar=1')))).toMatch(/Você me contou coisas novas depois deste currículo\. Gerar de novo/);
+    // One main button at a time.
+    expect(tela).toMatch(/class="c-botao"[^>]*>Baixar o PDF/);
+  });
+
+  it('lists the older versions, each with its PDF, newest first', async () => {
+    const p = await pessoa();
+    for (let i = 0; i < 3; i++) await versao(p);
+    const tela = await abrir();
+    expect([...tela.matchAll(/href="\/casa\/pdf\?v=(\d)"/g)].map((m) => m[1])).toEqual(['3', '2', '1']);
+    expect(texto(tela)).toMatch(/Versão 2, de \d+ de \p{L}+ \(PDF\) Versão 1, de /u);
+    expect(tela).not.toContain('Esta é a primeira versão');
+  });
+
+  it('keeps the header to be changed, filled in, with a button of its own', async () => {
+    const p = await pessoa();
+    await versao(p);
+    const topo = /<details[\s\S]*<\/details>/.exec(await abrir())![0];
+    expect(topo).toContain('Mudar o topo do currículo');
+    expect(topo).toContain('value="Ada Teste"');
+    expect(topo).toContain('Salvar e gerar outra versão');
+  });
+
+  it('"Gerar de novo", pressed twice, starts one version', async () => {
+    const p = await pessoa();
+    await versao(p);
+    expect(await paraOnde(gerarDeNovo())).toBe('/casa/curriculo');
+    expect(await paraOnde(gerarDeNovo())).toBe('/casa/curriculo');
+    await abrir();
+    expect(await versoesDe(p.id)).toEqual([{ versao: 1 }, { versao: 2 }]);
+    expect(gerarCurriculo).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no "before and after": the original line stays in the story', async () => {
+    const p = await pessoa();
+    await versao(p);
+    await db().insert(linhasOriginais).values({ sessaoId: p.id, texto: '- Refiz a fila de pedidos', affiliationId: p.loja, accomplishmentId: p.fila });
+    expect(await abrir()).not.toMatch(/Antes e depois|Refiz a fila|Cut the queue/);
+    const historia = await html(await PaginaDaHistoria({ params: Promise.resolve({ experiencia: p.loja, historia: p.fila }) }));
+    expect(historia).toContain('Refiz a fila de pedidos');
+  });
+
+  it('is in English too', async () => {
+    const p = await pessoa();
+    await versao(p);
+    await versao(p);
+    emIngles();
+    const tela = texto(await abrir());
+    expect(tela).toMatch(/Your résumé in English .*Download the PDF Open the PDF Your career/);
+    expect(tela).toMatch(/Previous versions Generate again Version 1, from \p{L}+ \d+ \(PDF\)/u);
+    expect(tela).not.toMatch(/Baixar|Abrir|Versão|Gerar|Mudar/);
   });
 });
