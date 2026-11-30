@@ -11,17 +11,22 @@ import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } fro
 import { estadoDoPlano, planoVazio, type Assunto } from '@/avaliador';
 import { assinarConta } from '@/assinatura/falso';
 import {
+  confirmarVaga,
   corpusDaSessao,
   decisoesDaSessao,
   criarGeracao,
+  criarVaga,
   entrar,
   gravarImportacao,
+  gravarLeitura,
   gravarPlano,
   iniciarInterrogatorio,
   mensagensDaSessao,
   registrarConsentimento,
   registrarMensagem,
+  responderConsentimentoVagas,
   sessaoDaConta,
+  vagaDaSessao,
 } from '@/db';
 import { db, fecharDb } from '@/db/client';
 import { accomplishments, affiliations, geracoes, sessoes, type EstadoSessao } from '@/db/schema';
@@ -89,8 +94,10 @@ function sdkFalso(): SdkMinimo {
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { DESPEDIDA_DO_FIM, DESPEDIDA_DO_TETO, DESPEDIDA_DO_TETO_NA_RETOMADA, encerrarInterrogatorio } = await import('@/interrogatorio/turno');
-const { contarAlgo, continuarConversa } = await import('../acoes');
+const { contarAlgo, continuarConversa, conversarSobreAVaga } = await import('../acoes');
 const { POST } = await import('../chat/route');
+const { POST: postDaVaga } = await import('../vagas/[id]/chat/route');
+const { default: PaginaDaConversaDaVaga } = await import('../vagas/[id]/conversa/page');
 const { default: PaginaDaConversa } = await import('../conversa/page');
 
 const semBanco = !inject('bancoDisponivel');
@@ -534,12 +541,130 @@ describe.skipIf(semBanco)('with the general résumé still owed', () => {
   });
 });
 
+describe.skipIf(semBanco)("a Vaga's conversation", () => {
+  /** The same person, with a confirmed Vaga that asks for something she used. */
+  async function comVaga() {
+    const s = await conversando();
+    await responderConsentimentoVagas(s.id, true);
+    const criada = await criarVaga(s.id, { texto: 'Acme Inventada: Kafka.', empresa: null, cargo: null, link: null });
+    if (criada.tipo !== 'criada') throw new Error(criada.tipo);
+    const vaga = criada.vaga.id;
+    await gravarLeitura(vaga, {
+      empresa: 'Acme Inventada',
+      cargo: 'Dev',
+      senioridade: null,
+      lingua: 'en',
+      requisitos: [{ texto: 'Kafka', tipo: 'obrigatorio', accomplishmentIds: [] }],
+      rascunhos: [],
+    });
+    const kafka = (await vagaDaSessao(s.id, vaga))!.requisitos[0].id;
+    await confirmarVaga(s.id, vaga, { empresa: 'Acme Inventada', cargo: 'Dev', respostas: new Map([[kafka, 'ja_usei']]) });
+    const params = () => ({ params: Promise.resolve({ id: vaga }) });
+    return {
+      ...s,
+      vaga,
+      kafka,
+      tela: () => PaginaDaConversaDaVaga(params()),
+      pedirDaVaga: async () => {
+        const r = await postDaVaga(new Request('http://localhost', { method: 'POST', body: '{"tipo":"continuar"}' }), params());
+        return { status: r.status, fluxo: await r.text() };
+      },
+      dizer: (papel: 'assistente' | 'pessoa', conteudo: string) => registrarMensagem(s.id, { papel, conteudo, vagaId: vaga }),
+      mudar: (assunto: Assunto | null) => gravarPlano(s.id, { ...planoVazio(), assunto }, vaga),
+    };
+  }
+  type ComVaga = Awaited<ReturnType<typeof comVaga>>;
+  const sobreKafka = (s: ComVaga): Assunto => ({ tipo: 'lacuna', id: s.kafka, objetivo: [], desde: 0 });
+
+  it.each<[string, (s: ComVaga) => Promise<unknown>]>([
+    ['never opened', async () => {}],
+    ['with nothing more to ask', (s) => s.mudar(null)],
+    [
+      'ended before its goodbye was saved',
+      async (s) => {
+        await s.mudar(null);
+        await s.dizer('pessoa', 'na fila de pedidos');
+      },
+    ],
+    [
+      'ended by the cap',
+      async (s) => {
+        await s.mudar(sobreKafka(s));
+        await s.dizer('assistente', DESPEDIDA_DO_TETO_NA_RETOMADA);
+      },
+    ],
+  ])('%s: opening it goes back to the Vaga, and neither it nor an open chat opens it', async (_fim, preparar) => {
+    const s = await comVaga();
+    await preparar(s);
+    const antes = await retrato(s.id);
+    for (let i = 0; i < 2; i++) expect(await paraOnde(s.tela())).toBe(`/casa/vagas/${s.vaga}`);
+    expect(await s.pedirDaVaga()).toEqual({ status: 409, fluxo: '' });
+    expect(await retrato(s.id)).toEqual(antes);
+    expect(modelo.chamadas).toBe(0);
+  });
+
+  it.each<[string, (s: ComVaga) => Promise<unknown>]>([
+    ['never opened', async () => {}],
+    [
+      'ended by the cap',
+      async (s) => {
+        await s.mudar(sobreKafka(s));
+        await s.dizer('assistente', DESPEDIDA_DO_TETO_NA_RETOMADA);
+      },
+    ],
+  ])('%s: its button, pressed twice, opens it on one question, which stays', async (_fim, preparar) => {
+    const s = await comVaga();
+    await preparar(s);
+    const abriu = async () => (await decisoesDaSessao(s.id, s.vaga)).filter((d) => d.decisao === 'abriu_vaga').length;
+    const destinos = await Promise.all([paraOnde(conversarSobreAVaga(s.vaga)), paraOnde(conversarSobreAVaga(s.vaga))]);
+    expect(destinos).toEqual(Array(2).fill(`/casa/vagas/${s.vaga}/conversa`));
+    expect(await abriu()).toBe(1);
+
+    expect(temChat(await html(await s.tela()))).toBe(true);
+    await Promise.all([s.pedirDaVaga(), s.pedirDaVaga()]);
+    await s.pedirDaVaga();
+    expect(modelo.chamadas).toBe(1);
+    const pagina = await html(await s.tela());
+    expect(temChat(pagina)).toBe(true);
+    expect(pagina).toContain('Pergunta nova 1?');
+  });
+
+  it('a turn cut short in the middle of it still goes on by itself', async () => {
+    const s = await comVaga();
+    await s.mudar(sobreKafka(s));
+    await s.dizer('assistente', 'Onde você usou Kafka?');
+    await s.dizer('pessoa', 'na fila de pedidos');
+    expect(temChat(await html(await s.tela()))).toBe(true);
+    expect((await s.pedirDaVaga()).status).toBe(200);
+    expect(await html(await s.tela())).toContain('Pergunta nova 1?');
+  });
+
+  it('goes on when the general one ended, and the other way round', async () => {
+    const s = await comVaga();
+    await s.mudar(sobreKafka(s));
+    await s.dizer('assistente', 'Onde você usou Kafka?');
+    await terminou(s.id, 'pessoa');
+    await s.dizer('pessoa', 'na fila de pedidos');
+    expect(temChat(await html(await s.tela()))).toBe(true);
+    // What is said about a Vaga does not open the general one.
+    expect(texto(await abrir())).toContain(PARADA);
+  });
+});
+
 describe.skipIf(semBanco)('opening a conversation that goes on', () => {
   it('a question waiting is there to be answered', async () => {
     await conversando();
     const pagina = await abrir();
     expect(temChat(pagina)).toBe(true);
     expect(pagina).toContain(PERGUNTA);
+  });
+
+  it('a turn cut short in the middle of the interview goes on by itself', async () => {
+    const s = await conversando();
+    await responder(s.id);
+    expect(temChat(await abrir())).toBe(true);
+    await pedir();
+    expect((await falas(s.id)).at(-1)).toBe('Pergunta nova 1?');
   });
 
   it('one asked after the interview had ended is too', async () => {
