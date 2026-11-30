@@ -9,6 +9,8 @@ import { linguaAtual } from '@/lingua/servidor';
 
 import { TEXTOS_DA_ENTRADA } from './_textos/entrar';
 
+import './entrar.css';
+
 /** Each provider's own mark, so the button is found before it is read. */
 const MARCAS: Record<Provedor, ReactNode> = {
   github: (
