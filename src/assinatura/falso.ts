@@ -5,6 +5,8 @@
  * For the tests: a fake of the Stripe port (`Cobranca`) and fixed webhook
  * events, shaped like what Stripe sends but with only the fields the app reads.
  */
+import { randomUUID } from 'node:crypto';
+
 import type Stripe from 'stripe';
 
 import type { DadosDaAssinatura } from '@/db/assinaturas';
@@ -69,8 +71,9 @@ export function cobrancaFalsa(): CobrancaFalsa {
   return falsa;
 }
 
-let n = 0;
-const unico = (prefixo: string) => `${prefixo}_${Date.now().toString(36)}${(n += 1)}`;
+// Random, not the time and a counter: files running together repeated those, and
+// the app ignores an event whose id it has seen.
+const unico = (prefixo: string) => `${prefixo}_${randomUUID()}`;
 
 /** A subscription id and customer id nobody else in the test run has. */
 export const novosIds = () => ({ sub: unico('sub'), cus: unico('cus') });
