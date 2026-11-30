@@ -22,7 +22,7 @@ export async function FimDaSessao({ sessao }: { sessao: Sessao }) {
   const opiniaoEnviada = Boolean(fechamento && (fechamento.depoimento || fechamento.comentario));
 
   return (
-    <section id={ID_FIM} className="clio-fim" aria-labelledby="fim-titulo">
+    <section id={ID_FIM} className="clio-fim-sessao" aria-labelledby="fim-titulo">
       <div className="c-cartao">
         <img className="c-rosto" src="/clio/clio-rosto.webp" alt="" width={44} height={44} />
         <h2 id="fim-titulo">{t.titulo}</h2>
