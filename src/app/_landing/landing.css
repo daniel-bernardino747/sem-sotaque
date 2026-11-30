@@ -470,7 +470,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .an-vaga li.on .an-req{background:var(--hit);border-radius:3px;padding:0 3px;margin:0 -3px}
 .landing .an-carreira ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
 .landing .an-hist{display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);font-size:12px;transition:opacity .35s ease,background-color .35s ease,border-color .35s ease,color .35s ease}
-.landing .an-hist.casa{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.landing .an-hist.casa{margin-top:16px;background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 .landing .an-hist.apaga{opacity:.35}
 .landing .an-saida{display:grid;gap:9px}
 .landing .an-saida-head{display:flex;justify-content:space-between;align-items:center}
