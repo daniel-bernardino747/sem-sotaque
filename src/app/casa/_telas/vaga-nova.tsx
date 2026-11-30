@@ -1,17 +1,20 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CONSENTIMENTO_VAGAS_VERSAO } from '@/conteudo/consentimento';
+import { CONSENTIMENTO_VAGAS_VERSAO, textoDoConsentimento } from '@/conteudo/consentimento';
 import { cotaDeVagas, SEM_LIMITE_DE_VAGAS, type Sessao } from '@/db';
+import { linguaAtual } from '@/lingua/servidor';
 
 import { colarVaga, responderVagas } from '../acoes';
+import { CAMINHO } from '../_menu';
+import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
 import { ColarVaga } from './colar-vaga';
-import { VoltarParaACasa } from './moldura';
 import { dataCurta } from './resultado';
-import { TextoDoConsentimento } from './texto-consentimento';
+
+import './vagas.css';
 
 /**
- * "Achei uma vaga" (`/vagas/nova`): the Vagas consent the first time (and
+ * "Achei uma vaga" (`/casa/vagas/nova`): the Vagas consent the first time (and
  * again after a no), the limit once the quarter's quota is used (step 21), or
  * the paste form.
  */
@@ -19,52 +22,73 @@ export async function VagaNova({ sessao }: { sessao: Sessao }) {
   if (!sessao.vagasConsentiuEm) {
     return (
       <>
-        <VoltarParaACasa />
-        <h1>Antes da primeira vaga</h1>
-        <TextoDoConsentimento versao={CONSENTIMENTO_VAGAS_VERSAO} />
-        <form action={responderVagas} className="consentimento">
-          <button type="submit" name="resposta" value="sim">
-            Aceito, colar a vaga
-          </button>
-          <button type="submit" name="resposta" value="nao" className="secundario">
-            Agora não
-          </button>
-        </form>
+        <TodasAsVagas />
+        <Aceite />
       </>
     );
   }
 
-  const { usadas, limite, zeraEm } = await cotaDeVagas(sessao.id);
-  const zera = zeraEm ? ` A contagem volta a zero em ${dataCurta(zeraEm)}` : '';
+  const [{ usadas, limite, zeraEm }, lingua] = await Promise.all([cotaDeVagas(sessao.id), linguaAtual()]);
+  const t = TEXTOS_DAS_VAGAS[lingua].nova;
+  const data = zeraEm && dataCurta(zeraEm, lingua);
   if (usadas >= limite) {
     return (
       <>
-        <VoltarParaACasa />
-        <h1>Você usou as {limite} vagas deste trimestre</h1>
-        <p>
-          {zera && `${zera.trim()}, na renovação. `}Apagar uma vaga não devolve o lugar dela.
-        </p>
+        <TodasAsVagas />
+        <h1>{t.limite(limite)}</h1>
+        <p>{[data && t.zeraNaRenovacao(data), t.apagarNaoDevolve].filter(Boolean).join(' ')}</p>
       </>
     );
   }
 
-  const restantes = limite - usadas;
   return (
     <>
-      <VoltarParaACasa />
-      <h1>Achei uma vaga</h1>
-      <p>
-        Cole o texto da vaga como está no anúncio, com os requisitos. Eu separo o que ela pede e vejo o que você já me
-        contou que cobre cada coisa.
-      </p>
+      <TodasAsVagas />
+      <h1>{TEXTOS_DAS_VAGAS[lingua].achei}</h1>
+      <p>{t.texto}</p>
       <ColarVaga colar={colarVaga} />
       {/* MODO=local has no limit (contaLocal): nothing to count. */}
       {limite < SEM_LIMITE_DE_VAGAS && (
-        <p className="aviso">
-          {restantes === 1 ? 'Esta é a sua última vaga neste trimestre.' : `Você ainda pode colar ${restantes} vagas neste trimestre.`}
-          {zera && `${zera}.`}
-        </p>
+        <p className="c-suave c-pequeno">{[t.restam(limite - usadas), data && t.zera(data)].filter(Boolean).join(' ')}</p>
       )}
     </>
+  );
+}
+
+/** The way back to the list. */
+export async function TodasAsVagas() {
+  return (
+    <p>
+      <a className="c-link" href={CAMINHO.vagas}>
+        {TEXTOS_DAS_VAGAS[await linguaAtual()].todas}
+      </a>
+    </p>
+  );
+}
+
+/**
+ * The Vagas consent, in Portuguese whatever the interface's language: its
+ * English is not approved (#35), and nobody accepts in one language what is
+ * written in another. So its title and its buttons are in Portuguese too. The
+ * words are the file's, unchanged, and Clio's face is never here (V14).
+ */
+function Aceite() {
+  return (
+    <section className="clio-vaga-aceite" lang="pt-BR">
+      <h1>Antes da primeira vaga</h1>
+      <div className="c-cartao">
+        {textoDoConsentimento(CONSENTIMENTO_VAGAS_VERSAO).map((paragrafo, i) => (
+          <p key={i}>{paragrafo.map((p, j) => (p.negrito ? <strong key={j}>{p.texto}</strong> : p.texto))}</p>
+        ))}
+      </div>
+      <form action={responderVagas} className="c-botoes c-empilha">
+        <button type="submit" name="resposta" value="sim" className="c-botao c-primario">
+          Aceito, colar a vaga
+        </button>
+        <button type="submit" name="resposta" value="nao" className="c-botao">
+          Agora não
+        </button>
+      </form>
+    </section>
   );
 }

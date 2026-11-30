@@ -15,6 +15,7 @@ import {
 import { ehStack } from '@/geracao/checagens';
 import type { Violacoes } from '@/geracao/pipeline';
 import { garantirGeracao } from '@/geracao/segundo-plano';
+import { HTML_LANG, type Lingua } from '@/lingua';
 import type { Selection } from '@/render';
 
 import { enviarCabecalho, gerarDeNovo, tentarDeNovo } from '../acoes';
@@ -25,9 +26,9 @@ import { Espera } from './espera';
 import { FimDaSessao, ID_FIM } from './fim-da-sessao';
 import { VoltarParaACasa } from './moldura';
 
-/** "27 de outubro", in Brazil's time. */
-export const dataCurta = (d: Date) =>
-  d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
+/** "27 de outubro" or "October 27", in Brazil's time. The old screens are only in Portuguese. */
+export const dataCurta = (d: Date, lingua: Lingua = 'pt') =>
+  d.toLocaleDateString(HTML_LANG[lingua], { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
 
 /**
  * The general résumé (`/curriculo`): the header form before the first
