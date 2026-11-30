@@ -387,18 +387,6 @@ describe.skipIf(semBanco)('the buttons open it again', () => {
     expect(pagina).toContain('Pergunta nova 1?');
   });
 
-  it('"Continuar a conversa" is there for a company still to be asked about, with no story open', async () => {
-    const s = await conversando();
-    await db().delete(accomplishments).where(eq(accomplishments.sessaoId, s.id));
-    await db().update(affiliations).set({ periodoConfirmado: false }).where(eq(affiliations.sessaoId, s.id));
-    await terminou(s.id, 'pessoa');
-    const pagina = await abrir();
-    expect(texto(pagina)).toContain('com 1 coisa ainda aberta');
-    await botao(pagina, 'Continuar a conversa')();
-    expect((await estadoDoPlano(s.id))?.assunto).toMatchObject({ tipo: 'affiliation' });
-    expect(temChat(await abrir())).toBe(true);
-  });
-
   it('"Continuar a conversa" goes back to something new that was being told, and reads its answer', async () => {
     const s = await conversando();
     await db().delete(accomplishments).where(eq(accomplishments.sessaoId, s.id));
@@ -422,6 +410,67 @@ describe.skipIf(semBanco)('the buttons open it again', () => {
     expect(temChat(await abrir())).toBe(true);
     await pedir();
     expect((await falas(s.id)).at(-1)).toBe('Pergunta nova 1?');
+  });
+});
+
+/** What the interrogation can leave in the plan that is nothing to go back to. */
+describe.skipIf(semBanco).each<[string, (s: Conversando) => Promise<Assunto>]>([
+  ['the offer to stop', async () => ({ tipo: 'oferta', id: 'oferta', objetivo: [], desde: 0 })],
+  [
+    "a company's block",
+    async (s) => {
+      const [loja] = (await corpusDaSessao(s.id)).affiliations;
+      return { tipo: 'affiliation', id: loja.id, objetivo: [], desde: 0, bloco: { feitos: [], pendente: 'periodo', modelo: false } };
+    },
+  ],
+  [
+    'a story with its result',
+    async (s) => {
+      await registrarMetric(s.painel, { texto: '40 pedidos por dia', valores: [40], origem: 'afirmado' });
+      return { tipo: 'accomplishment', id: s.painel, objetivo: [], desde: 0 };
+    },
+  ],
+])('ended with %s left in the plan', (qual, assunto) => {
+  /** With its last turn cut short, so a chat would go on by itself. */
+  async function deixou() {
+    const s = await conversando();
+    await mudarAssunto(s.id, await assunto(s));
+    await responder(s.id);
+    return s;
+  }
+
+  it('says it ended, writes nothing, and "Continuar a conversa" asks about what is open', async () => {
+    const s = await deixou();
+    if (qual !== 'a story with its result') await db().delete(accomplishments).where(eq(accomplishments.id, s.painel));
+    await terminou(s.id, 'pessoa');
+    const antes = await retrato(s.id);
+    const pagina = await abrir();
+    await abrir();
+    expect(texto(pagina)).toContain(`${PARADA} A conversa terminou, com 1 coisa ainda aberta.`);
+    expect(temChat(pagina)).toBe(false);
+    expect(await pedir()).toEqual({ status: 409, fluxo: '' });
+    expect(await retrato(s.id)).toEqual(antes);
+
+    await botao(pagina, 'Continuar a conversa')();
+    expect((await estadoDoPlano(s.id))?.assunto).toMatchObject({ tipo: 'accomplishment', id: s.frete });
+    await pedir();
+    const depois = await abrir();
+    expect(temChat(depois)).toBe(true);
+    expect(depois).toContain('Pergunta nova 1?');
+    expect(modelo.chamadas).toBe(1);
+  });
+
+  it('with no story open, only something new can be told', async () => {
+    const s = await deixou();
+    await db().delete(accomplishments).where(eq(accomplishments.id, s.frete));
+    if (qual !== 'a story with its result') await db().delete(accomplishments).where(eq(accomplishments.id, s.painel));
+    await terminou(s.id, 'pessoa');
+    const pagina = await abrir();
+    expect(texto(pagina)).toContain('A conversa terminou, sem nada em aberto.');
+    expect(botoes(pagina)).toEqual(['Contar algo novo']);
+    await botao(pagina, 'Contar algo novo')();
+    expect((await estadoDoPlano(s.id))?.assunto).toMatchObject({ tipo: 'novo' });
+    expect(temChat(await abrir())).toBe(true);
   });
 });
 
@@ -494,36 +543,29 @@ describe.skipIf(semBanco)('two taps, or two tabs', () => {
     expect(await retrato(s.id)).toEqual(antes);
   });
 
-  it.each<[string, Acao]>([
-    ['Continuar a conversa', continuarConversa],
-    ['Contar algo novo', contarAlgo],
-  ])('"%s" twice on the home, which does not say what it saw, is one subject too', async (_rotulo, acao) => {
+  it('"Continuar a conversa" does nothing to a conversation that is open', async () => {
     const s = await conversando();
-    // A company's block, which "Continuar" would open again.
-    await db().delete(accomplishments).where(eq(accomplishments.sessaoId, s.id));
-    await db().update(affiliations).set({ periodoConfirmado: false }).where(eq(affiliations.sessaoId, s.id));
     await terminou(s.id, 'avaliador', DESPEDIDA_DO_FIM);
-    const naCasa = () => paraOnde(acao(new FormData()));
-    await Promise.all([naCasa(), naCasa()]);
+    await paraOnde(continuarConversa(new FormData()));
     await pedir();
     const antes = await retrato(s.id);
-    await naCasa();
-    await pedir();
+    await paraOnde(continuarConversa(new FormData()));
     expect(await retrato(s.id)).toEqual(antes);
-    expect(await aberturas(s.id)).toHaveLength(1);
   });
 
-  it('on the home, "Continuar a conversa" still leaves a question whose story got its result somewhere else', async () => {
+  it('"Contar algo novo" twice on Início, which does not say what it saw, is one subject too', async () => {
     const s = await conversando();
     await terminou(s.id, 'avaliador', DESPEDIDA_DO_FIM);
-    await paraOnde(continuarConversa(new FormData()));
+    const noInicio = () => paraOnde(contarAlgo(new FormData()));
+    await Promise.all([noInicio(), noInicio()]);
     await pedir();
-    await registrarMetric(s.painel, { texto: '40 pedidos por dia', valores: [40], origem: 'afirmado' });
-    await paraOnde(continuarConversa(new FormData()));
-    expect((await estadoDoPlano(s.id))?.assunto).toMatchObject({ tipo: 'accomplishment', id: s.frete });
+    await noInicio();
+    await pedir();
+    expect(await aberturas(s.id)).toHaveLength(1);
+    expect(modelo.chamadas).toBe(1);
   });
 
-  it('on the home, something new can still be told in the middle of a conversation', async () => {
+  it('on Início, something new can still be told in the middle of a conversation', async () => {
     const s = await conversando();
     await paraOnde(contarAlgo(new FormData()));
     expect((await estadoDoPlano(s.id))?.assunto).toMatchObject({ tipo: 'novo' });
