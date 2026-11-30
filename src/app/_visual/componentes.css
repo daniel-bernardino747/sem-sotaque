@@ -245,6 +245,12 @@
   background: var(--reject-soft);
 }
 
+/* What went wrong, beside what the person did. */
+.clio-base .c-erro {
+  color: var(--reject);
+  font-weight: 600;
+}
+
 /* ---- where a number came from: its line and its sign say it, not only the colour (V13) ---- */
 
 .clio-base .c-afirmado {
