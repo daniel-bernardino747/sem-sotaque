@@ -61,7 +61,7 @@ describe('textoDoConsentimento', () => {
         expect(lido(versao)).toContain(trecho);
       }
     }
-    expect(MUDOU_NO_V2).toContain('TypeSafe');
+    expect(MUDOU_NO_V2.pt).toContain('TypeSafe');
   });
 
   it('the Vagas consent says what is kept, where it goes, that the link is never opened and how to erase', () => {
