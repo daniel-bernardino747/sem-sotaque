@@ -273,9 +273,9 @@ No app, só duas coisas se mexem: a cor dos botões, em 0,15 s (a transição ve
 
 O `/admin` tem **visual próprio, escuro, de propósito** (V16): `globals.css` e `painel.css`, com a Azeret Mono nos rótulos e nos números. Ele também usa verde, violeta e amarelo com outros sentidos. **Não copie nada dele para o app.**
 
-- **As classes do `globals.css` são só do painel.** `src/app/globals.css.test.ts` falha se sobrar uma classe que ele não escreve, ou uma variável ou animação que ninguém usa.
-- **As regras do `globals.css` em elementos sem classe** (`button`, `h1`, `p`, `a`, `main`, `footer`…) **alcançam todas as páginas.** O app e a landing desfazem o que precisam: é o começo de `moldura.css`, os estados dos botões em `componentes.css` e o bloco "isolamento" de `landing.css`. Esses blocos só podem sair quando essas regras saírem.
-- A cor da barra do navegador do painel está em `admin/layout.tsx`. A das outras páginas, no `layout.tsx` da raiz.
+- **As classes do `globals.css` são só do painel.** `src/app/globals.css.test.ts` falha se sobrar uma classe que ele não escreve, se outra tela escrever uma delas, ou se sobrar uma variável ou animação que ninguém usa.
+- **As regras do `globals.css` em elementos sem classe** (`button`, `h1`, `p`, `a`, `main`…) **alcançam todas as páginas.** O app e a landing desfazem o que precisam: é o começo de `moldura.css`, os estados dos botões em `componentes.css` e o bloco "isolamento" de `landing.css`. Esses blocos só podem sair quando essas regras saírem.
+- A cor da barra do navegador do painel está em `admin/layout.tsx`. A das outras páginas, no `layout.tsx` da raiz e no `not-found.tsx`.
 
 ### O PDF
 
@@ -286,7 +286,7 @@ O `/admin` tem **visual próprio, escuro, de propósito** (V16): `globals.css` e
 ### Do:
 
 - **Do** usar os tokens e as peças `c-*` antes de criar uma classe.
-- **Do** dar uma classe a todo botão: sem ela, ele pega o visual do painel.
+- **Do** dar uma classe a todo botão do app: sem ela, ele pega o visual do painel. A landing já desfaz esse visual em todos os botões dela.
 - **Do** pôr toda regra de tela debaixo de `.clio-app`, e cada classe `clio-*` num arquivo só (`estilos.test.ts`).
 - **Do** escrever os textos em PT e EN, lado a lado, em `_textos/`. Um teste acusa o que falta. A landing guarda os dela em `_landing/textos.tsx`.
 - **Do** marcar com `lang` o que está em outra língua: `pt-BR` no que a pessoa contou e na entrevista, e `en` nos bullets. Cada moldura diz a própria língua, e o `<body>` não diz nenhuma.

@@ -15,7 +15,7 @@ Há dois jeitos de usar:
 - **Hospedado:** a pessoa entra com o GitHub ou o Google e assina. Um link antigo do v0 só serve para ligar o que ela já tinha à Conta nova.
 - **`MODO=local`:** uma pessoa só, na própria máquina, sem login, pagamento ou consentimento. Ela escolhe na Configuração como o app chega ao modelo.
 
-O Daniel é quem responde pelo produto. Ele acompanha as sessões no painel (`/admin`), que só existe no hospedado. O painel só mostra o conteúdo de quem marcou "Pode ler". Dos outros, mostra só números.
+O Daniel é quem responde pelo produto. Ele acompanha as sessões no painel (`/admin`), que só existe no hospedado. O painel só mostra a conversa, o Corpus, os currículos e as vagas de quem liberou a leitura. Dos outros, mostra números e o que a pessoa mandou no fim da sessão (passo 22).
 
 ## Product Purpose
 
@@ -40,7 +40,7 @@ Não é "IA que escreve currículo". É uma entrevista que nunca inventa número
 
 - Next.js 16.1.6 e CSS puro. `DESIGN.md` descreve o sistema, que vale para a landing e o app. O painel tem visual próprio.
 - **Duas línguas:** os textos da interface estão em português e em inglês, no código. **O inglês do app continua desligado,** até os textos legais em inglês serem aprovados (V24). A landing já existe nas duas línguas. A entrevista, o que a pessoa conta e os e-mails ficam em português. O currículo sai em inglês.
-- **O aceite** guarda a versão do texto que a pessoa viu. Um texto de consentimento já aceito nunca muda. O aceite das vagas e a permissão do depoimento não guardam a versão do texto.
+- **O aceite geral** guarda a versão do texto que a pessoa viu. Um texto de consentimento já aceito nunca muda.
 - **O modelo nunca escreve LaTeX.** O PDF vem de um template fixo, e o redesenho não mudou esse template nem a geração.
 - **Ainda não existem:** a leitura do ATS, o pitch, o treino, o andamento das candidaturas, o modo rodada, a Viagem e os pedidos no Currículo. Nenhum deles é uma área do menu.
 - O vocabulário está em `CONTEXT.md`. A redação do currículo segue `docs/regras-de-redacao.md`. O Daniel aprova os textos novos da interface antes do lançamento.
