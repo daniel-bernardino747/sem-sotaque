@@ -35,18 +35,11 @@ describe('the header form', () => {
 
   it('keeps what was typed after an error, says it in the language of the screen and marks the field', () => {
     resposta = { erro: 'disponibilidade', valores: { nome: 'Ada Nova', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada', github: '', local: 'Recife, remoto' } };
-    const pt = html('pt', { visual: 'novo', inicial: { nome: 'Ada Teste' } });
+    const pt = html('pt', { inicial: { nome: 'Ada Teste' } });
     for (const valor of ['Ada Nova', 'ada@example.com', 'linkedin.com/in/ada', 'Recife, remoto']) expect(pt).toContain(`value="${valor}"`);
     expect(pt).not.toContain('Ada Teste');
     expect(pt).toMatch(/role="alert"[^>]*>Só a cidade e o país/);
     expect(pt.match(/<input[^>]*aria-invalid="true"[^>]*>/g)).toEqual([expect.stringContaining('name="local"')]);
-    expect(html('en', { visual: 'novo' })).toMatch(/role="alert"[^>]*>Only the city and the country/);
-  });
-
-  it('has the new look only where it is asked for: the Vaga is still on the old screen (#30)', () => {
-    resposta = null;
-    expect(html('pt')).not.toContain('c-campo');
-    expect(html('pt')).toContain('class="campo"');
-    expect(html('pt', { visual: 'novo' })).not.toContain('class="campo"');
+    expect(html('en')).toMatch(/role="alert"[^>]*>Only the city and the country/);
   });
 });

@@ -70,7 +70,7 @@ export async function Vaga({
         ]}
       />
       <div>
-        <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} visual="novo" />
+        <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} />
       </div>
     </>
   );

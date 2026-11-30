@@ -60,7 +60,6 @@ export function ConferirVaga({ vaga }: { vaga: VagaComRequisitos }) {
       empresa={vaga.empresa}
       cargo={vaga.cargo}
       lacunas={lacunas.map((l) => ({ id: l.id, texto: l.texto, obrigatorio: l.tipo === 'obrigatorio', resposta: l.resposta }))}
-      visual="novo"
       lang={langDaVaga(vaga)}
     />
   );

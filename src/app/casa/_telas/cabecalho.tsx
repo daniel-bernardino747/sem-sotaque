@@ -19,12 +19,6 @@ const CAMPOS = [
   { nome: 'local', tipo: 'text', auto: 'off', obrigatorio: true, dica: 'Recife, Brazil' },
 ] as const;
 
-/** The classes of each look. The old one is a Vaga's, until #30. */
-const CLASSES = {
-  antigo: { form: 'envio', campo: 'campo', erro: 'erro', enviar: 'primario' },
-  novo: { form: 'clio-form', campo: 'c-campo', erro: 'c-erro', enviar: 'c-botao c-primario' },
-};
-
 /**
  * The header form. `enviar` is `enviarCabecalho`; `inicial` is the header
  * already given, to change it; `rotulo` is what the button says when it does
@@ -34,22 +28,19 @@ export function FormularioCabecalho({
   enviar,
   inicial = {},
   rotulo,
-  visual = 'antigo',
 }: {
   enviar: (anterior: EstadoCabecalho, form: FormData) => Promise<EstadoCabecalho>;
   inicial?: Record<string, string>;
   rotulo?: string;
-  visual?: keyof typeof CLASSES;
 }) {
   const { topo: t, comecando } = TEXTOS_DO_CURRICULO[useLingua()];
-  const c = CLASSES[visual];
   const [estado, acao] = useActionState(enviar, { erro: null, valores: inicial });
   const errado = estado.erro === 'disponibilidade' ? 'local' : estado.erro;
 
   return (
-    <form action={acao} className={c.form}>
+    <form action={acao} className="clio-form">
       {CAMPOS.map((campo) => (
-        <label key={campo.nome} className={c.campo}>
+        <label key={campo.nome} className="c-campo">
           <span>{t[campo.nome]}</span>
           <input
             name={campo.nome}
@@ -65,11 +56,11 @@ export function FormularioCabecalho({
         </label>
       ))}
       {estado.erro && (
-        <p role="alert" className={c.erro}>
+        <p role="alert" className="c-erro">
           {t.erros[estado.erro]}
         </p>
       )}
-      <BotaoEnviar pendente={comecando} className={c.enviar}>
+      <BotaoEnviar pendente={comecando} className="c-botao c-primario">
         {rotulo ?? t.gerar}
       </BotaoEnviar>
     </form>
