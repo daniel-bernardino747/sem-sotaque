@@ -35,6 +35,8 @@ interface TextosDaConversa {
     contarNovo: string;
     /** On either button, once pressed. */
     abrindo: string;
+    /** Until the first résumé, which comes before anything else is asked. */
+    falta: { titulo: string; texto: string; ir: string };
   };
 }
 
@@ -83,6 +85,11 @@ export const TEXTOS_DA_CONVERSA: Record<Lingua, TextosDaConversa> = {
       continuar: 'Continuar a conversa',
       contarNovo: 'Contar algo novo',
       abrindo: 'Abrindo…',
+      falta: {
+        titulo: 'Falta gerar o seu currículo',
+        texto: 'A conversa terminou. Quando o primeiro currículo ficar pronto, você pode voltar aqui para continuar ou contar algo novo.',
+        ir: 'Ir para o currículo',
+      },
     },
   },
   en: {
@@ -122,6 +129,11 @@ export const TEXTOS_DA_CONVERSA: Record<Lingua, TextosDaConversa> = {
       continuar: 'Continue the interview',
       contarNovo: 'Add something new',
       abrindo: 'Opening…',
+      falta: {
+        titulo: 'Your résumé comes next',
+        texto: 'The interview ended. Once your first résumé is ready, you can come back here to continue or add something new.',
+        ir: 'Go to the résumé',
+      },
     },
   },
 };
