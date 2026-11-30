@@ -34,8 +34,8 @@ export async function Vagas({ sessao }: { sessao: Sessao }) {
       {!abertas && <OQueFalta sessao={sessao} />}
       {vagas.length > 0 && <ListaDeVagas vagas={vagas} />}
       {abertas && vagas.length === 0 && (
-        <section className="c-cartao clio-vagas-centro">
-          <img className="clio-vagas-rosto clio-grande" src="/clio/clio-rosto.webp" alt="" width={88} height={88} />
+        <section className="c-cartao c-centro">
+          <img className="c-rosto c-grande" src="/clio/clio-rosto.webp" alt="" width={88} height={88} />
           <h2>{t.vazia.titulo}</h2>
           <p>{t.vazia.texto}</p>
           {achei}
@@ -58,12 +58,12 @@ async function OQueFalta({ sessao }: { sessao: Sessao }) {
 
   return (
     <section className="c-cartao">
-      <img className="clio-vagas-rosto" src="/clio/clio-rosto.webp" alt="" width={44} height={44} />
+      <img className="c-rosto" src="/clio/clio-rosto.webp" alt="" width={44} height={44} />
       <h2>{t.titulo}</h2>
       <p className="c-linha c-pequeno">
         <span className="c-suave">{t.cobertura}</span> <strong>{`${coberto}%`}</strong>
       </p>
-      <div className="clio-vagas-barra" aria-hidden="true">
+      <div className="c-barra" aria-hidden="true">
         <span style={{ width: `${coberto}%` }} />
       </div>
       <p>{t.texto}</p>
