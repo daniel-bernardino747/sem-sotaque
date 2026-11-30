@@ -14,7 +14,9 @@ import {
   MUDOU_NO_V2,
   paragrafos,
   separarLingua,
+  textoDaRodada,
   textoDoConsentimento,
+  textoIncluiLeitura,
 } from './consentimento';
 
 describe('paragrafos', () => {
@@ -143,5 +145,43 @@ describe('the language of an accepted version (V24)', () => {
     expect(comLingua('v4', 'pt')).toBe('v4');
     expect(comLingua('v4', 'en')).toBe('v4-en');
     expect(comLingua('rodada-v1', 'en')).toBe('rodada-v1-en');
+  });
+});
+
+describe('what each accepted version allows', () => {
+  const antes = new Date(ERROS_VALEM_A_PARTIR.getTime() - 1);
+
+  /** What each version allowed before V24. `erros` is before the date; from it on, every version records them. */
+  const PERMITE = [
+    { texto: 'v1', avaliador: false, erros: false, leitura: true, rodada: false },
+    { texto: 'v2', avaliador: true, erros: false, leitura: true, rodada: false },
+    { texto: 'v3', avaliador: true, erros: false, leitura: false, rodada: false },
+    { texto: 'v4', avaliador: true, erros: true, leitura: false, rodada: false },
+    { texto: 'rodada-v1', avaliador: true, erros: true, leitura: false, rodada: true },
+    { texto: 'vagas-v1', avaliador: true, erros: true, leitura: false, rodada: false },
+    { texto: 'vagas-v2', avaliador: true, erros: true, leitura: false, rodada: false },
+  ];
+
+  const permite = (versao: string) => ({
+    avaliador: aceitouAvaliador(versao),
+    erros: gravaErrosEAtritos(versao, antes),
+    leitura: textoIncluiLeitura(versao),
+    rodada: textoDaRodada(versao),
+  });
+
+  for (const { texto, ...esperado } of PERMITE) {
+    for (const versao of [texto, `${texto}-en`]) {
+      it(`${versao}`, () => {
+        expect(permite(versao)).toEqual(esperado);
+        expect(mostraAvisoDaPolitica(versao, antes)).toBe(!esperado.erros);
+        expect(gravaErrosEAtritos(versao, ERROS_VALEM_A_PARTIR)).toBe(true);
+        expect(mostraAvisoDaPolitica(versao, ERROS_VALEM_A_PARTIR)).toBe(false);
+      });
+    }
+  }
+
+  it('local, which is no text', () => {
+    expect(permite('local')).toEqual({ avaliador: true, erros: true, leitura: false, rodada: false });
+    expect(mostraAvisoDaPolitica('local', antes)).toBe(false);
   });
 });
