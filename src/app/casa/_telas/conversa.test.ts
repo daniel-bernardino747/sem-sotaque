@@ -126,6 +126,20 @@ const historico = (pagina: string) => dentro(pagina, /<ol class="clio-historico"
 const anuncio = (pagina: string) => dentro(pagina, /<div [^>]*aria-live="polite"[^>]*>/, '</div>');
 
 describe.skipIf(semBanco)('the conversation on the new frame', () => {
+  it('the foot comes after the whole conversation, which fills the screen while there is a field: the foot starts below it', async () => {
+    await conversando();
+    const geral = await abrirGeral();
+    const daVaga = await abrirDaVaga(await conversandoSobreAVaga());
+    for (const pagina of [geral, daVaga]) {
+      const [tela, rodape] = pagina.split('</main>');
+      expect(tela).toContain('clio-compositor');
+      expect(tela).not.toContain('Apagar meus dados');
+      expect(rodape.split('Apagar meus dados')).toHaveLength(2);
+    }
+    const css = readFileSync(path.join(__dirname, 'conversa.css'), 'utf8').replace(/\s+/g, ' ');
+    expect(css).toMatch(/\.clio-app \.clio-tela:has\(\.clio-compositor\) \{[^}]*min-height: calc\(100dvh - 57px\);/);
+  });
+
   it("sets the question waiting apart, with Clio's face, after the compact history", async () => {
     await conversando();
     const pagina = await abrirGeral();
