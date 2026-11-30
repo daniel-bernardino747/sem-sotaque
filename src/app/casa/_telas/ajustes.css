@@ -1,0 +1,11 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* What the Conta opens: the download of the Corpus and, in MODO=local, the configuration. */
+
+.clio-app .clio-corpus-usos {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+}
