@@ -37,6 +37,11 @@ function secao(html: string, id: string): string {
   return html.slice(ancora, html.indexOf('</section>', ancora));
 }
 
+/** The numbers of this markup marked as `afirmado` or `estimado`, with the pieces the app uses too. */
+function numeros(html: string, origem: 'afirmado' | 'estimado'): string[] {
+  return [...html.matchAll(new RegExp(`<span class="(?:[^"]* )?c-${origem}(?: [^"]*)?"[^>]*>([^<]*)</span>`, 'g'))].map((m) => m[1]);
+}
+
 describe('a página de venda (step 29, the landing of the Clio prototype)', () => {
   it('says the beta price and its conditions, and sends to sign in to subscribe', async () => {
     const html = await pagina(Inicio);
@@ -146,6 +151,24 @@ describe('a página de venda (step 29, the landing of the Clio prototype)', () =
 
   it('carries the tokens the app uses, in both languages', async () => {
     for (const abrir of [Inicio, InicioEn]) expect(await pagina(abrir)).toMatch(/<div class="landing clio-base [^"]*"/);
+  });
+
+  it.each([
+    ['/', Inicio],
+    ['/en', InicioEn],
+  ])('at %s, marks where each number of the examples came from (V13)', async (_, abrir) => {
+    const html = await pagina(abrir);
+    const virada = secao(html, 'virada');
+    expect(numeros(virada, 'estimado')).toEqual(['~30', expect.stringMatching(/^~30 /)]);
+    expect(numeros(virada, 'afirmado')).toEqual(['none', '3', expect.stringMatching(/ 3 /)]);
+    const como = secao(html, 'como');
+    expect(numeros(como, 'estimado')).toEqual(['~30']);
+    expect(numeros(como, 'afirmado')).toEqual(['1–2']);
+    const vaga = secao(html, 'vaga');
+    expect(numeros(vaga, 'estimado')).toEqual(['~30', '~30', '~2', '~']);
+    expect(numeros(vaga, 'afirmado')).toEqual(['none', '3', '1–2', 'one']);
+    // A browser paints a bare <mark> yellow, which would read as estimated.
+    expect(virada).not.toContain('<mark');
   });
 
   it('switches to the same page in the other language', async () => {
