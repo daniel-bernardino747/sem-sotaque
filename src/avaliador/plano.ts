@@ -91,7 +91,8 @@ export const chaveDe = (a: { tipo: string; id: string }) => (a.tipo === 'oferta'
 /** Above this coverage, the questioner offers to stop. */
 export const LIMIAR_COBERTURA = 70;
 const PESO: Record<Forca, number> = { forte: 3, medio: 2, fraco: 1 };
-const peso = (a: AccomplishmentDoCorpus) => PESO[a.forca ?? 'medio'];
+/** How much an Accomplishment's strength weighs: one not judged yet, as a medium one. */
+export const peso = (a: Pick<AccomplishmentDoCorpus, 'forca'>) => PESO[a.forca ?? 'medio'];
 
 /**
  * 0–100: the weight of what has a result over the weight of everything not

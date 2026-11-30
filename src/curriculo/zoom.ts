@@ -6,14 +6,25 @@
  * experience and a story, as a metro map with zoom. It only arranges what is
  * already saved: it writes nothing, calls no model and makes up no text.
  */
+import { peso } from '@/avaliador/plano';
 import type { AccomplishmentDoCorpus, Affiliation, Corpus, LinhaOriginal } from '@/db';
+import { ehStack } from '@/geracao/checagens';
 import type { Selection } from '@/render';
 
 /** Where the stories outside any experience are, in place of an Affiliation's id. */
 export const SEM_EXPERIENCIA = 'outras';
 
+/** The colours of the lines (zoom.css). */
+export const CORES = 7;
+
 export interface Historia {
   id: string;
+  /** From 1, in the order the stories of its experience were created. Never follows the strength. */
+  numero: number;
+  /** From 1 to `CORES`, by the number: past the last colour, they repeat. */
+  cor: number;
+  /** Its lines in the version, in English. Usually one (`checarUmBulletPorFonte`), or none. */
+  bullets: string[];
 }
 
 export interface Experiencia {
@@ -25,6 +36,9 @@ export interface Experiencia {
   conclusao: { ano: number; previsto: boolean } | null;
   /** A job the person skipped, with no story. The import skips a course by itself. */
   pulada: boolean;
+  /** How many bullets its stories have. */
+  bullets: number;
+  /** The strongest first; on a tie, the one with a bullet, then the one created first. */
   historias: Historia[];
 }
 
@@ -58,8 +72,32 @@ function quando(a: Affiliation, e: Experiencia): [string, string] {
   return [a.periodoFim ?? (ate ? `${ate}-12` : inicio), inicio];
 }
 
-export function montarZoom({ corpus }: { corpus: Corpus; linhas: LinhaOriginal[]; selection: Selection | null }): Zoom {
-  const historiasDe = (doLugar: AccomplishmentDoCorpus[]): Historia[] => doLugar.map((a) => ({ id: a.id }));
+/** Each Accomplishment's bullets in a version. The stack line names one too, but is not a bullet. */
+function bulletsPorFonte(selection: Selection | null): Map<string, string[]> {
+  const porFonte = new Map<string, string[]>();
+  for (const e of selection?.sections.flatMap((s) => s.groups.flatMap((g) => g.entries)) ?? []) {
+    if (!ehStack(e)) porFonte.set(e.source, [...(porFonte.get(e.source) ?? []), e.text]);
+  }
+  return porFonte;
+}
+
+/**
+ * `selection` is the newest **delivered** version of the general résumé, or
+ * null: never one still running or failed, nor a Vaga's (`curriculoEntregue`).
+ */
+export function montarZoom({ corpus, selection }: { corpus: Corpus; linhas: LinhaOriginal[]; selection: Selection | null }): Zoom {
+  const bullets = bulletsPorFonte(selection);
+
+  /** `doLugar` in the order created, as the Corpus comes. */
+  const historiasDe = (doLugar: AccomplishmentDoCorpus[]): Historia[] =>
+    doLugar
+      .map((a, i) => ({
+        forca: peso(a),
+        historia: { id: a.id, numero: i + 1, cor: (i % CORES) + 1, bullets: bullets.get(a.id) ?? [] },
+      }))
+      .sort((x, y) => y.forca - x.forca || Number(y.historia.bullets.length > 0) - Number(x.historia.bullets.length > 0))
+      .map((x) => x.historia);
+  const contarBullets = (historias: Historia[]) => historias.reduce((n, h) => n + h.bullets.length, 0);
 
   const experiencias = corpus.affiliations.map((a) => {
     const historias = historiasDe(corpus.accomplishments.filter((x) => x.affiliationId === a.id));
@@ -69,6 +107,7 @@ export function montarZoom({ corpus }: { corpus: Corpus; linhas: LinhaOriginal[]
       periodo: periodoDe(a),
       conclusao: !emprego && a.anoConclusao ? { ano: a.anoConclusao, previsto: a.cursando } : null,
       pulada: emprego && a.pulado && historias.length === 0,
+      bullets: contarBullets(historias),
       historias,
     };
     return { emprego, experiencia, quando: quando(a, experiencia) };
@@ -82,7 +121,7 @@ export function montarZoom({ corpus }: { corpus: Corpus; linhas: LinhaOriginal[]
     carreira: experiencias.filter((x) => x.emprego).map((x) => x.experiencia),
     formacao: experiencias.filter((x) => !x.emprego).map((x) => x.experiencia),
     soltas: soltas.length
-      ? { id: SEM_EXPERIENCIA, periodo: { de: null, ate: null }, conclusao: null, pulada: false, historias: soltas }
+      ? { id: SEM_EXPERIENCIA, periodo: { de: null, ate: null }, conclusao: null, pulada: false, bullets: contarBullets(soltas), historias: soltas }
       : null,
   };
 }
