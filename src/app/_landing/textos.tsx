@@ -287,7 +287,7 @@ const PT: Textos = {
     estimado: '~estimado',
     afirmado: 'afirmado',
     origemAria: 'De onde vem cada número',
-    lado: 'Os três bullets são do Rodrigo, uma persona de teste: ele não existe. Os números são os que ele deu no teste.',
+    lado: 'Os três bullets são do Rodrigo, uma persona de teste: ele não existe. Os números são inventados, só para mostrar o formato.',
     reescrever: 'Reescrever de novo',
     exemplos: [
       {
@@ -633,7 +633,7 @@ const EN: Textos = {
     estimado: '~estimated',
     afirmado: 'stated',
     origemAria: 'Where each number comes from',
-    lado: 'All three bullets belong to Rodrigo, a test persona: he doesn’t exist. The numbers are the ones he gave in the test.',
+    lado: 'All three bullets belong to Rodrigo, a test persona: he doesn’t exist. The numbers are made up, just to show the format.',
     reescrever: 'Rewrite it again',
     exemplos: [
       {
