@@ -3,15 +3,14 @@
 
 import { CODIGO_FONTE } from '@/app/_documento';
 import { assinaturaDaConta, temCorpus, type Conta as ContaDaPessoa, type Sessao } from '@/db';
+import { linguaAtual } from '@/lingua/servidor';
 import { modo } from '@/modo';
 import { antesDaCasa } from '@/sessao/tela';
 
 import { gerirAssinatura, mudarLeitura } from '../acoes';
-import { TEXTOS_DA_CONTA } from '../_textos/conta';
+import { TEXTOS_DA_CONTA, type TextosDaConta } from '../_textos/conta';
 import { BotaoEnviar } from './botao-enviar';
 import { ApagarDaConta, Sair } from './moldura-nova';
-
-const t = TEXTOS_DA_CONTA.pt;
 
 /**
  * What the person rarely needs, in one place (V3). Each card shows only to
@@ -22,7 +21,12 @@ const t = TEXTOS_DA_CONTA.pt;
 export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: Sessao }) {
   const local = modo() === 'local';
   const ligada = sessao.podeLerEm !== null;
-  const [corpus, assinatura] = await Promise.all([temCorpus(sessao.id), local ? null : assinaturaDaConta(conta.id)]);
+  const [corpus, assinatura, lingua] = await Promise.all([
+    temCorpus(sessao.id),
+    local ? null : assinaturaDaConta(conta.id),
+    linguaAtual(),
+  ]);
+  const t = TEXTOS_DA_CONTA[lingua];
 
   return (
     <>
@@ -42,7 +46,7 @@ export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: S
       )}
 
       {/* While a consent is owed, it can only be turned off: turning it on asks for more than was accepted. */}
-      {!local && (ligada || !antesDaCasa(sessao)) && <Leitura ligada={ligada} />}
+      {!local && (ligada || !antesDaCasa(sessao)) && <Leitura ligada={ligada} t={t.leitura} />}
 
       {/* Any subscription, ended ones too: the portal keeps the invoices. */}
       {assinatura && (
@@ -95,16 +99,16 @@ export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: S
 }
 
 /** "Pode ler para melhorar o produto" (step 22), on or off. */
-function Leitura({ ligada }: { ligada: boolean }) {
+function Leitura({ ligada, t }: { ligada: boolean; t: TextosDaConta['leitura'] }) {
   return (
     <section className="c-cartao">
-      <h2>{t.leitura.titulo}</h2>
-      <p>{ligada ? t.leitura.ligada : t.leitura.desligada}</p>
+      <h2>{t.titulo}</h2>
+      <p>{ligada ? t.ligada : t.desligada}</p>
       <form action={mudarLeitura} className="c-botoes">
         <input type="hidden" name="leitura" value={ligada ? 'desligar' : 'ligar'} />
         <input type="hidden" name="volta" value="conta" />
-        <BotaoEnviar pendente={t.leitura.guardando} className="c-botao">
-          {ligada ? t.leitura.desligar : t.leitura.ligar}
+        <BotaoEnviar pendente={t.guardando} className="c-botao">
+          {ligada ? t.desligar : t.ligar}
         </BotaoEnviar>
       </form>
     </section>

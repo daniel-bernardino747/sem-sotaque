@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Lingua } from '@/app/_landing/lingua';
+import type { Lingua } from '@/lingua';
 
 import type { Area } from '../_menu';
 
@@ -12,7 +12,7 @@ interface TextosDaMoldura {
   sair: string;
 }
 
-/** The new frame's words, from the approved prototype. Only `pt` shows until #21. */
+/** The new frame's words, from the approved prototype. */
 export const TEXTOS_DA_MOLDURA: Record<Lingua, TextosDaMoldura> = {
   pt: {
     menu: 'Menu principal',
