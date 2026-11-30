@@ -16,6 +16,12 @@
   padding-bottom: 0;
 }
 
+/* All of it but the top: the foot starts below the field, and takes none of its room. */
+.clio-app .clio-tela:has(.clio-compositor) {
+  min-height: calc(100vh - 57px);
+  min-height: calc(100dvh - 57px);
+}
+
 .clio-app .clio-conversa {
   display: flex;
   flex: 1;
