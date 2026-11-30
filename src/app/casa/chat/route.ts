@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { sessaoComAcesso } from '@/conta/servidor';
+import { conversaTerminou } from '@/interrogatorio/fim';
 import { precisaReaceitar } from '@/sessao/tela';
 
 import { turnoEmFluxo } from '../_chat';
@@ -18,5 +19,7 @@ export async function POST(request: Request) {
   if (!['interrogando', 'pronto', 'encerrado'].includes(sessao.estado) || precisaReaceitar(sessao)) {
     return new Response(null, { status: 409 });
   }
+  // Once it ended, only its buttons open it again (V6): not a chat left open in another tab.
+  if (await conversaTerminou(sessao)) return new Response(null, { status: 409 });
   return turnoEmFluxo(request, sessao.id);
 }
