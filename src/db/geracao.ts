@@ -32,7 +32,7 @@ import {
   type LinhaDoMapaGravada,
   type PerguntaDeEntrevista,
 } from './schema';
-import { vagasLiberadas } from './vagas';
+import { guardarLiberacao } from './vagas';
 
 export type Geracao = typeof geracoes.$inferSelect;
 export type { LinhaDoMapaGravada, PerguntaDeEntrevista };
@@ -220,7 +220,7 @@ export async function entregarSelection(
     }
     if (sessao.estado === 'gerando') await tx.update(sessoes).set({ estado: 'pronto' }).where(eq(sessoes.id, sessaoId));
     await tx.insert(eventos).values({ sessaoId, tipo: 'pdf_gerado', dados: { ...dados.evento, versao: entregue.versao } });
-    await vagasLiberadas(sessaoId, tx);
+    await guardarLiberacao(sessaoId, tx);
     return true;
   });
 }
