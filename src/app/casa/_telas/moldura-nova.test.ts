@@ -62,18 +62,12 @@ describe.skipIf(semBanco)('the new frame', () => {
   it.each([
     ['inicio', '/casa'],
     ['conversa', '/casa/conversa'],
+    ['vagas', '/casa/vagas'],
     ['curriculo', '/casa/curriculo'],
     ['conta', '/casa/conta'],
   ] as const)('marks only %s as where the person is', async (area, caminho) => {
     await pessoa();
     expect(atuais(await abrir({ area }))).toEqual([caminho]);
-  });
-
-  it('marks Vagas, wherever it leads for now', async () => {
-    await pessoa();
-    const atual = atuais(await abrir({ area: 'vagas' }));
-    expect(atual).toHaveLength(1);
-    expect(atual[0]).toContain('/casa');
   });
 
   it('the menu is plain links, with the Conta at the top, out of it', async () => {
