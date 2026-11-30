@@ -1,0 +1,271 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The pieces the app and the landing share, on the tokens (tokens.css). Each
+ * is a class starting with `c-` (globals.css has `.botao`, `.campo`, `.caixa`
+ * of the old screens), under `.clio-base`, so none reaches an old screen.
+ *
+ * globals.css still styles bare elements, down to
+ * `button[type='submit']:not(:disabled):hover`: each state below is written
+ * to win over it, and sets everything it sets. So every button of a new
+ * screen needs a class. The old rules go away in #36.
+ */
+
+/* ---- text ---- */
+
+.clio-base .c-suave {
+  color: var(--muted);
+}
+
+.clio-base .c-pequeno {
+  font-size: 14px;
+}
+
+/* ---- buttons: on a <button> or an <a> ---- */
+
+.clio-base .c-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 16px/1.2 var(--font-ui);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.clio-base .c-botao.c-primario {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.clio-base .c-botao.c-perigo {
+  border-color: var(--reject);
+  background: var(--reject);
+  color: var(--surface);
+}
+
+/* An action that reads as a link, with the target of a button. */
+.clio-base .c-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 16px/1.2 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.clio-base .c-link.c-neutro {
+  color: var(--muted);
+}
+
+.clio-base .c-link.c-risco {
+  color: var(--reject);
+}
+
+@media (hover: hover) {
+  .clio-base .c-botao:not(:disabled):hover {
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+
+  .clio-base .c-botao.c-primario:not(:disabled):hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+  }
+
+  .clio-base .c-botao.c-perigo:not(:disabled):hover {
+    border-color: var(--ink);
+    background: var(--reject);
+  }
+
+  .clio-base .c-link:not(:disabled):hover {
+    background: none;
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* A working submit says so in its own words (BotaoEnviar), without moving light. */
+.clio-base :is(.c-botao, .c-link):disabled {
+  background-image: none;
+  opacity: 0.65;
+  animation: none;
+}
+
+.clio-base .c-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .clio-base .c-botoes.c-empilha {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .clio-base .c-empilha .c-botao {
+    width: 100%;
+  }
+}
+
+/* ---- fields ---- */
+
+/* A label around its text and its input, textarea or select. */
+.clio-base .c-campo {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.clio-base .c-campo :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: 400 16px/1.5 var(--font-ui);
+}
+
+.clio-base .c-campo textarea {
+  resize: vertical;
+}
+
+.clio-base .c-campo ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.clio-base .c-campo [aria-invalid='true'] {
+  border-color: var(--reject);
+}
+
+/* A label around a checkbox or a radio and its text. */
+.clio-base .c-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.clio-base .c-opcao input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+
+/* ---- cards and rows ---- */
+
+.clio-base .c-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.clio-base .c-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* ---- tags ---- */
+
+/* Plain is progress; what is missing is red, and says so in words (V13). */
+.clio-base .c-etiqueta {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.clio-base .c-etiqueta.c-neutra {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.clio-base .c-etiqueta.c-falta {
+  background: var(--reject-soft);
+  color: var(--reject);
+}
+
+/* ---- notices ---- */
+
+/* Plain informs; `c-alerta` is an error, or something that cannot be undone. */
+.clio-base .c-aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--control);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.clio-base .c-aviso.c-alerta {
+  border-color: var(--reject);
+  background: var(--reject-soft);
+}
+
+/* ---- where a number came from: its line and its sign say it, not only the colour (V13) ---- */
+
+.clio-base .c-afirmado {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline solid var(--ink) 2px;
+  text-underline-offset: 3px;
+}
+
+/* Its text starts with `~`. */
+.clio-base .c-estimado {
+  padding: 0 3px;
+  border-bottom: 2px dashed var(--hit-line);
+  border-radius: 3px;
+  background: var(--hit);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clio-base :is(.c-botao, .c-link) {
+    transition: none;
+  }
+}
