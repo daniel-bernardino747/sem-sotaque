@@ -42,7 +42,7 @@ vi.mock('@/llm/cliente', async (original) => ({ ...(await original<object>()), l
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { default: PaginaDaCasa, generateViewport } = await import('../page');
+const { default: PaginaDaCasa, viewport } = await import('../page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -244,14 +244,10 @@ describe.skipIf(semBanco)('Início', () => {
     expect(await abrir()).not.toContain('role="note"');
   });
 
-  it('is on the new frame, marked in the menu; only the consent stays on the old one', async () => {
-    const id = await pessoa({ cobertura: 34 });
+  it('is on the new frame, marked in the menu', async () => {
+    await pessoa({ cobertura: 34 });
     expect(await abrir()).toMatch(/<a (?=[^>]*href="\/casa")(?=[^>]*aria-current="page")/);
-    expect(await generateViewport()).toEqual(VIEWPORT_CLARO);
-
-    await db().update(t.sessoes).set({ estado: 'novo', textoConsentimentoVersao: null }).where(eq(t.sessoes.id, id));
-    expect(await abrir()).not.toContain('clio-app');
-    expect(await generateViewport()).toEqual({});
+    expect(viewport).toEqual(VIEWPORT_CLARO);
   });
 
   it('in English, says everything in English, and only with the lock open', async () => {

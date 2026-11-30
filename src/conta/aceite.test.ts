@@ -33,7 +33,7 @@ vi.mock('next/headers', () => ({
 const { COOKIE_CONTA } = await import('./acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { aceitarConsentimento, aceitarTudo, reaceitarConsentimento } = await import('@/app/casa/acoes');
-const { default: PaginaDaCasa, generateViewport } = await import('@/app/casa/page');
+const { default: PaginaDaCasa, viewport } = await import('@/app/casa/page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -261,7 +261,7 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
     expect(pagina).not.toMatch(/<nav|<img/);
     expect(pagina).toContain('Sair');
     expect(pagina).toContain('Apagar meus dados');
-    expect(await generateViewport()).toEqual(VIEWPORT_CLARO);
+    expect(viewport).toEqual(VIEWPORT_CLARO);
   });
 });
 
