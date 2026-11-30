@@ -50,7 +50,7 @@ import { encerrarInterrogatorio } from '@/interrogatorio/turno';
 import { garantirLeitura } from '@/vaga';
 import { lerConfirmacao, lerVagaColada, type ErroDaVaga } from '@/vaga/entrada';
 import { CAMINHOS_MODELO, type CaminhoModelo } from '@/db/schema';
-import { escolhaPermitida, statusDosCaminhos } from '@/llm/disponibilidade';
+import { escolhaPermitida, statusDosCaminhos, type Motivo } from '@/llm/disponibilidade';
 import { modo } from '@/modo';
 
 /**
@@ -520,8 +520,11 @@ export async function conversarSobreAVaga(vagaId: string): Promise<void> {
 }
 
 export interface EstadoConfiguracao {
-  erro: string | null;
+  /** A code: the screen says it in the person's language. */
+  erro: Motivo | { codigo: 'escolha' } | null;
   salvo: boolean;
+  /** What was sent, so the form keeps it. Null before the first time. */
+  valores: { caminho: CaminhoModelo | null; modeloCodex: string } | null;
 }
 
 /**
@@ -531,13 +534,12 @@ export interface EstadoConfiguracao {
  */
 export async function salvarConfiguracao(_anterior: EstadoConfiguracao, form: FormData): Promise<EstadoConfiguracao> {
   if (modo() !== 'local') notFound();
-  const caminho = form.get('caminho');
-  if (typeof caminho !== 'string' || !(CAMINHOS_MODELO as readonly string[]).includes(caminho)) {
-    return { erro: 'Escolha um dos caminhos.', salvo: false };
-  }
-  const permitida = escolhaPermitida(caminho as CaminhoModelo, await statusDosCaminhos());
-  if (!permitida.ok) return { erro: permitida.motivo, salvo: false };
+  const caminho = CAMINHOS_MODELO.find((c) => c === form.get('caminho')) ?? null;
   const modelo = form.get('modeloCodex');
-  await gravarConfiguracao({ caminho: caminho as CaminhoModelo, modeloCodex: typeof modelo === 'string' ? modelo : null });
-  return { erro: null, salvo: true };
+  const valores = { caminho, modeloCodex: typeof modelo === 'string' ? modelo : '' };
+  if (!caminho) return { erro: { codigo: 'escolha' }, salvo: false, valores };
+  const permitida = escolhaPermitida(caminho, await statusDosCaminhos());
+  if (!permitida.ok) return { erro: permitida.motivo, salvo: false, valores };
+  await gravarConfiguracao({ caminho, modeloCodex: typeof modelo === 'string' ? modelo : null });
+  return { erro: null, salvo: true, valores };
 }

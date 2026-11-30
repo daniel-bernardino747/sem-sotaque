@@ -11,7 +11,7 @@
  * - the ChatGPT subscription: `codex login status` logged in with ChatGPT, at a
  *   version not older than the one whose flags this app checked
  *   (`CODEX_CONFERIDO`), so nothing that must be off is silently on.
- * In the Docker image neither CLI exists, so both say "não instalado".
+ * In the Docker image neither CLI exists, so both say they are not installed.
  */
 import { spawn } from 'node:child_process';
 
@@ -20,7 +20,28 @@ import type { CaminhoModelo } from '@/db/schema';
 import { ambienteDoClaude } from './assinatura';
 import { ambienteDoCodex, comandoDoCodex, DESLIGAR_FEATURES, FEATURES_CONFERIDAS } from './codex';
 
-export type Estado = { disponivel: true; detalhe: string } | { disponivel: false; motivo: string };
+/** Why a way cannot be used now. The screen says it, in the person's language (`_textos/configuracao.ts`). */
+export type Motivo =
+  | {
+      codigo:
+        | 'sem_chave'
+        | 'claude_ausente'
+        | 'claude_sem_login'
+        | 'claude_por_chave'
+        | 'codex_ausente'
+        | 'codex_sem_login'
+        | 'codex_por_chave'
+        | 'codex_login_desconhecido'
+        | 'codex_nao_conferido'
+        | 'codex_lista_ilegivel';
+    }
+  /** `extra`: the version checked; or the features left on, with commas. */
+  | { codigo: 'codex_antigo' | 'codex_recursos'; extra: string };
+
+/** How an available way was found. `extra`: the Claude plan, if the CLI says it. */
+export type Detalhe = { codigo: 'chave' | 'chatgpt' } | { codigo: 'claude'; extra: string | null };
+
+export type Estado = { disponivel: true; detalhe: Detalhe } | { disponivel: false; motivo: Motivo };
 export type StatusDosCaminhos = Record<CaminhoModelo, Estado>;
 
 type Ambiente = Record<string, string | undefined>;
@@ -34,9 +55,7 @@ export type RodarComando = (bin: string, args: string[], env?: Ambiente) => Prom
  */
 export const CODEX_CONFERIDO: string | null = null;
 
-const NO_DOCKER = 'No Docker, só a chave da API.';
-
-/** A CLI, with a short time limit; a missing binary is "não instalado". */
+/** A CLI, with a short time limit; a missing binary is "nao_instalado". */
 export const rodarComando: RodarComando = (bin, args, env) =>
   new Promise((resolve) => {
     // The Codex on Windows is its npm script through node (`comandoDoCodex`).
@@ -54,26 +73,25 @@ export const rodarComando: RodarComando = (bin, args, env) =>
 
 function estadoDaChave(env: Record<string, string | undefined>): Estado {
   return env.ANTHROPIC_API_KEY?.trim()
-    ? { disponivel: true, detalhe: 'Chave encontrada no .env.' }
-    : { disponivel: false, motivo: 'Não há ANTHROPIC_API_KEY no .env.' };
+    ? { disponivel: true, detalhe: { codigo: 'chave' } }
+    : { disponivel: false, motivo: { codigo: 'sem_chave' } };
 }
 
 async function estadoDoClaude(rodar: RodarComando, env: Ambiente): Promise<Estado> {
   // Without the API key, as `claude -p` runs: with it, the CLI reports the key, not the login.
   const r = await rodar('claude', ['auth', 'status', '--json'], ambienteDoClaude(env));
-  if (r === 'nao_instalado') return { disponivel: false, motivo: `O claude não está instalado nesta máquina. ${NO_DOCKER}` };
+  if (r === 'nao_instalado') return { disponivel: false, motivo: { codigo: 'claude_ausente' } };
   let status: { loggedIn?: boolean; authMethod?: string; subscriptionType?: string } = {};
   try {
     status = JSON.parse(r.saida);
   } catch {
     // Not JSON: an old CLI, or an error. Read as not logged in.
   }
-  if (!status.loggedIn) return { disponivel: false, motivo: 'O claude está instalado, mas sem login: rode claude auth login.' };
+  if (!status.loggedIn) return { disponivel: false, motivo: { codigo: 'claude_sem_login' } };
   if (status.authMethod !== 'claude.ai') {
-    return { disponivel: false, motivo: 'O claude está logado por chave de API, que cobra a API: entre com a conta do Claude.ai (claude auth login).' };
+    return { disponivel: false, motivo: { codigo: 'claude_por_chave' } };
   }
-  const plano = status.subscriptionType ? ` (plano ${status.subscriptionType})` : '';
-  return { disponivel: true, detalhe: `Logado no Claude.ai${plano}.` };
+  return { disponivel: true, detalhe: { codigo: 'claude', extra: status.subscriptionType ?? null } };
 }
 
 /** `0.167.0` → [0, 167, 0]; anything else → null. */
@@ -86,26 +104,26 @@ const naoMenor = (a: number[], b: number[]) => {
 async function estadoDoCodex(rodar: RodarComando, env: Ambiente, conferido: string | null): Promise<Estado> {
   const semChave = ambienteDoCodex(env);
   const versao = await rodar('codex', ['--version'], semChave);
-  if (versao === 'nao_instalado') return { disponivel: false, motivo: `O codex não está instalado nesta máquina. ${NO_DOCKER}` };
+  if (versao === 'nao_instalado') return { disponivel: false, motivo: { codigo: 'codex_ausente' } };
   const r = await rodar('codex', ['login', 'status'], semChave);
-  if (r === 'nao_instalado') return { disponivel: false, motivo: `O codex não está instalado nesta máquina. ${NO_DOCKER}` };
+  if (r === 'nao_instalado') return { disponivel: false, motivo: { codigo: 'codex_ausente' } };
   const texto = `${r.saida}\n${r.erros}`;
-  if (r.codigo !== 0 || /not logged in/i.test(texto)) return { disponivel: false, motivo: 'O codex está instalado, mas sem login: rode codex login.' };
+  if (r.codigo !== 0 || /not logged in/i.test(texto)) return { disponivel: false, motivo: { codigo: 'codex_sem_login' } };
   if (/api key/i.test(texto)) {
-    return { disponivel: false, motivo: 'O codex está logado por chave de API, que cobra a API: rode codex login com a conta do ChatGPT.' };
+    return { disponivel: false, motivo: { codigo: 'codex_por_chave' } };
   }
-  if (!/chatgpt/i.test(texto)) return { disponivel: false, motivo: 'Não consegui ver se o codex está logado com o ChatGPT (codex login status).' };
+  if (!/chatgpt/i.test(texto)) return { disponivel: false, motivo: { codigo: 'codex_login_desconhecido' } };
   if (!conferido) {
-    return { disponivel: false, motivo: 'As proteções do codex ainda não foram conferidas com o CLI instalado (passo 28): por enquanto, fica desligado.' };
+    return { disponivel: false, motivo: { codigo: 'codex_nao_conferido' } };
   }
   const instalada = versaoDe(versao.saida);
   if (!instalada || !naoMenor(instalada, versaoDe(conferido)!)) {
-    return { disponivel: false, motivo: `Esta versão do codex é anterior à ${conferido}, a conferida: atualize o codex.` };
+    return { disponivel: false, motivo: { codigo: 'codex_antigo', extra: conferido } };
   }
   // M8: what stays on with the calls' own --disable flags must all be plumbing this app checked.
   const features = await rodar('codex', [...DESLIGAR_FEATURES, 'features', 'list'], semChave);
   if (features === 'nao_instalado' || features.codigo !== 0) {
-    return { disponivel: false, motivo: 'Não consegui ler os recursos do codex (codex features list).' };
+    return { disponivel: false, motivo: { codigo: 'codex_lista_ilegivel' } };
   }
   const ligadas = features.saida
     .split('\n')
@@ -116,10 +134,10 @@ async function estadoDoCodex(rodar: RodarComando, env: Ambiente, conferido: stri
   if (naoConferidas.length) {
     return {
       disponivel: false,
-      motivo: `O codex deixa ligado o que eu não conferi (${naoConferidas.join(', ')}): por enquanto, fica desligado.`,
+      motivo: { codigo: 'codex_recursos', extra: naoConferidas.join(', ') },
     };
   }
-  return { disponivel: true, detalhe: 'Logado com o ChatGPT.' };
+  return { disponivel: true, detalhe: { codigo: 'chatgpt' } };
 }
 
 export async function statusDosCaminhos(
@@ -133,7 +151,7 @@ export async function statusDosCaminhos(
 }
 
 /** Saving refuses a way that is not available now, with its reason. */
-export function escolhaPermitida(caminho: CaminhoModelo, status: StatusDosCaminhos): { ok: true } | { ok: false; motivo: string } {
+export function escolhaPermitida(caminho: CaminhoModelo, status: StatusDosCaminhos): { ok: true } | { ok: false; motivo: Motivo } {
   const estado = status[caminho];
   return estado.disponivel ? { ok: true } : { ok: false, motivo: estado.motivo };
 }
