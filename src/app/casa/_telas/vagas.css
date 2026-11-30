@@ -102,6 +102,11 @@
   gap: 6px;
 }
 
+.clio-app .clio-vaga-falhou {
+  display: grid;
+  gap: 12px;
+}
+
 .clio-app .clio-vaga-form fieldset {
   min-inline-size: 0;
   margin: 0;

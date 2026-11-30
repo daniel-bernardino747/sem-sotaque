@@ -101,12 +101,13 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
     erros: {
       texto_curto: 'Cole o texto inteiro da vaga, com os requisitos. Só o título não dá para ler.',
       texto_longo: 'Esse texto é longo demais para uma vaga. Cole só a descrição da vaga.',
-      uma_linha: 'A empresa e o cargo cabem em uma linha.',
+      empresa_longa: 'A empresa e o cargo cabem em uma linha.',
+      cargo_longo: 'A empresa e o cargo cabem em uma linha.',
       link: 'O link tem que começar com http:// ou https://, ou fique em branco.',
     },
     lendo: {
       texto: 'Separando o que a vaga pede e o que você já me contou que cobre cada coisa…',
-      aviso: 'Leva menos de um minuto. Pode deixar esta página aberta; se fechar, a vaga fica na sua página.',
+      aviso: 'Leva menos de um minuto. Pode deixar esta página aberta; se fechar, a vaga fica em Vagas.',
     },
     falhou: {
       titulo: 'Não consegui ler a vaga',
@@ -193,12 +194,13 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
     erros: {
       texto_curto: 'Paste the whole job post, with the requirements. I can’t read it from the title alone.',
       texto_longo: 'This text is too long for a job post. Paste only the job description.',
-      uma_linha: 'The company and the role have to fit on one line.',
+      empresa_longa: 'The company and the role have to fit on one line.',
+      cargo_longo: 'The company and the role have to fit on one line.',
       link: 'The link has to start with http:// or https://, or be left blank.',
     },
     lendo: {
       texto: 'Listing what the job asks for and what you’ve already told me that covers each thing…',
-      aviso: 'It takes less than a minute. You can leave this page open; if you close it, the job stays on your page.',
+      aviso: 'It takes less than a minute. You can leave this page open; if you close it, the job stays in Jobs.',
     },
     falhou: {
       titulo: 'I couldn’t read the job',
