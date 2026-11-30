@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   aceitouAvaliador,
+  comLingua,
   CONSENTIMENTO_VAGAS_VERSAO,
   CONSENTIMENTO_VERSAO,
   ERROS_VALEM_A_PARTIR,
@@ -12,6 +13,7 @@ import {
   mostraAvisoDaPolitica,
   MUDOU_NO_V2,
   paragrafos,
+  separarLingua,
   textoDoConsentimento,
 } from './consentimento';
 
@@ -118,5 +120,28 @@ describe('gravaErrosEAtritos', () => {
       expect(gravaErrosEAtritos(versao, antes)).toBe(false);
       expect(gravaErrosEAtritos(versao, depois)).toBe(true);
     }
+  });
+});
+
+describe('the language of an accepted version (V24)', () => {
+  it('is Portuguese without a suffix, and English with -en', () => {
+    expect(separarLingua('v4')).toEqual({ texto: 'v4', lingua: 'pt' });
+    expect(separarLingua('v4-en')).toEqual({ texto: 'v4', lingua: 'en' });
+    expect(separarLingua('rodada-v1')).toEqual({ texto: 'rodada-v1', lingua: 'pt' });
+    expect(separarLingua('rodada-v1-en')).toEqual({ texto: 'rodada-v1', lingua: 'en' });
+    expect(separarLingua('vagas-v2-en')).toEqual({ texto: 'vagas-v2', lingua: 'en' });
+  });
+
+  it('is only ever the -en of a numbered text: anything else stays whole', () => {
+    // `local` is no text anyone reads, so it has no translation.
+    for (const versao of ['local', 'local-en', 'v4-en-en', 'v4-fr', 'v4-pt', 'v4-EN', 'v4-en ', ' v4-en', '-en', 'en', '']) {
+      expect(separarLingua(versao)).toEqual({ texto: versao, lingua: 'pt' });
+    }
+  });
+
+  it('is written so that it reads back: Portuguese as it always was', () => {
+    expect(comLingua('v4', 'pt')).toBe('v4');
+    expect(comLingua('v4', 'en')).toBe('v4-en');
+    expect(comLingua('rodada-v1', 'en')).toBe('rodada-v1-en');
   });
 });
