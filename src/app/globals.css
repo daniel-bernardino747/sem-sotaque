@@ -507,94 +507,6 @@ a.discreto {
 
 /* ---- a casa (passo 14) ---- */
 
-/*
- * The home: the plate on top (ceremony: the greeting and the coverage), work
- * below it. One principal action at a time; the rest are outlined or text.
- */
-.casa {
-  display: grid;
-  gap: var(--e-6);
-  margin-top: var(--e-4);
-}
-
-.casa-abertura h1 {
-  margin-top: 0;
-}
-
-.casa-abertura .cobertura {
-  display: grid;
-  gap: var(--e-2);
-  margin-top: var(--e-5);
-}
-
-.casa-abertura .cobertura strong {
-  font-family: var(--fonte-mono);
-  font-weight: 600;
-  color: var(--texto);
-  font-variant-numeric: tabular-nums;
-}
-
-.casa-acoes {
-  display: grid;
-  gap: var(--e-5);
-}
-
-.casa-acoes .acao {
-  display: grid;
-  gap: var(--e-2);
-}
-
-.casa-acoes .acao form {
-  display: grid;
-}
-
-.casa-acoes .motivo,
-.casa-acoes .em-aberto,
-.casa-secao .vazio {
-  margin: 0;
-  color: var(--suave);
-  font-size: var(--t-pequeno);
-}
-
-.casa-acoes .acao form + .em-aberto,
-.casa-acoes .acao a + .em-aberto {
-  margin-top: calc(-1 * var(--e-1));
-}
-
-.casa-secao {
-  display: grid;
-  gap: var(--e-3);
-  padding-top: var(--e-5);
-  border-top: 1px solid var(--linha);
-}
-
-.casa-secao h2 {
-  margin: 0;
-}
-
-.casa-secao p {
-  margin: 0;
-}
-
-.gerar-de-novo {
-  display: grid;
-  gap: var(--e-3);
-}
-
-.gerar-de-novo form {
-  display: grid;
-}
-
-/* A second action that submits: outlined silver, like a link-button, not the silver fill of the principal one. */
-button[type='submit'].vazado,
-button.vazado {
-  width: 100%;
-  background: transparent;
-  border-color: var(--acento);
-  color: var(--acento);
-  font-weight: 600;
-}
-
 /* A text action that submits keeps the look of a text action. */
 button[type='submit'].discreto {
   justify-self: start;
@@ -603,45 +515,11 @@ button[type='submit'].discreto {
 }
 
 @media (hover: hover) {
-  button[type='submit'].vazado:not(:disabled):hover {
-    background: transparent;
-    border-color: var(--texto);
-    color: var(--texto);
-  }
 
   button[type='submit'].discreto:not(:disabled):hover {
     background: none;
     color: var(--texto);
   }
-}
-
-/* "Gerar de novo" with the header to change: folded until asked for. */
-.de-novo {
-  margin-top: var(--e-5);
-  padding: var(--e-4);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-}
-
-.de-novo summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  color: var(--acento);
-  font-weight: 600;
-}
-
-.versoes ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.versoes li {
-  padding: var(--e-3) 0;
-  border-bottom: 1px solid var(--linha);
-  font-size: var(--t-pequeno);
 }
 
 /* ---- as vagas (passo 15) ---- */
@@ -737,12 +615,6 @@ button[type='submit'].discreto {
   display: grid;
 }
 
-.conversa-da-vaga .em-aberto {
-  margin: 0;
-  color: var(--suave);
-  font-size: var(--t-pequeno);
-}
-
 .apagar-vaga {
   margin-top: var(--e-7);
   padding-top: var(--e-4);
@@ -788,10 +660,6 @@ button[type='submit'].discreto {
 
 .mapa-da-vaga .nao-coberto {
   font-style: italic;
-}
-
-.curriculo-da-vaga .gerar-de-novo {
-  margin-top: var(--e-5);
 }
 
 /* The home's list of Vagas: one row each, the role over the company. */
