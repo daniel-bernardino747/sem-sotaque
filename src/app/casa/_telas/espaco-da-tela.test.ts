@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { espacoApertado } from './espaco-da-tela';
+import { espacoApertado, rolaSozinho } from './espaco-da-tela';
 
 describe('the room left on the screen', () => {
   it.each([
@@ -17,5 +17,16 @@ describe('the room left on the screen', () => {
     ['zoomed in with two fingers', { height: 320, offsetTop: 100, scale: 2 }, 640, null],
   ])('%s', (_quando, visivel, pagina, espaco) => {
     expect(espacoApertado(visivel, pagina)).toEqual(espaco);
+  });
+});
+
+describe('whether the chat scrolls to its end by itself', () => {
+  it.each([
+    ['no confirmation open at the foot', { topoDaConfirmacao: null, altura: 640, focoNaConversa: false }, true],
+    ['reading the confirmation', { topoDaConfirmacao: 296, altura: 640, focoNaConversa: false }, false],
+    ['the confirmation open, and back at the field', { topoDaConfirmacao: 296, altura: 640, focoNaConversa: true }, true],
+    ['the confirmation left open, below what is visible', { topoDaConfirmacao: 640, altura: 640, focoNaConversa: false }, true],
+  ])('%s', (_quando, onde, rola) => {
+    expect(rolaSozinho(onde)).toBe(rola);
   });
 });
