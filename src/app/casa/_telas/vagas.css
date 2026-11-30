@@ -207,6 +207,8 @@
 }
 
 .clio-app .clio-vaga-aba:focus-visible {
+  /* The frame rounds what has the focus; the line under a tab stays straight. */
+  border-radius: 0;
   outline-offset: -3px;
 }
 
