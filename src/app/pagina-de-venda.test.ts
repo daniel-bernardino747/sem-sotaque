@@ -180,6 +180,28 @@ describe('a página de venda (step 29, the landing of the Clio prototype)', () =
     }
   });
 
+  it('leaves no "~N" of an example without its mark, in the modals too (V13)', async () => {
+    for (const abrir of [Inicio, InicioEn]) {
+      const html = await pagina(abrir);
+      const breve = html.slice(html.indexOf('id="em-breve"'), html.indexOf('id="preco"'));
+      expect(numeros(breve, 'estimado')).toEqual(['~30', '~30', '~30']);
+      const semMarca = texto(html.replace(/<span class="[^"]*c-estimado[^"]*"[^>]*>[^<]*<\/span>/g, ''));
+      // What is left is how long the pitch takes, not a number of the career.
+      expect(semMarca.match(/~\d+[^.]{0,4}/g)).toEqual(['~2 min']);
+    }
+  });
+
+  it('never says an estimate was stated: the pitch calls its ~30 estimated', async () => {
+    const pt = await pagina(Inicio);
+    expect(pt).toContain('>estimado</span>');
+    expect(pt).toContain('com o “~30” marcado como estimado');
+    expect(pt).not.toMatch(/>você disse<|algo que ele disse/);
+    const en = await pagina(InicioEn);
+    expect(en).toContain('>estimated</span>');
+    expect(en).toContain('with the “~30” marked as estimated');
+    expect(en).not.toMatch(/>you said<|something he said/);
+  });
+
   it('switches to the same page in the other language', async () => {
     const pt = await pagina(Inicio);
     expect(pt).toContain('<a href="/" lang="pt-BR" aria-current="true" data-lang="pt">PT</a>');
