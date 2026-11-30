@@ -18,7 +18,7 @@ export function ProvedorDaLingua({ lingua, children }: { lingua: Lingua; childre
 /**
  * The language, in a client component. It is the server's, in the first HTML
  * already: nothing reads the cookie in the browser, so the wrong one never
- * flashes. Under the old frame, it is always Portuguese.
+ * flashes.
  */
 export function useLingua(): Lingua {
   return useContext(ContextoDaLingua);

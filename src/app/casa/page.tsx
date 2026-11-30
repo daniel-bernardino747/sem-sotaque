@@ -12,7 +12,7 @@ import { antesDaCasa } from '@/sessao/tela';
 import { Consentimento } from './_telas/consentimento';
 import { ConsentimentoCompleto } from './_telas/consentimento-completo';
 import { Inicio } from './_telas/inicio';
-import { MolduraNova } from './_telas/moldura-nova';
+import { Moldura } from './_telas/moldura';
 import { Reconsentimento } from './_telas/reconsentimento';
 import { SemAcesso } from './_telas/sem-acesso';
 
@@ -36,23 +36,23 @@ export default async function PaginaDaCasa({ searchParams }: { searchParams: Pro
   if (!entrada.acesso) {
     const tela = telaSemAcesso(situacao(await assinaturaDaConta(entrada.conta.id)), (await searchParams).assinatura === 'ok');
     return (
-      <MolduraNova area="inicio">
+      <Moldura area="inicio">
         <SemAcesso tela={tela} temCorpus={await temCorpus(sessao.id)} />
-      </MolduraNova>
+      </Moldura>
     );
   }
 
   const antes = antesDaCasa(sessao);
   if (!antes) {
     return (
-      <MolduraNova area="inicio">
+      <Moldura area="inicio">
         <Inicio sessao={sessao} />
-      </MolduraNova>
+      </Moldura>
     );
   }
   const deNovo = (await searchParams).aceite === 'de-novo';
   return (
-    <MolduraNova area="inicio">
+    <Moldura area="inicio">
       {antes === 'consentimento' ? (
         <Consentimento sessao={sessao} deNovo={deNovo} />
       ) : antes === 'consentimento_completo' ? (
@@ -60,6 +60,6 @@ export default async function PaginaDaCasa({ searchParams }: { searchParams: Pro
       ) : (
         <Reconsentimento sessao={sessao} deNovo={deNovo} />
       )}
-    </MolduraNova>
+    </Moldura>
   );
 }
