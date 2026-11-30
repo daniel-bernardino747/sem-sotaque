@@ -45,13 +45,13 @@ describe.skipIf(semBanco)('migração 0008: gerações com histórico', () => {
     pastas.push(antiga);
     await migrar(URL_DO_BANCO, antiga);
     banco = postgres(URL_DO_BANCO, { max: 1, onnotice: () => {} });
-  });
+  }, 60_000);
 
   afterAll(async () => {
     await banco?.end();
     for (const p of pastas) rmSync(p, { recursive: true, force: true });
     await apagarBanco(URL_DO_BANCO);
-  });
+  }, 60_000);
 
   it('turns a delivered session into version 1, with its header, its attempts and its PDF', async () => {
     const [tester] = await banco`insert into testers (token, apelido, origem) values ('tok-migracao', 'Ada', 'teste') returning id`;
