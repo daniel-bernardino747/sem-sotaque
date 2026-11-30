@@ -23,7 +23,7 @@ export const metadata = {
   title: 'Clio',
 };
 
-/** Of every page. The panel sets its own colours (admin/layout.tsx). */
+/** Of every page. The panel (admin/layout.tsx) and the 404 (not-found.tsx) set their own colours. */
 export const viewport: Viewport = {
   themeColor: '#ffffff',
   colorScheme: 'light',
