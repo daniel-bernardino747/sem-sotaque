@@ -125,7 +125,7 @@ const dentro = (pagina: string, abertura: RegExp, fecha: string) => {
 const historico = (pagina: string) => dentro(pagina, /<ol class="clio-historico"[^>]*>/, '</ol>');
 const anuncio = (pagina: string) => dentro(pagina, /<div [^>]*aria-live="polite"[^>]*>/, '</div>');
 
-describe.skipIf(semBanco)('the conversation on the new frame', () => {
+describe.skipIf(semBanco)('the conversation in the frame', () => {
   it('the foot comes after the whole conversation, which fills the screen while there is a field: the foot starts below it', async () => {
     await conversando();
     const geral = await abrirGeral();
@@ -267,7 +267,7 @@ describe('the offer to stop', () => {
 describe("the conversation's styles", () => {
   const css = readFileSync(path.join(__dirname, 'conversa.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('reach only the new frame, never an old screen', () => {
+  it('reach only the app, never the panel', () => {
     const seletores = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !/^(@|\d+%$)/.test(s));
     expect(seletores.length).toBeGreaterThan(20);
     expect(seletores.filter((s) => !/^(\.clio-app|html:has\(\.clio-app)/.test(s))).toEqual([]);

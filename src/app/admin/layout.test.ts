@@ -10,7 +10,7 @@ import { ProvedorDaLingua } from '@/lingua/cliente';
 import DeuErradoNoPainel from './error';
 import LayoutDoPainel from './layout';
 
-describe('the panel does not take the new look or English (V16)', () => {
+describe('the panel has neither the look of the app nor English (V16)', () => {
   it('is marked as Portuguese on its own', () => {
     const html = renderToStaticMarkup(createElement(LayoutDoPainel, null, 'o painel'));
     expect(html).toBe('<div class="painel" lang="pt-BR">o painel</div>');

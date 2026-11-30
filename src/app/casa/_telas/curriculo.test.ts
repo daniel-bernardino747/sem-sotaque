@@ -511,7 +511,7 @@ describe.skipIf(semBanco)('who may', () => {
 });
 
 describe('the styles', () => {
-  it('reach only the new frame, never an old screen', () => {
+  it('reach only the app, never the panel', () => {
     const css = readFileSync(path.join(__dirname, 'curriculo.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const seletores = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@media'));
     expect(seletores.length).toBeGreaterThan(5);

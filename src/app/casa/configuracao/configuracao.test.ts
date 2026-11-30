@@ -88,7 +88,7 @@ describe.skipIf(semBanco)('a configuração, no MODO=local', () => {
   /** The input of a way, as the page has it. */
   const opcao = (html: string, caminho: string) => new RegExp(`<input [^>]*value="${caminho}"[^>]*>`).exec(html)![0];
 
-  it('is in the new look, with only the ways available now to choose', async () => {
+  it('is in the look of the app, with only the ways available now to choose', async () => {
     const html = await abrir();
     expect(html).toContain('clio-base clio-app');
     expect(html).toContain('<h1>Configuração</h1>');

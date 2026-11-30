@@ -3,7 +3,7 @@
 
 /*
  * The consent, the whole one after the round and the second acceptance of v1.
- * Every rule is under `.clio-app`, so none reaches an old screen.
+ * Every rule is under `.clio-app`, so none reaches the panel.
  */
 
 .clio-app .clio-aceite,

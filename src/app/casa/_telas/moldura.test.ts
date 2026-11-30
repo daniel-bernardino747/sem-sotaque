@@ -58,7 +58,7 @@ const TODAS = ['inicio', 'conversa', 'vagas', 'curriculo', 'conta'] as const;
 /** The links marked as where the person is. */
 const atuais = (html: string) => [...html.matchAll(/<a [^>]*?aria-current="page"[^>]*>/g)].map((m) => /href="([^"]+)"/.exec(m[0])![1]);
 
-describe.skipIf(semBanco)('the new frame', () => {
+describe.skipIf(semBanco)('the frame', () => {
   it.each([
     ['inicio', '/casa'],
     ['conversa', '/casa/conversa'],

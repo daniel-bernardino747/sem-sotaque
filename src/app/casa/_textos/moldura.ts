@@ -12,7 +12,7 @@ interface TextosDaMoldura {
   sair: string;
 }
 
-/** The new frame's words, from the approved prototype. */
+/** The frame's words, from the approved prototype. */
 export const TEXTOS_DA_MOLDURA: Record<Lingua, TextosDaMoldura> = {
   pt: {
     menu: 'Menu principal',

@@ -55,8 +55,8 @@ describe('the tokens of the app and the landing', () => {
   });
 });
 
-describe('the components and the new frame', () => {
-  it.each(['componentes.css', 'moldura.css'])('%s reaches only what is inside a `clio-` class, never an old screen', (arquivo) => {
+describe('the components and the frame', () => {
+  it.each(['componentes.css', 'moldura.css'])('%s reaches only what is inside a `clio-` class, never the panel', (arquivo) => {
     const regras = readFileSync(path.join(__dirname, arquivo), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const seletores = [...regras.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@media'));
     expect(seletores.length).toBeGreaterThan(20);

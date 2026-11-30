@@ -89,7 +89,7 @@ const abrir = (token: string) =>
   });
 
 describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
-  it('not linked yet, asks for a sign-in on the new look, signed in or not', async () => {
+  it('not linked yet, asks for a sign-in in the look of the app, signed in or not', async () => {
     const { token } = await linkAntigo();
     for (const acesso of [null, await conta()]) {
       if (acesso) navegador.set(COOKIE_CONTA, acesso);
@@ -111,7 +111,7 @@ describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
     expect(await abrir(token)).toBe('404');
   });
 
-  it('erased, says so on the new look; one that never existed is a 404', async () => {
+  it('erased, says so in the look of the app; one that never existed is a 404', async () => {
     const { token, sessao } = await linkAntigo();
     await apagarSessao(sessao.id);
     const html = await abrir(token);

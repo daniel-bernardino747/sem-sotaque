@@ -176,7 +176,7 @@ describe.each(PAGINAS)('/%s', (nome, abrir) => {
     expect(palavras(artigo![1])).toBe(doArquivo(nome));
   });
 
-  it('is in the new look, without Clio’s face', async () => {
+  it('is in the look of the app, without Clio’s face', async () => {
     const pagina = await html();
     expect(pagina).toContain('clio-base clio-app');
     expect(pagina).not.toMatch(/faixa|<img/);
