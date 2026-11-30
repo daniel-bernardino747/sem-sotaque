@@ -134,6 +134,18 @@ describe.skipIf(semBanco)('the erasing', () => {
     expect(evento).toMatchObject({ tipo: 'apagou', dados: { motivo: 'limpeza' } });
   });
 
+  it('comes the same for the round read in English, and never for another text in English', async () => {
+    const rodada = await pessoa('rodada-v1-en');
+    const completo = await pessoa('v4-en');
+    await limpar(83);
+    expect(avisosPara(rodada.email)).toHaveLength(1);
+    expect(avisosPara(completo.email)).toHaveLength(0);
+
+    await limpar(90);
+    expect(await existe(rodada.contaId)).toBe(false);
+    expect(await existe(completo.contaId)).toBe(true);
+  });
+
   it('never comes in the run that warns, and waits 7 days from a late warning', async () => {
     const p = await pessoa();
     await limpar(100);

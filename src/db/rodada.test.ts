@@ -93,7 +93,7 @@ describe.skipIf(semBanco)('the free round', () => {
 
   // The cleanup erases the whole account: whoever already uses the app would lose the career they told (R2, R11).
   it('is not for who already accepted another consent', async () => {
-    for (const versao of ['v1', 'v4']) {
+    for (const versao of ['v1', 'v4', 'v1-en', 'v4-en', 'local']) {
       const id = await conta(emailNovo());
       await registrarConsentimento((await sessaoDaConta(id))!.id, versao);
       expect(await podeFazerRodada(id)).toBe(false);
@@ -101,11 +101,13 @@ describe.skipIf(semBanco)('the free round', () => {
     }
   });
 
-  it('is for who accepted only its own consent', async () => {
-    const id = await conta(emailNovo());
-    await registrarConsentimento((await sessaoDaConta(id))!.id, 'rodada-v1');
-    expect(await podeFazerRodada(id)).toBe(true);
-    expect(await usarRodada(id)).toBe(true);
+  it('is for who accepted only its own consent, in either language', async () => {
+    for (const versao of ['rodada-v1', 'rodada-v1-en']) {
+      const id = await conta(emailNovo());
+      await registrarConsentimento((await sessaoDaConta(id))!.id, versao);
+      expect(await podeFazerRodada(id)).toBe(true);
+      expect(await usarRodada(id)).toBe(true);
+    }
   });
 
   it('is not for who has ever subscribed, even after it ended', async () => {
@@ -140,6 +142,15 @@ describe.skipIf(semBanco)('the whole consent after the free round', () => {
       textoConsentimentoVersao: 'v4',
       podeLerEm: rodada.podeLerEm,
     });
+  });
+
+  it('replaces the text of the round read in English, with the language of the new one', async () => {
+    const id = await conta(emailNovo());
+    const sessaoId = (await sessaoDaConta(id))!.id;
+    await registrarConsentimento(sessaoId, 'rodada-v1-en');
+
+    await aceitarConsentimentoCompleto(sessaoId, 'v4-en');
+    expect(await sessaoDaConta(id)).toMatchObject({ textoConsentimentoVersao: 'v4-en', podeLerEm: null });
   });
 
   it('changes nothing for who has not accepted the text of the round', async () => {
