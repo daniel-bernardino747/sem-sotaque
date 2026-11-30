@@ -87,3 +87,17 @@
   border-radius: 99px;
   background: var(--accent);
 }
+
+/* ---- a new one: the consent, and the forms ---- */
+
+.clio-app .clio-vaga-aceite,
+.clio-app .clio-vaga-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.clio-app .clio-vaga-link {
+  display: grid;
+  gap: 6px;
+}
