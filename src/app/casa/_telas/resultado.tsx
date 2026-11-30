@@ -29,7 +29,7 @@ import { TEXTOS_DO_CURRICULO } from '../_textos/curriculo';
 import { AvisoDoCaminho } from './aviso-do-caminho';
 import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
-import { Espera } from './espera';
+import { Escrevendo } from './escrevendo';
 import { FimDaSessao, ID_FIM } from './fim-da-sessao';
 
 /** "27 de outubro" or "October 27", in Brazil's time. The old screens are only in Portuguese. */
@@ -46,7 +46,8 @@ export const dataCurta = (d: Date, lingua: Lingua = 'pt') =>
  * its place. The rest is still the old screen, in Portuguese, until #32.
  */
 export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactNode }) {
-  const t = TEXTOS_DO_CURRICULO[await linguaAtual()];
+  const lingua = await linguaAtual();
+  const t = TEXTOS_DO_CURRICULO[lingua];
   if (!emRetomada(sessao.estado)) {
     return (
       <>
@@ -65,19 +66,15 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
   }
 
   const [geracao, cabecalho] = await Promise.all([ultimaGeracao(sessao.id), cabecalhoDaSessao(sessao.id)]);
-  const enviar = enviarCabecalho.bind(null, sessao.id);
-
   if (!geracao) {
     return (
       <>
-        <Antigo>
-          <h1>Falta só o topo do currículo</h1>
-          <p>
-            O que vai no cabeçalho: seu nome e como falar com você. Não pergunto se você quer trabalho remoto
-            ou como PJ: isso se negocia na entrevista, não no currículo.
-          </p>
-          <FormularioCabecalho enviar={enviar} inicial={valoresDo(cabecalho)} />
-        </Antigo>
+        <h1>{t.titulo}</h1>
+        <section className="c-cartao">
+          <h2>{t.topo.falta}</h2>
+          <p>{t.topo.faltaTexto}</p>
+          <FormularioCabecalho enviar={enviarCabecalho} inicial={valoresDo(cabecalho)} visual="novo" />
+        </section>
         {mapa}
       </>
     );
@@ -85,16 +82,17 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
   if (geracao.erro) {
     return (
       <>
-        <Antigo>
-          <h1>Não consegui terminar seu currículo</h1>
-          <p>Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.</p>
-          <AvisoDoCaminho erro={geracao.erro} />
-          <form action={tentarDeNovo} className="seguir">
-            <BotaoEnviar pendente="Recomeçando…" className="primario">
-              Tentar de novo
+        <h1>{t.titulo}</h1>
+        <section className="c-aviso c-alerta" role="alert">
+          <h2>{t.falhou.titulo}</h2>
+          <p>{t.falhou.texto}</p>
+          <AvisoDoCaminho erro={geracao.erro} lingua={lingua} />
+          <form action={tentarDeNovo}>
+            <BotaoEnviar pendente={t.falhou.recomecando} className="c-botao">
+              {t.falhou.tentar}
             </BotaoEnviar>
           </form>
-        </Antigo>
+        </section>
         {mapa}
       </>
     );
@@ -104,9 +102,8 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
     await garantirGeracao(sessao.id);
     return (
       <>
-        <Antigo>
-          <Espera etapa={geracao.etapa} />
-        </Antigo>
+        <h1>{t.titulo}</h1>
+        <Escrevendo etapa={geracao.etapa} />
         {mapa}
       </>
     );
@@ -181,7 +178,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
       <Antigo>
         <details className="de-novo">
           <summary>Mudar o topo do currículo (nome, contato, cidade)</summary>
-          <FormularioCabecalho enviar={enviar} inicial={valoresDo(cabecalho)} rotulo="Gerar de novo" />
+          <FormularioCabecalho enviar={enviarCabecalho} inicial={valoresDo(cabecalho)} rotulo="Gerar de novo" />
         </details>
 
         {anteriores.length > 0 && (

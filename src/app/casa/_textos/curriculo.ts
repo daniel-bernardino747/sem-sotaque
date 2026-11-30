@@ -2,14 +2,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { ErroDoCabecalho } from '@/geracao/cabecalho';
+import type { EtapaDaGeracao } from '@/geracao/pipeline';
 import type { Lingua } from '@/lingua';
 
 interface TextosDoCurriculo {
   titulo: string;
   /** Before the interview ends (V6). */
   falta: { titulo: string; texto: string; comecar: string; continuar: string };
+  /** While a Version is written, a Vaga's too. */
+  espera: { titulo: string; etapas: Record<EtapaDaGeracao, string>; aviso: string };
+  falhou: { titulo: string; texto: string; tentar: string; recomecando: string };
   /** The header form, which a Vaga's page has too. */
   topo: {
+    falta: string;
+    faltaTexto: string;
     nome: string;
     email: string;
     linkedin: string;
@@ -31,7 +37,28 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       comecar: 'Começar pela sua carreira',
       continuar: 'Continuar a conversa',
     },
+    espera: {
+      titulo: 'Escrevendo seu currículo',
+      etapas: {
+        selecao: 'Escolhendo o que entra na página e escrevendo em inglês…',
+        conferindo: 'Conferindo cada número com o que você me contou…',
+        render: 'Montando o PDF…',
+        critico: 'Relendo como um recrutador de fora, que não conhece nada da sua história…',
+        reescrita: 'Reescrevendo as linhas que não passaram…',
+        mapa: 'Ligando cada pedido da vaga à linha do currículo que responde a ele…',
+      },
+      aviso: 'Leva um ou dois minutos. Pode deixar esta página aberta; se fechar, ele continua, e você volta aqui depois.',
+    },
+    falhou: {
+      titulo: 'Não consegui terminar seu currículo',
+      texto: 'Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.',
+      tentar: 'Tentar de novo',
+      recomecando: 'Recomeçando…',
+    },
     topo: {
+      falta: 'Falta só o topo do currículo',
+      faltaTexto:
+        'O que vai no cabeçalho: seu nome e como falar com você. Não pergunto se você quer trabalho remoto ou como PJ: isso se negocia na entrevista, não no currículo.',
       nome: 'Seu nome, como vai no currículo',
       email: 'E-mail',
       linkedin: 'Link do seu LinkedIn',
@@ -57,7 +84,28 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       comecar: 'Start with your career',
       continuar: 'Continue the interview',
     },
+    espera: {
+      titulo: 'Writing your résumé',
+      etapas: {
+        selecao: 'Choosing what goes on the page and writing it in English…',
+        conferindo: 'Checking every number against what you told me…',
+        render: 'Putting the PDF together…',
+        critico: 'Rereading it like an outside recruiter who knows nothing about your story…',
+        reescrita: 'Rewriting the lines that didn’t pass…',
+        mapa: 'Matching each thing the job asks for to the résumé line that answers it…',
+      },
+      aviso: 'It takes a minute or two. You can leave this page open; if you close it, the writing goes on, and you can come back later.',
+    },
+    falhou: {
+      titulo: 'I couldn’t finish your résumé',
+      texto: 'Something went wrong on my side, not yours. Everything you told me is saved.',
+      tentar: 'Try again',
+      recomecando: 'Starting again…',
+    },
     topo: {
+      falta: 'Only the top of the résumé is missing',
+      faltaTexto:
+        'What goes in the header: your name and how to reach you. I don’t ask whether you want to work remotely or as a contractor: you negotiate that in the job interview, not on the résumé.',
       nome: 'Your name, as it goes on the résumé',
       email: 'Email',
       linkedin: 'Link to your LinkedIn',
@@ -76,3 +124,8 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
     },
   },
 };
+
+/** The sentence of a stage: before the first one, and for one with none, the first. */
+export function faseDaEtapa({ etapas }: TextosDoCurriculo['espera'], etapa: string | null): string {
+  return etapas[(etapa ?? 'selecao') as EtapaDaGeracao] ?? etapas.selecao;
+}
