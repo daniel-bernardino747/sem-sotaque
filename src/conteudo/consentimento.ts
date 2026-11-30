@@ -27,7 +27,7 @@ export function separarLingua(versao: string): { texto: string; lingua: LinguaDo
   return texto === undefined ? { texto: versao, lingua: 'pt' } : { texto, lingua: 'en' };
 }
 
-/** The version to record for `texto` read in `lingua`: what `separarLingua` reads back. */
+/** The version to record for a numbered `texto` read in `lingua`: what `separarLingua` reads back. Never for `local`. */
 export function comLingua(texto: string, lingua: LinguaDoTexto): string {
   return lingua === 'pt' ? texto : `${texto}-${lingua}`;
 }
@@ -69,6 +69,9 @@ export const ERROS_VALEM_A_PARTIR = new Date('2026-11-13T03:00:00Z');
  * The texts (and `local`) that let a session's errors be recorded before the
  * date: v1 to v3 said nothing about them. Who is in, not who is out: a version
  * nobody knows allows nothing. A new text goes here only if it says so.
+ * `local` and the `vagas-*` texts, which say nothing about it, are here
+ * because they always counted: no accepted version changes meaning (V24).
+ * No session records a `vagas-*` version.
  */
 const COM_ERROS = new Set(['v4', 'rodada-v1', 'vagas-v1', 'vagas-v2', 'local']);
 
@@ -86,9 +89,10 @@ export function gravaErrosEAtritos(versao: string | null, agora = new Date()): b
 export const AVISO_DA_POLITICA = `A política de privacidade muda em ${ERROS_VALEM_A_PARTIR.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' })}: a partir desse dia, quando algo der errado, eu guardo o tipo do erro e a tela ou a etapa em que ele aconteceu, ligados à sua conta, por 90 dias. Nunca o texto da sua conversa ou do seu currículo. Apagar os seus dados apaga isso também.`;
 
 /**
- * The banner at the home (step 26, decision 9): a session that accepted a text
- * before v4 is told what changes in the policy, and when, until that date. A
- * v4 session read it in its consent; one that has not accepted yet will.
+ * The banner at the home (step 26, decision 9): a session that accepted a
+ * version out of `COM_ERROS` (a text before v4, or an unknown one) is told
+ * what changes in the policy, and when, until that date. A v4 session read it
+ * in its consent; one that has not accepted yet will.
  */
 export function mostraAvisoDaPolitica(versao: string | null, agora = new Date()): boolean {
   return versao !== null && !gravaErrosEAtritos(versao, agora);
@@ -96,8 +100,8 @@ export function mostraAvisoDaPolitica(versao: string | null, agora = new Date())
 
 /**
  * The texts (and `local`) the evaluator may run for: v1 did not name the
- * TypeSafe. Who is in, as in `COM_ERROS`: a new text goes here only if it
- * names it.
+ * TypeSafe. Who is in, as in `COM_ERROS`, with the same exceptions: a new
+ * text goes here only if it names it.
  */
 const COM_AVALIADOR = new Set(['v2', 'v3', 'v4', 'rodada-v1', 'vagas-v1', 'vagas-v2', 'local']);
 
