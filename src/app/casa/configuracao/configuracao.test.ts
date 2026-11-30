@@ -29,6 +29,10 @@ vi.mock('@/llm/disponibilidade', async (original) => ({
   statusDosCaminhos: async () => MAQUINA,
 }));
 
+// Only `src/db/configuracao.test.ts` writes the instance's one row, which every test file shares.
+const gravar = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('@/db', async (original) => ({ ...(await original<typeof import('@/db')>()), gravarConfiguracao: gravar }));
+
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { default: pagina } = await import('./page');
 const { salvarConfiguracao } = await import('../acoes');
@@ -53,7 +57,10 @@ const escolha = (caminho: string, modeloCodex = '') => {
   return form;
 };
 
-beforeEach(() => navegador.clear());
+beforeEach(() => {
+  navegador.clear();
+  gravar.mockClear();
+});
 afterEach(() => vi.unstubAllEnvs());
 
 describe('a configuração, no hospedado', () => {
@@ -64,6 +71,7 @@ describe('a configuração, no hospedado', () => {
     vi.stubEnv('MODO', valor);
     expect(await digest(pagina())).toBe('NEXT_HTTP_ERROR_FALLBACK;404');
     expect(await digest(salvarConfiguracao(VAZIO, escolha('assinatura_claude')))).toBe('NEXT_HTTP_ERROR_FALLBACK;404');
+    expect(gravar).not.toHaveBeenCalled();
   });
 });
 
@@ -98,6 +106,21 @@ describe.skipIf(semBanco)('a configuração, no MODO=local', () => {
     for (const texto of textos) expect(html).toContain(texto);
   });
 
+  it('with the lock off, is in Portuguese even with the cookie in English', async () => {
+    vi.stubEnv('INGLES', '');
+    navegador.set(COOKIE_LINGUA, 'en');
+    expect(await abrir()).toContain('<h1>Configuração</h1>');
+  });
+
+  it('saves an available way, and hands back what was chosen', async () => {
+    expect(await salvarConfiguracao(VAZIO, escolha('assinatura_claude', 'modelo-x'))).toEqual({
+      erro: null,
+      salvo: true,
+      valores: { caminho: 'assinatura_claude', modeloCodex: 'modelo-x' },
+    });
+    expect(gravar.mock.calls).toEqual([[{ caminho: 'assinatura_claude', modeloCodex: 'modelo-x' }]]);
+  });
+
   it('refuses a way that does not exist or is not available now, and hands back what was chosen', async () => {
     expect(await salvarConfiguracao(VAZIO, escolha('outro', 'modelo-x'))).toEqual({
       erro: { codigo: 'escolha' },
@@ -109,5 +132,6 @@ describe.skipIf(semBanco)('a configuração, no MODO=local', () => {
       salvo: false,
       valores: { caminho: 'api', modeloCodex: 'modelo-x' },
     });
+    expect(gravar).not.toHaveBeenCalled();
   });
 });
