@@ -23,8 +23,8 @@ describe('lerVagaColada', () => {
   it.each([
     ['a title instead of a posting', { texto: 'Senior Backend Engineer' }, 'texto_curto'],
     ['a whole page', { texto: 'x'.repeat(MAX_TEXTO + 1) }, 'texto_longo'],
-    ['a company that does not fit in a line', { texto: POSTING, empresa: 'x'.repeat(201) }, 'uma_linha'],
-    ['a role that does not fit in a line', { texto: POSTING, cargo: 'x'.repeat(201) }, 'uma_linha'],
+    ['a company that does not fit in a line', { texto: POSTING, empresa: 'x'.repeat(201) }, 'empresa_longa'],
+    ['a role that does not fit in a line', { texto: POSTING, cargo: 'x'.repeat(201) }, 'cargo_longo'],
     ['a link that is no web address', { texto: POSTING, link: 'javascript:alert(1)' }, 'link'],
   ])('refuses %s with a code, so each screen says it in its own language', (_caso, campos, erro) => {
     expect(lerVagaColada(form(campos as unknown as Record<string, string>))).toEqual({ ok: false, erro });
@@ -48,6 +48,7 @@ describe('lerConfirmacao', () => {
   });
 
   it('refuses a company or a role that does not fit in a line', () => {
-    expect(lerConfirmacao(form({ empresa: 'x'.repeat(201), cargo: '' }))).toEqual({ ok: false, erro: 'uma_linha' });
+    expect(lerConfirmacao(form({ empresa: 'x'.repeat(201), cargo: '' }))).toEqual({ ok: false, erro: 'empresa_longa' });
+    expect(lerConfirmacao(form({ empresa: '', cargo: 'x'.repeat(201) }))).toEqual({ ok: false, erro: 'cargo_longo' });
   });
 });
