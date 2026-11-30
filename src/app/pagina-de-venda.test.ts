@@ -139,7 +139,7 @@ describe('a página de venda (step 29, the landing of the Clio prototype)', () =
       expect(lido).toContain(trecho);
     expect(secao(html, 'entrada')).toContain('example: made-up companies');
     expect(secao(html, 'vaga')).toContain('example: made-up job and person');
-    expect(secao(html, 'preco')).toContain('<a class="btn btn-primary" href="/entrar">Subscribe</a>');
+    expect(secao(html, 'preco')).toContain('<a class="btn btn-primary" href="/en/entrar">Subscribe</a>');
     const rodape = html.slice(html.indexOf('<footer'));
     for (const href of ['/termos', '/privacidade', CODIGO_FONTE]) expect(rodape).toContain(`href="${href}"`);
   });
