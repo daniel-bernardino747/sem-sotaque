@@ -36,16 +36,22 @@ export interface Tela extends DoBanco {
   encerrado: boolean;
   /** The message a failed turn left unfinished: the next text takes its place. */
   parcial: string | null;
-  /** An answer whose turn gave no sign of it yet: it may never have arrived. */
-  semSinal: string | null;
+  /** The answers whose turns did not finish: each may never have arrived. */
+  semSinal: string[];
+  /**
+   * The page has to read the database again: after a 409 (`ocupado`, and until
+   * then the turn is still on), or because the screen may differ from what is
+   * saved (`nada`).
+   */
+  reler: 'ocupado' | 'nada' | null;
 }
 
 export type Mudanca =
   | { t: 'rascunho'; texto: string }
   | { t: 'enviou'; pedido: Pedido }
-  | EventoChat
-  /** The turn is over on this side, well or not. */
-  | { t: 'parou'; erro: boolean }
+  | Exclude<EventoChat, { t: 'erro' }>
+  /** The turn is over on this side. */
+  | { t: 'parou'; pedido: Pedido; fim: FimDoTurno }
   /** The page read the database again: it is what counts. */
   | ({ t: 'salvas' } & DoBanco);
 
@@ -56,29 +62,50 @@ export const telaInicial = (doBanco: DoBanco): Tela => ({
   erro: false,
   encerrado: false,
   parcial: null,
-  semSinal: null,
+  semSinal: [],
+  reler: null,
 });
 
-const falas = (mensagens: MensagemDoChat[]) => mensagens.filter((m) => m.papel === 'pessoa').length;
+/**
+ * The question waiting for an answer, or null: while a turn runs, after an
+ * answer that failed, and after one left unfinished (the error's, not Clio's:
+ * V14).
+ */
+export function perguntaAtual({ mensagens, escrevendo, parcial }: Tela): MensagemDoChat | null {
+  const ultima = mensagens.at(-1);
+  return escrevendo === null && ultima?.papel === 'assistente' && ultima.id !== parcial ? ultima : null;
+}
+
+const vezes = (mensagens: MensagemDoChat[], fala: string) =>
+  mensagens.filter((m) => m.papel === 'pessoa' && m.texto === fala).length;
+
+/** The answers in doubt that the database does not have. Each is compared with its own words, which may repeat ("não sei"). */
+function perdidas(tela: Tela, salvas: MensagemDoChat[]): string[] {
+  return [...new Set(tela.semSinal)].flatMap((fala) =>
+    Array<string>(Math.max(0, vezes(tela.mensagens, fala) - vezes(salvas, fala))).fill(fala),
+  );
+}
 
 function comMensagem(tela: Tela, papel: MensagemDoChat['papel'], texto: string): Tela {
   return { ...tela, mensagens: [...tela.mensagens, { id: `local-${tela.mensagens.length}`, papel, texto }] };
 }
 
-export function mudar(tela: Tela, mudanca: Mudanca): Tela {
+export function mudarTela(tela: Tela, mudanca: Mudanca): Tela {
   switch (mudanca.t) {
     case 'rascunho':
       return { ...tela, rascunho: mudanca.texto };
 
     case 'enviou': {
       const { pedido } = mudanca;
-      const base: Tela = { ...tela, erro: false, opcoes: [], escrevendo: '' };
+      const base: Tela = { ...tela, erro: false, opcoes: [], escrevendo: '', reler: null };
       if (pedido.tipo === 'continuar') return base;
       // The person went on from an unfinished question: it stays as they read it.
       base.parcial = null;
-      if (pedido.tipo === 'resposta') return comMensagem({ ...base, rascunho: '', semSinal: pedido.texto }, 'pessoa', pedido.texto);
+      if (pedido.tipo === 'resposta') {
+        return comMensagem({ ...base, rascunho: '', semSinal: [...tela.semSinal, pedido.texto] }, 'pessoa', pedido.texto);
+      }
       const opcao = pedido.tipo === 'escolher' ? tela.opcoes.find((o) => o.id === pedido.id) : undefined;
-      return { ...(opcao ? comMensagem(base, 'pessoa', opcao.rotulo) : base), semSinal: null };
+      return opcao ? comMensagem(base, 'pessoa', opcao.rotulo) : base;
     }
 
     case 'texto':
@@ -87,8 +114,6 @@ export function mudar(tela: Tela, mudanca: Mudanca): Tela {
         // A question coming again means the unfinished one was never saved.
         mensagens: tela.parcial ? tela.mensagens.filter((m) => m.id !== tela.parcial) : tela.mensagens,
         parcial: null,
-        // The turn records the answer before it writes.
-        semSinal: null,
         escrevendo: (tela.escrevendo ?? '') + mudanca.d,
       };
 
@@ -98,23 +123,25 @@ export function mudar(tela: Tela, mudanca: Mudanca): Tela {
     case 'fim':
       return { ...tela, progresso: mudanca.progresso, encerrado: mudanca.encerrado, opcoes: mudanca.opcoes };
 
-    case 'erro':
-      return tela; // `fazerTurno` stops on it.
-
     case 'parou': {
+      const { pedido, fim } = mudanca;
+      if (fim === 'ocupado') return { ...tela, reler: 'ocupado' };
+      const erro = fim === 'falhou';
+      // Only its own answer: what came after a "Tentar de novo" may be about another.
+      const semSinal = fim === 'respondeu' && pedido.tipo === 'resposta' ? tela.semSinal.slice(0, -1) : tela.semSinal;
+      const emDuvida = fim === 'nada' || (fim === 'respondeu' && semSinal.length > 0);
+      const parada: Tela = { ...tela, escrevendo: null, erro, semSinal, reler: emDuvida && !tela.encerrado ? 'nada' : null };
       // What streamed stays on screen, even when the turn failed after it.
       const texto = tela.escrevendo?.trim();
-      const parada: Tela = { ...tela, escrevendo: null, erro: mudanca.erro };
       if (!texto) return parada;
       const com = comMensagem(parada, 'assistente', texto);
-      return { ...com, parcial: mudanca.erro ? com.mensagens.at(-1)!.id : null };
+      return { ...com, parcial: erro ? com.mensagens.at(-1)!.id : null };
     }
 
     case 'salvas': {
       const { mensagens, progresso, opcoes } = mudanca;
-      const perdida = tela.semSinal !== null && falas(mensagens) < falas(tela.mensagens) ? tela.semSinal : null;
-      const rascunho = [perdida, tela.rascunho].filter(Boolean).join('\n\n');
-      return { ...tela, mensagens, progresso, opcoes, rascunho, parcial: null, semSinal: null };
+      const rascunho = [...perdidas(tela, mensagens), tela.rascunho].filter(Boolean).join('\n\n');
+      return { ...tela, mensagens, progresso, opcoes, rascunho, escrevendo: null, parcial: null, semSinal: [], reler: null };
     }
   }
 }
@@ -122,7 +149,7 @@ export function mudar(tela: Tela, mudanca: Mudanca): Tela {
 /**
  * How a turn ended for the screen. `ocupado`: the session moved on or a turn is
  * running (409). `nada`: the server owed no question, so the screen missed
- * what is saved and has to read it again.
+ * what is saved.
  */
 export type FimDoTurno = 'respondeu' | 'nada' | 'ocupado' | 'falhou';
 
@@ -140,7 +167,7 @@ export async function fazerTurno(
   } catch {
     fim = 'falhou';
   }
-  if (fim !== 'ocupado') despachar({ t: 'parou', erro: fim === 'falhou' });
+  despachar({ t: 'parou', pedido, fim });
   return fim;
 }
 

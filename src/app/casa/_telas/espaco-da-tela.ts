@@ -15,17 +15,20 @@ export interface Espaco {
   topo: number;
 }
 
+/** Zoomed in with two fingers: what is visible is small by choice. */
+export const ampliada = ({ scale }: Pick<VisualViewport, 'scale'>) => scale > 1.01;
+
 /**
  * The visible part of the screen, when a keyboard or a short screen leaves
  * little of it; null with room to spare. Android shrinks the page itself
  * (`interactiveWidget`, layout.tsx), but iOS only covers it, so the keyboard's
- * height comes from the visual viewport. Zooming in is not a short screen.
+ * height comes from the visual viewport.
  */
 export function espacoApertado(
   visivel: Pick<VisualViewport, 'height' | 'offsetTop' | 'scale'>,
   alturaDaPagina: number,
 ): Espaco | null {
-  if (visivel.scale > 1.01) return null;
+  if (ampliada(visivel)) return null;
   const coberto = alturaDaPagina - visivel.height;
   if (visivel.height > ALTURA_APERTADA && coberto < TECLADO_MINIMO) return null;
   return {
