@@ -85,6 +85,14 @@ describe.skipIf(semBanco)('acesso', () => {
       expect((await eventosDa(sessao.id)).map((e) => e.tipo)).toEqual(['consentiu']);
     });
 
+    it('opens the reading by itself only for the texts that said so, in either language', async () => {
+      for (const [versao, abre] of [['v1', true], ['v1-en', true], ['v2', true], ['v2-en', true], ['v3-en', false], ['v4', false], ['v4-en', false], ['v5-en', false]] as const) {
+        const { sessao } = await criarTester({ apelido: 'Leitura', origem: 'LinkedIn' });
+        const depois = await registrarConsentimento(sessao.id, versao);
+        expect([versao, depois.podeLerEm !== null]).toEqual([versao, abre]);
+      }
+    });
+
     it('does nothing the second time, nor to a session already past consent', async () => {
       const { sessao } = await criarTester({ apelido: 'Duas', origem: 'LinkedIn' });
       const primeira = await registrarConsentimento(sessao.id, 'v1');
