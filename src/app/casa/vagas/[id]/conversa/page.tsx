@@ -3,12 +3,15 @@
 
 import { redirect } from 'next/navigation';
 
+import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { estadoDoPlano } from '@/avaliador';
+
 import { vagaDaRota } from '../../../_sessao';
 import { Conversa } from '../../../_telas/conversa';
-import { Moldura } from '../../../_telas/moldura';
+import { MolduraNova } from '../../../_telas/moldura-nova';
 
 export const metadata = { robots: { index: false, follow: false } };
+export const viewport = VIEWPORT_CLARO;
 
 /**
  * A Vaga's conversation (`/vagas/<id>/conversa`, step 16): the same chat as
@@ -22,8 +25,8 @@ export default async function ConversaDaVaga({ params }: { params: Promise<{ id:
   }
 
   return (
-    <Moldura>
+    <MolduraNova area="vagas" voltar={`/casa/vagas/${vaga.id}`}>
       <Conversa sessao={sessao} vagaId={vaga.id} />
-    </Moldura>
+    </MolduraNova>
   );
 }

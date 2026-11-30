@@ -7,7 +7,8 @@ import { progressoDaSessao } from '@/interrogatorio/turno';
 import { modo } from '@/modo';
 
 import { terminar } from '../acoes';
-import { Chat, type MensagemDoChat } from './chat';
+import { Chat } from './chat';
+import type { MensagemDoChat } from './turno-na-tela';
 
 /** After this long away, the link opens with the last question asked again. */
 const AUSENCIA_MS = 5 * 60_000;
@@ -52,7 +53,7 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
       terminar={terminar.bind(null, sessao.id)}
       retomada={emRetomada(sessao.estado) || Boolean(daVaga)}
       casa={daVaga ?? '/casa'}
-      rotuloVolta={daVaga ? 'Voltar para a vaga' : undefined}
+      daVaga={Boolean(daVaga)}
       curriculo={`/casa/curriculo`}
       local={modo() === 'local'}
     />
