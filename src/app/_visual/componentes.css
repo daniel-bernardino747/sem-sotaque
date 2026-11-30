@@ -257,6 +257,28 @@
   gap: 8px 16px;
 }
 
+/* A card whose content is in the middle: an empty state, or a wait. */
+.clio-base .c-cartao.c-centro {
+  align-items: center;
+  padding: 32px 18px;
+  text-align: center;
+}
+
+/* Clio's face: still, and never in a consent, a payment, an error or an erasure (V14). */
+.clio-base .c-rosto {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #efe9fb;
+  object-fit: cover;
+}
+
+.clio-base .c-rosto.c-grande {
+  width: 88px;
+  height: 88px;
+}
+
 /* ---- tags ---- */
 
 /* Plain is progress; what is missing is red, and says so in words (V13). */

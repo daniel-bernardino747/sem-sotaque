@@ -5,6 +5,9 @@ import type { ErroDoCabecalho } from '@/geracao/cabecalho';
 import type { Lingua } from '@/lingua';
 
 interface TextosDoCurriculo {
+  titulo: string;
+  /** Before the interview ends (V6). */
+  falta: { titulo: string; texto: string; comecar: string; continuar: string };
   /** The header form, which a Vaga's page has too. */
   topo: {
     nome: string;
@@ -21,6 +24,13 @@ interface TextosDoCurriculo {
 /** The words around the general résumé, from the approved prototype where it has them. */
 export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
   pt: {
+    titulo: 'Seu currículo em inglês',
+    falta: {
+      titulo: 'Seu currículo ainda não saiu',
+      texto: 'O seu currículo sai quando a conversa terminar.',
+      comecar: 'Começar pela sua carreira',
+      continuar: 'Continuar a conversa',
+    },
     topo: {
       nome: 'Seu nome, como vai no currículo',
       email: 'E-mail',
@@ -40,6 +50,13 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
     },
   },
   en: {
+    titulo: 'Your résumé in English',
+    falta: {
+      titulo: 'Your résumé isn’t ready yet',
+      texto: 'Your résumé comes out when the interview ends.',
+      comecar: 'Start with your career',
+      continuar: 'Continue the interview',
+    },
     topo: {
       nome: 'Your name, as it goes on the résumé',
       email: 'Email',
