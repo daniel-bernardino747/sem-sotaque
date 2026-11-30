@@ -11,13 +11,15 @@ interface TextosDaEntrada {
   entrarCom: (nome: string) => string;
   /** `link`: the v0 link is another account's. `geral`: anything else. */
   erros: { geral: string; link: string };
+  /** A v0 link not linked to an account yet (`/s/<token>`). */
+  vincular: { titulo: string; texto: string };
   rodape: { termos: string; privacidade: string; codigo: string };
 }
 
 /**
  * The sign-in's words, from the approved prototype: its note is not the same
- * in the two languages. Not in it, and still to be approved: the errors in
- * English (the Portuguese is what the app already said).
+ * in the two languages. Not in it, and still to be approved: the errors and
+ * the v0 link in English (the Portuguese is what the app already said).
  */
 export const TEXTOS_DA_ENTRADA: Record<Lingua, TextosDaEntrada> = {
   pt: {
@@ -29,6 +31,11 @@ export const TEXTOS_DA_ENTRADA: Record<Lingua, TextosDaEntrada> = {
       geral: 'Não deu para entrar. Tente de novo.',
       link: 'Este link já é de outra conta. Entre com a conta que você usou da primeira vez.',
     },
+    vincular: {
+      titulo: 'Agora o seu link pede uma conta',
+      texto:
+        'Para guardar o que você já me contou, entre com o GitHub ou com o Google. Da próxima vez, é só entrar: este link não abre mais nada sozinho.',
+    },
     rodape: { termos: 'Termos de uso', privacidade: 'Privacidade', codigo: 'Código-fonte' },
   },
   en: {
@@ -39,6 +46,11 @@ export const TEXTOS_DA_ENTRADA: Record<Lingua, TextosDaEntrada> = {
     erros: {
       geral: 'Couldn’t sign you in. Try again.',
       link: 'This link already belongs to another account. Sign in with the account you used the first time.',
+    },
+    vincular: {
+      titulo: 'Your link now needs an account',
+      texto:
+        'To keep what you already told me, sign in with GitHub or Google. Next time, just sign in: this link no longer opens anything by itself.',
     },
     rodape: { termos: 'Terms of use', privacidade: 'Privacy', codigo: 'Source code' },
   },
