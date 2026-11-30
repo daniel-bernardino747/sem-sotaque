@@ -58,7 +58,7 @@ export const TEXTOS_DO_ZOOM: Record<Lingua, TextosDoZoom> = {
     contou: 'O que você contou',
     resultados: 'Resultados',
     original: 'No currículo que você enviou',
-    semOriginal: 'Novo: veio das suas respostas.',
+    semOriginal: 'Nenhuma linha ligada a esta história.',
     conversa: 'Ir para a Conversa',
   },
   en: {
@@ -83,7 +83,7 @@ export const TEXTOS_DO_ZOOM: Record<Lingua, TextosDoZoom> = {
     contou: 'What you told me',
     resultados: 'Results',
     original: 'In the résumé you sent',
-    semOriginal: 'New: it came from your answers.',
+    semOriginal: 'No line is linked to this story.',
     conversa: 'Go to the interview',
   },
 };

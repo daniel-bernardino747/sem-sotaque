@@ -434,10 +434,11 @@ describe("the map's styles", () => {
   const css = readFileSync(path.join(__dirname, 'zoom.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
   it('reach only the new frame, never an old screen', () => {
-    // Each selector of a list; a comma inside `:is()` does not part two.
+    // Each selector of a list, without what is in parentheses: a comma inside `:is()` does not part two.
+    const semParenteses = (x: string): string => (/\([^()]*\)/.test(x) ? semParenteses(x.replace(/\([^()]*\)/g, '')) : x);
     const seletores = [...css.matchAll(/([^{}]+)\{/g)]
       .filter((m) => !m[1].trim().startsWith('@'))
-      .flatMap((m) => m[1].split(/,(?![^(]*\))/))
+      .flatMap((m) => semParenteses(m[1]).split(','))
       .map((s) => s.trim());
     expect(seletores.length).toBeGreaterThan(20);
     expect(seletores.filter((s) => !s.startsWith('.clio-app'))).toEqual([]);

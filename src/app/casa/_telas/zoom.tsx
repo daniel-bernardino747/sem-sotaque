@@ -175,11 +175,14 @@ function Trilho({ pontos, t }: { pontos: Ponto[]; t: Textos }) {
   );
 }
 
-/** A word too long for its place ends in "…" (zoom.css), instead of breaking or touching the next point. */
+/** A word that may be too wide for a point's place: not a number, which is never cut. */
+const PODE_NAO_CABER = /^[^\s\d]{7,}$/;
+
+/** A word too wide for its place ends in "…" (zoom.css), instead of breaking or touching the next point. */
 function Rotulo({ ponto }: { ponto: Ponto }) {
   return (
     <span className={MARCA[ponto.origem]}>
-      {ponto.rotulo.split(/(\s+)/).map((parte, i) => (/^\p{L}{10,}/u.test(parte) ? <span key={i} className="clio-longa">{parte}</span> : parte))}
+      {ponto.rotulo.split(/(\s+)/).map((parte, i) => (PODE_NAO_CABER.test(parte) ? <span key={i} className="clio-longa">{parte}</span> : parte))}
     </span>
   );
 }

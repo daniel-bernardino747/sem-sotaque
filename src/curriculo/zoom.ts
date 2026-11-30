@@ -100,7 +100,8 @@ const MEIO_DA_FAIXA = /^(?:a|e|ou|por)$/i;
  * "R$ 50 mil". The whole text is in the story.
  */
 export function rotuloDoPonto(texto: string): string {
-  const palavras = texto.trim().split(/\s+/);
+  // An arrow parts two numbers: "120ms→45ms" is two words that fit, not one that does not.
+  const palavras = texto.replace(/\s*(?:→|->)\s*/g, ' → ').trim().split(/\s+/);
   const cabem: string[] = [];
   for (const palavra of palavras) {
     if ([...cabem, palavra].join(' ').length > MAX_ROTULO) break;
@@ -130,7 +131,7 @@ function pontoDe({ id, texto, origem }: Metric): Ponto {
 /** The years of the period. "Current" only when the person confirmed it, or their résumé says it. */
 function periodoDe(a: Affiliation): Experiencia['periodo'] {
   const anos = a.periodoOriginal?.match(/\b(?:19|20)\d{2}\b/g) ?? [];
-  const atualNoCurriculo = /atual|present|hoje|momento/i.test(a.periodoOriginal ?? '');
+  const atualNoCurriculo = /atual|present|current|hoje|momento|\bnow\b/i.test(a.periodoOriginal ?? '');
   const de = a.periodoInicio?.slice(0, 4) ?? anos[0] ?? null;
   if (a.periodoFim) return { de, ate: a.periodoFim.slice(0, 4) };
   if (de && ((a.periodoInicio && a.periodoConfirmado) || atualNoCurriculo)) return { de, ate: HOJE };
