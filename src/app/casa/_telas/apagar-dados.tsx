@@ -5,11 +5,12 @@
 
 import { useActionState, useState } from 'react';
 
+import type { Lingua } from '@/lingua';
+import { useLingua } from '@/lingua/cliente';
+
 import type { EstadoApagar } from '../acoes';
 import { TEXTOS_DE_APAGAR } from '../_textos/apagar';
 import { BotaoEnviar } from './botao-enviar';
-
-const t = TEXTOS_DE_APAGAR.pt;
 
 /** The classes of each look. The old one goes away with the old frame (#36). */
 const CLASSES = {
@@ -29,7 +30,11 @@ const CLASSES = {
  * What the confirmation says. `comConta`: hosted, where the account goes with
  * the data; MODO=local has no account to speak of (step 23).
  */
-export function avisoDeApagar({ comConta, cancelaAssinatura }: { comConta: boolean; cancelaAssinatura: boolean }): string {
+export function avisoDeApagar(
+  lingua: Lingua,
+  { comConta, cancelaAssinatura }: { comConta: boolean; cancelaAssinatura: boolean },
+): string {
+  const t = TEXTOS_DE_APAGAR[lingua];
   return [comConta ? t.someComConta : t.some, cancelaAssinatura && t.assinatura, t.semVolta].filter(Boolean).join(' ');
 }
 
@@ -53,6 +58,8 @@ export function ApagarDados({
   baixarAntes?: boolean;
   visual?: keyof typeof CLASSES;
 }) {
+  const lingua = useLingua();
+  const t = TEXTOS_DE_APAGAR[lingua];
   const [confirmando, setConfirmando] = useState(false);
   // Each step takes the place of the button that had the focus: in the new
   // look the focus goes along, always to a button that erases nothing.
@@ -72,7 +79,7 @@ export function ApagarDados({
   return (
     <form action={acao} className={c.caixa} role="alertdialog" aria-labelledby="apagar-titulo">
       <p id="apagar-titulo">
-        <strong>{t.titulo}</strong> {avisoDeApagar({ comConta, cancelaAssinatura })}
+        <strong>{t.titulo}</strong> {avisoDeApagar(lingua, { comConta, cancelaAssinatura })}
       </p>
       {baixarAntes && (
         <p>

@@ -7,6 +7,9 @@ import { FONTES } from '@/app/_visual/fontes';
 import { apagarCancelaAssinatura } from '@/assinatura/cancelar';
 import { entradaAtual } from '@/conta/servidor';
 import { temCorpus, type Conta, type Sessao } from '@/db';
+import { HTML_LANG } from '@/lingua';
+import { ProvedorDaLingua } from '@/lingua/cliente';
+import { linguaAtual } from '@/lingua/servidor';
 import { modo } from '@/modo';
 
 import { abriuOLink, apagarDados, sairDaConta } from '../acoes';
@@ -19,8 +22,6 @@ import { OuvidoDeErros } from './ouvido-de-erros';
 import '@/app/_visual/tokens.css';
 import '@/app/_visual/componentes.css';
 import '@/app/_visual/moldura.css';
-
-const t = TEXTOS_DA_MOLDURA.pt;
 
 /** Each area's drawing, in a 20 × 20 box. */
 const DESENHO: Record<Area, ReactNode> = {
@@ -66,74 +67,78 @@ export async function MolduraNova({
   voltar?: string;
   children: ReactNode;
 }) {
-  const entrada = await entradaAtual();
+  const [entrada, lingua] = await Promise.all([entradaAtual(), linguaAtual()]);
+  const t = TEXTOS_DA_MOLDURA[lingua];
   const sessao = entrada?.sessao;
   const comMenu = mostraMenu(entrada);
   const atual = (a: Area) => (a === area ? 'page' : undefined);
 
   return (
-    <div className={['clio-base clio-app', voltar && 'clio-conversando', FONTES].filter(Boolean).join(' ')} lang="pt-BR">
-      {/* Past the consent it is recorded already: opening an area writes nothing (V6). */}
-      {!comMenu && <Abertura registrar={abriuOLink} />}
-      <OuvidoDeErros />
-      <header className="clio-topo">
-        <div className="clio-topo-dentro">
-          <span className="clio-marca">Clio</span>
-          {voltar && (
-            <a className="clio-topo-link clio-voltar" href={voltar}>
-              <Icone>
-                <path d="M12 4l-6 6 6 6" />
-              </Icone>
-              {t.voltar}
-            </a>
-          )}
-          {sessao && (
-            <a className="clio-topo-link" href={CAMINHO.conta} aria-current={atual('conta')}>
-              <Icone>{DESENHO.conta}</Icone>
-              {t.areas.conta}
-            </a>
-          )}
-        </div>
-      </header>
-      <div className={comMenu ? 'clio-corpo clio-com-menu' : 'clio-corpo'}>
-        {comMenu && (
-          <nav className="clio-menu" aria-label={t.menu}>
-            <ul>
-              {ITENS_DO_MENU.map((item) => (
-                <li key={item}>
-                  <a href={CAMINHO[item]} aria-current={atual(item)}>
-                    <Icone>{DESENHO[item]}</Icone>
-                    {t.areas[item]}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        <main className="clio-tela">
-          {!comMenu && area === 'conta' && (
-            <p>
-              <a className="c-link" href={CAMINHO.inicio}>
+    <div className={['clio-base clio-app', voltar && 'clio-conversando', FONTES].filter(Boolean).join(' ')} lang={HTML_LANG[lingua]}>
+      <ProvedorDaLingua lingua={lingua}>
+        {/* Past the consent it is recorded already: opening an area writes nothing (V6). */}
+        {!comMenu && <Abertura registrar={abriuOLink} />}
+        <OuvidoDeErros />
+        <header className="clio-topo">
+          <div className="clio-topo-dentro">
+            <span className="clio-marca">Clio</span>
+            {voltar && (
+              <a className="clio-topo-link clio-voltar" href={voltar}>
+                <Icone>
+                  <path d="M12 4l-6 6 6 6" />
+                </Icone>
                 {t.voltar}
               </a>
-            </p>
+            )}
+            {sessao && (
+              <a className="clio-topo-link" href={CAMINHO.conta} aria-current={atual('conta')}>
+                <Icone>{DESENHO.conta}</Icone>
+                {t.areas.conta}
+              </a>
+            )}
+          </div>
+        </header>
+        <div className={comMenu ? 'clio-corpo clio-com-menu' : 'clio-corpo'}>
+          {comMenu && (
+            <nav className="clio-menu" aria-label={t.menu}>
+              <ul>
+                {ITENS_DO_MENU.map((item) => (
+                  <li key={item}>
+                    <a href={CAMINHO[item]} aria-current={atual(item)}>
+                      <Icone>{DESENHO[item]}</Icone>
+                      {t.areas[item]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           )}
-          {children}
-        </main>
-        {!comMenu && entrada && sessao && area !== 'conta' && (
-          <footer className="clio-pe">
-            <Sair />
-            <ApagarDaConta conta={entrada.conta} sessao={sessao} />
-          </footer>
-        )}
-      </div>
+          <main className="clio-tela">
+            {!comMenu && area === 'conta' && (
+              <p>
+                <a className="c-link" href={CAMINHO.inicio}>
+                  {t.voltar}
+                </a>
+              </p>
+            )}
+            {children}
+          </main>
+          {!comMenu && entrada && sessao && area !== 'conta' && (
+            <footer className="clio-pe">
+              <Sair />
+              <ApagarDaConta conta={entrada.conta} sessao={sessao} />
+            </footer>
+          )}
+        </div>
+      </ProvedorDaLingua>
     </div>
   );
 }
 
 /** "Sair". Nothing in MODO=local, where nobody signs in. */
-export function Sair() {
+export async function Sair() {
   if (modo() === 'local') return null;
+  const t = TEXTOS_DA_MOLDURA[await linguaAtual()];
   return (
     <form action={sairDaConta}>
       <button type="submit" className="c-link c-neutro">

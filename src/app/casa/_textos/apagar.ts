@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Lingua } from '@/app/_landing/lingua';
+import type { Lingua } from '@/lingua';
 
 interface TextosDeApagar {
   apagar: string;
@@ -21,7 +21,7 @@ interface TextosDeApagar {
 /**
  * The words of "Apagar meus dados". The Portuguese is what the app already
  * said, not the prototype's shorter version: the confirmation does not change
- * (#20). Only `pt` shows until #21.
+ * (#20).
  */
 export const TEXTOS_DE_APAGAR: Record<Lingua, TextosDeApagar> = {
   pt: {
