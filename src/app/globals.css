@@ -149,89 +149,7 @@ a {
   outline-offset: 2px;
 }
 
-/* ---- the shell: the cover band and the footer ---- */
-
-.faixa {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  background: var(--capa);
-  color: var(--capa-texto);
-}
-
-.faixa-dentro {
-  max-width: var(--medida);
-  min-height: var(--faixa-altura);
-  margin: 0 auto;
-  padding: 0 var(--e-4);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e-4);
-}
-
-.marca {
-  font-family: var(--fonte-titulo);
-  font-size: 1.375rem;
-  line-height: 1;
-  color: inherit;
-  text-decoration: none;
-}
-
-.faixa .autor {
-  font-family: var(--fonte-mono);
-  font-size: var(--t-rotulo);
-  letter-spacing: 0.02em;
-  color: var(--capa-suave);
-  white-space: nowrap;
-}
-
 /* ---- the banknote's ornaments (ornamentos.tsx) ---- */
-
-/* A corner flourish, placed in the corners of a positioned parent. */
-.cantoneira {
-  position: absolute;
-  width: 3rem;
-  height: 3rem;
-  fill: none;
-  stroke: var(--ocre);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.cantoneira.se {
-  top: var(--e-3);
-  left: var(--e-3);
-}
-
-.cantoneira.sd {
-  top: var(--e-3);
-  right: var(--e-3);
-  scale: -1 1;
-}
-
-.cantoneira.ie {
-  bottom: var(--e-3);
-  left: var(--e-3);
-  scale: 1 -1;
-}
-
-.cantoneira.id {
-  bottom: var(--e-3);
-  right: var(--e-3);
-  scale: -1 -1;
-}
-
-/* The wave strip that parts bands. */
-.onda {
-  display: block;
-  width: 100%;
-  height: 1rem;
-  fill: none;
-  stroke: var(--ocre);
-  stroke-width: 0.6;
-  opacity: 0.7;
-}
 
 /* A field label: what a data page prints above each value. */
 .rotulo {
@@ -458,47 +376,6 @@ a.discreto {
 }
 
 /* ---- the consent: a data page, one field per thing that happens to your data ---- */
-
-/*
- * A plate of the note, for a screen's one ceremonial panel: an ochre frame
- * with a fainter one outside it, and the corner flourishes (smaller than the
- * cover's, so they clear the text at 360px).
- */
-.placa {
-  position: relative;
-  margin-inline: 4px;
-  padding: var(--e-6) var(--e-5);
-  border: 1px solid var(--ocre);
-  outline: 1px solid rgb(216 178 76 / 0.4);
-  outline-offset: 3px;
-  background: var(--folha);
-}
-
-.placa .cantoneira {
-  width: 1.75rem;
-  height: 1.75rem;
-  stroke-width: 2.5;
-}
-
-.placa .cantoneira.se,
-.placa .cantoneira.sd {
-  top: var(--e-1);
-}
-
-.placa .cantoneira.ie,
-.placa .cantoneira.id {
-  bottom: var(--e-1);
-}
-
-.placa .cantoneira.se,
-.placa .cantoneira.ie {
-  left: var(--e-1);
-}
-
-.placa .cantoneira.sd,
-.placa .cantoneira.id {
-  right: var(--e-1);
-}
 
 /* The opening: who is asking, what you get, and the three terms, before any fine print. */
 .abertura {
@@ -1206,9 +1083,6 @@ main:has(> .chat) {
 
 /* Keyboard open on a short phone: the stamps fold away, the percentage stays. */
 @media (max-height: 520px) {
-  .faixa {
-    position: static;
-  }
 
   .vistos {
     display: none;
@@ -1484,13 +1358,6 @@ a.botao.abrir-pdf {
   border-radius: var(--raio);
 }
 
-/* The founder's price is the one offer: it is the end's plate (`.placa`). */
-.fim .bloco.placa {
-  padding: var(--e-6) var(--e-5);
-  border: 1px solid var(--ocre);
-  border-radius: 0;
-}
-
 .fim h3 {
   font-size: 1.125rem;
   line-height: 1.35;
@@ -1699,12 +1566,6 @@ button[type='submit'].discreto {
     background: none;
     color: var(--texto);
   }
-}
-
-/* The way back home from a route under it. */
-.voltar {
-  margin: var(--e-4) 0 0;
-  font-size: var(--t-pequeno);
 }
 
 /* "Gerar de novo" with the header to change: folded until asked for. */
