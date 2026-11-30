@@ -5,7 +5,11 @@ import type { CaminhoModelo } from '@/db/schema';
 import type { Lingua } from '@/lingua';
 import type { Detalhe, Motivo } from '@/llm/disponibilidade';
 
-type Codigo = Motivo['codigo'] | Detalhe['codigo'] | 'escolha';
+/** What the server says of a way, or of a choice that was not saved. */
+type Aviso = Detalhe | ErroDaConfiguracao;
+
+/** Why a choice was not saved: the way cannot be used, or is none of them. */
+export type ErroDaConfiguracao = Motivo | { codigo: 'escolha' };
 
 interface TextosDaConfiguracao {
   titulo: string;
@@ -18,11 +22,11 @@ interface TextosDaConfiguracao {
   guardar: string;
   conferindo: string;
   /** What each code of the server says: how a way is, or why it cannot be saved. */
-  avisos: Record<Codigo, string | ((extra: string) => string)>;
+  avisos: Record<Aviso['codigo'], string | ((extra: string) => string)>;
 }
 
-/** What a code of the server says (`avisos`). */
-export function avisoDoCaminho(t: TextosDaConfiguracao, aviso: Motivo | Detalhe | { codigo: 'escolha' }): string {
+/** The text of what the server said, with its `extra`, if it has one. */
+export function textoDoAviso(t: TextosDaConfiguracao, aviso: Aviso): string {
   const texto = t.avisos[aviso.codigo];
   return typeof texto === 'string' ? texto : texto(('extra' in aviso && aviso.extra) || '');
 }

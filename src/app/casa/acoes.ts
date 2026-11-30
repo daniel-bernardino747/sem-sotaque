@@ -52,8 +52,9 @@ import { encerrarInterrogatorio } from '@/interrogatorio/turno';
 import { garantirLeitura } from '@/vaga';
 import { lerConfirmacao, lerVagaColada, type ErroDaVaga } from '@/vaga/entrada';
 import { CAMINHOS_MODELO, type CaminhoModelo } from '@/db/schema';
-import { escolhaPermitida, statusDosCaminhos, type Motivo } from '@/llm/disponibilidade';
+import { escolhaPermitida, statusDosCaminhos } from '@/llm/disponibilidade';
 import { modo } from '@/modo';
+import type { ErroDaConfiguracao } from './_textos/configuracao';
 
 /**
  * The signed-in session of an action, read again on each call (an action is a
@@ -542,7 +543,7 @@ export async function conversarSobreAVaga(daPagina: string, vagaId: string): Pro
 
 export interface EstadoConfiguracao {
   /** A code: the screen says it in the person's language. */
-  erro: Motivo | { codigo: 'escolha' } | null;
+  erro: ErroDaConfiguracao | null;
   salvo: boolean;
   /** What was sent, so the form keeps it. Null before the first time. */
   valores: { caminho: CaminhoModelo | null; modeloCodex: string } | null;
@@ -562,6 +563,6 @@ export async function salvarConfiguracao(_anterior: EstadoConfiguracao, form: Fo
   if (!caminho) return { erro: { codigo: 'escolha' }, salvo: false, valores };
   const permitida = escolhaPermitida(caminho, await statusDosCaminhos());
   if (!permitida.ok) return { erro: permitida.motivo, salvo: false, valores };
-  await gravarConfiguracao({ caminho, modeloCodex: typeof modelo === 'string' ? modelo : null });
+  await gravarConfiguracao({ caminho, modeloCodex: valores.modeloCodex });
   return { erro: null, salvo: true, valores };
 }

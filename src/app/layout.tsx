@@ -41,9 +41,9 @@ export const viewport: Viewport = {
 
 /**
  * The page's `lang` follows the language (V22). The body says Portuguese
- * again, so what is not in the two languages is marked as it should: the old
- * screens, the legal texts, the panel. A screen in the two languages says its
- * own in its wrapper, as the new frame and the landing do.
+ * again, so the old screens are marked as they should. The rest says its own:
+ * a screen in the two languages in its wrapper, as the new frames and the
+ * landing do, and the legal texts and the panel, in Portuguese.
  */
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const lingua = await linguaAtual();
