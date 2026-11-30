@@ -227,6 +227,28 @@
   display: none;
 }
 
+/* What it asks for, each with its line or without one. */
+.clio-app .clio-vaga-pedidos {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  list-style: none;
+}
+
+.clio-app .clio-vaga-pedidos li {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 18px;
+  overflow-wrap: anywhere;
+}
+
+.clio-app .clio-vaga-pedidos li + li {
+  border-top: 1px solid var(--line);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .clio-app .clio-vaga-aba {
     transition: none;

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { VagaComRequisitos } from '@/db';
+import { curriculoEntregue, type Geracao, type VagaComRequisitos } from '@/db';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { apagarVaga } from '../acoes';
@@ -10,7 +10,8 @@ import { AbasDaVaga } from './abas-da-vaga';
 import { ApagarVaga } from './apagar-vaga';
 import { ConversaDaVaga } from './conversa-da-vaga';
 import { CurriculoDaVaga } from './curriculo-da-vaga';
-import { AvisoDeVagaEmPortugues, ConferirVaga, NomeDaVaga, ResumoDosPedidos } from './partes-da-vaga';
+import { AvisoDeVagaEmPortugues, ConferirVaga, NomeDaVaga } from './partes-da-vaga';
+import { PedidosDaVaga } from './pedidos-da-vaga';
 import { TodasAsVagas } from './vaga-nova';
 
 import './vagas.css';
@@ -24,16 +25,21 @@ import './vagas.css';
 export async function Vaga({
   sessaoId,
   vaga,
+  geracao,
   salvo,
   emAberto,
 }: {
   sessaoId: string;
   vaga: VagaComRequisitos;
+  /** Its newest generation, which is not running: that one is the waiting screen. */
+  geracao: Geracao | null;
   salvo: boolean;
   /** The questions of its conversation still open. */
   emAberto: number;
 }) {
   const t = TEXTOS_DAS_VAGAS[await linguaAtual()].conferida;
+  // After a failure, the one before it is not shown, as on the general résumé.
+  const curriculo = geracao?.erro ? null : await curriculoEntregue(sessaoId, undefined, vaga.id);
   return (
     <>
       <TodasAsVagas />
@@ -43,13 +49,17 @@ export async function Vaga({
         rotulo={t.abas}
         inicial={salvo ? 'pede' : 'curriculo'}
         abas={[
-          { id: 'curriculo', titulo: t.curriculo, painel: <CurriculoDaVaga sessaoId={sessaoId} vaga={vaga} emAberto={emAberto} /> },
+          {
+            id: 'curriculo',
+            titulo: t.curriculo,
+            painel: <CurriculoDaVaga sessaoId={sessaoId} vaga={vaga} geracao={geracao} curriculo={curriculo} emAberto={emAberto} />,
+          },
           {
             id: 'pede',
             titulo: t.pede,
             painel: (
               <>
-                <ResumoDosPedidos vaga={vaga} />
+                <PedidosDaVaga vaga={vaga} curriculo={curriculo} emAberto={emAberto} />
                 <ConversaDaVaga vagaId={vaga.id} emAberto={emAberto} />
                 {salvo && <p role="status">{t.salvo}</p>}
                 <ConferirVaga vaga={vaga} />
