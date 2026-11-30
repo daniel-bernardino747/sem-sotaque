@@ -76,11 +76,11 @@ export function ApagarDados({
       </p>
       {baixarAntes && (
         <p>
-          {t.antes[0]}
+          {t.baixar.antes}
           <a href="/casa/exportar/arquivo" download className={c.baixar}>
-            {t.antes[1]}
+            {t.baixar.link}
           </a>
-          {t.antes[2]}
+          {t.baixar.depois}
         </p>
       )}
       {estado.erro && (
