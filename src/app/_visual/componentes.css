@@ -102,11 +102,14 @@
   }
 }
 
-/* A working submit says so in its own words (BotaoEnviar), without moving light. */
+/* A working submit says so in its own words (BotaoEnviar), at full contrast and without moving light. */
 .clio-base :is(.c-botao, .c-link):disabled {
   background-image: none;
-  opacity: 0.65;
   animation: none;
+}
+
+.clio-base :is(.c-botao, .c-link):disabled:not([type='submit']) {
+  opacity: 0.65;
 }
 
 .clio-base .c-botoes {
