@@ -10,8 +10,8 @@ interface TextosDeApagar {
   someComConta: string;
   assinatura: string;
   semVolta: string;
-  /** What comes before the link to the file, the link, and what comes after. */
-  antes: [string, string, string];
+  /** The sentence that offers the file first, around its link. */
+  baixar: { antes: string; link: string; depois: string };
   erro: string;
   apagando: string;
   confirmar: string;
@@ -32,7 +32,11 @@ export const TEXTOS_DE_APAGAR: Record<Lingua, TextosDeApagar> = {
     assinatura:
       'A assinatura é cancelada na hora, e o resto do trimestre não volta: o reembolso só vale nos 7 dias depois de assinar.',
     semVolta: 'Não dá para desfazer.',
-    antes: ['Antes, se quiser, ', 'baixe o seu Corpus', ': com o arquivo, você traz tudo de volta aqui ou numa instância sua.'],
+    baixar: {
+      antes: 'Antes, se quiser, ',
+      link: 'baixe o seu Corpus',
+      depois: ': com o arquivo, você traz tudo de volta aqui ou numa instância sua.',
+    },
     erro: 'Não deu para cancelar a assinatura, então nada foi apagado. Tente de novo.',
     apagando: 'Apagando…',
     confirmar: 'Sim, apagar tudo',
@@ -46,7 +50,11 @@ export const TEXTOS_DE_APAGAR: Record<Lingua, TextosDeApagar> = {
     assinatura:
       'Your subscription is canceled right away, and the rest of the quarter isn’t refunded: refunds are only for the 7 days after you subscribe.',
     semVolta: 'This can’t be undone.',
-    antes: ['If you want, first ', 'download your Corpus', ': with the file, you can bring everything back, here or to an instance of your own.'],
+    baixar: {
+      antes: 'If you want, first ',
+      link: 'download your Corpus',
+      depois: ': with the file, you can bring everything back, here or to an instance of your own.',
+    },
     erro: 'The subscription couldn’t be canceled, so nothing was deleted. Try again.',
     apagando: 'Deleting…',
     confirmar: 'Yes, delete everything',
