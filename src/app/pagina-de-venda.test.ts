@@ -144,6 +144,10 @@ describe('a página de venda (step 29, the landing of the Clio prototype)', () =
     for (const href of ['/termos', '/privacidade', CODIGO_FONTE]) expect(rodape).toContain(`href="${href}"`);
   });
 
+  it('carries the tokens the app uses, in both languages', async () => {
+    for (const abrir of [Inicio, InicioEn]) expect(await pagina(abrir)).toMatch(/<div class="landing clio-base [^"]*"/);
+  });
+
   it('switches to the same page in the other language', async () => {
     const pt = await pagina(Inicio);
     expect(pt).toContain('<a href="/" lang="pt-BR" aria-current="true" data-lang="pt">PT</a>');
