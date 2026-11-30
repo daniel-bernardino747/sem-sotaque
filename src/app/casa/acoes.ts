@@ -48,7 +48,7 @@ import { emSerie } from '@/interrogatorio/trava';
 import { lerIndicacoes, lerOpiniao, type Lido } from '@/sessao/fechamento';
 import { encerrarInterrogatorio } from '@/interrogatorio/turno';
 import { garantirLeitura } from '@/vaga';
-import { lerConfirmacao, lerVagaColada } from '@/vaga/entrada';
+import { lerConfirmacao, lerVagaColada, type ErroDaVaga } from '@/vaga/entrada';
 import { CAMINHOS_MODELO, type CaminhoModelo } from '@/db/schema';
 import { escolhaPermitida, statusDosCaminhos } from '@/llm/disponibilidade';
 import { modo } from '@/modo';
@@ -420,7 +420,7 @@ export async function responderVagas(form: FormData): Promise<void> {
 }
 
 export interface EstadoVaga {
-  erro: string | null;
+  erro: ErroDaVaga | null;
   /** What was typed, so an error does not cost the person their paste. */
   valores: Record<string, string>;
 }
