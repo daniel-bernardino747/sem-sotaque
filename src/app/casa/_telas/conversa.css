@@ -1,0 +1,420 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The conversation (chat.tsx), from the approved prototype: one question owns
+ * the screen, with Clio's face. What came before is compact, and each answer
+ * is on a soft ground; no bubbles (V9). Every rule is under `.clio-app`, so
+ * none reaches an old screen, and over what globals.css sets on bare elements
+ * (#36 takes both away).
+ */
+
+.clio-app .clio-tela:has(> .clio-conversa) {
+  /* As tall as the page, so the field rests at its foot. */
+  align-self: stretch;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.clio-app .clio-conversa {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.clio-app .clio-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- how much is covered, under the top ---- */
+
+.clio-app .clio-cobertura {
+  position: sticky;
+  top: 57px;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  padding: 14px 0 8px;
+  background: var(--bg);
+  font-size: 14px;
+}
+
+.clio-app .clio-cobertura-texto {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--muted);
+}
+
+.clio-app .clio-cobertura strong {
+  color: var(--ink);
+}
+
+.clio-app .clio-barra {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.clio-app .clio-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+/* ---- what was said ---- */
+
+.clio-app .clio-historico {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clio-app .clio-historico:empty {
+  display: none;
+}
+
+.clio-app .clio-historico li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.clio-app .clio-historico .clio-perguntou {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.clio-app .clio-historico .clio-respondeu {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #eef2f7;
+}
+
+/* ---- the question, and what goes with it ---- */
+
+/*
+ * With room, these two boxes are not there: the field sticks to the foot of
+ * the whole conversation. With little height, they become one block.
+ */
+.clio-app :is(.clio-agora, .clio-agora-rola) {
+  display: contents;
+}
+
+.clio-app .clio-divisor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.clio-app .clio-divisor::before,
+.clio-app .clio-divisor::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line-strong);
+}
+
+.clio-app .clio-pergunta {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.clio-app .clio-rosto {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #efe9fb;
+  object-fit: cover;
+}
+
+.clio-app .clio-pergunta p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 600 21px/1.35 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  white-space: pre-wrap;
+}
+
+/* Waiting for the first words. */
+.clio-app .clio-pontos {
+  display: inline-flex;
+  gap: 6px;
+  padding: 18px 0;
+}
+
+.clio-app .clio-pontos span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: clio-escrevendo 1.1s ease-in-out infinite;
+}
+
+@keyframes clio-escrevendo {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.clio-app .clio-oferta {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.clio-app .clio-oferta ul {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clio-app .clio-oferta .clio-pendente {
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  text-align: left;
+}
+
+/* What the keyboard reaches stays clear of the field below it. */
+.clio-app .clio-agora-rola :is(a, button) {
+  scroll-margin-bottom: 150px;
+}
+
+/* ---- the field, at the foot of the screen ---- */
+
+/* No menu at the foot of a phone here: nothing to keep clear of. */
+html:has(.clio-app .clio-compositor) {
+  scroll-padding-bottom: 0;
+}
+
+.clio-app .clio-compositor {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+  padding: 10px 0 max(8px, env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.clio-app .clio-resposta {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--control);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.clio-app .clio-resposta:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.clio-app .clio-resposta textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  max-height: 40vh;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: 400 16px/1.5 var(--font-ui);
+  field-sizing: content;
+  resize: none;
+}
+
+/* Its whole box shows the focus. */
+.clio-app .clio-resposta textarea:focus-visible {
+  outline: none;
+}
+
+.clio-app .clio-resposta textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.clio-app .clio-enviar[type='submit'] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+/*
+ * A button that has to wait is not `disabled`, which would drop the focus of
+ * who pressed it: it says it is unavailable, and does nothing.
+ */
+.clio-app .clio-enviar[type='submit'][aria-disabled='true'] {
+  border-color: var(--control);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: default;
+}
+
+.clio-app .clio-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
+.clio-app .clio-atalhos [aria-disabled='true'] {
+  opacity: 0.65;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .clio-app .clio-enviar[type='submit']:not([aria-disabled='true']):hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+  }
+
+  .clio-app .clio-enviar[type='submit'][aria-disabled='true']:hover {
+    border-color: var(--control);
+    background: var(--surface-2);
+  }
+}
+
+/* "Terminei" takes the field's place, so the answer is under the thumb. */
+.clio-app .clio-folha {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--control);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.clio-app .clio-fim {
+  padding-bottom: 28px;
+}
+
+/* ---- the conversation ended: no question open, so a phone has its menu back ---- */
+
+@media (max-width: 899px) {
+  .clio-app.clio-conversando:has(.clio-fim) .clio-menu {
+    display: block;
+  }
+
+  .clio-app.clio-conversando:has(.clio-fim) .clio-marca {
+    display: inline;
+  }
+
+  .clio-app.clio-conversando:has(.clio-fim) .clio-voltar {
+    display: none;
+  }
+}
+
+/* ---- little height: the keyboard open, or a short screen (espaco-da-tela.ts) ---- */
+
+.clio-app:has(.clio-apertada) .clio-topo {
+  position: static;
+}
+
+.clio-app .clio-apertada {
+  gap: 8px;
+}
+
+/* The bar folds away; the percentage stays. */
+.clio-app .clio-apertada .clio-barra {
+  display: none;
+}
+
+.clio-app .clio-apertada .clio-cobertura {
+  top: var(--clio-topo, 0px);
+  padding: 6px 0;
+}
+
+/* The question stays with the field, wherever the history is scrolled to. */
+.clio-app .clio-apertada .clio-agora {
+  position: sticky;
+  bottom: var(--clio-teclado, 0px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--clio-altura, 100vh) - 36px);
+  margin-top: auto;
+  background: var(--bg);
+}
+
+/* What does not fit scrolls here, and the field keeps its place. */
+.clio-app .clio-apertada .clio-agora-rola {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.clio-app .clio-apertada .clio-agora-rola > * {
+  flex: none;
+}
+
+.clio-app .clio-apertada .clio-agora-rola :is(a, button) {
+  scroll-margin-bottom: 8px;
+}
+
+.clio-app .clio-apertada .clio-pergunta p {
+  font-size: 18px;
+}
+
+.clio-app .clio-apertada .clio-compositor {
+  position: static;
+  flex: none;
+  gap: 0;
+  padding: 4px 0 0;
+}
+
+.clio-app .clio-apertada .clio-resposta textarea {
+  max-height: 72px;
+}
+
+.clio-app .clio-apertada .clio-compositor:has(.clio-folha) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clio-app .clio-pontos span {
+    animation: none;
+  }
+}
