@@ -120,6 +120,19 @@ describe.skipIf(semBanco)('gerações com histórico', () => {
     await expect(gravarTentativa(outra, g2.id, tentativa)).rejects.toThrow();
   });
 
+  it('the first general résumé keeps the Vagas open, with no screen opened and whatever the coverage (P5)', async () => {
+    const sessaoId = await sessaoEm();
+    await gravarCabecalho(sessaoId, CABECALHO);
+    const g1 = (await criarGeracao(sessaoId))!;
+    expect((await sessaoPorId(sessaoId))?.vagasLiberadasEm).toBeNull();
+    await entregar(sessaoId, g1.id);
+    const quando = (await sessaoPorId(sessaoId))?.vagasLiberadasEm;
+    expect(quando).toBeInstanceOf(Date);
+
+    await entregar(sessaoId, (await criarGeracao(sessaoId))!.id);
+    expect((await sessaoPorId(sessaoId))?.vagasLiberadasEm).toEqual(quando);
+  });
+
   it('moves gerando → pronto on the first delivery, and never moves the state after it', async () => {
     const sessaoId = await sessaoEm();
     await gravarCabecalho(sessaoId, CABECALHO);
