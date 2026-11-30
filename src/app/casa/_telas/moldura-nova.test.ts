@@ -146,6 +146,25 @@ describe.skipIf(semBanco)('the new frame', () => {
     expect(css.match(/\.clio-conversando/g)).toHaveLength(3);
   });
 
+  /** The frame's CSS, in one line: what holds for every width, and what only a computer has. */
+  const [todas, computador] = readFileSync(path.join(__dirname, '../../_visual/moldura.css'), 'utf8')
+    .replace(/\s+/g, ' ')
+    .split('@media (min-width: 900px)');
+
+  it('the foot comes after the screen: on a phone before the menu, on a computer under the screen', () => {
+    const ordem = (classe: string) => Number(new RegExp(String.raw`\.clio-app \.${classe} \{[^}]*? order: (\d)`).exec(todas)?.[1]);
+    expect(ordem('clio-tela')).toBeLessThan(ordem('clio-pe'));
+    // The menu sticks to the foot of the phone; last, it rests below the foot and covers none of it.
+    expect(ordem('clio-pe')).toBeLessThan(ordem('clio-menu'));
+
+    expect(computador).toMatch(/\.clio-app \.clio-com-menu \{[^}]*grid-template-rows: 1fr auto;/);
+    expect(computador).toMatch(/\.clio-app \.clio-com-menu \.clio-pe \{[^}]*grid-column: 2;/);
+  });
+
+  it("while the foot's confirmation is open, Clio's face is not on the page (V14)", () => {
+    expect(todas).toMatch(/\.clio-app:has\(\.clio-pe \[role='alertdialog'\]\) img\[src\^='\/clio\/'\] \{ visibility: hidden; \}/);
+  });
+
   it('records the link as opened only before the menu: opening an area writes nothing', async () => {
     const temAbertura = (no: unknown): boolean => {
       if (Array.isArray(no)) return no.some(temAbertura);
