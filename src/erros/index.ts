@@ -2,15 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * The one place an error is recorded (step 26). The `console.error` stays, with
- * the message, for the container log while it lasts; the database gets only
- * the shape (`./forma`). In `MODO=local` nothing is written: whoever runs it
- * sees the terminal. Recording never throws into the caller.
+ * The one place an error is recorded (step 26). The `console.error` stays for
+ * the container log, with the kind of the error, never its message
+ * (`./texto`); the database gets only the shape (`./forma`). In `MODO=local`
+ * nothing is written, and the terminal gets the message. Recording never
+ * throws into the caller.
  */
 import { gravarErro, limparErrosVencidos, registrarAtrito, type Atrito } from '../db/erros';
 import { modo as modoDoAmbiente, type Modo } from '../modo';
 
 import { formaDoErro, type FormaDoErro, type OrigemErro } from './forma';
+import { textoDoErro } from './texto';
 
 export { formaDoErro, soPermitidos, type FormaDoErro, type OrigemErro } from './forma';
 
@@ -22,7 +24,7 @@ export interface ErroARegistrar {
   erro: unknown;
   sessaoId?: string | null;
   digest?: string | null;
-  /** What the container log says before the message; defaults to `onde`. */
+  /** What the container log says before the error's kind; defaults to `onde`. Nothing the person wrote. */
   log?: string;
 }
 
@@ -35,7 +37,7 @@ export async function registrarErro(
   opcoes: { agora?: Date; modo?: Modo } = {},
 ): Promise<void> {
   const { erro } = entrada;
-  console.error(entrada.log ?? `${entrada.onde} failed:`, erro instanceof Error ? erro.message : erro);
+  console.error(entrada.log ?? `${entrada.onde} failed:`, textoDoErro(erro, opcoes.modo));
   await registrarForma(formaDoErro(entrada), entrada.sessaoId ?? null, opcoes);
 }
 
@@ -58,7 +60,7 @@ export async function registrarForma(
       await limparErrosVencidos(agora);
     }
   } catch (falha) {
-    console.error('recording the error failed:', falha instanceof Error ? falha.message : falha);
+    console.error('recording the error failed:', textoDoErro(falha, opcoes.modo));
   }
 }
 
@@ -71,6 +73,6 @@ export async function anotarAtrito(sessaoId: string, tipo: Atrito, dados: Record
     if (modoDoAmbiente() === 'local') return;
     await registrarAtrito(sessaoId, tipo, dados);
   } catch (falha) {
-    console.error(`recording ${tipo} failed:`, falha instanceof Error ? falha.message : falha);
+    console.error(`recording ${tipo} failed:`, textoDoErro(falha));
   }
 }

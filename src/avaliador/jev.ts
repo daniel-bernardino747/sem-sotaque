@@ -20,6 +20,7 @@
  */
 import { TypeSafeClient, type Questions, type SystemOneRequest, type SystemOneResult } from '@typesafe-ai/sdk';
 
+import { textoDoErro } from '@/erros/texto';
 import { gastoDaSessao, registrarChamadaLlm, vagasCriadas } from '@/db';
 import { ORCAMENTO_POR_VAGA_USD, tetoDoAmbiente, type LinhaChamada } from '@/llm/cliente';
 
@@ -70,7 +71,7 @@ export function conferirRespostas(questions: Questions, answers: unknown): strin
     } else if (q.type === 'noul' && !(typeof r.noul === 'number' && r.noul >= 0 && r.noul <= 1)) {
       problemas.push(`${nome}: noul out of range`);
     } else if (q.type === 'choice' && !(typeof r.choice === 'string' && r.choice in q.criteria)) {
-      problemas.push(`${nome}: "${String(r.choice)}" was not an option`);
+      problemas.push(`${nome}: the choice was not an option`);
     } else if (q.type === 'score' && !(typeof r.score === 'number' && r.score >= 0 && r.score <= q.criteria.length - 1)) {
       problemas.push(`${nome}: score out of range`);
     }
@@ -108,7 +109,7 @@ export function criarJev(deps: {
       resposta = await deps.sdk.systemOne({ model: MODELO_JEV, state: pedido.state, questions: pedido.questions });
     } catch (erro) {
       const mensagem = erro instanceof Error ? erro.message : String(erro);
-      await deps.registrar(linha({ erro: mensagem }));
+      await deps.registrar(linha({ erro: textoDoErro(erro) }));
       throw new ErroClassificador('api', mensagem, { cause: erro });
     }
     const problemas = conferirRespostas(pedido.questions, resposta.answers);

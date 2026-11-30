@@ -15,6 +15,7 @@
  */
 import { atualizarGeracao, criarGeracao, ultimaGeracao } from '@/db';
 import { registrarErro } from '@/erros';
+import { textoDoErro } from '@/erros/texto';
 import { ErroLlm } from '@/llm/cliente';
 
 import { gerarCurriculo } from './pipeline';
@@ -38,13 +39,13 @@ export async function garantirGeracao(sessaoId: string, opcoes: { deNovo?: boole
   rodando.add(k);
   void gerarCurriculo(sessaoId, geracao.id)
     .catch(async (erro) => {
-      const mensagem = erro instanceof Error ? erro.message : String(erro);
+      const texto = textoDoErro(erro);
       // The session id, never the token: the token is the person's credential.
       const log = `generation ${geracao.versao}${vagaId ? ` of Vaga ${vagaId}` : ''} failed for session ${sessaoId}:`;
       // The spending cap was recorded by the model client already, at its stage: once is enough.
-      if (erro instanceof ErroLlm && erro.motivo === 'teto') console.error(log, mensagem);
+      if (erro instanceof ErroLlm && erro.motivo === 'teto') console.error(log, texto);
       else await registrarErro({ origem: 'servidor', onde: 'geracao', erro, sessaoId, log });
-      await atualizarGeracao(geracao.id, { erro: mensagem.slice(0, 500), etapa: null }).catch(() => {});
+      await atualizarGeracao(geracao.id, { erro: texto.slice(0, 500), etapa: null }).catch(() => {});
     })
     .finally(() => rodando.delete(k));
 }

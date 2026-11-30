@@ -23,6 +23,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 
+import { textoDoErro } from '../erros/texto';
 import { configuracaoDaInstancia, gastoDaSessao, registrarChamadaLlm, vagasCriadas } from '../db';
 import { registrarErro, type ErroARegistrar } from '../erros';
 import type { etapaLlm } from '../db/schema';
@@ -177,7 +178,7 @@ export function criarClienteLlm(deps: {
         tokensCacheEscrita: 0,
         custoUsd: 0,
         duracaoMs: Math.round(performance.now() - inicio),
-        erro: erro instanceof Error ? erro.message : String(erro),
+        erro: textoDoErro(erro),
       });
       throw erro;
     }
