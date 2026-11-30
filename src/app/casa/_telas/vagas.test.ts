@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { eq } from 'drizzle-orm';
 import { prerender } from 'react-dom/static';
@@ -21,6 +23,7 @@ import {
   SEM_LIMITE_DE_VAGAS,
   sessaoDaConta,
 } from '@/db';
+import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { db, fecharDb } from '@/db/client';
 import * as t from '@/db/schema';
 
@@ -40,9 +43,10 @@ vi.mock('@/llm/cliente', async (original) => ({ ...(await original<object>()), l
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { colarVaga, responderVagas } = await import('../acoes');
+const { colarVaga, confirmarVaga: acaoConfirmar, responderVagas } = await import('../acoes');
 const { default: PaginaDasVagas } = await import('../vagas/page');
 const { default: PaginaDaVagaNova } = await import('../vagas/nova/page');
+const { default: PaginaDaVaga, generateViewport } = await import('../vagas/[id]/page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -81,7 +85,10 @@ const ler = (vagaId: string, lingua: 'en' | 'pt' | 'outra' = 'en') =>
     cargo: 'Backend Engineer',
     senioridade: null,
     lingua,
-    requisitos: [{ texto: 'Kafka', tipo: 'obrigatorio', accomplishmentIds: [] }],
+    requisitos: [
+      { texto: 'Kafka', tipo: 'obrigatorio', accomplishmentIds: [] },
+      { texto: 'Go', tipo: 'desejavel', accomplishmentIds: [] },
+    ],
     rascunhos: [],
   });
 
@@ -90,6 +97,8 @@ async function html(no: Parameters<typeof prerender>[0]): Promise<string> {
   return new Response(prelude).text();
 }
 const abrirLista = async () => html(await PaginaDasVagas());
+const daVaga = (id: string) => ({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
+const abrirVaga = async (id: string) => html(await PaginaDaVaga(daVaga(id)));
 const abrirNova = async () => html(await PaginaDaVagaNova());
 
 /** Where `redirect()` sends: Next reads the digest of what it throws. */
@@ -333,5 +342,117 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
 
     await db().update(t.sessoes).set({ limiteVagas: 0 }).where(eq(t.sessoes.id, id));
     expect(await abrirNova()).toContain('You’ve used all 0 of this quarter’s jobs');
+  });
+});
+
+describe.skipIf(semBanco)('a Vaga on its way in', () => {
+  it('reading: says so with Clio, and opening it again starts no other reading', async () => {
+    const id = await liberada();
+    const v = await vaga(id, 'Dev');
+    for (const _vez of [1, 2, 3]) {
+      const pagina = await abrirVaga(v);
+      expect(tela(pagina)).toContain('Lendo a vaga');
+      expect(tela(pagina)).toContain('clio-rosto');
+      expect(links(pagina)).toEqual([['/casa/vagas', 'Todas as vagas']]);
+      await abrirLista();
+    }
+    // Two pages at once, as two tabs.
+    await Promise.all([abrirVaga(v), abrirVaga(v)]);
+    await vi.waitFor(() => expect(chamar).toHaveBeenCalled());
+    await new Promise((fim) => setTimeout(fim, 200));
+    expect(chamar).toHaveBeenCalledTimes(1);
+    expect((await guardado(id)).vagas[0].estagio).toBe('lendo');
+  });
+
+  it('a failed reading says whose fault it is, without Clio, and only the button tries again', async () => {
+    const id = await liberada();
+    const v = await vaga(id, 'Dev');
+    await marcarEstagioDaLeitura(v, 'leitura_falhou');
+    const antes = await guardado(id);
+    const pagina = await abrirVaga(v);
+    expect(pagina).toMatch(/<section [^>]*role="alert"[^>]*>[\s\S]*Não consegui ler a vaga/);
+    expect(pagina).toContain('Tentar de novo');
+    expect(pagina).toContain('Apagar esta vaga');
+    expect(tela(pagina)).not.toContain('clio-rosto');
+    expect(await guardado(id)).toEqual(antes);
+    expect(chamar).not.toHaveBeenCalled();
+  });
+
+  it('read: the company, the role and each gap to confirm, as the database has them', async () => {
+    const id = await liberada();
+    const v = await vaga(id, null, null);
+    await ler(v, 'pt');
+    const pagina = await abrirVaga(v);
+    expect(pagina).toMatch(/<h1 lang="pt-BR">Backend Engineer<\/h1>/);
+    expect(pagina).toContain('Esta vaga é em português, mas o currículo que eu faço é sempre em inglês.');
+    expect(pagina).toContain('A vaga pede 2 coisas. 0 já estão no que você me contou.');
+    expect(pagina).toMatch(/<input [^>]*name="empresa"[^>]*value="Lumen Inventada"/);
+    expect(pagina).toMatch(/<input [^>]*name="cargo"[^>]*value="Backend Engineer"/);
+    const { requisitos } = await guardado(id);
+    for (const { id: lacuna } of requisitos) {
+      for (const resposta of ['ja_usei', 'nao_usei']) {
+        expect(pagina).toMatch(new RegExp(`<input [^>]*name="lacuna-${lacuna}"[^>]*value="${resposta}"`));
+      }
+    }
+    expect(chamar).not.toHaveBeenCalled();
+
+    const dados = form({ empresa: 'Lumen Inventada', cargo: 'Backend Engineer', [`lacuna-${requisitos[0].id}`]: 'ja_usei' });
+    expect(await paraOnde(acaoConfirmar(v, VAZIO, dados))).toBe(`/casa/vagas/${v}?salvo=1`);
+    const depois = await guardado(id);
+    expect(depois.vagas[0].estagio).toBe('confirmada');
+    expect(depois.requisitos.find((q) => q.id === requisitos[0].id)!.resposta).toBe('ja_usei');
+  });
+
+  it('in English, each stage is in English, and the posting keeps its own language', async () => {
+    emIngles();
+    const id = await liberada();
+    const v = await vaga(id, null, null);
+    expect(await abrirVaga(v)).toContain('Reading the job');
+    await marcarEstagioDaLeitura(v, 'leitura_falhou');
+    const falhou = await abrirVaga(v);
+    for (const texto of ['I couldn’t read the job', 'Try again', 'Delete this job']) expect(falhou).toContain(texto);
+
+    await ler(v, 'pt');
+    const lida = await abrirVaga(v);
+    for (const texto of ['This job is in Portuguese', 'Check the company and the role', 'I’ve used it', 'Required', 'Save']) {
+      expect(lida).toContain(texto);
+    }
+    expect(lida).toMatch(/<p[^>]*><span lang="pt-BR">Kafka<\/span>/);
+    expect(semTags(tela(lida))).not.toMatch(/Esta vaga|Confira|Já usei|Obrigatório|Salvar|Apagar/);
+  });
+
+  it('once confirmed, stays on the old frame, in Portuguese, until #30', async () => {
+    emIngles();
+    const id = await liberada();
+    const v = await vaga(id, null, null);
+    await ler(v);
+    expect(await generateViewport(daVaga(v))).toEqual(VIEWPORT_CLARO);
+    await confirmarVaga(id, v, { empresa: 'Lumen Inventada', cargo: 'Dev', respostas: new Map() });
+    const pagina = await abrirVaga(v);
+    expect(pagina).not.toContain('clio-app');
+    expect(pagina).toContain('class="envio confirmar-vaga"');
+    for (const texto of ['Confira a empresa e o cargo', 'Já usei', 'Obrigatório', 'Apagar esta vaga']) expect(pagina).toContain(texto);
+    expect(await generateViewport(daVaga(v))).toEqual({});
+  });
+
+  it("another account's, or an erased one, is a 404 and starts nothing", async () => {
+    const outra = await vaga(await liberada(), 'Da outra pessoa');
+    const id = await liberada();
+    const apagada = await vaga(id, 'Apagada');
+    await apagarVaga(id, apagada);
+    for (const v of [outra, apagada, 'nada']) {
+      await expect(PaginaDaVaga(daVaga(v))).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' });
+    }
+    await new Promise((fim) => setTimeout(fim, 100));
+    expect(chamar).not.toHaveBeenCalled();
+  });
+});
+
+describe("the Vagas' styles", () => {
+  it('reach only the new frame, never an old screen', () => {
+    const css = readFileSync(path.join(__dirname, 'vagas.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const seletores = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@'));
+    expect(seletores.length).toBeGreaterThan(10);
+    expect(seletores.flatMap((s) => s.split(',')).filter((s) => !s.trim().startsWith('.clio-app '))).toEqual([]);
   });
 });
