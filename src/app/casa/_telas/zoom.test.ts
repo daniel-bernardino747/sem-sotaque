@@ -203,7 +203,7 @@ describe.skipIf(semBanco)('the three levels', () => {
     const inteiro = '~30 chamados por mês a menos no suporte da loja';
     const pagina = await abrirExperiencia(p.loja);
     expect(texto(pagina)).toContain('~30 chamados por mês a menos…');
-    expect(pagina).toMatch(new RegExp(`<span class="clio-so-leitor"><span lang="pt-BR">${inteiro}</span>, estimado com você`));
+    expect(pagina).toMatch(new RegExp(`<span class="c-oculto"><span lang="pt-BR">${inteiro}</span>, estimado com você`));
     expect(pagina).toMatch(/<span class="clio-rotulo[^"]*"[^>]*aria-hidden="true"/);
     expect(texto(await abrirHistoria(p.loja, p.fila))).toContain(inteiro);
   });
