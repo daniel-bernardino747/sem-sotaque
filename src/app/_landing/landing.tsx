@@ -22,7 +22,7 @@ import { TrocaDeLingua } from './troca-de-lingua';
 import './landing.css';
 
 /** Where every "Entrar" goes, and the price's "Assinar": sign in, then the paywall in the home (step 21). */
-const ENTRAR = '/entrar';
+const ENTRAR: Record<Lingua, string> = { pt: '/entrar', en: '/en/entrar' };
 
 const ROSTO = '/clio/clio-rosto.webp';
 
@@ -94,7 +94,7 @@ export function Landing({ lingua }: { lingua: Lingua }) {
             <Busca t={t.busca} />
             <div className="top-actions">
               <TrocaDeLingua lingua={lingua} aria={t.linguaAria} />
-              <a className="enter" href={ENTRAR}>
+              <a className="enter" href={ENTRAR[lingua]}>
                 {t.entrar}
               </a>
               <a className="btn btn-primary btn-small" href="#preco">
@@ -255,11 +255,11 @@ export function Landing({ lingua }: { lingua: Lingua }) {
                     R$ 99<small> {t.preco.porTrimestre}</small>
                   </p>
                   <p className="per">{t.preco.per}</p>
-                  <a className="btn btn-primary" href={ENTRAR}>
+                  <a className="btn btn-primary" href={ENTRAR[lingua]}>
                     {t.assinar}
                   </a>
                   <p className="signin">
-                    {t.preco.jaTem} <a href={ENTRAR}>{t.entrar}</a>
+                    {t.preco.jaTem} <a href={ENTRAR[lingua]}>{t.entrar}</a>
                   </p>
                 </div>
                 <div className="terms">
