@@ -5,7 +5,10 @@
 
 import { useActionState } from 'react';
 
+import { useLingua } from '@/lingua/cliente';
+
 import type { EstadoVaga } from '../acoes';
+import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
 import { BotaoEnviar } from './botao-enviar';
 
 export interface LacunaDoChecklist {
@@ -30,6 +33,7 @@ export function ConfirmarVaga({
   cargo: string | null;
   lacunas: LacunaDoChecklist[];
 }) {
+  const t = TEXTOS_DAS_VAGAS[useLingua()];
   const [estado, acao] = useActionState(confirmar, { erro: null, valores: {} });
 
   return (
@@ -78,7 +82,7 @@ export function ConfirmarVaga({
 
       {estado.erro && (
         <p role="alert" className="erro">
-          {estado.erro}
+          {t.erros[estado.erro]}
         </p>
       )}
       <BotaoEnviar pendente="Salvando…">Salvar</BotaoEnviar>

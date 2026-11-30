@@ -3,6 +3,7 @@
 
 import type { EstagioVaga } from '@/db/schema';
 import type { Lingua } from '@/lingua';
+import type { ErroDaVaga } from '@/vaga/entrada';
 
 interface TextosDasVagas {
   titulo: string;
@@ -13,6 +14,7 @@ interface TextosDasVagas {
   vazia: { titulo: string; texto: string };
   /** Before they open (P5). */
   falta: { titulo: string; cobertura: string; texto: string; comecar: string; continuar: string; verCurriculo: string };
+  erros: Record<ErroDaVaga, string>;
 }
 
 /**
@@ -41,6 +43,12 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       continuar: 'Continuar a conversa',
       verCurriculo: 'Ver o currículo',
     },
+    erros: {
+      texto_curto: 'Cole o texto inteiro da vaga, com os requisitos. Só o título não dá para ler.',
+      texto_longo: 'Esse texto é longo demais para uma vaga. Cole só a descrição da vaga.',
+      uma_linha: 'A empresa e o cargo cabem em uma linha.',
+      link: 'O link tem que começar com http:// ou https://, ou fique em branco.',
+    },
   },
   en: {
     titulo: 'Jobs',
@@ -61,6 +69,12 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       comecar: 'Start with your career',
       continuar: 'Continue the interview',
       verCurriculo: 'See the résumé',
+    },
+    erros: {
+      texto_curto: 'Paste the whole job post, with the requirements. I can’t read it from the title alone.',
+      texto_longo: 'This text is too long for a job post. Paste only the job description.',
+      uma_linha: 'The company and the role have to fit on one line.',
+      link: 'The link has to start with http:// or https://, or be left blank.',
     },
   },
 };
