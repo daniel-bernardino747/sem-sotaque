@@ -152,6 +152,29 @@ describe.skipIf(semBanco)('the Conta page (V3)', () => {
     expect(await abrir()).toMatch(/name="leitura" value="desligar"/);
   });
 
+  it.each(ESTADOS)('%s: starts with the PT/EN button, only with the lock on', async (estado) => {
+    await pessoa(estado);
+    navegador.set(COOKIE_LINGUA, 'en');
+    vi.stubEnv('INGLES', '');
+    const desligada = await abrir();
+    expect(desligada).toContain('<h1>Conta</h1>');
+    expect(desligada).not.toMatch(/name="lingua"|Língua|Vale neste navegador/);
+
+    vi.stubEnv('INGLES', 'ligado');
+    navegador.delete(COOKIE_LINGUA);
+    const ligada = await abrir();
+    expect(ligada).toMatch(/<h1>Conta<\/h1><section class="c-cartao"><div class="c-linha"><h2>Língua<\/h2>/);
+    expect(ligada.match(/name="lingua"/g)).toHaveLength(2);
+    expect(ligada).toContain('Vale neste navegador. A entrevista é sempre em português.');
+  });
+
+  it('MODO=local has the PT/EN button too, with the lock on', async () => {
+    vi.stubEnv('MODO', 'local');
+    expect(await abrir()).not.toContain('name="lingua"');
+    vi.stubEnv('INGLES', 'ligado');
+    expect((await abrir()).match(/name="lingua"/g)).toHaveLength(2);
+  });
+
   it.each(ESTADOS)('%s: in English, says everything in English', async (estado) => {
     vi.stubEnv('INGLES', 'ligado');
     navegador.set(COOKIE_LINGUA, 'en');
