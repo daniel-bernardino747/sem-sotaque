@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Viewport } from 'next';
-import { redirect } from 'next/navigation';
 
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { sessaoAtual } from '@/conta/servidor';
@@ -28,13 +27,11 @@ export async function generateViewport(): Promise<Viewport> {
 
 /**
  * The general conversation (`/conversa`), by the session's own state: the
- * import before it, the interrogation, and after the résumé the retomada. With
- * the résumé owed (`gerando`) it is the résumé page. Once the conversation
- * ended, it only says so, with the menu (V6).
+ * import before it, the interrogation, and after the résumé the retomada. Once
+ * the conversation ended, it only says so, with the menu (V6).
  */
 export default async function PaginaDaConversa() {
   const sessao = await sessaoDaRota();
-  if (sessao.estado === 'gerando') redirect('/casa/curriculo');
 
   if (importando(sessao)) {
     return (
