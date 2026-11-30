@@ -16,7 +16,7 @@ vi.mock('react', async (original) => ({
 const { ApagarDados } = await import('./apagar-dados');
 
 const botao = (key: string) =>
-  createElement(ApagarDados, { key, apagar: async () => ({ erro: false }), cancelaAssinatura: false, comConta: true, visual: 'novo' });
+  createElement(ApagarDados, { key, apagar: async () => ({ erro: false }), cancelaAssinatura: false, comConta: true });
 
 it('with two of them on a page, as at the Conta, each confirmation has its own title, and no id repeats', async () => {
   const { prelude } = await prerender(createElement('div', null, botao('tela'), botao('rodape')));
