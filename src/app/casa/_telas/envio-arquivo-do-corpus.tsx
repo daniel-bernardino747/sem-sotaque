@@ -3,7 +3,6 @@
 
 'use client';
 
-
 import { LIMITE_ARQUIVO } from '@/arquivo-do-corpus/limites';
 import { useLingua } from '@/lingua/cliente';
 
@@ -22,7 +21,7 @@ export function EnvioArquivoDoCorpus({
   enviar: (anterior: EstadoArquivo, form: FormData) => Promise<EstadoArquivo>;
 }) {
   const t = TEXTOS_DE_IMPORTAR[useLingua()].arquivo;
-  const { estado, mudar, form } = useEnvio<EstadoArquivo>(enviar, { erro: null, razao: null }, { erro: 'sem_resposta', razao: null });
+  const { estado, enviando, mudar, form } = useEnvio<EstadoArquivo>(enviar, { erro: null, razao: null });
   const { erro } = estado;
   const recusado = erro === 'grande_demais' || erro === 'recusado';
   const corpus = useArquivo(estado, recusado);
@@ -38,6 +37,7 @@ export function EnvioArquivoDoCorpus({
           type="file"
           name="corpus"
           accept=".json,application/json"
+          disabled={enviando}
           aria-invalid={recusado}
           onChange={(e) => {
             const arquivo = e.currentTarget.files?.[0];
@@ -45,7 +45,7 @@ export function EnvioArquivoDoCorpus({
           }}
         />
       </label>
-      {erro && (
+      {erro && !enviando && (
         <p role="alert" className="c-erro">
           {t.erros[erro]} {erro === 'recusado' && <span lang="pt-BR">{estado.razao}</span>}
         </p>
