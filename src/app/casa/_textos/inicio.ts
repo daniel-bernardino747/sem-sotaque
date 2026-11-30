@@ -22,8 +22,8 @@ interface TextosDoInicio {
 
 /**
  * The words of Início, from the approved prototype. Not in it, and still to be
- * approved: the résumé step, one thing open, and what the buttons say while
- * they work. The notices are not here: they stay in Portuguese (#35).
+ * approved: the résumé step, one thing open, `voltarAoAberto`, and what the
+ * buttons say while they work. The notices are not here: they stay in Portuguese (#35).
  */
 export const TEXTOS_DO_INICIO: Record<Lingua, TextosDoInicio> = {
   pt: {
