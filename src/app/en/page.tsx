@@ -22,9 +22,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#ffffff', colorScheme: 'light' };
 
 /**
- * The landing in English (step 29). The app behind it speaks Portuguese: the
- * page says so ("Clio asks you in Portuguese"). The root layout keeps
- * `<html lang="pt-BR">`; the page's wrapper says `lang="en"`.
+ * The landing in English (step 29), whatever the app's language or the lock
+ * on it. The interview is in Portuguese, and the page says so ("Clio asks you
+ * in Portuguese"). `<html lang>` follows the app's language; the page's
+ * wrapper says `lang="en"`.
  */
 export default async function HomeEn() {
   // As `/`: in MODO=local there is nothing to sell.
