@@ -197,7 +197,7 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       falhou: 'Não consegui terminar o currículo desta vaga',
       versaoDe: (n, total) => `Versão ${n} de ${total}`,
       pdf: 'O currículo para esta vaga, em PDF',
-      semVisor: 'Este navegador não mostra o PDF aqui. Use “Abrir o PDF”, acima.',
+      semVisor: 'Este navegador não mostra o PDF aqui.',
       restam: (n) => (n === 1 ? 'Dá para gerar mais uma vez para esta vaga.' : `Dá para gerar mais ${n} vezes para esta vaga.`),
       limite: (n) =>
         `Você já gerou ${n} currículos para esta vaga, o limite deste teste. Se precisar de outro, me chame no WhatsApp.`,
@@ -319,7 +319,7 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       falhou: 'I couldn’t finish this job’s résumé',
       versaoDe: (n, total) => `Version ${n} of ${total}`,
       pdf: 'The résumé for this job, as a PDF',
-      semVisor: 'This browser doesn’t show the PDF here. Use “Open the PDF” above.',
+      semVisor: 'This browser doesn’t show the PDF here.',
       restam: (n) =>
         n === 1 ? 'You can generate it one more time for this job.' : `You can generate it ${n} more times for this job.`,
       limite: (n) =>
