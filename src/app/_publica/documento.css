@@ -1,0 +1,28 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* A long text to read: the terms and the policy (documento.tsx). */
+
+.clio-app .clio-documento {
+  gap: 14px;
+  padding: 24px 18px 28px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.clio-app .clio-documento h2 {
+  margin-top: 18px;
+}
+
+.clio-app .clio-documento ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+@media (min-width: 900px) {
+  .clio-app .clio-documento {
+    padding: 36px 40px 40px;
+  }
+}
