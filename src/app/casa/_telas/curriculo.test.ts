@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { eq, sql } from 'drizzle-orm';
 import { prerender } from 'react-dom/static';
@@ -466,5 +468,14 @@ describe.skipIf(semBanco)('the end of the session', () => {
     const secao = fim(await abrir());
     expect(texto(secao)).toMatch(/Anotado, obrigado! Se lembrar de mais alguém, é só mandar de novo\. .*Indicar Sua opinião Recebido\. Obrigado!/);
     expect(secao).not.toContain('name="depoimento"');
+  });
+});
+
+describe('the styles', () => {
+  it('reach only the new frame, never an old screen', () => {
+    const css = readFileSync(path.join(__dirname, 'curriculo.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const seletores = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@media'));
+    expect(seletores.length).toBeGreaterThan(5);
+    expect(seletores.filter((s) => !s.startsWith('.clio-app '))).toEqual([]);
   });
 });
