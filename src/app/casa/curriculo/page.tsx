@@ -4,7 +4,7 @@
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 
 import { sessaoDaRota } from '../_sessao';
-import { MolduraNova } from '../_telas/moldura-nova';
+import { Moldura } from '../_telas/moldura';
 import { Curriculo } from '../_telas/resultado';
 import { MapaDaCarreira } from '../_telas/zoom';
 import { zoomDaSessao } from './_zoom';
@@ -22,8 +22,8 @@ export default async function PaginaDoCurriculo() {
   const zoom = await zoomDaSessao(sessao.id);
 
   return (
-    <MolduraNova area="curriculo">
+    <Moldura area="curriculo">
       <Curriculo sessao={sessao} mapa={<MapaDaCarreira zoom={zoom} />} />
-    </MolduraNova>
+    </Moldura>
   );
 }

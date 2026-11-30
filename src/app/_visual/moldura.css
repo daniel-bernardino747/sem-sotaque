@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /*
- * The app's new frame (moldura-nova.tsx), from the approved prototype. Every
+ * The app's new frame (moldura.tsx), from the approved prototype. Every
  * rule is under a `clio-` class, so none reaches an old screen. The first
  * block undoes what globals.css sets on bare elements, as landing.css does.
  */

@@ -8,7 +8,7 @@ import { conversaTerminou } from '@/interrogatorio/fim';
 
 import { vagaDaRota } from '../../../_sessao';
 import { Conversa } from '../../../_telas/conversa';
-import { MolduraNova } from '../../../_telas/moldura-nova';
+import { Moldura } from '../../../_telas/moldura';
 
 export const metadata = { robots: { index: false, follow: false } };
 export const viewport = VIEWPORT_CLARO;
@@ -26,8 +26,8 @@ export default async function ConversaDaVaga({ params }: { params: Promise<{ id:
   }
 
   return (
-    <MolduraNova area="vagas" voltar={`/casa/vagas/${vaga.id}`}>
+    <Moldura area="vagas" voltar={`/casa/vagas/${vaga.id}`}>
       <Conversa sessao={sessao} vagaId={vaga.id} />
-    </MolduraNova>
+    </Moldura>
   );
 }

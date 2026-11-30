@@ -3,7 +3,7 @@
 
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 
-import { MolduraNova } from '../../_telas/moldura-nova';
+import { Moldura } from '../../_telas/moldura';
 import { MapaDaExperiencia } from '../../_telas/zoom';
 import { experienciaDaRota } from '../_zoom';
 
@@ -15,8 +15,8 @@ export default async function PaginaDaExperiencia({ params }: { params: Promise<
   const experiencia = await experienciaDaRota((await params).experiencia);
 
   return (
-    <MolduraNova area="curriculo">
+    <Moldura area="curriculo">
       <MapaDaExperiencia experiencia={experiencia} />
-    </MolduraNova>
+    </Moldura>
   );
 }

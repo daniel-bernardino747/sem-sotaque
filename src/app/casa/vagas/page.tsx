@@ -4,7 +4,7 @@
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 
 import { sessaoDaRota } from '../_sessao';
-import { MolduraNova } from '../_telas/moldura-nova';
+import { Moldura } from '../_telas/moldura';
 import { Vagas } from '../_telas/vagas';
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -15,8 +15,8 @@ export default async function PaginaDasVagas() {
   const sessao = await sessaoDaRota();
 
   return (
-    <MolduraNova area="vagas">
+    <Moldura area="vagas">
       <Vagas sessao={sessao} />
-    </MolduraNova>
+    </Moldura>
   );
 }

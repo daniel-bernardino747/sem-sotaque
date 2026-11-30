@@ -8,7 +8,7 @@ import { garantirGeracao } from '@/geracao/segundo-plano';
 import { garantirLeitura } from '@/vaga';
 
 import { vagaDaRota } from '../../_sessao';
-import { MolduraNova } from '../../_telas/moldura-nova';
+import { Moldura } from '../../_telas/moldura';
 import { Vaga, VagaEscrevendo } from '../../_telas/vaga';
 import { VagaEntrando } from '../../_telas/vaga-entrando';
 
@@ -31,9 +31,9 @@ export default async function PaginaDaVaga({
   if (vaga.estagio === 'lendo') await garantirLeitura(sessao.id, vaga.id);
   if (vaga.estagio !== 'confirmada') {
     return (
-      <MolduraNova area="vagas">
+      <Moldura area="vagas">
         <VagaEntrando vaga={vaga} />
-      </MolduraNova>
+      </Moldura>
     );
   }
 
@@ -41,16 +41,16 @@ export default async function PaginaDaVaga({
   if (geracao && emAndamento(geracao)) {
     await garantirGeracao(sessao.id, { vagaId: vaga.id });
     return (
-      <MolduraNova area="vagas">
+      <Moldura area="vagas">
         <VagaEscrevendo vaga={vaga} etapa={geracao.etapa} />
-      </MolduraNova>
+      </Moldura>
     );
   }
   const emAberto = await perguntasEmAberto(sessao.id, vaga.id);
 
   return (
-    <MolduraNova area="vagas">
+    <Moldura area="vagas">
       <Vaga sessaoId={sessao.id} vaga={vaga} geracao={geracao} salvo={(await searchParams).salvo === '1'} emAberto={emAberto} />
-    </MolduraNova>
+    </Moldura>
   );
 }
