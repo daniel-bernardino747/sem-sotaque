@@ -96,9 +96,9 @@ function classificadorFalso(): Classificador {
 
 const { turnoEmFluxo } = await import('../_chat');
 const { OFERTA_DE_FIM } = await import('@/interrogatorio/turno');
-const { fazerTurno, mudar, telaInicial } = await import('./turno-na-tela');
+const { fazerTurno, mudarTela, perguntaAtual, telaInicial } = await import('./turno-na-tela');
 type Pedido = Parameters<typeof fazerTurno>[1];
-type Mudanca = Parameters<typeof mudar>[1];
+type Mudanca = Parameters<typeof mudarTela>[1];
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -149,7 +149,7 @@ function abrirAba(sessaoId: string) {
   let tela = telaInicial({ mensagens: [], progresso: { fechadas: 0, total: 0, cobertura: 0 }, opcoes: [] });
   const escrito: (string | null)[] = [];
   const despachar = (m: Mudanca) => {
-    tela = mudar(tela, m);
+    tela = mudarTela(tela, m);
     escrito.push(tela.escrevendo);
   };
   return {
@@ -200,14 +200,19 @@ describe.skipIf(semBanco)('a turn on the screen, over the real stream and a fake
     expect(aba.textos()).toEqual((await salvas(id)).map((m) => m.texto));
   });
 
-  it('with a turn running, is the 409 of always, and nothing is saved twice', async () => {
+  it('with a turn running, is the 409 of always: nothing is saved, and the answer goes back to the field', async () => {
     const id = await sessaoInventada();
+    const aba = abrirAba(id);
     let soltar = () => {};
     const outroTurno = emSerie(id, () => new Promise<void>((r) => (soltar = r)));
-    expect(await abrirAba(id).fazer({ tipo: 'resposta', texto: 'demorava' })).toBe('ocupado');
+    expect(await aba.fazer({ tipo: 'resposta', texto: 'demorava' })).toBe('ocupado');
+    // Until the page reads what is saved, the turn is still on: nothing else is sent.
+    expect(aba.agora()).toMatchObject({ reler: 'ocupado', escrevendo: '' });
     soltar();
     await outroTurno;
     expect(await salvas(id)).toEqual([]);
+    await aba.reler();
+    expect(aba.agora()).toMatchObject({ reler: null, escrevendo: null, mensagens: [], rascunho: 'demorava' });
   });
 
   it('a failure halfway keeps what was read, and trying again puts the whole question in its place', async () => {
@@ -220,10 +225,13 @@ describe.skipIf(semBanco)('a turn on the screen, over the real stream and a fake
     expect(await aba.fazer({ tipo: 'resposta', texto: 'demorava' })).toBe('falhou');
     expect(aba.agora()).toMatchObject({ erro: true, escrevendo: null });
     expect(aba.textos().at(-1)).toMatch(/^E quantos/);
+    // Half a question is neither set apart nor announced.
+    expect(perguntaAtual(aba.agora())).toBeNull();
 
     falso.roteiro = [{ pedacos: ['E quantos pedidos por dia?'] }];
     expect(await aba.fazer({ tipo: 'continuar', deNovo: true })).toBe('respondeu');
     expect(aba.agora().erro).toBe(false);
+    expect(perguntaAtual(aba.agora())?.texto).toBe('E quantos pedidos por dia?');
     expect(aba.textos()).toEqual(['Qual era o problema?', 'demorava', 'E quantos pedidos por dia?']);
     expect(aba.textos()).toEqual((await salvas(id)).map((m) => m.texto));
   });
@@ -236,6 +244,8 @@ describe.skipIf(semBanco)('a turn on the screen, over the real stream and a fake
     expect(aba.textos()).toEqual(['Qual era']);
 
     expect(await aba.fazer({ tipo: 'continuar', deNovo: true })).toBe('nada');
+    expect(perguntaAtual(aba.agora())).toBeNull();
+    expect(aba.agora().reler).toBe('nada');
     await aba.reler();
     expect(aba.textos()).toEqual(['Qual era o problema?']);
     expect(aba.agora().erro).toBe(false);
@@ -266,5 +276,61 @@ describe.skipIf(semBanco)('a turn on the screen, over the real stream and a fake
     await aba.reler();
     expect(aba.textos()).toEqual(['Qual era o problema?', 'demorava', 'Quantas vezes por dia?']);
     expect(aba.agora().rascunho).toBe('');
+  });
+
+  it.each([
+    ['skipping', { tipo: 'pular' }],
+    ['another answer', { tipo: 'resposta', texto: 'eram muitos' }],
+  ] as [string, Pedido][])('an answer that never reached it is not forgotten by %s', async (_como, pedido) => {
+    const id = await sessaoInventada();
+    const aba = abrirAba(id);
+    falso.roteiro = [{ pedacos: ['Qual era o problema?'] }];
+    await aba.fazer({ tipo: 'continuar' });
+    await aba.fazer({ tipo: 'resposta', texto: 'a que se perdeu' }, semRede);
+
+    falso.roteiro = [{ pedacos: ['E depois?'] }, { pedacos: ['E depois?'] }];
+    expect(await aba.fazer(pedido)).toBe('respondeu');
+    expect(aba.agora().reler).toBe('nada');
+    await aba.reler();
+    expect(aba.agora()).toMatchObject({ rascunho: 'a que se perdeu', reler: null });
+    expect(aba.textos()).toEqual((await salvas(id)).map((m) => m.texto));
+  });
+
+  it('when one answer was saved and the next was not, only the one that was not goes back to the field', async () => {
+    const id = await sessaoInventada();
+    const aba = abrirAba(id);
+    falso.roteiro = [{ pedacos: ['Qual era o problema?'] }];
+    await aba.fazer({ tipo: 'continuar' });
+    falso.roteiro = [{ pedacos: ['E '], cai: true }];
+    await aba.fazer({ tipo: 'resposta', texto: 'a salva' });
+    await aba.fazer({ tipo: 'resposta', texto: 'a que se perdeu' }, semRede);
+
+    falso.roteiro = [{ pedacos: ['E depois?'] }];
+    expect(await aba.fazer({ tipo: 'continuar', deNovo: true })).toBe('respondeu');
+    await aba.reler();
+    expect(aba.agora().rascunho).toBe('a que se perdeu');
+    expect(aba.textos()).toEqual(['Qual era o problema?', 'a salva', 'E depois?']);
+  });
+
+  it('an earlier loss does not send a saved answer back to the field', async () => {
+    const id = await sessaoInventada();
+    const aba = abrirAba(id);
+    falso.roteiro = [{ pedacos: ['Qual era o problema?'] }, { pedacos: ['E depois?'] }];
+    await aba.fazer({ tipo: 'continuar' });
+    await aba.fazer({ tipo: 'resposta', texto: 'a que se perdeu' }, semRede);
+    await aba.fazer({ tipo: 'resposta', texto: 'a salva' }, cortada(0));
+
+    expect(await aba.fazer({ tipo: 'continuar', deNovo: true })).toBe('nada');
+    await aba.reler();
+    expect(aba.agora().rascunho).toBe('a que se perdeu');
+    expect(aba.textos()).toEqual(['Qual era o problema?', 'a salva', 'E depois?']);
+  });
+
+  it('a turn with nothing in doubt does not read the page again', async () => {
+    const aba = abrirAba(await sessaoInventada());
+    falso.roteiro = [{ pedacos: ['Qual era o problema?'] }, { pedacos: ['E depois?'] }];
+    await aba.fazer({ tipo: 'continuar' });
+    await aba.fazer({ tipo: 'resposta', texto: 'demorava' });
+    expect(aba.agora()).toMatchObject({ reler: null, semSinal: [] });
   });
 });
