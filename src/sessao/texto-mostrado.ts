@@ -19,7 +19,7 @@ import { inglesDisponivel, linguaAtual } from '@/lingua/servidor';
  * text again. On `globalThis` because the page and the action may each load
  * this file.
  */
-const CHAVE = Symbol.for('sem-sotaque.chave-do-texto-mostrado');
+const CHAVE = Symbol.for('clio.chave-do-texto-mostrado');
 const processo = globalThis as { [CHAVE]?: Buffer };
 
 function selar(sessaoId: string, versao: string): string {
