@@ -86,7 +86,7 @@ const REAL = 'Banco Inventado';
  * with none), a confidential one, a skipped one, a degree, and a story outside
  * them all.
  */
-async function pessoa({ estado = 'pronto', assina = true }: { estado?: 'interrogando' | 'pronto'; assina?: boolean } = {}) {
+async function pessoa({ estado = 'pronto', assina = true }: { estado?: 'novo' | 'pronto'; assina?: boolean } = {}) {
   const r = await entrar({ provedor: 'github', idNoProvedor: `zoom-${randomUUID()}`, email: null, nome: 'Inventada' });
   if (r.tipo !== 'entrou') throw new Error(r.tipo);
   if (assina) await assinarConta(r.conta.id);
@@ -280,7 +280,7 @@ describe.skipIf(semBanco)('who sees it', () => {
     expect(await interrompe(abrirHistoria('outras', p.fila))).toBe('404');
   });
 
-  it('signed out, without a subscription or before the end of the interview, every level leads away', async () => {
+  it('signed out, without a subscription or before the consent, every level leads away', async () => {
     const semAssinatura = await pessoa({ assina: false });
     const abrirTudo = (p: { loja: string; fila: string }) => [
       abrirCarreira,
@@ -288,10 +288,10 @@ describe.skipIf(semBanco)('who sees it', () => {
       () => abrirHistoria(p.loja, p.fila),
     ];
     for (const abrir of abrirTudo(semAssinatura)) expect(await interrompe(abrir())).toBe('redirect /casa');
-    const conversando = await pessoa({ estado: 'interrogando' });
-    for (const abrir of abrirTudo(conversando)) expect(await interrompe(abrir())).toBe('redirect /casa');
+    const semConsentir = await pessoa({ estado: 'novo' });
+    for (const abrir of abrirTudo(semConsentir)) expect(await interrompe(abrir())).toBe('redirect /casa');
     navegador.clear();
-    for (const abrir of abrirTudo(conversando)) expect(await interrompe(abrir())).toBe('redirect /entrar');
+    for (const abrir of abrirTudo(semConsentir)) expect(await interrompe(abrir())).toBe('redirect /entrar');
   });
 
   it("a confidential company's real name is in no level", async () => {
