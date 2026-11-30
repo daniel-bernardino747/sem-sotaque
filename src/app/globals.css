@@ -1796,30 +1796,3 @@ button[type='submit'].discreto {
   color: var(--suave);
   font-size: var(--t-pequeno);
 }
-
-/* ---- /termos e /privacidade (passo 22): a long text, one readable column ---- */
-
-.documento {
-  min-height: 0;
-}
-
-.documento h2 {
-  margin-top: var(--e-6);
-}
-
-.documento ul {
-  padding-left: var(--e-5);
-}
-
-.documento li + li {
-  margin-top: var(--e-2);
-}
-
-.links-legais {
-  margin: var(--e-3) 0 0;
-  font-size: var(--t-pequeno);
-}
-
-.links-legais a {
-  color: var(--suave);
-}
