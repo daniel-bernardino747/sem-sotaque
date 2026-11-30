@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Viewport } from 'next';
-import { Azeret_Mono, Libre_Caslon_Display } from 'next/font/google';
+import { Azeret_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 
 import { HTML_LANG } from '@/lingua';
@@ -11,20 +11,12 @@ import { linguaAtual } from '@/lingua/servidor';
 
 import './globals.css';
 
-// The one web font: field labels, numbers and stamps. Reading text stays in the phone's own face.
+// The panel's labels and numbers (globals.css). On the <html>, where `:root` reads it. The app's faces are in _visual/fontes.ts.
 const mono = Azeret_Mono({
   weight: ['400', '600'],
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
   variable: '--mono-carregada',
-});
-
-// The banknote's display face, for titles only: the wordmark, `h1` and `h2`.
-const serifa = Libre_Caslon_Display({
-  weight: '400',
-  subsets: ['latin', 'latin-ext'],
-  display: 'swap',
-  variable: '--serifa',
 });
 
 export const metadata = {
@@ -48,7 +40,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const lingua = await linguaAtual();
   return (
-    <html lang={HTML_LANG[lingua]} className={`${mono.variable} ${serifa.variable}`}>
+    <html lang={HTML_LANG[lingua]} className={mono.variable}>
       <body lang="pt-BR">
         <ProvedorDaLingua lingua={lingua}>{children}</ProvedorDaLingua>
       </body>
