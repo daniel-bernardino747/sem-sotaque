@@ -79,7 +79,7 @@ MODO=local npm run dev           # e abra http://localhost:3000
 
 **No Windows,** o `next dev` com Turbopack (o padrão) quebra ao baixar as fontes do Google ("next/font/google queries have exactly one entry"). Use o webpack: `MODO=local npx next dev --webpack`. No Linux, o Turbopack funciona (conferido em 2026-11-05, dentro da imagem).
 
-**Pela assinatura, em vez da chave:** na Conta, abra a Configuração (só no `MODO=local`), escolha por onde o app fala com o modelo: a chave da API da Anthropic (o padrão), a assinatura do Claude ou a do ChatGPT. A escolha fica no banco e vale da próxima pergunta em diante. A tela confere cada caminho nesta máquina e desliga, com o motivo, o que não está pronto:
+**Pela assinatura, em vez da chave:** na Conta, abra a Configuração (só no `MODO=local`) e escolha por onde o app fala com o modelo: a chave da API da Anthropic (o padrão), a assinatura do Claude ou a do ChatGPT. A escolha fica no banco e vale da próxima pergunta em diante. A tela confere cada caminho nesta máquina e desliga, com o motivo, o que não está pronto:
 
 - **Claude:** o [Claude Code](https://code.claude.com) instalado e logado com a conta do Claude.ai (`claude auth status`). O app chama o `claude -p` sem modificação.
 - **ChatGPT:** o [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) instalado e logado com a conta do ChatGPT (`codex login status`). O app chama o `codex exec` sem poder rodar nada: sandbox somente leitura, sem shell, sem a sua configuração do Codex (e com ela os MCP), sem `AGENTS.md`, sem a sua chave da OpenAI no ambiente. O modelo é o padrão do seu Codex, a não ser que você fixe outro na tela.

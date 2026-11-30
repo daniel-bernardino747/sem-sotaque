@@ -72,7 +72,7 @@ Os PRs dizem o que foi conferido em cada tela, com os números e os limites. Aqu
 - `comNumeros` marca os números dos modais: `~N` é estimado, e o afirmado vem do campo `afirmado`, em `textos.tsx`. Se o texto mudar, atualize também esse campo.
 - O vitest só roda `*.test.ts`. Um `.test.tsx` seria ignorado, sem aviso.
 
-**A limpeza (#36):** `MolduraNova` agora se chama `Moldura`. "Pode ler" sempre volta para a Conta. O `layout.tsx` da raiz define o `viewport` claro de todas as páginas, e o painel define o dele. O `<body>` não tem mais `lang`: cada moldura, a landing, os textos legais e o painel dizem a própria língua.
+**A limpeza (#36):** `MolduraNova` agora se chama `Moldura`. "Pode ler" sempre volta para a Conta. O `layout.tsx` da raiz define o `viewport` claro das páginas. O painel e a 404 definem o seu. O `<body>` não tem mais `lang`: cada moldura, a landing, os textos legais e o painel dizem a própria língua.
 
 ### A conferir
 
