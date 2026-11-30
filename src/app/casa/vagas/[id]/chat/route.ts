@@ -4,6 +4,7 @@
 import { lerCorpoDaPagina } from '@/conta/pagina';
 import { sessaoComAcesso } from '@/conta/servidor';
 import { vagaDaSessao } from '@/db';
+import { conversaTerminou } from '@/interrogatorio/fim';
 import { antesDaCasa } from '@/sessao/tela';
 
 import { turnoEmFluxo } from '../../../_chat';
@@ -27,5 +28,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const vaga = await vagaDaSessao(sessao.id, id);
   if (!vaga) return new Response(null, { status: 404 });
   if (vaga.estagio !== 'confirmada' || antesDaCasa(sessao)) return new Response(null, { status: 409 });
-  return turnoEmFluxo(corpo, sessao.id, vaga.id);
+  // Only the Vaga's button opens it (V6): not a chat left open in another tab.
+  if (await conversaTerminou(sessao, vaga.id)) return new Response(null, { status: 409 });
+  return turnoEmFluxo(request, sessao.id, vaga.id);
 }
