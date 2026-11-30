@@ -3,11 +3,11 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { AccomplishmentDoCorpus, Affiliation, Corpus } from '@/db';
+import type { AccomplishmentDoCorpus, Affiliation, Corpus, LinhaOriginal } from '@/db';
 
 import type { Selection } from '@/render';
 
-import { CORES, montarZoom, SEM_EXPERIENCIA } from './zoom';
+import { CORES, montarZoom, quantosNaLinha, rotuloDoPonto, SEM_EXPERIENCIA } from './zoom';
 
 const QUANDO = new Date('2026-01-01T00:00:00Z');
 
@@ -163,5 +163,95 @@ describe('an experience', () => {
     const linhas = linhasDe(Array.from({ length: CORES + 2 }, (_, i) => historia(`h${i}`, 'loja')));
     expect(linhas.map((h) => h.numero)).toEqual(Array.from({ length: CORES + 2 }, (_, i) => i + 1));
     expect(linhas.map((h) => h.cor)).toEqual([...Array.from({ length: CORES }, (_, i) => i + 1), 1, 2]);
+  });
+});
+
+const linha = (accomplishmentId: string, texto: string): LinhaOriginal => ({
+  id: `l-${texto}`, sessaoId: 's', texto, affiliationId: null, accomplishmentId, createdAt: QUANDO,
+});
+type Metric = AccomplishmentDoCorpus['metrics'][number];
+const resultado = (texto: string, origem: Metric['origem'] = 'afirmado'): Metric => ({
+  id: `m-${texto}`, accomplishmentId: 'h', texto, valores: [], origem, ancora: origem === 'estimado' ? 'Quantos por dia?' : null,
+  confirmadoEm: null, createdAt: QUANDO, atualizadoEm: QUANDO,
+});
+
+describe('a story', () => {
+  const abrir = (h: AccomplishmentDoCorpus, linhas: LinhaOriginal[] = []) =>
+    zoom(corpus([empresa('loja')], [h]), { linhas }).carreira[0].historias[0];
+
+  it('is named by its first original line or, without one, by the start of its statement', () => {
+    const h = historia('h', 'loja', { enunciado: 'A fila de boletos atrasava.' });
+    expect(abrir(h, [linha('outra', 'De outra.'), linha('h', '- Refiz a fila.'), linha('h', 'E os testes.')])).toMatchObject({
+      nome: 'Refiz a fila.',
+      originais: ['Refiz a fila.', 'E os testes.'],
+    });
+    expect(abrir(h)).toMatchObject({ nome: 'A fila de boletos atrasava.', originais: [] });
+  });
+
+  it('cuts a long name as the offer to stop does, and keeps the whole text', () => {
+    const enunciado = 'x'.repeat(120);
+    expect(abrir(historia('h', 'loja', { enunciado }))).toMatchObject({ nome: `${'x'.repeat(89)}…`, enunciado });
+    expect(abrir(historia('h', 'loja', { enunciado: 'x'.repeat(90) })).nome).toBe('x'.repeat(90));
+  });
+
+  it('shows the same original line only once', () => {
+    expect(abrir(historia('h', 'loja'), [linha('h', 'Refiz a fila.'), linha('h', '• Refiz a fila.')]).originais).toEqual(['Refiz a fila.']);
+  });
+
+  it('has its saved results as points, in order, each with its origin, and none when there is none', () => {
+    const metrics = [resultado('4h → 25min'), resultado('~30 chamados por mês', 'estimado'), resultado('O time adotou', 'qualitativo')];
+    expect(abrir(historia('h', 'loja', { metrics })).pontos.map((p) => [p.texto, p.origem])).toEqual([
+      ['4h → 25min', 'afirmado'],
+      ['~30 chamados por mês', 'estimado'],
+      ['O time adotou', 'qualitativo'],
+    ]);
+    expect(abrir(historia('h', 'loja')).pontos).toEqual([]);
+  });
+
+  it('an estimate always has its "~", even if it was saved without one (V13)', () => {
+    const metrics = [resultado('30 por mês', 'estimado'), resultado('de ~2 h para 20 min', 'estimado'), resultado('30 por dia')];
+    expect(abrir(historia('h', 'loja', { metrics })).pontos.map((p) => p.texto)).toEqual(['~ 30 por mês', 'de ~2 h para 20 min', '30 por dia']);
+    // Cut before its "~", the label still has one.
+    const longo = resultado('Os atrasos no fechamento do mês caíram ~30 vezes', 'estimado');
+    expect(abrir(historia('h', 'loja', { metrics: [longo] })).pontos[0].rotulo).toMatch(/^~ Os atrasos no .*…$/);
+  });
+});
+
+describe("a company's name", () => {
+  it('is the public description when confidential, as on the other screens, and the real name is in no level', () => {
+    const z = zoom(
+      corpus(
+        [
+          empresa('banco', { organizacao: 'Banco Inventado', confidencial: true, descricaoPublica: 'Um banco digital' }),
+          empresa('loja', { organizacao: 'Loja Inventada', descricaoPublica: 'Uma loja' }),
+        ],
+        [historia('h', 'banco')],
+      ),
+      { linhas: [{ ...linha('h', 'Refiz a fila.'), affiliationId: 'banco' }] },
+    );
+    expect(z.carreira.map((e) => e.nome)).toEqual(['Um banco digital', 'Loja Inventada']);
+    expect(JSON.stringify(z)).not.toContain('Banco Inventado');
+  });
+});
+
+describe('the points of a line', () => {
+  it.each([
+    [0, 4, 0], [1, 4, 1], [4, 4, 4], [5, 4, 3], [30, 4, 3], [8, 8, 8], [9, 8, 7],
+  ])('%i points where %i fit: %i show, and "+N" takes the last place', (total, cabem, mostra) => {
+    expect(quantosNaLinha(total, cabem)).toBe(mostra);
+  });
+
+  it.each([
+    ['4h → 25min', '4h → 25min'],
+    ['O time inteiro adotou o processo novo', 'O time inteiro adotou o…'],
+    // The rest of a number is never cut off: "R$ 50" is not "R$ 50 mil".
+    ['Barrou em fraudes um total de R$ 50 mil', 'Barrou em fraudes um total…'],
+    ['Passou a processar de 2 a 3 milhões', 'Passou a processar de…'],
+    ['Os boletos caíram para 25 minutos', 'Os boletos caíram para…'],
+    // Nor is a number split to fit: the story has it whole.
+    ['Economia de R$1.200.000,00 ao ano', 'Economia de…'],
+    ['R$1.200.000,00 ao ano', '…'],
+  ])('the label of "%s" is "%s"', (texto, rotulo) => {
+    expect(rotuloDoPonto(texto)).toBe(rotulo);
   });
 });
