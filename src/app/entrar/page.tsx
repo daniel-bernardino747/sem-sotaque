@@ -31,7 +31,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
     <MolduraPublica
       lingua={lingua}
       topo={<EscolhaDeLingua />}
-      rodape={<LinksLegais lingua={lingua} visual="novo" />}
+      rodape={<LinksLegais lingua={lingua} />}
       estreita
     >
       <section className="c-cartao">
