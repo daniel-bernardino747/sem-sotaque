@@ -22,12 +22,12 @@ beforeAll(async () => {
   await criarBanco(URL_DO_BANCO, RAIZ);
   await migrar(URL_DO_BANCO);
   vi.stubEnv('DATABASE_URL', URL_DO_BANCO);
-}, 60_000);
+});
 afterAll(async () => {
   await fecharDb();
   vi.unstubAllEnvs();
   if (!semBanco) await apagarBanco(URL_DO_BANCO);
-}, 60_000);
+});
 
 const DIA = 24 * 60 * 60 * 1000;
 
