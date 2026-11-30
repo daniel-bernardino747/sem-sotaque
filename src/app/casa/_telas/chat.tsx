@@ -95,6 +95,7 @@ export function Chat({
 
   const espaco = useEspaco(conversa);
   const apertada = encerrado ? null : espaco;
+  const comPoucoEspaco = apertada !== null;
   useFocoQueNaoSePerde(conversa, pergunta);
 
   const ocupado = escrevendo !== null;
@@ -144,7 +145,7 @@ export function Chat({
     conversa.current?.scrollIntoView({ block: 'end' });
     // With little height, the block scrolls on its own: the error cannot be below its fold.
     if (erro) aviso.current?.scrollIntoView({ block: 'nearest' });
-  }, [mensagens, escrevendo, erro]);
+  }, [mensagens, escrevendo, erro, comPoucoEspaco]);
 
   function responder(e?: FormEvent) {
     e?.preventDefault();
@@ -405,8 +406,11 @@ function useFocoQueNaoSePerde(conversa: Ref, pergunta: Ref) {
       comFoco.current = e.target as Element;
     };
     const saiu = (e: FocusEvent) => {
-      // It left on its own. What is taken off the page may also say it lost the focus.
-      if ((e.target as Element).isConnected) comFoco.current = null;
+      // Chrome says so before it takes an element off the page, too: only
+      // after the change can it be told from a focus that left on its own.
+      queueMicrotask(() => {
+        if (e.target === comFoco.current && comFoco.current?.isConnected) comFoco.current = null;
+      });
     };
     raiz.addEventListener('focusin', entrou);
     raiz.addEventListener('focusout', saiu);
