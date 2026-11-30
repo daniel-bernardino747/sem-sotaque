@@ -14,15 +14,13 @@ import path from 'node:path';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
-import { comNome, nomeEm, urlDerivada } from './banco-de-teste';
+import { apagarBanco, criarBanco, RAIZ, urlDerivada } from './banco-de-teste';
 import { migrar, PASTA_MIGRACOES } from './migrate';
 import { TEST_DATABASE_URL } from './test-setup';
 
 const semBanco = !inject('bancoDisponivel');
 
 const URL_DO_BANCO = urlDerivada(TEST_DATABASE_URL, 'migracao');
-const NOME = nomeEm(URL_DO_BANCO);
-const admin = () => postgres(comNome(TEST_DATABASE_URL, 'postgres'), { max: 1, onnotice: () => {} });
 
 /** The migrations folder as it was before step 14: up to `ultima`. */
 function pastaAte(ultima: string): string {
@@ -41,10 +39,8 @@ describe.skipIf(semBanco)('migração 0008: gerações com histórico', () => {
   const pastas: string[] = [];
 
   beforeAll(async () => {
-    const a = admin();
-    await a.unsafe(`drop database if exists "${NOME}"`);
-    await a.unsafe(`create database "${NOME}"`);
-    await a.end();
+    await apagarBanco(URL_DO_BANCO);
+    await criarBanco(URL_DO_BANCO, RAIZ);
     const antiga = pastaAte('0007_avaliador');
     pastas.push(antiga);
     await migrar(URL_DO_BANCO, antiga);
@@ -54,9 +50,7 @@ describe.skipIf(semBanco)('migração 0008: gerações com histórico', () => {
   afterAll(async () => {
     await banco?.end();
     for (const p of pastas) rmSync(p, { recursive: true, force: true });
-    const a = admin();
-    await a.unsafe(`drop database if exists "${NOME}"`);
-    await a.end();
+    await apagarBanco(URL_DO_BANCO);
   });
 
   it('turns a delivered session into version 1, with its header, its attempts and its PDF', async () => {
