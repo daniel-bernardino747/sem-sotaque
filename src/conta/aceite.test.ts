@@ -17,6 +17,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } fro
 
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { assinarConta } from '@/assinatura/falso';
+import { usarCobranca } from '@/assinatura/stripe';
 import { MUDOU_NO_V2, textoDoConsentimento } from '@/conteudo/consentimento';
 import { entrar, eventosDaSessao, registrarConsentimento, sessaoDaConta } from '@/db';
 import { db, fecharDb } from '@/db/client';
@@ -27,12 +28,13 @@ const navegador = new Map<string, string>();
 vi.mock('next/headers', () => ({
   cookies: async () => ({
     get: (nome: string) => (navegador.has(nome) ? { name: nome, value: navegador.get(nome) } : undefined),
+    delete: ({ name }: { name: string }) => navegador.delete(name),
   }),
 }));
 
 const { COOKIE_CONTA } = await import('./acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
-const { aceitarConsentimento, aceitarTudo, reaceitarConsentimento } = await import('@/app/casa/acoes');
+const { aceitarConsentimento, aceitarTudo, apagarDados, reaceitarConsentimento } = await import('@/app/casa/acoes');
 const { default: PaginaDaCasa, viewport } = await import('@/app/casa/page');
 
 const semBanco = !inject('bancoDisponivel');
@@ -55,6 +57,7 @@ function aprovarEmIngles() {
   vi.stubEnv('INGLES', 'ligado');
 }
 afterEach(() => {
+  usarCobranca(null);
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   delete MUDOU_NO_V2.en;
@@ -66,7 +69,7 @@ afterEach(() => {
 async function pessoa(versao?: string) {
   const r = await entrar({ provedor: 'google', idNoProvedor: randomUUID(), email: null, nome: 'Inventada' });
   if (r.tipo !== 'entrou') throw new Error(r.tipo);
-  await assinarConta(r.conta.id);
+  usarCobranca((await assinarConta(r.conta.id)).stripe);
   navegador.set(COOKIE_CONTA, r.acesso);
   const { id } = (await sessaoDaConta(r.conta.id))!;
   if (versao) {
@@ -116,7 +119,7 @@ function preencher(pagina: string, [campo, valor]: Resposta): FormData {
 }
 
 /** Where the action leads: each of them ends with a redirect. */
-async function paraOnde(acao: Promise<void>): Promise<string> {
+async function paraOnde(acao: Promise<unknown>): Promise<string> {
   const erro = await acao.then(
     () => null,
     (e: unknown) => e,
@@ -254,14 +257,19 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
     expect(tela(await abrir())).not.toContain('role="status"');
   });
 
-  it('has no menu and no face of Clio; signing out and erasing are there', async () => {
-    await pessoa(antes);
+  it('has no menu and no face of Clio; signing out and erasing are at the foot, once, and erasing works', async () => {
+    const p = await pessoa(antes);
     const pagina = await abrir();
     expect(pagina).toContain('clio-base clio-app');
     expect(pagina).not.toMatch(/<nav|<img/);
-    expect(pagina).toContain('Sair');
-    expect(pagina).toContain('Apagar meus dados');
     expect(viewport).toEqual(VIEWPORT_CLARO);
+    const rodape = /<footer[\s\S]*<\/footer>/.exec(pagina)![0];
+    for (const botao of [/<button[^>]*>Sair</g, /<button[^>]*>Apagar meus dados</g]) {
+      expect(rodape.match(botao)).toHaveLength(1);
+      expect(pagina.match(botao)).toHaveLength(1);
+    }
+    expect(await paraOnde(apagarDados({ erro: false }, new FormData()))).toBe('/apagado');
+    expect(await sessaoDaConta(p.contaId)).toBeNull();
   });
 });
 
