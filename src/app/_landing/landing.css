@@ -3,8 +3,8 @@
 
 /*
  * The landing (step 29): the prototype `14-clio-avatar.html`, approved as it
- * is, with every rule scoped under `.landing`. Its `:root` and `body` became
- * `.landing`, its `html` became `html:has(.landing)`, so nothing here reaches
+ * is, with every rule scoped under `.landing`. Its `body` and what is
+ * the landing's own of its `:root` became `.landing`, its `html` became `html:has(.landing)`, so nothing here reaches
  * another page, and the block right below undoes what globals.css sets on bare
  * elements (the cobalt banknote), so nothing there reaches the landing. The
  * rest is the prototype's CSS, in its own compact format, to stay diffable

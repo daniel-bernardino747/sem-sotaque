@@ -3,7 +3,7 @@
 
 /*
  * The one set of tokens of the redesign (V12, V18): the new frame of the app
- * uses it, and the landing can, by adding `clio-base` to its wrapper (#23).
+ * and the landing use it, with `clio-base` on their wrappers.
  * The names are the landing's. Only variables here, and on a class instead of
  * `:root`, so an old screen never sees them. The fonts are in fontes.ts.
  */
