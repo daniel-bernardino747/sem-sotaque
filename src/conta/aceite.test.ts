@@ -315,4 +315,12 @@ describe.skipIf(semBanco)('a no to the second acceptance of v1', () => {
     expect(await paraOnde(reaceitarConsentimento(preencher(await abrir(), ['resposta', 'nao'])))).toBe('/casa');
     expect(await sessaoDaConta(p.contaId)).toMatchObject({ textoConsentimentoVersao: 'v1', recusouAvaliadorEm: expect.any(Date) });
   });
+
+  it('without the version shown, records nothing either', async () => {
+    const p = await pessoa('v1');
+    const form = preencher(await abrir(), ['resposta', 'nao']);
+    form.delete('selo');
+    expect(await paraOnde(reaceitarConsentimento(form))).toBe('/casa?aceite=de-novo');
+    expect((await sessaoDaConta(p.contaId))!.recusouAvaliadorEm).toBeNull();
+  });
 });
