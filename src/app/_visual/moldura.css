@@ -110,8 +110,10 @@ body:has(.clio-app) {
   text-decoration: none;
 }
 
+/* The bar says it too, not only the green. */
 .clio-app .clio-topo-link[aria-current='page'] {
   background: var(--accent-soft);
+  box-shadow: inset 0 -3px 0 var(--accent);
   color: var(--accent);
 }
 
