@@ -5,11 +5,15 @@
 
 import { useActionState } from 'react';
 
+import { useLingua } from '@/lingua/cliente';
+
 import type { EstadoVaga } from '../acoes';
+import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
 import { BotaoEnviar } from './botao-enviar';
 
 /** The paste form of "Achei uma vaga". `colar` is `colarVaga`. */
 export function ColarVaga({ colar }: { colar: (anterior: EstadoVaga, form: FormData) => Promise<EstadoVaga> }) {
+  const t = TEXTOS_DAS_VAGAS[useLingua()];
   const [estado, acao] = useActionState(colar, { erro: null, valores: {} });
   const valor = (k: string) => estado.valores[k] ?? '';
 
@@ -34,7 +38,7 @@ export function ColarVaga({ colar }: { colar: (anterior: EstadoVaga, form: FormD
       </label>
       {estado.erro && (
         <p role="alert" className="erro">
-          {estado.erro}
+          {t.erros[estado.erro]}
         </p>
       )}
       <BotaoEnviar pendente="Guardando a vaga…">Ler a vaga</BotaoEnviar>
