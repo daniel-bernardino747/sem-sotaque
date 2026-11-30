@@ -130,12 +130,13 @@
 .clio-app .clio-pergunta {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
   padding: 6px 0;
 }
 
+/* Its margin, not a gap: the announced part is empty while the question is written. */
 .clio-app .clio-rosto {
   flex: none;
+  margin-right: 12px;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -382,6 +383,7 @@ html:has(.clio-app .clio-compositor) {
   flex-direction: column;
   gap: 8px;
   min-height: 0;
+  padding-right: 8px;
   overflow-y: auto;
 }
 
