@@ -43,26 +43,24 @@ function useFases(ativo: boolean, marcos: number[], ciclo: number) {
 const em = (fase: number, n: number) => (fase >= n ? ' on' : '');
 
 /**
- * A sentence with its numbers marked by where they came from (V13): a "~N" is
- * an estimate, and `afirmado` is the one it states. The marks light up with
- * `marcar`, keeping their room before it. `extra` goes right after an estimate
- * (the origin chip), outside its mark.
+ * A sentence with its numbers marked by where they came from (V13), from the
+ * moment it shows: a "~N" is an estimate, and `afirmado` is the number it
+ * states. `chip` goes right after an estimate, outside its mark.
  */
-export function comNumeros(frase: string, marcar: boolean, afirmado?: string, extra?: ReactNode) {
-  const on = marcar ? ' on' : '';
+export function comNumeros(frase: string, { afirmado, chip }: { afirmado?: string; chip?: ReactNode } = {}) {
   return frase.split(/(~\d+)/).flatMap((pedaco, i): ReactNode[] => {
     if (/^~\d+$/.test(pedaco))
       return [
-        <span key={i} className={`c-estimado an-num${on}`}>
+        <span key={i} className="c-estimado">
           {pedaco}
         </span>,
-        extra && <Fragment key={`${i}-extra`}>{extra}</Fragment>,
+        chip && <Fragment key={`${i}-chip`}>{chip}</Fragment>,
       ];
     const onde = afirmado ? pedaco.indexOf(afirmado) : -1;
     if (!afirmado || onde < 0) return [pedaco];
     return [
       pedaco.slice(0, onde),
-      <span key={i} className={`c-afirmado an-num${on}`}>
+      <span key={i} className="c-afirmado">
         {afirmado}
       </span>,
       pedaco.slice(onde + afirmado.length),
@@ -162,7 +160,7 @@ export function AnimPitch({ t, rotulo, ativo }: { t: Emb; rotulo: string; ativo:
                 <span className="an-n">{i + 1}</span>
                 {p.rotulos[i]}
               </span>
-              {comNumeros(f, fase >= 7, undefined, <span className={`an-origem${em(fase, 7)}`}>{p.origem}</span>)}
+              {comNumeros(f, { chip: <span className={`an-origem${em(fase, 7)}`}>{p.origem}</span> })}
             </p>
           ))}
         </div>
@@ -173,8 +171,7 @@ export function AnimPitch({ t, rotulo, ativo }: { t: Emb; rotulo: string; ativo:
 
 /*
  * Treino: the question (1), the story slides in (2), S, T, A, R one by one
- * (3–6), the opening line in English (7), the numbers marked and the follow-up
- * question (8). Each loop takes the next question: behavioral, then technical.
+ * (3–6), the opening line in English (7), the follow-up question (8). Each loop takes the next question: behavioral, then technical.
  */
 const MARCOS_TREINO = [0, 1300, 2100, 2600, 3100, 3600, 4500, 6000];
 
@@ -209,11 +206,11 @@ export function AnimTreino({ t, rotulo, ativo }: { t: Emb; rotulo: string; ativo
             {(['S', 'T', 'A', 'R'] as const).map((letra, i) => (
               <li key={letra} className={em(fase, 3 + i)}>
                 <span className="an-letra">{letra}</span>
-                <span>{comNumeros(v.star[i], fase >= 8, v.afirmado)}</span>
+                <span>{comNumeros(v.star[i], { afirmado: v.afirmado })}</span>
               </li>
             ))}
           </ul>
-          <p className={`an-abertura${em(fase, 7)}`}>{comNumeros(v.abertura, fase >= 8)}</p>
+          <p className={`an-abertura${em(fase, 7)}`}>{comNumeros(v.abertura)}</p>
         </div>
       </div>
     </Moldura>
