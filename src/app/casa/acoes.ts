@@ -47,6 +47,7 @@ import { garantirGeracao, novaGeracao } from '@/geracao/segundo-plano';
 import { abrirDaVaga, reabrirConversa } from '@/interrogatorio/fim';
 import { emSerie } from '@/interrogatorio/trava';
 import { lerIndicacoes, lerOpiniao, type ErroDoFim, type Lido } from '@/sessao/fechamento';
+import { versaoMostrada } from '@/sessao/texto-mostrado';
 import { antesDaCasa } from '@/sessao/tela';
 import { encerrarInterrogatorio } from '@/interrogatorio/turno';
 import { garantirLeitura } from '@/vaga';
@@ -141,13 +142,24 @@ export async function gerirAssinatura(): Promise<void> {
 }
 
 /**
+ * The version of `texto` that the form's screen showed this session. When
+ * `versaoMostrada` has none, nothing is recorded: the text shows again, and
+ * the page says why.
+ */
+function versaoDoForm(sessao: Sessao, texto: string, form: FormData): string {
+  const versao = versaoMostrada(sessao.id, texto, form.get('selo'));
+  if (!versao) redirect('/casa?aceite=de-novo');
+  return versao;
+}
+
+/**
  * The consent form: without the box ticked nothing changes and the page shows
  * again. "Pode ler" is its own box (step 22), never required.
  */
 export async function aceitarConsentimento(form: FormData): Promise<void> {
   const sessao = await sessaoAssinada();
   if (form.get('aceito') === 'sim') {
-    await registrarConsentimento(sessao.id, CONSENTIMENTO_VERSAO, form.get('pode_ler') === 'sim');
+    await registrarConsentimento(sessao.id, versaoDoForm(sessao, CONSENTIMENTO_VERSAO, form), form.get('pode_ler') === 'sim');
   }
   redirect('/casa');
 }
@@ -155,7 +167,7 @@ export async function aceitarConsentimento(form: FormData): Promise<void> {
 /** The whole consent, for who subscribed after the free round (step 30). Without the box ticked the page shows again. */
 export async function aceitarTudo(form: FormData): Promise<void> {
   const sessao = await sessaoAssinada();
-  if (form.get('aceito') === 'sim') await aceitarConsentimentoCompleto(sessao.id, CONSENTIMENTO_VERSAO);
+  if (form.get('aceito') === 'sim') await aceitarConsentimentoCompleto(sessao.id, versaoDoForm(sessao, CONSENTIMENTO_VERSAO, form));
   redirect('/casa');
 }
 
@@ -164,7 +176,7 @@ export async function reaceitarConsentimento(form: FormData): Promise<void> {
   const sessao = await sessaoAssinada();
   const resposta = form.get('resposta');
   if (resposta === 'sim' || resposta === 'nao') {
-    await gravarReaceite(sessao.id, REACEITE_VERSAO, resposta === 'sim');
+    await gravarReaceite(sessao.id, versaoDoForm(sessao, REACEITE_VERSAO, form), resposta === 'sim');
   }
   redirect('/casa');
 }

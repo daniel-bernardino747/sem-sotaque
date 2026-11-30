@@ -1,0 +1,26 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The consent, the whole one after the round and the second acceptance of v1.
+ * Every rule is under `.clio-app`, so none reaches an old screen.
+ */
+
+.clio-app .clio-aceite,
+.clio-app .clio-aceite-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.clio-app .clio-aceite-form {
+  margin: 0;
+}
+
+.clio-app .clio-aceite-texto {
+  overflow-wrap: anywhere;
+}
+
+.clio-app .clio-aceite-dica {
+  display: block;
+}
