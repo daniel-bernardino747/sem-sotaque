@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { asc, eq, sql } from 'drizzle-orm';
 import { prerender } from 'react-dom/static';
@@ -10,6 +12,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } fro
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { assinarConta } from '@/assinatura/falso';
 import {
+  apagarVaga,
   confirmarVaga,
   corpusDaSessao,
   criarAccomplishment,
@@ -29,6 +32,7 @@ import {
 import { db, fecharDb } from '@/db/client';
 import { geracoes, requisitos, sessoes } from '@/db/schema';
 import { STACK_LABEL } from '@/geracao/checagens';
+import { ErroDoCaminho } from '@/llm/caminho';
 import sample from '@/render/__fixtures__/sample-selection.json';
 
 /** The browser's cookies, as `next/headers` would read them in a request. */
@@ -48,6 +52,8 @@ vi.mock('@/geracao/pipeline', async (original) => ({ ...(await original<object>(
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
+const { conversarSobreAVaga, enviarCabecalhoDaVaga, gerarParaAVaga, tentarDeNovoNaVaga } = await import('../acoes');
+const { GET: rotaDoPdf } = await import('../vagas/[id]/pdf/route');
 const paginaDaVaga = await import('../vagas/[id]/page');
 
 const semBanco = !inject('bancoDisponivel');
@@ -58,6 +64,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
+const ROSTO = '/clio/clio-rosto.webp';
 const html = async (no: Parameters<typeof prerender>[0]) => new Response((await prerender(no)).prelude).text();
 const pagina = (id: string, busca: { salvo?: string } = {}) =>
   paginaDaVaga.default({ params: Promise.resolve({ id }), searchParams: Promise.resolve(busca) });
@@ -70,6 +77,12 @@ const emIngles = () => {
   vi.stubEnv('INGLES', 'ligado');
   navegador.set(COOKIE_LINGUA, 'en');
 };
+
+/** Where `redirect()` sends: Next reads the digest of what it throws. */
+const paraOnde = async (acao: Promise<unknown>) =>
+  ((await acao.then(() => null, (e: unknown) => e)) as { digest?: string } | null)?.digest?.split(';')[2];
+const pedirPdf = (id: string, busca: string) =>
+  rotaDoPdf(new Request(`http://localhost/casa/vagas/${id}/pdf${busca}`), { params: Promise.resolve({ id }) });
 
 /** Each panel, which one is open and how many are hidden. What comes after the panels is in neither. */
 function paineis(tela: string) {
@@ -144,6 +157,9 @@ async function versao(
 async function falhada(p: Pessoa, erro = 'falhou') {
   await db().update(geracoes).set({ erro }).where(eq(geracoes.id, await versao(p, { entregue: false })));
 }
+
+const versoesDe = async (p: Pessoa) =>
+  (await db().select({ versao: geracoes.versao }).from(geracoes).where(eq(geracoes.vagaId, p.vaga)).orderBy(geracoes.versao)).map((g) => g.versao);
 
 /** Every row of this session, in every table that has one: other test files share the database. */
 async function retrato(sessaoId: string) {
@@ -300,5 +316,269 @@ describe.skipIf(semBanco)('what the job asks for', () => {
     expect(semPergunta).toContain('tell me in the interview and generate it again.');
     await jaUsei(p, 'Kafka');
     expect(texto(paineis(await abrir(p.vaga)).pede)).toContain('tell me in this job’s interview.');
+  });
+});
+
+/** Buttons and links by what they say. */
+const controle = (trecho: string, nome: string) => new RegExp(`<(?:a|button) [^>]*>${nome}</(?:a|button)>`).exec(trecho)?.[0];
+
+describe.skipIf(semBanco)('its résumé, before the first version', () => {
+  it('asks for the top first, and keeps what was typed after an error', async () => {
+    const p = await pessoa({ topo: false });
+    const { curriculo } = paineis(await abrir(p.vaga));
+    expect(texto(curriculo)).toMatch(/O currículo para esta vaga Antes do primeiro currículo, falta o topo dele: .* Cidade e país Gerar agora$/);
+    expect(curriculo).toContain('class="c-campo"');
+
+    const form = new FormData();
+    const campos = { nome: 'Ada Nova', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada', github: '', local: 'Recife' };
+    for (const [k, v] of Object.entries(campos)) form.set(k, v);
+    const vazio = { erro: null, valores: {} };
+    expect(await enviarCabecalhoDaVaga(p.vaga, vazio, form)).toEqual({ erro: 'local', valores: campos });
+    expect(await versoesDe(p)).toEqual([]);
+    form.set('local', 'Recife, Brazil');
+    expect(await paraOnde(enviarCabecalhoDaVaga(p.vaga, vazio, form))).toBe(`/casa/vagas/${p.vaga}`);
+    expect(await versoesDe(p)).toEqual([1]);
+  });
+
+  it('has "Gerar agora", which, with a question open, comes after the conversation and is not the main button', async () => {
+    const p = await pessoa();
+    const sem = paineis(await abrir(p.vaga)).curriculo;
+    expect(controle(sem, 'Gerar agora')).toContain('c-primario');
+    expect(texto(sem)).not.toContain('Conversar sobre esta vaga');
+
+    await jaUsei(p, 'Kafka');
+    const com = paineis(await abrir(p.vaga)).curriculo;
+    expect(texto(com)).toMatch(/1 pergunta em aberto .* Conversar sobre esta vaga .* Gerar agora$/);
+    expect(controle(com, 'Conversar sobre esta vaga')).toContain('c-primario');
+    expect(controle(com, 'Gerar agora')).not.toContain('c-primario');
+  });
+});
+
+describe.skipIf(semBanco)('its résumé, with a version ready', () => {
+  it('has the PDF to download and to open, and on the page itself', async () => {
+    const p = await pessoa();
+    await versao(p);
+    const { curriculo } = paineis(await abrir(p.vaga));
+    const pdf = `/casa/vagas/${p.vaga}/pdf\\?v=1`;
+    expect(curriculo).toMatch(new RegExp(`<a (?=[^>]*href="${pdf}&amp;baixar=1")(?=[^>]*download="resume\\.pdf")[^>]*>Baixar o PDF</a>`));
+    expect(curriculo).toMatch(new RegExp(`<a (?=[^>]*href="${pdf}")(?=[^>]*target="_blank")[^>]*>Abrir o PDF</a>`));
+    expect(curriculo).toMatch(new RegExp(`<object (?=[^>]*data="${pdf}")(?=[^>]*type="application/pdf")[^>]*aria-label="O currículo para esta vaga, em PDF"`));
+    expect(texto(curriculo)).toMatch(/^Baixar o PDF Abrir o PDF Versão 1 de 3/);
+  });
+
+  it('the PDF is on the page only on a computer: a phone, or any touch screen, has the buttons', () => {
+    const css = readFileSync(path.join(__dirname, 'vagas.css'), 'utf8');
+    const regras = [...css.matchAll(/\.clio-vaga-pdf \{([^}]*)\}/g)].map((m) => [m[1].includes('display: none'), m.index]);
+    const computador = css.indexOf('@media (min-width: 900px)');
+    const toque = css.indexOf('@media (pointer: coarse)');
+    // Hidden, then shown on a wide screen, then hidden again on a touch one, in this order.
+    expect(regras.map(([some]) => some)).toEqual([true, false, true]);
+    expect(regras[1][1]).toBeGreaterThan(computador);
+    expect(toque).toBeGreaterThan(regras[1][1] as number);
+    expect(regras[2][1]).toBeGreaterThan(toque);
+  });
+
+  it('leads to the same PDF as ever, byte by byte, and only the download is counted', async () => {
+    const p = await pessoa();
+    await versao(p);
+    const antes = await retrato(p.id);
+    const aberto = await pedirPdf(p.vaga, '?v=1');
+    expect(await retrato(p.id)).toEqual(antes);
+    const baixado = await pedirPdf(p.vaga, '?v=1&baixar=1');
+    expect(await retrato(p.id)).not.toEqual(antes);
+    for (const r of [aberto, baixado]) {
+      expect(r.headers.get('Content-Type')).toBe('application/pdf');
+      expect(Buffer.from(await r.arrayBuffer())).toEqual(Buffer.from('%PDF-fake 1'));
+    }
+    expect(aberto.headers.get('Content-Disposition')).toBe('inline; filename="resume-vaga-v1.pdf"');
+    expect(baixado.headers.get('Content-Disposition')).toBe('attachment; filename="resume-vaga-v1.pdf"');
+  });
+
+  it('says how many times it can still be generated, and lists the older versions, newest first', async () => {
+    const p = await pessoa();
+    await versao(p);
+    const um = texto(paineis(await abrir(p.vaga)).curriculo);
+    expect(um).toContain('Gerar de novo Dá para gerar mais 2 vezes para esta vaga.');
+    expect(um).not.toContain('Versões anteriores');
+
+    await versao(p);
+    const dois = paineis(await abrir(p.vaga)).curriculo;
+    expect(texto(dois)).toContain('Versão 2 de 3');
+    expect(texto(dois)).toContain('Dá para gerar mais uma vez para esta vaga.');
+    expect(texto(dois)).toMatch(/Versões anteriores Versão 1, de \d+ de \p{L}+ \(PDF\)$/u);
+
+    await versao(p);
+    const tres = paineis(await abrir(p.vaga)).curriculo;
+    const anteriores = tres.slice(tres.indexOf('Versões anteriores'));
+    expect([...anteriores.matchAll(/href="\/casa\/vagas\/[^"]+\/pdf\?v=(\d)"/g)].map((m) => m[1])).toEqual(['2', '1']);
+  });
+
+  it('at the limit of 3, has the way to Daniel instead, and a request by hand starts nothing', async () => {
+    const p = await pessoa();
+    for (let i = 0; i < 3; i++) await versao(p);
+    const { curriculo } = paineis(await abrir(p.vaga));
+    expect(texto(curriculo)).toContain('Você já gerou 3 currículos para esta vaga, o limite deste teste.');
+    expect(controle(curriculo, 'Chamar o Daniel no WhatsApp')).toMatch(/href="(https:\/\/wa\.me|mailto:)/);
+    expect(texto(curriculo)).not.toContain('Gerar de novo');
+    expect(await paraOnde(gerarParaAVaga(p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
+    expect(await versoesDe(p)).toEqual([1, 2, 3]);
+    expect(gerarCurriculo).not.toHaveBeenCalled();
+  });
+
+  it('"Gerar de novo", pressed twice, starts one version', async () => {
+    const p = await pessoa();
+    await versao(p);
+    for (let i = 0; i < 2; i++) expect(await paraOnde(gerarParaAVaga(p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
+    expect(await versoesDe(p)).toEqual([1, 2]);
+    expect(gerarCurriculo).toHaveBeenCalledTimes(1);
+  });
+
+  it('is in English too', async () => {
+    const p = await pessoa();
+    await versao(p);
+    await versao(p);
+    emIngles();
+    const { curriculo } = paineis(await abrir(p.vaga));
+    expect(texto(curriculo)).toMatch(
+      /^Download the PDF Open the PDF Version 2 of 3 .* Generate again You can generate it one more time for this job\. Previous versions Version 1, from \p{L}+ \d+ \(PDF\)$/u,
+    );
+    expect(curriculo).toContain('aria-label="The résumé for this job, as a PDF"');
+    await versao(p);
+    expect(texto(paineis(await abrir(p.vaga)).curriculo)).toMatch(/You’ve already generated 3 résumés for this job, .* Message Daniel on WhatsApp/);
+  });
+});
+
+describe.skipIf(semBanco)('while its résumé is being written', () => {
+  it("has Clio's face, the stage, the role and the way back, and nothing to press", async () => {
+    const p = await pessoa();
+    const id = await versao(p, { entregue: false });
+    await db().update(geracoes).set({ etapa: 'mapa' }).where(eq(geracoes.id, id));
+    const inteira = await html(await pagina(p.vaga));
+    expect(inteira).toContain('clio-app');
+    const tela = await abrir(p.vaga);
+    expect(tela).toContain(ROSTO);
+    expect(tela).toMatch(/<p role="status">Ligando cada pedido da vaga/);
+    expect(texto(tela)).toMatch(/^Todas as vagas Backend Engineer Lumen Inventada O currículo para esta vaga Ligando cada .*… Leva um ou dois minutos\./);
+    expect(tela).not.toMatch(/<form|<button/);
+
+    emIngles();
+    expect(texto(await abrir(p.vaga))).toMatch(/^All jobs Backend Engineer Lumen Inventada The résumé for this job Matching each thing/);
+  });
+});
+
+describe.skipIf(semBanco)('after its résumé failed', () => {
+  it("says so without Clio's face, and what can be changed or answered is still there", async () => {
+    const p = await pessoa();
+    await jaUsei(p, 'Kafka');
+    await falhada(p);
+    const tela = await abrir(p.vaga);
+    const { curriculo, pede, aberta } = paineis(tela);
+    expect(aberta).toBe('curriculo');
+    const alerta = /<div (?=[^>]*role="alert")[^>]*>([\s\S]*?)<\/div>/.exec(curriculo)![1];
+    expect(texto(alerta)).toBe(
+      'Não consegui terminar o currículo desta vaga Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.',
+    );
+    expect(controle(curriculo, 'Tentar de novo')).toContain('class="c-botao"');
+    expect(tela).not.toContain(ROSTO);
+    expect(texto(pede)).toMatch(/Conversar sobre esta vaga .* Salvar$/);
+
+    emIngles();
+    expect(texto(paineis(await abrir(p.vaga)).curriculo)).toMatch(/I couldn’t finish this job’s résumé Something went wrong on my side, .* Try again/);
+  });
+
+  it('through a subscription, says which and where to fix it, in the language of the screen', async () => {
+    const p = await pessoa();
+    await falhada(p, new ErroDoCaminho('assinatura_claude', new Error('x')).message);
+    expect(texto(await abrir(p.vaga))).toContain('Falhou pela assinatura do Claude. Confira se ela continua logada em Configuração');
+    emIngles();
+    expect(texto(await abrir(p.vaga))).toContain('It failed through the Claude subscription. Check that it’s still signed in under Settings');
+  });
+
+  it('"Tentar de novo", pressed twice, runs the same version once', async () => {
+    const p = await pessoa();
+    await falhada(p);
+    for (let i = 0; i < 2; i++) expect(await paraOnde(tentarDeNovoNaVaga(p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
+    expect(await versoesDe(p)).toEqual([1]);
+    expect(gerarCurriculo).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe.skipIf(semBanco)('opening or reloading a Vaga', () => {
+  it.each<[string, (p: Pessoa) => Promise<unknown>]>([
+    ['with no version', async () => {}],
+    ['with a question open', (p) => jaUsei(p, 'Kafka')],
+    ['after a failure', (p) => falhada(p)],
+    ['with a version ready', (p) => versao(p, { mapa: () => NAO_COBERTO })],
+    ['after a failure that came after a version', async (p) => {
+      await versao(p);
+      await falhada(p);
+    }],
+  ])('%s, starts no generation and writes nothing', async (_estado, preparar) => {
+    const p = await pessoa();
+    await preparar(p);
+    const antes = await retrato(p.id);
+    expect(Object.keys(antes)).toEqual(expect.arrayContaining(['eventos', 'geracoes', 'chamadas_llm', 'mensagens', 'plano', 'vagas', 'requisitos']));
+    await abrir(p.vaga);
+    await abrir(p.vaga, { salvo: '1' });
+    expect(await retrato(p.id)).toEqual(antes);
+    expect(gerarCurriculo).not.toHaveBeenCalled();
+  });
+
+  it('with no header, starts no generation and writes nothing', async () => {
+    const p = await pessoa({ topo: false });
+    const antes = await retrato(p.id);
+    await abrir(p.vaga);
+    await abrir(p.vaga);
+    expect(await retrato(p.id)).toEqual(antes);
+    expect(gerarCurriculo).not.toHaveBeenCalled();
+  });
+
+  it('with a version the server lost, resumes that one, once, and creates no other', async () => {
+    const p = await pessoa();
+    const geracaoId = await versao(p, { entregue: false });
+    for (let i = 0; i < 3; i++) await abrir(p.vaga);
+    await Promise.all([abrir(p.vaga), abrir(p.vaga)]);
+    expect(gerarCurriculo.mock.calls).toEqual([[p.id, geracaoId]]);
+    expect(await versoesDe(p)).toEqual([1]);
+  });
+});
+
+describe.skipIf(semBanco)('who may', () => {
+  it("another account's Vaga, an erased one and an id that is none are the same 404, the page and the PDF", async () => {
+    const outra = await pessoa();
+    await versao(outra);
+    const minha = await pessoa();
+    await versao(minha);
+    const apagada = minha.vaga;
+    await apagarVaga(minha.id, apagada);
+    const dela = await retrato(outra.id);
+
+    const pdfs = [];
+    for (const id of [outra.vaga, apagada, randomUUID(), 'nada']) {
+      await expect(pagina(id)).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' });
+      for (const busca of ['', '?v=1', '?v=1&baixar=1']) {
+        const r = await pedirPdf(id, busca);
+        pdfs.push([r.status, await r.text(), [...r.headers]]);
+      }
+    }
+    expect(new Set(pdfs.map((r) => JSON.stringify(r)))).toEqual(new Set([JSON.stringify([404, '', []])]));
+    expect(await retrato(outra.id)).toEqual(dela);
+
+    // It is there for its own account.
+    navegador.set(COOKIE_CONTA, outra.acesso);
+    expect((await pedirPdf(outra.vaga, '?v=1')).status).toBe(200);
+  });
+
+  it("no action reaches another account's Vaga", async () => {
+    const outra = await pessoa();
+    await jaUsei(outra, 'Kafka');
+    await falhada(outra);
+    const dela = await retrato(outra.id);
+    await pessoa();
+    await paraOnde(gerarParaAVaga(outra.vaga));
+    await paraOnde(tentarDeNovoNaVaga(outra.vaga));
+    expect(await paraOnde(conversarSobreAVaga(outra.vaga))).toBe('/casa');
+    expect(await retrato(outra.id)).toEqual(dela);
+    expect(gerarCurriculo).not.toHaveBeenCalled();
   });
 });
