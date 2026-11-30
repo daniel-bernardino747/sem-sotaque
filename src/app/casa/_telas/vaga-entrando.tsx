@@ -35,9 +35,9 @@ export async function VagaEntrando({ vaga }: { vaga: VagaComRequisitos }) {
 async function Lendo() {
   const t = TEXTOS_DAS_VAGAS[await linguaAtual()];
   return (
-    <section className="c-cartao clio-vagas-centro">
+    <section className="c-cartao c-centro">
       <Recarregar />
-      <img className="clio-vagas-rosto clio-grande" src="/clio/clio-rosto.webp" alt="" width={88} height={88} />
+      <img className="c-rosto c-grande" src="/clio/clio-rosto.webp" alt="" width={88} height={88} />
       <h1>{t.situacao.lendo}</h1>
       <p role="status">{t.lendo.texto}</p>
       <p className="c-suave c-pequeno">{t.lendo.aviso}</p>
