@@ -227,6 +227,39 @@
   display: none;
 }
 
+/* The PDF on the page: only on a computer. A phone opens it in its own viewer (V10). */
+.clio-app .clio-vaga-pdf {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .clio-app .clio-vaga-pdf {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+}
+
+/* A tablet is wide too, and would leave it blank. */
+@media (pointer: coarse) {
+  .clio-app .clio-vaga-pdf {
+    display: none;
+  }
+}
+
+.clio-app .clio-vaga-pdf object {
+  display: block;
+  width: 100%;
+  /* A4 is 1 : 1.414; a little taller fits the viewer's toolbar. */
+  aspect-ratio: 1 / 1.45;
+}
+
+.clio-app .clio-vaga-pdf p {
+  padding: 18px;
+}
+
 /* What it asks for, each with its line or without one. */
 .clio-app .clio-vaga-pedidos {
   margin: 0;

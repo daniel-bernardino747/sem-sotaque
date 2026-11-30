@@ -4,10 +4,10 @@
 import { linkDeContato } from '@/app/contato';
 import {
   cabecalhoDaSessao,
-  type curriculoEntregue,
   geracoesRestantes,
   GERACOES_POR_VAGA,
   versoesEntregues,
+  type curriculoEntregue,
   type Geracao,
   type VagaComRequisitos,
 } from '@/db';
@@ -23,16 +23,18 @@ import { ConversaDaVaga } from './conversa-da-vaga';
 import { dataCurta } from './resultado';
 
 import './curriculo.css';
+import './vagas.css';
 
 /** The newest delivered Version of a Vaga's résumé. */
 export type CurriculoEntregue = NonNullable<Awaited<ReturnType<typeof curriculoEntregue>>>;
 
 /**
- * A confirmed Vaga's résumé (step 17), under its checklist: the header form
- * for someone with no résumé yet, "Gerar agora", the failure, or the newest
- * Version with its PDF, its map and the older Versions, and "Gerar de novo"
- * while generations are left. The waiting screen is the page's (`/vagas/<id>`).
- * The interview questions are never shown here: they are Premium (P12).
+ * A confirmed Vaga's résumé (step 17), in its tab: the header form for someone
+ * with no résumé yet, the failure, "Gerar agora", or the newest Version with
+ * its PDF, "Gerar de novo" while generations are left, and the older Versions.
+ * Until there is one, the conversation's questions come first. The waiting
+ * screen is the page's (`/casa/vagas/<id>`). The interview questions are never
+ * shown here: they are Premium (P12).
  */
 export async function CurriculoDaVaga({
   sessaoId,
@@ -53,14 +55,8 @@ export async function CurriculoDaVaga({
   const lingua = await linguaAtual();
   const t = TEXTOS_DAS_VAGAS[lingua].curriculo;
   const geral = TEXTOS_DO_CURRICULO[lingua];
-  const maisGeracoes = linkDeContato('Oi, Daniel! Cheguei no limite de currículos para uma vaga na Clio e queria gerar mais um.');
-  const [cabecalho, restantes] = await Promise.all([
-    cabecalhoDaSessao(sessaoId),
-    geracoesRestantes(sessaoId, vaga.id),
-  ]);
-  const gerar = gerarParaAVaga.bind(null, vaga.id);
 
-  if (!cabecalho) {
+  if (!(await cabecalhoDaSessao(sessaoId))) {
     return (
       <>
         {emAberto > 0 && <ConversaDaVaga vagaId={vaga.id} emAberto={emAberto} />}
@@ -73,21 +69,25 @@ export async function CurriculoDaVaga({
     );
   }
 
+  // Never with Clio's face (V14).
   if (geracao?.erro) {
     return (
-      <section className="curriculo-da-vaga" aria-labelledby="curriculo-da-vaga">
-        <h2 id="curriculo-da-vaga">Não consegui terminar o currículo desta vaga</h2>
-        <p>Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.</p>
-        <AvisoDoCaminho erro={geracao.erro} />
-        <form action={tentarDeNovoNaVaga.bind(null, vaga.id)} className="seguir">
-          <BotaoEnviar pendente="Recomeçando…" className="primario">
-            Tentar de novo
+      <section className="c-aviso c-alerta">
+        <div role="alert" className="clio-vaga-falhou">
+          <h2>{t.falhou}</h2>
+          <p>{geral.falhou.texto}</p>
+          <AvisoDoCaminho erro={geracao.erro} lingua={lingua} />
+        </div>
+        <form action={tentarDeNovoNaVaga.bind(null, vaga.id)}>
+          <BotaoEnviar pendente={geral.falhou.recomecando} className="c-botao">
+            {geral.falhou.tentar}
           </BotaoEnviar>
         </form>
       </section>
     );
   }
 
+  const gerar = gerarParaAVaga.bind(null, vaga.id);
   if (!curriculo) {
     return (
       <>
@@ -105,66 +105,68 @@ export async function CurriculoDaVaga({
     );
   }
 
-  const pdf = `/casa/vagas/${vaga.id}/pdf?v=${curriculo.versao}`;
-  const anteriores = (await versoesEntregues(sessaoId, vaga.id)).filter((v) => v.versao !== curriculo.versao);
+  const [restantes, versoes] = await Promise.all([geracoesRestantes(sessaoId, vaga.id), versoesEntregues(sessaoId, vaga.id)]);
+  const anteriores = versoes.filter((v) => v.versao !== curriculo.versao);
+  const pdf = (versao: number) => `/casa/vagas/${vaga.id}/pdf?v=${versao}`;
 
   return (
-    <section className="curriculo-da-vaga" aria-labelledby="curriculo-da-vaga">
-      <h2 id="curriculo-da-vaga">O currículo para esta vaga</h2>
-      <div className="pdf">
-        <object data={pdf} type="application/pdf" aria-label="O currículo para esta vaga, em PDF">
-          <p>
-            Este navegador não mostra o PDF aqui. <a href={pdf}>Abrir o PDF</a>
-          </p>
-        </object>
+    <>
+      <div className="c-linha">
+        <div className="c-botoes">
+          <a href={`${pdf(curriculo.versao)}&baixar=1`} download="resume.pdf" className="c-botao c-primario">
+            {geral.baixar}
+          </a>
+          <a href={pdf(curriculo.versao)} target="_blank" rel="noopener" className="c-botao">
+            {geral.abrir}
+          </a>
+        </div>
+        <span className="c-suave c-pequeno">{t.versaoDe(curriculo.versao, GERACOES_POR_VAGA)}</span>
       </div>
-      <div className="botoes-pdf">
-        <a href={pdf} target="_blank" rel="noopener" className="botao abrir-pdf">
-          Abrir o PDF
-        </a>
-        <a href={`${pdf}&baixar=1`} download="resume.pdf" className="botao primario">
-          Baixar o PDF
-        </a>
+
+      <div className="clio-vaga-pdf">
+        <object data={pdf(curriculo.versao)} type="application/pdf" aria-label={t.pdf}>
+          <p>{t.semVisor}</p>
+        </object>
       </div>
 
       {restantes > 0 ? (
-        <div className="gerar-de-novo">
+        <div className="c-linha">
           <form action={gerar}>
-            <BotaoEnviar pendente="Começando…" className="vazado">
-              Gerar de novo
+            <BotaoEnviar pendente={geral.comecando} className="c-botao">
+              {geral.gerarDeNovo}
             </BotaoEnviar>
           </form>
-          <p className="dica">
-            {restantes === 1 ? 'Dá para gerar mais uma vez para esta vaga.' : `Dá para gerar mais ${restantes} vezes para esta vaga.`}
-          </p>
+          <p className="c-suave c-pequeno">{t.restam(restantes)}</p>
         </div>
       ) : (
-        <div className="gerar-de-novo">
-          <p>
-            Você já gerou {GERACOES_POR_VAGA} currículos para esta vaga, o limite deste teste. Se precisar de outro, me
-            chame no WhatsApp.
-          </p>
-          <a href={maisGeracoes} className="botao">
-            Chamar o Daniel no WhatsApp
-          </a>
-        </div>
+        <section className="c-cartao">
+          <p>{t.limite(GERACOES_POR_VAGA)}</p>
+          <div className="c-botoes c-empilha">
+            {/* For Daniel, who reads it in Portuguese. */}
+            <a
+              href={linkDeContato('Oi, Daniel! Cheguei no limite de currículos para uma vaga na Clio e queria gerar mais um.')}
+              className="c-botao"
+            >
+              {t.chamar}
+            </a>
+          </div>
+        </section>
       )}
 
       {anteriores.length > 0 && (
-        <section className="versoes" aria-labelledby="versoes-da-vaga">
-          <h3 id="versoes-da-vaga">Versões anteriores</h3>
-          <ul>
+        <section className="c-cartao" aria-labelledby="versoes-da-vaga">
+          <h2 id="versoes-da-vaga">{geral.versoes}</h2>
+          <ul className="clio-curriculo-versoes">
             {anteriores.map((v) => (
               <li key={v.versao}>
-                Versão {v.versao}, de {dataCurta(v.terminadaEm)} —{' '}
-                <a href={`/casa/vagas/${vaga.id}/pdf?v=${v.versao}`} target="_blank" rel="noopener">
-                  Abrir o PDF
+                <a className="c-link" href={pdf(v.versao)} target="_blank" rel="noopener">
+                  {geral.versao(v.versao, dataCurta(v.terminadaEm, lingua))}
                 </a>
               </li>
             ))}
           </ul>
         </section>
       )}
-    </section>
+    </>
   );
 }

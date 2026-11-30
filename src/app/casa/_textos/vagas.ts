@@ -72,6 +72,14 @@ interface TextosDasVagas {
     faltaTopo: string;
     gerar: string;
     gerarDica: string;
+    falhou: string;
+    versaoDe: (n: number, total: number) => string;
+    /** The PDF on the page, and what is there when the browser does not show one. */
+    pdf: string;
+    semVisor: string;
+    restam: (n: number) => string;
+    limite: (n: number) => string;
+    chamar: string;
   };
   apagar: { abrir: string; titulo: string; texto: string; confirmar: string; apagando: string; cancelar: string };
 }
@@ -186,6 +194,14 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       gerar: 'Gerar agora',
       gerarDica:
         'Faço com o que você já me contou, em inglês. O que a vaga pede e você não usou fica de fora: não invento.',
+      falhou: 'Não consegui terminar o currículo desta vaga',
+      versaoDe: (n, total) => `Versão ${n} de ${total}`,
+      pdf: 'O currículo para esta vaga, em PDF',
+      semVisor: 'Este navegador não mostra o PDF aqui. Use “Abrir o PDF”, acima.',
+      restam: (n) => (n === 1 ? 'Dá para gerar mais uma vez para esta vaga.' : `Dá para gerar mais ${n} vezes para esta vaga.`),
+      limite: (n) =>
+        `Você já gerou ${n} currículos para esta vaga, o limite deste teste. Se precisar de outro, me chame no WhatsApp.`,
+      chamar: 'Chamar o Daniel no WhatsApp',
     },
     apagar: {
       abrir: 'Apagar esta vaga',
@@ -300,6 +316,15 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       gerar: 'Generate now',
       gerarDica:
         'I use what you’ve already told me, in English. What the job asks for and you haven’t used stays out: I don’t make things up.',
+      falhou: 'I couldn’t finish this job’s résumé',
+      versaoDe: (n, total) => `Version ${n} of ${total}`,
+      pdf: 'The résumé for this job, as a PDF',
+      semVisor: 'This browser doesn’t show the PDF here. Use “Open the PDF” above.',
+      restam: (n) =>
+        n === 1 ? 'You can generate it one more time for this job.' : `You can generate it ${n} more times for this job.`,
+      limite: (n) =>
+        `You’ve already generated ${n} résumés for this job, the limit for this test. If you need another one, message me on WhatsApp.`,
+      chamar: 'Message Daniel on WhatsApp',
     },
     apagar: {
       abrir: 'Delete this job',
