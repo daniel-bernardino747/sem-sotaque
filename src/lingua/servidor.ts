@@ -3,7 +3,7 @@
 
 import { cookies } from 'next/headers';
 
-import { opcoesDoCookie } from '@/conta/acesso';
+import { opcoesDoCookie } from '@/cookie';
 
 import { lerLingua, type Lingua } from '.';
 
