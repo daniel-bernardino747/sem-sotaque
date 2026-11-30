@@ -147,7 +147,7 @@
   background: var(--surface);
 }
 
-.clio-base .c-lingua button {
+.clio-base .c-lingua-opcao {
   width: auto;
   min-width: 48px;
   min-height: 44px;
@@ -160,18 +160,18 @@
   cursor: pointer;
 }
 
-.clio-base .c-lingua button[aria-pressed='true'] {
+.clio-base .c-lingua-opcao[aria-pressed='true'] {
   background: var(--ink);
   color: var(--surface);
   font-weight: 800;
 }
 
 @media (hover: hover) {
-  .clio-base .c-lingua button[aria-pressed='false']:not(:disabled):hover {
+  .clio-base .c-lingua-opcao[aria-pressed='false']:not(:disabled):hover {
     background: var(--surface-2);
   }
 
-  .clio-base .c-lingua button[aria-pressed='true']:not(:disabled):hover {
+  .clio-base .c-lingua-opcao[aria-pressed='true']:not(:disabled):hover {
     background: var(--ink);
   }
 }
@@ -321,7 +321,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .clio-base :is(.c-botao, .c-link, .c-lingua button) {
+  .clio-base :is(.c-botao, .c-link, .c-lingua-opcao) {
     transition: none;
   }
 }
