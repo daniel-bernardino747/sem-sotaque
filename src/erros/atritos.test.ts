@@ -44,7 +44,12 @@ const ate = (p: Promise<unknown>) => p.catch((e: { digest?: string }) => {
 });
 
 const eventosDa = (sessaoId: string, tipo: 'tentou_de_novo' | 'turno_ocupado') =>
-  db().select({ dados: t.eventos.dados }).from(t.eventos).where(and(eq(t.eventos.sessaoId, sessaoId), eq(t.eventos.tipo, tipo)));
+  db()
+    .select({ dados: t.eventos.dados })
+    .from(t.eventos)
+    .where(and(eq(t.eventos.sessaoId, sessaoId), eq(t.eventos.tipo, tipo)))
+    // Without an order, Postgres gives them as they are on disk, where a new row can reuse an old one's place.
+    .orderBy(t.eventos.createdAt);
 
 describe.skipIf(semBanco)('os atritos', () => {
   it('each "Tentar de novo" of a screen records where it was tapped', async () => {
