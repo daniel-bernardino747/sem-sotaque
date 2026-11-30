@@ -8,22 +8,38 @@
  * what came after it. The evaluator still decides what is asked. A Vaga's
  * conversation (step 16) runs on the same functions, with the Vaga's id.
  */
-import { abrirConversaDaVaga, contarAlgoNovo, emRetomada, estadoDoPlano, retomar } from '@/avaliador';
 import {
+  abrirConversaDaVaga,
+  chaveDe,
+  contarAlgoNovo,
+  emRetomada,
+  estadoDoPlano,
+  fila,
+  filaAberta,
+  planoVazio,
+  retomar,
+  type EstadoPlano,
+} from '@/avaliador';
+import {
+  corpusDaSessao,
   decisoesDaSessao,
   fimDoInterrogatorio,
-  gravarPlano,
   mensagensDaSessao,
   registrarDecisao,
+  registrarMensagem,
   sessaoPorId,
+  type Corpus,
   type Sessao,
 } from '@/db';
+import { MESES_PARA_IGNORAR_FORMACAO, mesesDeExperiencia } from '@/import/formacao';
 
 import { emSerie } from './trava';
 import { DESPEDIDA_DO_TETO, DESPEDIDA_DO_TETO_NA_RETOMADA } from './turno';
 
 /** What the evaluator's timeline says when the person opens a conversation. */
 const ABERTURAS = ['retomou', 'contar_algo_novo', 'abriu_vaga'];
+/** As the turn says it to the questioner when the person comes back to a question. */
+const VOLTOU = 'A pessoa voltou. Continue de onde parou.';
 
 type DaSessao = Pick<Sessao, 'id' | 'estado'>;
 
@@ -36,20 +52,21 @@ async function lerConversa({ id, estado }: DaSessao, vagaId: string | null = nul
     decisoesDaSessao(id, vagaId),
   ]);
   const ultima = mensagens.at(-1);
-  const doTeto = ultima?.papel === 'assistente' && [DESPEDIDA_DO_TETO, DESPEDIDA_DO_TETO_NA_RETOMADA].includes(ultima.conteudo);
-  const depoisDe = (quando: Date) =>
-    [...mensagens, ...decisoes.filter((d) => ABERTURAS.includes(d.decisao))].some((x) => x.createdAt > quando);
-  // In a retomada and in a Vaga, only the cap leaves a subject behind: its goodbye is that end.
-  const ultimoFim = ultima?.conteudo === DESPEDIDA_DO_TETO_NA_RETOMADA && doTeto ? ultima.createdAt : fim?.em;
+  const despedida = ultima?.papel === 'assistente' ? ultima.conteudo : null;
+  // After the interrogation and in a Vaga, only the cap ends with a subject left: its goodbye is that end.
+  const fimEm = ultima && despedida === DESPEDIDA_DO_TETO_NA_RETOMADA ? ultima.createdAt : fim?.em;
+  const aberturas = decisoes.filter((d) => ABERTURAS.includes(d.decisao));
+  const nadaDepois = fimEm !== undefined && ![...mensagens, ...aberturas].some((x) => x.createdAt > fimEm);
+  const podeTerTerminado = vagaId !== null || emRetomada(estado);
+  // Until the first résumé, it is owed first. A Vaga's conversation does not wait for it.
+  const deveCurriculo = vagaId === null && estado === 'gerando';
   return {
     plano,
     mensagens,
-    terminou:
-      (Boolean(vagaId) || emRetomada(estado)) &&
-      // Until the first résumé, it is owed first. A Vaga's conversation does not wait for it.
-      ((!vagaId && estado === 'gerando') || !plano?.assunto || (ultimoFim !== undefined && !depoisDe(ultimoFim))),
-    /** The last thing said ended it, so no question waits for an answer. */
-    despediu: doTeto || (fim?.por === 'modelo' && !mensagens.some((m) => m.createdAt > fim.em)),
+    terminou: podeTerTerminado && (deveCurriculo || !plano?.assunto || nadaDepois),
+    /** It ended on a goodbye, so no question waits for an answer. */
+    semPergunta:
+      despedida === DESPEDIDA_DO_TETO || despedida === DESPEDIDA_DO_TETO_NA_RETOMADA || (fim?.por === 'modelo' && nadaDepois),
   };
 }
 
@@ -58,37 +75,66 @@ export async function conversaTerminou(sessao: DaSessao, vagaId: string | null =
   return (await lerConversa(sessao, vagaId)).terminou;
 }
 
+/** What `retomar` chooses from when it keeps no subject, as keys, in its order. */
+function filaDaRetomada(corpus: Corpus, plano: EstadoPlano): string[] {
+  const experiente = mesesDeExperiencia(corpus.affiliations) >= MESES_PARA_IGNORAR_FORMACAO;
+  return fila(corpus, { ...plano, assunto: null, retomados: [] }, { experiente, retomada: true });
+}
+
 /**
- * "Continuar a conversa" or "Contar algo novo", by the rules of step 14, one
- * at a time per session. Two taps or two tabs open one subject: `vista` is how
- * many messages the conversation had on the screen that says it ended, and
- * only that same end is opened again. The home does not say (null): there, the
- * same button does nothing again until the person has answered.
+ * How many things "Continuar a conversa" can go back to: the stories, as the
+ * home counts them. With none, whatever else it would open: a company's
+ * block, a degree, a note, or something new the person was telling.
  */
-export async function reabrirConversa(sessaoId: string, como: 'continuar' | 'novo', vista: number | null): Promise<void> {
+export async function coisasAbertas(sessaoId: string): Promise<number> {
+  const [corpus, plano] = await Promise.all([corpusDaSessao(sessaoId), estadoDoPlano(sessaoId)]);
+  const historias = filaAberta(corpus).length;
+  if (historias > 0) return historias;
+  const abertas = new Set(filaDaRetomada(corpus, plano ?? planoVazio()));
+  const atual = plano?.assunto;
+  if (atual?.tipo === 'novo' || atual?.tipo === 'anotacao') abertas.add(chaveDe(atual));
+  return abertas.size;
+}
+
+/**
+ * "Continuar a conversa" or "Contar algo novo", one at a time per session.
+ * Two taps or two tabs open one subject: `mensagensVistas` is how many
+ * messages there were on the screen that says it ended, and only that same
+ * end is opened again. The home sends null, because there both also work in
+ * the middle of a conversation: only the same button again, before an answer,
+ * does not open its subject twice.
+ */
+export async function reabrirConversa(
+  sessaoId: string,
+  como: 'continuar' | 'novo',
+  mensagensVistas: number | null,
+): Promise<void> {
   await emSerie(sessaoId, async () => {
     // Read here: the tap may have waited for a turn, or for the other tap.
     const sessao = await sessaoPorId(sessaoId);
     const estados = como === 'novo' ? ['interrogando', 'pronto', 'encerrado'] : ['pronto', 'encerrado'];
     if (!sessao || !estados.includes(sessao.estado)) return;
     const { terminou, plano, mensagens } = await lerConversa(sessao);
-    if (vista !== null && !(terminou && mensagens.length === vista)) return;
+    if (mensagensVistas !== null && !(terminou && mensagens.length === mensagensVistas)) return;
+
     const atual = plano?.assunto;
-    if (!terminou && atual && atual.tipo !== 'oferta') {
-      const semResposta = !mensagens.slice(atual.desde).some((m) => m.papel !== 'assistente');
-      if (semResposta && (como === 'continuar' || atual.tipo === 'novo')) return;
+    if (!terminou && atual && !mensagens.slice(atual.desde).some((m) => m.papel !== 'assistente')) {
+      const abririaOMesmo =
+        como === 'novo' ? atual.tipo === 'novo' : filaDaRetomada(await corpusDaSessao(sessaoId), plano)[0] === chaveDe(atual);
+      if (abririaOMesmo) return;
     }
 
-    if (como === 'novo') await contarAlgoNovo(sessaoId);
-    else {
-      await retomar(sessaoId);
-      if (terminou) await voltarAoAssunto(sessao);
+    if (como === 'novo') {
+      await contarAlgoNovo(sessaoId);
+      return;
     }
+    await retomar(sessaoId);
+    await voltarAoAssunto(sessao);
   });
 }
 
 /** "Conversar sobre esta vaga": twice, it is one subject. */
-export async function abrirConversa(sessaoId: string, vagaId: string): Promise<void> {
+export async function abrirDaVaga(sessaoId: string, vagaId: string): Promise<void> {
   await emSerie(sessaoId, async () => {
     const sessao = await sessaoPorId(sessaoId);
     if (!sessao) return;
@@ -99,13 +145,14 @@ export async function abrirConversa(sessaoId: string, vagaId: string): Promise<v
 
 /**
  * The evaluator keeps a subject that is still open and records nothing, so
- * the conversation would still read as ended. This records the opening and,
- * when no question is waiting in it, has it owed one.
+ * the conversation would still read as ended. This records the opening. After
+ * a goodbye, it also says the person is back: a question is owed, and the
+ * questioner still reads what was said before it.
  */
 async function voltarAoAssunto(sessao: DaSessao, vagaId: string | null = null): Promise<void> {
-  const { terminou, plano, mensagens, despediu } = await lerConversa(sessao, vagaId);
+  const { terminou, plano, semPergunta } = await lerConversa(sessao, vagaId);
   if (!terminou || !plano?.assunto) return;
-  if (despediu) await gravarPlano(sessao.id, { ...plano, assunto: { ...plano.assunto, desde: mensagens.length } }, vagaId);
+  if (semPergunta) await registrarMensagem(sessao.id, { papel: 'sistema', conteudo: VOLTOU, vagaId });
   const { tipo, id } = plano.assunto;
   await registrarDecisao(sessao.id, {
     vagaId,

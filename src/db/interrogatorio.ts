@@ -231,7 +231,7 @@ export async function temEvento(
  */
 export async function terminarInterrogatorio(
   sessaoId: string,
-  dados: { abertos: number; total: number; por: 'pessoa' | 'modelo' | 'teto' | 'avaliador' },
+  dados: { abertos: number; total: number; por: QuemTerminou },
 ): Promise<boolean> {
   return db().transaction(async (tx) => {
     const [movida] = await tx
@@ -247,13 +247,16 @@ export async function terminarInterrogatorio(
   });
 }
 
+/** Who ended the interrogation: "terminei", the model, the spending cap, or the evaluator (nothing left, or the offer accepted). */
+export type QuemTerminou = 'pessoa' | 'modelo' | 'teto' | 'avaliador';
+
 /**
  * When the interrogation ended, and by whom, or null before that. The time is
  * the database's, as the messages' and the decisions' are: they compare.
  */
-export async function fimDoInterrogatorio(sessaoId: string): Promise<{ em: Date; por: string } | null> {
+export async function fimDoInterrogatorio(sessaoId: string): Promise<{ em: Date; por: QuemTerminou } | null> {
   const [linha] = await db()
-    .select({ em: eventos.createdAt, por: sql<string>`${eventos.dados}->>'por'` })
+    .select({ em: eventos.createdAt, por: sql<QuemTerminou>`${eventos.dados}->>'por'` })
     .from(eventos)
     .where(and(eq(eventos.sessaoId, sessaoId), eq(eventos.tipo, 'terminou')))
     .orderBy(desc(eventos.createdAt))
