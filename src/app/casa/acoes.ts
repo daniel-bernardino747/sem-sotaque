@@ -183,11 +183,10 @@ export async function reaceitarConsentimento(form: FormData): Promise<void> {
 }
 
 /**
- * "Pode ler" / "Não quero mais" at the home or the Conta (step 22): the
+ * "Pode ler" / "Não quero mais" at the Conta (step 22): the
  * reading opt-in on or off. The panel reads it on every request, so it takes
  * effect at once. Like erasing, it needs no subscription: a lapsed one still
- * decides who reads. With a consent to answer, it only turns off. `volta` only
- * says which of the two it came from.
+ * decides who reads. With a consent to answer, it only turns off.
  */
 export async function mudarLeitura(form: FormData): Promise<void> {
   const sessao = (await entradaAtual())?.sessao;
@@ -196,7 +195,7 @@ export async function mudarLeitura(form: FormData): Promise<void> {
   if (leitura === 'desligar' || (leitura === 'ligar' && !antesDaCasa(sessao))) {
     await definirLeitura(sessao.id, leitura === 'ligar');
   }
-  redirect(form.get('volta') === 'conta' ? '/casa/conta' : '/casa');
+  redirect('/casa/conta');
 }
 
 export interface EstadoApagar {
