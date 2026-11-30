@@ -82,7 +82,7 @@ Os PRs dizem o que foi conferido em cada tela, com os números e os limites. Aqu
 
 - **Textos:** os que estão fora do protótipo, nos PRs #53, #54 e #55.
 - **Um resultado longo sob um ponto:** a proposta está no PR #53, com a imagem `docs/imagens/pontos-da-historia.png`. Ela fica no repositório até o Daniel responder.
-- **Uma empresa confidencial citada no texto da própria pessoa** (PR #53): hoje, a tela troca o nome da empresa pela descrição pública, mas não muda o que a pessoa escreveu. O Daniel decide se isso basta.
+- **Uma empresa confidencial citada no texto da própria pessoa** (PR #53): a tela troca o nome da empresa pela descrição pública, mas não muda o que a pessoa escreveu, que aparece **só para ela mesma**, como nas outras telas. O Daniel decide se isso basta.
 - **Quem fala (V15):** "me conta", "Me chame no WhatsApp que eu resolvo", "me chame no WhatsApp" e a indicação foram escritos como o Daniel e aparecem em telas da Clio. O "eu" da indicação e o "comigo" do consentimento do depoimento precisam continuar sendo ele, que recebe esses dados.
 - **PDF e versões durante uma geração ou depois de um erro:** eles somem da tela, no currículo geral e na vaga, mas continuam guardados. O Daniel decide as duas telas juntas.
 - **"Não coberto" com "nada do que você me contou mostra isso":** a história pode existir e ter ficado fora da página. Mudar o texto precisa do sim do Daniel.
