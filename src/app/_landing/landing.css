@@ -477,9 +477,6 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .an-tempo{font:600 11px/1 var(--font-mono);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 7px}
 .landing .an-frase{margin:0;font-size:13px;color:var(--ink)}
 .landing .an-rotulo{display:flex;gap:6px;align-items:center;font:500 10.5px/1 var(--font-mono);color:var(--muted);margin-bottom:3px}
-/* the marks are the app's (c-afirmado, c-estimado): they only wait unseen for their phase */
-.landing .an-num{transition:background-color .35s ease,border-color .35s ease,text-decoration-color .35s ease}
-.landing .an-num:not(.on){background-color:transparent;border-color:transparent;text-decoration-color:transparent}
 .landing .an-origem{display:inline-block;margin-left:4px;font:600 10px/1 var(--font-mono);color:var(--ink);background:var(--hit);border-radius:4px;padding:3px 5px;vertical-align:1px}
 /* treino */
 .landing .an-falas{align-content:space-between;min-height:100%}
