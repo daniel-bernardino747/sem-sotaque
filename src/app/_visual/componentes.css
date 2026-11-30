@@ -160,6 +160,11 @@
   cursor: pointer;
 }
 
+/* The frame's focus has its own radius: keep the pill. */
+.clio-base .c-lingua-opcao:focus-visible {
+  border-radius: 99px;
+}
+
 .clio-base .c-lingua-opcao[aria-pressed='true'] {
   background: var(--ink);
   color: var(--surface);
