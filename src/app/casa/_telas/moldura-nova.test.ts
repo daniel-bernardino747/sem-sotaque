@@ -24,6 +24,9 @@ vi.mock('next/headers', () => ({
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
+const { ProvedorDaLingua } = await import('@/lingua/cliente');
+const { COOKIE_LINGUA } = await import('@/lingua/servidor');
+const { Moldura } = await import('./moldura');
 const { MolduraNova } = await import('./moldura-nova');
 const { Abertura } = await import('./abertura');
 
@@ -142,6 +145,46 @@ describe.skipIf(semBanco)('the new frame', () => {
     const topo = /<header[\s\S]*?<\/header>/.exec(await abrir({ area: 'conta' }))![0];
     expect(topo.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean)).toEqual(['Clio', 'Conta']);
     expect(topo).not.toMatch(/<img|clio-rosto/);
+  });
+
+  it('in English, says everything in English, with its own `lang`', async () => {
+    vi.stubEnv('INGLES', 'ligado');
+    navegador.set(COOKIE_LINGUA, 'en');
+    await pessoa();
+    const html = await abrir({ area: 'conversa', voltar: '/casa' });
+    expect(html).toMatch(/^<div class="clio-base [^"]*" lang="en">/);
+    expect(menu(html)).toContain('aria-label="Main menu"');
+    expect(menu(html)!.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean)).toEqual(['Home', 'Interview', 'Jobs', 'Résumé']);
+    for (const texto of ['Back', 'Account']) expect(html).toContain(texto);
+
+    // The foot too: "Delete my data" is a client component.
+    await pessoa({ assina: false });
+    const semMenu = await abrir({ area: 'inicio' });
+    expect(semMenu).toContain('Sign out');
+    expect(semMenu).toContain('Delete my data');
+    expect(semMenu).not.toMatch(/Sair|Apagar/);
+  });
+
+  it('in English, the old frame stays in Portuguese, "Apagar meus dados" too', async () => {
+    vi.stubEnv('INGLES', 'ligado');
+    navegador.set(COOKIE_LINGUA, 'en');
+    await pessoa();
+    // Inside the root layout's provider, as every page is.
+    const props = { lingua: 'en' } as ComponentProps<typeof ProvedorDaLingua>;
+    const { prelude } = await prerender(createElement(ProvedorDaLingua, props, createElement(Moldura, null, 'a tela')));
+    const html = await new Response(prelude).text();
+    expect(html).toContain('Apagar meus dados');
+    expect(html).not.toContain('Delete my data');
+  });
+
+  it('with the lock off, is in Portuguese even with the cookie in English', async () => {
+    vi.stubEnv('INGLES', '');
+    navegador.set(COOKIE_LINGUA, 'en');
+    await pessoa({ assina: false });
+    const html = await abrir({ area: 'inicio' });
+    expect(html).toMatch(/^<div class="clio-base [^"]*" lang="pt-BR">/);
+    expect(html).toContain('Apagar meus dados');
+    expect(html).not.toContain('Delete my data');
   });
 
   it('MODO=local has no "Sair"', async () => {
