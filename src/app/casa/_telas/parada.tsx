@@ -1,8 +1,8 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { filaAberta } from '@/avaliador';
-import { corpusDaSessao, mensagensDaSessao, type Sessao } from '@/db';
+import { mensagensDaSessao, type Sessao } from '@/db';
+import { coisasAbertas } from '@/interrogatorio/fim';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { contarAlgo, continuarConversa } from '../acoes';
@@ -17,12 +17,7 @@ import { BotaoEnviar } from './botao-enviar';
  * leads there instead, and starts no generation.
  */
 export async function ConversaParada({ sessao }: { sessao: Sessao }) {
-  const [lingua, corpus, mensagens] = await Promise.all([
-    linguaAtual(),
-    corpusDaSessao(sessao.id),
-    mensagensDaSessao(sessao.id),
-  ]);
-  const t = TEXTOS_DA_CONVERSA[lingua];
+  const t = TEXTOS_DA_CONVERSA[await linguaAtual()];
   if (sessao.estado === 'gerando') {
     return (
       <>
@@ -38,7 +33,7 @@ export async function ConversaParada({ sessao }: { sessao: Sessao }) {
       </>
     );
   }
-  const abertas = filaAberta(corpus).length;
+  const [abertas, mensagens] = await Promise.all([coisasAbertas(sessao.id), mensagensDaSessao(sessao.id)]);
   // Only the end shown here is opened again: not one from another tab.
   const vista = <input type="hidden" name="vista" value={mensagens.length} />;
   return (
