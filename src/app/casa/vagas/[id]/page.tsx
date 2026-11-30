@@ -1,7 +1,6 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { perguntasEmAberto } from '@/avaliador';
 import { emAndamento, ultimaGeracao } from '@/db';
 import { garantirGeracao } from '@/geracao/segundo-plano';
@@ -13,8 +12,6 @@ import { Vaga, VagaEscrevendo } from '../../_telas/vaga';
 import { VagaEntrando } from '../../_telas/vaga-entrando';
 
 export const metadata = { robots: { index: false, follow: false } };
-export const viewport = VIEWPORT_CLARO;
-
 /**
  * A Vaga (`/casa/vagas/<id>`; another account's is a 404, `vagaDaRota`). A reading or a
  * generation that died with the process starts again here; while the Vaga's

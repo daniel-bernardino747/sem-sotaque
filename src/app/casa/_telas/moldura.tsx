@@ -51,8 +51,6 @@ function Icone({ children }: { children: ReactNode }) {
  * signed in, the foot comes after every screen, with "Apagar meus dados", as
  * the consents say (#47); the Conta has its own too. Without the menu, the
  * foot also has "Sair", except in the Conta's area.
- *
- * A page that moves to it also exports `viewport = VIEWPORT_CLARO`.
  */
 export async function Moldura({
   area,

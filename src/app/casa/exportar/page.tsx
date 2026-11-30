@@ -3,7 +3,6 @@
 
 import { redirect } from 'next/navigation';
 
-import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { entradaAtual } from '@/conta/servidor';
 import { corpusDaSessao } from '@/db';
 import { linguaAtual } from '@/lingua/servidor';
@@ -14,8 +13,6 @@ import { TEXTOS_DE_EXPORTAR } from '../_textos/exportar';
 import '../_telas/ajustes.css';
 
 export const metadata = { robots: { index: false, follow: false } };
-export const viewport = VIEWPORT_CLARO;
-
 /**
  * "Baixar meu Corpus" (step 27): what the file holds and the button that
  * downloads it. Open to any signed-in account, with or without a

@@ -8,7 +8,6 @@ import { connection } from 'next/server';
 import { modo } from '@/modo';
 
 import { Landing } from './_landing/landing';
-import { VIEWPORT_CLARO } from './_visual/viewport';
 
 const DESCRICAO =
   'Clio é um agente de carreira para dev brasileiro que se candidata a vaga internacional, em inglês. Por Daniel Bernardino.';
@@ -19,9 +18,6 @@ export const metadata: Metadata = {
   openGraph: { title: 'Clio', description: DESCRICAO, locale: 'pt_BR', type: 'website' },
   alternates: { languages: { 'pt-BR': '/', en: '/en' } },
 };
-
-/** The landing is light, unlike the cobalt app: the browser bar and the form controls follow it. */
-export const viewport = VIEWPORT_CLARO;
 
 /**
  * The sales page (step 29, replacing the one of step 25): the landing of the

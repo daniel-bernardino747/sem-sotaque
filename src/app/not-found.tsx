@@ -5,9 +5,6 @@ import { linguaAtual } from '@/lingua/servidor';
 
 import { TEXTOS_PUBLICOS } from './_publica/_textos/publica';
 import { MolduraPublica } from './_publica/moldura';
-import { VIEWPORT_CLARO } from './_visual/viewport';
-
-export const viewport = VIEWPORT_CLARO;
 
 /** The same page for every link that leads nowhere, so none says whether it ever existed. */
 export default async function NaoEncontrada() {
