@@ -29,8 +29,8 @@ import { FimDaSessao } from './fim-da-sessao';
 
 import './curriculo.css';
 
-/** "27 de outubro" or "October 27", in Brazil's time. The old screens are only in Portuguese. */
-export const dataCurta = (d: Date, lingua: Lingua = 'pt') =>
+/** "27 de outubro" or "October 27", in Brazil's time. */
+export const dataCurta = (d: Date, lingua: Lingua) =>
   d.toLocaleDateString(HTML_LANG[lingua], { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
 
 /**
