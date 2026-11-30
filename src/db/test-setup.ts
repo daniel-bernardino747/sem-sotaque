@@ -10,11 +10,10 @@
 import postgres from 'postgres';
 import type { TestProject } from 'vitest/node';
 
+import { RAIZ, urlDeTeste } from './banco-de-teste.ts';
 import { migrar } from './migrate.ts';
 
-export const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ??
-  'postgres://sem_sotaque:sem_sotaque@localhost:5432/sem_sotaque_test';
+export const TEST_DATABASE_URL = urlDeTeste(process.env.TEST_DATABASE_URL, RAIZ);
 
 declare module 'vitest' {
   export interface ProvidedContext {
