@@ -5,15 +5,16 @@ import type { Viewport } from 'next';
 import { redirect } from 'next/navigation';
 
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
-import { emRetomada, estadoDoPlano } from '@/avaliador';
 import { sessaoAtual } from '@/conta/servidor';
 import type { Sessao } from '@/db';
+import { conversaTerminou } from '@/interrogatorio/fim';
 
 import { sessaoDaRota } from '../_sessao';
 import { Conversa } from '../_telas/conversa';
 import { Importar } from '../_telas/importar';
 import { Moldura } from '../_telas/moldura';
 import { MolduraNova } from '../_telas/moldura-nova';
+import { ConversaParada } from '../_telas/parada';
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -28,19 +29,26 @@ export async function generateViewport(): Promise<Viewport> {
 /**
  * The general conversation (`/conversa`), by the session's own state: the
  * import before it, the interrogation, and after the résumé the retomada. With
- * the résumé owed (`gerando`) it is the résumé page; a retomada with nothing
- * open goes back home.
+ * the résumé owed (`gerando`) it is the résumé page. Once the conversation
+ * ended, it only says so, with the menu (V6).
  */
 export default async function PaginaDaConversa() {
   const sessao = await sessaoDaRota();
   if (sessao.estado === 'gerando') redirect('/casa/curriculo');
-  if (emRetomada(sessao.estado) && !(await estadoDoPlano(sessao.id))?.assunto) redirect('/casa');
 
   if (importando(sessao)) {
     return (
       <Moldura>
         <Importar sessao={sessao} />
       </Moldura>
+    );
+  }
+
+  if (await conversaTerminou(sessao)) {
+    return (
+      <MolduraNova area="conversa">
+        <ConversaParada sessao={sessao} />
+      </MolduraNova>
     );
   }
 

@@ -27,6 +27,15 @@ interface TextosDaConversa {
     terminando: string;
     seguir: string;
   };
+  /** Once it ended, with nothing asked (V6). */
+  parada: {
+    titulo: string;
+    texto: (abertas: number) => string;
+    continuar: string;
+    contarNovo: string;
+    /** On either button, once pressed. */
+    abrindo: string;
+  };
 }
 
 /** Said in the conversation, so never translated. */
@@ -64,6 +73,17 @@ export const TEXTOS_DA_CONVERSA: Record<Lingua, TextosDaConversa> = {
       terminando: 'Terminando…',
       seguir: 'Continuar respondendo',
     },
+    parada: {
+      titulo: 'Nenhuma pergunta esperando',
+      texto: (n) => {
+        if (n === 0) return 'A conversa terminou, sem nada em aberto. Você pode contar algo novo.';
+        if (n === 1) return 'A conversa terminou, com 1 coisa ainda aberta. Você pode voltar a ela ou contar algo novo.';
+        return `A conversa terminou, com ${n} coisas ainda abertas. Você pode voltar a elas ou contar algo novo.`;
+      },
+      continuar: 'Continuar a conversa',
+      contarNovo: 'Contar algo novo',
+      abrindo: 'Abrindo…',
+    },
   },
   en: {
     titulo: 'Interview',
@@ -91,6 +111,17 @@ export const TEXTOS_DA_CONVERSA: Record<Lingua, TextosDaConversa> = {
       terminarMesmo: 'Finish anyway',
       terminando: 'Finishing…',
       seguir: 'Keep answering',
+    },
+    parada: {
+      titulo: 'No question waiting',
+      texto: (n) => {
+        if (n === 0) return 'The interview ended with nothing still open. You can add something new.';
+        if (n === 1) return 'The interview ended with 1 thing still open. You can go back to it or add something new.';
+        return `The interview ended with ${n} things still open. You can go back to them or add something new.`;
+      },
+      continuar: 'Continue the interview',
+      contarNovo: 'Add something new',
+      abrindo: 'Opening…',
     },
   },
 };
