@@ -11,26 +11,54 @@ import type { AccomplishmentDoCorpus, Affiliation, Corpus, LinhaOriginal } from 
 import { ehStack } from '@/geracao/checagens';
 import type { Selection } from '@/render';
 
+import { nomeDaAffiliation, nomeDoAccomplishment, semMarcador } from './nomes';
+
 /** Where the stories outside any experience are, in place of an Affiliation's id. */
 export const SEM_EXPERIENCIA = 'outras';
 
 /** The colours of the lines (zoom.css). */
 export const CORES = 7;
 
+/** The `ate` of a current job. */
+export const HOJE = 'hoje';
+
+type Metric = AccomplishmentDoCorpus['metrics'][number];
+
+/** A saved result (`metrics`). */
+export interface Ponto {
+  id: string;
+  texto: string;
+  /** The text as it fits under the point. */
+  rotulo: string;
+  /** `qualitativo` has no number, so it never looks like one. */
+  origem: Metric['origem'];
+}
+
 export interface Historia {
   id: string;
+  nome: string;
+  /** The whole statement, as the Corpus has it. */
+  enunciado: string;
+  /** Its lines in the résumé the person sent. */
+  originais: string[];
   /** From 1, in the order the stories of its experience were created. Never follows the strength. */
   numero: number;
   /** From 1 to `CORES`, by the number: past the last colour, they repeat. */
   cor: number;
   /** Its lines in the version, in English. Usually one (`checarUmBulletPorFonte`), or none. */
   bullets: string[];
+  /** Empty when it has no result yet. */
+  pontos: Ponto[];
 }
 
 export interface Experiencia {
   /** The Affiliation's id, or `SEM_EXPERIENCIA`. */
   id: string;
-  /** The years, as far as they are known. `hoje`: current. */
+  /** Null only for `SEM_EXPERIENCIA`. A confidential one's is its public description. */
+  nome: string | null;
+  /** The role, or the course. */
+  cargo: string | null;
+  /** The years, as far as they are known. `ate` is `HOJE` for a current one. */
   periodo: { de: string | null; ate: string | null };
   /** A degree or a course: the year it ended, or is expected to. */
   conclusao: { ano: number; previsto: boolean } | null;
@@ -51,7 +79,53 @@ export interface Zoom {
   soltas: Experiencia | null;
 }
 
-const HOJE = 'hoje';
+// ---- the points of a line -------------------------------------------------------
+
+/** How many points of a line show where `cabem` fit: with more, the last place is the "+N". */
+export const quantosNaLinha = (total: number, cabem: number) => (total <= cabem ? total : cabem - 1);
+
+/** About three or four rows under a point of a phone, which is some 75 px wide. */
+const MAX_ROTULO = 28;
+/** A longer word with a number does not fit that width. Without a number, the CSS ends it with "…". */
+const MAX_NUMERO = 9;
+
+/** Digits, or a sign ("R$", "~", "→"): what comes next may be part of the same number. */
+const PEDE_O_RESTO = /(?:\d|[^\p{L}\d])$/u;
+/** "2 a 3": the middle of a range. */
+const MEIO_DA_FAIXA = /^(?:a|e|ou|por)$/i;
+
+/**
+ * A result's text as it fits under its point: whole words, then "…". A number
+ * is never cut short, nor parted from what comes after it: "R$ 50" is not
+ * "R$ 50 mil". The whole text is in the story.
+ */
+export function rotuloDoPonto(texto: string): string {
+  const palavras = texto.trim().split(/\s+/);
+  const cabem: string[] = [];
+  for (const palavra of palavras) {
+    if ([...cabem, palavra].join(' ').length > MAX_ROTULO) break;
+    if (/\d/.test(palavra) && palavra.length > MAX_NUMERO) break;
+    cabem.push(palavra);
+  }
+  if (cabem.length === palavras.length) return cabem.join(' ');
+  while (cabem.length) {
+    const ultima = cabem.at(-1)!;
+    const naFaixa = MEIO_DA_FAIXA.test(ultima) && /\d$/.test(cabem.at(-2) ?? '');
+    if (!naFaixa && !PEDE_O_RESTO.test(ultima)) break;
+    cabem.pop();
+  }
+  return `${cabem.join(' ')}…`;
+}
+
+/** "~" is an estimate's sign (V13), and some were saved without it. */
+const comTil = (texto: string) => (texto.includes('~') ? texto : `~ ${texto}`);
+
+function pontoDe({ id, texto, origem }: Metric): Ponto {
+  const rotulo = rotuloDoPonto(texto);
+  return origem === 'estimado' ? { id, texto: comTil(texto), rotulo: comTil(rotulo), origem } : { id, texto, rotulo, origem };
+}
+
+// ---- the dates of an experience --------------------------------------------------
 
 /** The years of the period. "Current" only when the person confirmed it, or their résumé says it. */
 function periodoDe(a: Affiliation): Experiencia['periodo'] {
@@ -72,6 +146,8 @@ function quando(a: Affiliation, e: Experiencia): [string, string] {
   return [a.periodoFim ?? (ate ? `${ate}-12` : inicio), inicio];
 }
 
+// ---- the three levels ------------------------------------------------------------
+
 /** Each Accomplishment's bullets in a version. The stack line names one too, but is not a bullet. */
 function bulletsPorFonte(selection: Selection | null): Map<string, string[]> {
   const porFonte = new Map<string, string[]>();
@@ -85,16 +161,26 @@ function bulletsPorFonte(selection: Selection | null): Map<string, string[]> {
  * `selection` is the newest **delivered** version of the general résumé, or
  * null: never one still running or failed, nor a Vaga's (`curriculoEntregue`).
  */
-export function montarZoom({ corpus, selection }: { corpus: Corpus; linhas: LinhaOriginal[]; selection: Selection | null }): Zoom {
+export function montarZoom({ corpus, linhas, selection }: { corpus: Corpus; linhas: LinhaOriginal[]; selection: Selection | null }): Zoom {
   const bullets = bulletsPorFonte(selection);
 
   /** `doLugar` in the order created, as the Corpus comes. */
   const historiasDe = (doLugar: AccomplishmentDoCorpus[]): Historia[] =>
     doLugar
-      .map((a, i) => ({
-        forca: peso(a),
-        historia: { id: a.id, numero: i + 1, cor: (i % CORES) + 1, bullets: bullets.get(a.id) ?? [] },
-      }))
+      .map((a, i) => {
+        const originais = linhas.filter((l) => l.accomplishmentId === a.id).map((l) => semMarcador(l.texto));
+        const historia: Historia = {
+          id: a.id,
+          nome: nomeDoAccomplishment(a.enunciado, originais),
+          enunciado: a.enunciado,
+          originais: [...new Set(originais)],
+          numero: i + 1,
+          cor: (i % CORES) + 1,
+          bullets: bullets.get(a.id) ?? [],
+          pontos: a.metrics.map(pontoDe),
+        };
+        return { forca: peso(a), historia };
+      })
       .sort((x, y) => y.forca - x.forca || Number(y.historia.bullets.length > 0) - Number(x.historia.bullets.length > 0))
       .map((x) => x.historia);
   const contarBullets = (historias: Historia[]) => historias.reduce((n, h) => n + h.bullets.length, 0);
@@ -104,6 +190,8 @@ export function montarZoom({ corpus, selection }: { corpus: Corpus; linhas: Linh
     const emprego = a.tipo === 'emprego';
     const experiencia: Experiencia = {
       id: a.id,
+      nome: nomeDaAffiliation(a),
+      cargo: a.cargo.trim() || null,
       periodo: periodoDe(a),
       conclusao: !emprego && a.anoConclusao ? { ano: a.anoConclusao, previsto: a.cursando } : null,
       pulada: emprego && a.pulado && historias.length === 0,
@@ -121,7 +209,16 @@ export function montarZoom({ corpus, selection }: { corpus: Corpus; linhas: Linh
     carreira: experiencias.filter((x) => x.emprego).map((x) => x.experiencia),
     formacao: experiencias.filter((x) => !x.emprego).map((x) => x.experiencia),
     soltas: soltas.length
-      ? { id: SEM_EXPERIENCIA, periodo: { de: null, ate: null }, conclusao: null, pulada: false, bullets: contarBullets(soltas), historias: soltas }
+      ? {
+          id: SEM_EXPERIENCIA,
+          nome: null,
+          cargo: null,
+          periodo: { de: null, ate: null },
+          conclusao: null,
+          pulada: false,
+          bullets: contarBullets(soltas),
+          historias: soltas,
+        }
       : null,
   };
 }
