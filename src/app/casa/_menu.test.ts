@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -32,10 +32,11 @@ describe('where the menu leads', () => {
     expect(ITENS_DO_MENU).toEqual(['inicio', 'conversa', 'vagas', 'curriculo']);
   });
 
+  it('Vagas is its own page, not a part of the home (V5)', () => {
+    expect(CAMINHO.vagas).toBe('/casa/vagas');
+  });
+
   it.each(Object.entries(CAMINHO))('%s leads to a page that exists: %s', (_area, caminho) => {
-    const [rota, ancora] = caminho.split('#');
-    expect(existsSync(path.join(__dirname, '..', rota, 'page.tsx'))).toBe(true);
-    // Into the home: to a part of it that is there.
-    if (ancora) expect(readFileSync(path.join(__dirname, '_telas', 'casa.tsx'), 'utf8')).toContain(`id="${ancora}"`);
+    expect(existsSync(path.join(__dirname, '..', caminho, 'page.tsx'))).toBe(true);
   });
 });
