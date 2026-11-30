@@ -20,8 +20,9 @@ import './vagas.css';
 /**
  * A confirmed Vaga (`/casa/vagas/<id>`; before, it is `VagaEntrando`), in two
  * tabs (V10): its résumé (step 17); and what it asks for, with its
- * conversation (step 16) and what can still be changed. What was just saved is
- * said in the second one, so that is the one that opens.
+ * conversation (step 16) and what can still be changed. After saving in the
+ * second one, what opens has the next step: until there is a résumé, the first
+ * one; then the second one, for what was marked.
  */
 export async function Vaga({
   sessaoId,
@@ -42,13 +43,14 @@ export async function Vaga({
   // After a failure, the one before it is not shown, as on the general résumé.
   const curriculo = geracao?.erro ? null : await curriculoEntregue(sessaoId, undefined, vaga.id);
   return (
-    <>
+    <div className="clio-vaga-tela">
       <TodasAsVagas />
       <NomeDaVaga vaga={vaga} />
       <AvisoDeVagaEmPortugues vaga={vaga} />
+      {salvo && <p role="status">{t.salvo}</p>}
       <AbasDaVaga
         rotulo={t.abas}
-        inicial={salvo ? 'pede' : 'curriculo'}
+        inicial={salvo && curriculo ? 'pede' : 'curriculo'}
         abas={[
           {
             id: 'curriculo',
@@ -61,8 +63,7 @@ export async function Vaga({
             painel: (
               <>
                 <PedidosDaVaga vaga={vaga} curriculo={curriculo} emAberto={emAberto} />
-                <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} />
-                {salvo && <p role="status">{t.salvo}</p>}
+                <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} principal={!curriculo} />
                 <ConferirVaga vaga={vaga} />
               </>
             ),
@@ -72,17 +73,17 @@ export async function Vaga({
       <div>
         <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} />
       </div>
-    </>
+    </div>
   );
 }
 
 /** A confirmed Vaga while its résumé is written: with nothing to press, as it has always been. */
 export async function VagaEscrevendo({ vaga, etapa }: { vaga: VagaComRequisitos; etapa: string | null }) {
   return (
-    <>
+    <div className="clio-vaga-tela">
       <TodasAsVagas />
       <NomeDaVaga vaga={vaga} />
       <Escrevendo etapa={etapa} titulo={TEXTOS_DAS_VAGAS[await linguaAtual()].curriculo.titulo} />
-    </>
+    </div>
   );
 }

@@ -28,10 +28,13 @@ export function FormularioCabecalho({
   enviar,
   inicial = {},
   rotulo,
+  principal = true,
 }: {
   enviar: (anterior: EstadoCabecalho, form: FormData) => Promise<EstadoCabecalho>;
   inicial?: Record<string, string>;
   rotulo?: string;
+  /** Its button is the next step. */
+  principal?: boolean;
 }) {
   const { topo: t, comecando } = TEXTOS_DO_CURRICULO[useLingua()];
   const [estado, acao] = useActionState(enviar, { erro: null, valores: inicial });
@@ -60,7 +63,7 @@ export function FormularioCabecalho({
           {t.erros[estado.erro]}
         </p>
       )}
-      <BotaoEnviar pendente={comecando} className="c-botao c-primario">
+      <BotaoEnviar pendente={comecando} className={principal ? 'c-botao c-primario' : 'c-botao'}>
         {rotulo ?? t.gerar}
       </BotaoEnviar>
     </form>
