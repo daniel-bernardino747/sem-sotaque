@@ -178,6 +178,11 @@
 
 /* ---- a Vaga: its two tabs ---- */
 
+/* Wide, as in the prototype: the PDF is a page. */
+.clio-app .clio-tela:has(> .clio-vaga-abas) {
+  max-width: 900px;
+}
+
 .clio-app .clio-vaga-abas {
   display: flex;
   border-bottom: 1px solid var(--control);
