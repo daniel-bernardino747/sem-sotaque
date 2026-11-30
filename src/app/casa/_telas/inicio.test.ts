@@ -178,18 +178,9 @@ describe.skipIf(semBanco)('Início', () => {
     expect(links(await abrir())).toEqual([ACHEI]);
   });
 
-  it.each(['interrogando', 'pronto', 'encerrado'] as const)('"Contar algo novo" is still here (%s)', async (estado) => {
-    await pessoa({ estado, cobertura: 78 });
+  it.each(['interrogando', 'pronto', 'encerrado'] as const)('"Contar algo novo" is still here, and is the only button (%s)', async (estado) => {
+    await pessoa({ estado, cobertura: 78, abertas: 1 });
     expect(botoes(await abrir())).toEqual(['Contar algo novo']);
-  });
-
-  // Only until #29: the link to a stopped conversation comes back here.
-  it('until the stopped Conversa has its own screen, a button still reopens what is open', async () => {
-    await pessoa({ estado: 'pronto', cobertura: 78, abertas: 1 });
-    expect(botoes(await abrir())).toEqual(['Voltar ao que ficou aberto', 'Contar algo novo']);
-    // The interrogation ended on the offer to stop: the link would show it again, and only the button moves on.
-    await pessoa({ estado: 'pronto', cobertura: 78, abertas: 1, assunto: OFERTA });
-    expect(botoes(await abrir())).toEqual(['Voltar ao que ficou aberto', 'Contar algo novo']);
   });
 
   it('shows the last 3 Vagas, only of the account, and the way to all of them', async () => {
