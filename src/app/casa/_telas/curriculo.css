@@ -3,6 +3,7 @@
 
 /*
  * What is around the map of the Currículo area, from the approved prototype.
+ * A Vaga's page uses its header form and its list of versions too.
  * Every rule is under `.clio-app`, so none reaches an old screen.
  */
 
@@ -20,7 +21,7 @@
 
 /* ---- the header form, and the ones at the end ---- */
 
-/* The screen is as wide as the map; a field is not. */
+/* The screen is as wide as the map, or as the PDF; a field is not. */
 .clio-app .clio-form {
   display: grid;
   gap: 16px;

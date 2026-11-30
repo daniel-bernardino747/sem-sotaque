@@ -23,8 +23,8 @@ export function abaDaTecla(tecla: string, atual: number, total: number): number 
   }
 }
 
-export interface Aba {
-  id: string;
+export interface Aba<Id extends string> {
+  id: Id;
   titulo: string;
   painel: ReactNode;
 }
@@ -34,8 +34,8 @@ export interface Aba {
  * between them and open each. Every panel stays on the page, only hidden: what
  * was typed or marked in one is still there after looking at the other.
  */
-export function AbasDaVaga({ rotulo, abas, inicial }: { rotulo: string; abas: Aba[]; inicial: string }) {
-  const [aberta, setAberta] = useState(inicial);
+export function AbasDaVaga<Id extends string>({ rotulo, abas, inicial }: { rotulo: string; abas: Aba<Id>[]; inicial: NoInfer<Id> }) {
+  const [aberta, setAberta] = useState<Id>(inicial);
   const botoes = useRef<(HTMLButtonElement | null)[]>([]);
 
   function aoTeclar(evento: KeyboardEvent, atual: number) {
