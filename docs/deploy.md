@@ -7,6 +7,8 @@ A app roda numa VPS com **Coolify**, ao lado de um Postgres 16 do próprio Cooli
 - **Build pack: Dockerfile** (o `Dockerfile` da raiz), não Nixpacks: a imagem traz o Tectonic, o `pdftotext` e o `pypdf`, e já sai com o cache do Tectonic aquecido (um render do fixture no build, ~2 min).
 - Node **24.22.1**, fixado no `Dockerfile` (`ARG NODE_VERSION`), no `.nvmrc` e no `engines` do `package.json`. Ao subir a versão, mude os três juntos.
 - Dentro da imagem: `npm ci` → `npm run build`. O `CMD` aplica as migrações e só então sobe o `next start` (por `exec`, sem `npm start`), na porta **3000** e em `0.0.0.0` (`ENV PORT=3000 HOSTNAME=0.0.0.0`). No Coolify: "Ports Exposes" = `3000`.
+- **Fontes:** o build baixa as fontes do Google (`next/font/google`), e por isso precisa de rede. Durante o redesenho, alguns builds falharam nesse ponto, e tentar de novo, sem mudar o código, resolveu. O passo 39 tem as contagens.
+- **Uma instância só do app:** a trava da conversa (`src/interrogatorio/trava.ts`) e a chave que confirma qual texto de consentimento a pessoa viu (`src/sessao/texto-mostrado.ts`) ficam na memória do processo. Se o app reiniciar com um consentimento aberto, ele aparece de novo.
 - **Migrações na subida:** o `CMD` roda `scripts/db-migrate.ts` (o migrator do `drizzle-orm`, só precisa de `DATABASE_URL`) antes do `next start`. É idempotente, e se falhar o container não sobe, então o healthcheck segura o deploy e a versão anterior continua no ar. As migrações são sempre aditivas: a versão anterior roda sobre o banco já migrado enquanto a nova sobe. O "Pre-deployment command" do Coolify pode ficar vazio: no deploy do passo 26 ele não aplicou a 0017 e a 0018, e a app subiu com o código à frente do banco.
 - **Healthcheck:** `GET /health` na porta 3000. Responde `200 {"ok":true}` quando a app alcança o banco, e `503` quando não. Não chama Anthropic nem Typesafe. A imagem tem `curl`, que o Coolify usa para checar.
 - No `SIGTERM` do Coolify, o `next start` (PID 1) termina as requisições abertas e sai com 143 (128 + 15, o código normal de quem para pelo `SIGTERM`; no Next 16.1.6 era 0).
@@ -27,7 +29,8 @@ A app roda numa VPS com **Coolify**, ao lado de um Postgres 16 do próprio Cooli
 | `STRIPE_PRICE_ID` | sim | O Price único: R$ 99, recorrente, a cada 3 meses (`price_…`) |
 | `RESEND_API_KEY` | só para a limpeza da rodada grátis | A chave da Resend, só de envio e só pelo domínio do remetente (`src/rodada/correio.ts`). Sem ela, `npm run limpar-rodadas` para antes de enviar ou apagar |
 | `TETO_SESSAO_USD` | não | Teto de gasto por sessão. Vazio: US$ 3 |
-| `CONTATO_WHATSAPP` | não | O número que os links de convite da landing e o "chamar no WhatsApp" abrem, só dígitos, com o 55 (`src/app/contato.ts`). Vazio: os links mandam e-mail para hello@teamdbsolutions.com |
+| `CONTATO_WHATSAPP` | não | O número que "Chamar o Daniel no WhatsApp" abre, quando acabam as versões de uma vaga, só dígitos, com o 55 (`src/app/contato.ts`). Vazio: o botão manda e-mail para hello@teamdbsolutions.com |
+| `INGLES` | não | **Deixe vazia.** Só `ligado` abre o inglês da interface, e isso espera a aprovação dos textos legais em inglês ([#35](https://github.com/daniel-bernardino747/sem-sotaque/issues/35)) |
 
 `NODE_ENV=production` e `PORT=3000` vêm do `Dockerfile`. O caminho até o modelo é sempre a API em produção: a tela de Configuração e as assinaturas existem só no `MODO=local` (passo 28).
 
