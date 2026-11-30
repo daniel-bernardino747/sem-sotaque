@@ -388,6 +388,21 @@ describe.skipIf(semBanco)('the buttons open it again', () => {
   });
 });
 
+describe.skipIf(semBanco)('a chat left open in another tab', () => {
+  it.each([{ tipo: 'continuar' }, { tipo: 'continuar', deNovo: true }, { tipo: 'resposta', texto: 'uns 40' }, { tipo: 'pular' }])(
+    'does not open it again once it ended: %o',
+    async (pedido) => {
+      const s = await conversando();
+      await responder(s.id);
+      await terminou(s.id, 'pessoa');
+      const antes = await retrato(s.id);
+      expect(await pedir(pedido)).toEqual({ status: 409, fluxo: '' });
+      expect(await retrato(s.id)).toEqual(antes);
+      expect(modelo.chamadas).toBe(0);
+    },
+  );
+});
+
 describe.skipIf(semBanco)('two taps, or two tabs', () => {
   const ROTULOS = ['Continuar a conversa', 'Contar algo novo'];
   const pares = ROTULOS.flatMap((um) => ROTULOS.map((outro): [string, string] => [um, outro]));
