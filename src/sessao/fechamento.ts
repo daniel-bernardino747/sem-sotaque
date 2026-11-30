@@ -7,7 +7,7 @@
  */
 import type { Indicacao, Opiniao } from '@/db/fechamento';
 
-export type Lido<T> = { ok: true; dados: T } | { ok: false; erro: string };
+export type Lido<T, E = string> = { ok: true; dados: T } | { ok: false; erro: E };
 
 /** Enough for a testimonial, short of a pasted novel. */
 const MAX_TEXTO = 4000;

@@ -478,7 +478,11 @@ export async function lerDeNovo(daPagina: string, vagaId: string): Promise<void>
 export async function confirmarVaga(daPagina: string, vagaId: string, _anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
   const sessao = await sessaoDaAcao(daPagina);
   const lido = lerConfirmacao(form);
-  if (!lido.ok) return { erro: lido.erro, valores: { empresa: String(form.get('empresa') ?? ''), cargo: String(form.get('cargo') ?? '') } };
+  if (!lido.ok) {
+    // The gaps too: one that came back unmarked would count as "não usei".
+    const campos = [...form.keys()].filter((k) => k === 'empresa' || k === 'cargo' || k.startsWith('lacuna-'));
+    return { erro: lido.erro, valores: Object.fromEntries(campos.map((k) => [k, String(form.get(k))])) };
+  }
   await gravarConfirmacao(sessao.id, vagaId, lido.dados);
   redirect(`/casa/vagas/${vagaId}?salvo=1`);
 }

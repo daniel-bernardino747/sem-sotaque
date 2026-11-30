@@ -20,11 +20,13 @@ const ETIQUETA: Record<EstagioVaga, string> = {
 
 /**
  * The `lang` of what comes from the posting (the role, the requirements),
- * which is never translated. Before the reading, or with a posting in a third
- * language, there is none to say: the screen's goes on.
+ * which is never translated. Before the reading there is none to say, and the
+ * screen's goes on; a third language is "", the unknown one.
  */
-export const langDaVaga = (vaga: Pick<Vaga, 'lingua'>) =>
-  vaga.lingua === 'en' || vaga.lingua === 'pt' ? HTML_LANG[vaga.lingua] : undefined;
+export function langDaVaga({ lingua }: Pick<Vaga, 'lingua'>): string | undefined {
+  if (!lingua) return undefined;
+  return lingua === 'outra' ? '' : HTML_LANG[lingua];
+}
 
 /** The Vagas, each one a link to its page. It only draws: the page gives it the account's own. */
 export async function ListaDeVagas({ vagas }: { vagas: Vaga[] }) {
