@@ -95,6 +95,13 @@ async function conversandoSobreAVaga() {
   return r.vaga.id;
 }
 
+/** The whole conversation was an hour ago. */
+async function passouUmaHora(sessaoId: string) {
+  for (const m of await mensagensDaSessao(sessaoId)) {
+    await db().update(mensagens).set({ createdAt: new Date(m.createdAt.getTime() - 60 * 60_000) }).where(eq(mensagens.id, m.id));
+  }
+}
+
 async function html(no: Parameters<typeof prerender>[0]): Promise<string> {
   const { prelude } = await prerender(no);
   return new Response(prelude).text();
@@ -175,8 +182,7 @@ describe.skipIf(semBanco)('the conversation on the new frame', () => {
 
   it('back after a while, says where it goes on from and asks the question once', async () => {
     const id = await conversando();
-    const ultima = (await mensagensDaSessao(id)).at(-1)!;
-    await db().update(mensagens).set({ createdAt: new Date(Date.now() - 60 * 60_000) }).where(eq(mensagens.id, ultima.id));
+    await passouUmaHora(id);
     const pagina = await abrirGeral();
     expect(pagina).toContain('Continuando de onde paramos');
     expect(pagina.split(PERGUNTA)).toHaveLength(2);
@@ -185,8 +191,7 @@ describe.skipIf(semBanco)('the conversation on the new frame', () => {
   it('in English, only the controls change: what is said stays in Portuguese, and says so', async () => {
     emIngles();
     const id = await conversando();
-    const ultima = (await mensagensDaSessao(id)).at(-1)!;
-    await db().update(mensagens).set({ createdAt: new Date(Date.now() - 60 * 60_000) }).where(eq(mensagens.id, ultima.id));
+    await passouUmaHora(id);
     const pagina = await abrirGeral();
     for (const controle of ['Résumé coverage', 'Your answer, in Portuguese', 'Send', 'Skip this one', 'I’m done']) expect(pagina).toContain(controle);
     expect(pagina).not.toMatch(/Currículo coberto|Sua resposta|Enviar|Pular esta|Terminei/);
@@ -249,7 +254,7 @@ describe("the conversation's styles", () => {
   const css = readFileSync(path.join(__dirname, 'conversa.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
   it('reach only the new frame, never an old screen', () => {
-    const seletores = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@'));
+    const seletores = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !/^(@|\d+%$)/.test(s));
     expect(seletores.length).toBeGreaterThan(20);
     expect(seletores.filter((s) => !/^(\.clio-app|html:has\(\.clio-app)/.test(s))).toEqual([]);
   });
@@ -258,6 +263,6 @@ describe("the conversation's styles", () => {
     const bloco = /\.clio-apertada \.clio-agora \{([^}]*)\}/.exec(css)?.[1];
     expect(bloco).toMatch(/position: sticky;/);
     expect(bloco).toMatch(/bottom: var\(--clio-teclado/);
-    expect(bloco).toMatch(/max-height: var\(--clio-altura/);
+    expect(bloco).toMatch(/max-height: calc\(var\(--clio-altura/);
   });
 });
