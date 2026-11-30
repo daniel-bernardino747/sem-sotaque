@@ -25,7 +25,7 @@ afterAll(fecharDb);
 beforeEach(() => navegador.clear());
 
 describe.skipIf(semBanco)('os erros do servidor', () => {
-  it('a broken file at the import is recorded with its stage and code, and the form still says what to do', async () => {
+  it('a broken file at the import is recorded with its stage and code, and the form gets its code', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const r = await entrar({ provedor: 'github', idNoProvedor: `servidor-${Date.now()}`, email: null, nome: 'Inventada' });
     if (r.tipo !== 'entrou') throw new Error(r.tipo);
@@ -38,7 +38,7 @@ describe.skipIf(semBanco)('os erros do servidor', () => {
     form.set('pdf', new File([Buffer.from('isto não é um pdf')], 'cv.pdf', { type: 'application/pdf' }));
     const estado = await enviarCurriculo({ erro: null, texto: '' }, form);
 
-    expect(estado.erro).toContain('não é um PDF');
+    expect(estado.erro).toBe('nao_e_pdf');
     expect(await db().select().from(t.erros).where(eq(t.erros.sessaoId, sessao.id))).toMatchObject([
       { origem: 'servidor', onde: 'import', classe: 'ErroImport', codigo: 'nao_e_pdf' },
     ]);
