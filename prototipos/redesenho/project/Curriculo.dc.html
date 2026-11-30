@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Currículo: Zoom e Viagem</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="clio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- Career, experience, story. Main mounts it and keeps where the person is and what they asked for. -->
+<div class="app cv" lang="{{lang}}">
+  <section class="cartao">
+    <sc-if value="{{temVolta}}" hint-placeholder-val="{{false}}">
+      <nav class="cv-caminho" aria-label="{{t.onde}}">
+        <span aria-hidden="true">‹</span><button type="button" onClick="{{verCarreira}}">{{t.carreira}}</button>
+        <sc-if value="{{z3}}" hint-placeholder-val="{{false}}"><span aria-hidden="true">/</span><button type="button" lang="pt-BR" onClick="{{verExp}}">{{exp.nome}}</button></sc-if>
+      </nav>
+    </sc-if>
+
+    <sc-if value="{{z1}}" hint-placeholder-val="{{true}}">
+      <div><h2>{{t.suaCarreira}}</h2><p class="suave pequeno">{{t.toque}}</p></div>
+      <div class="cv-empresas">
+        <sc-for list="{{exps}}" as="e" hint-placeholder-count="3">
+          <button type="button" class="{{e.classe}}" onClick="{{e.entrar}}"><i></i><b lang="pt-BR">{{e.nome}}</b><small>{{e.quando}} · {{e.conta}}</small><span class="cv-placas" aria-hidden="true"><sc-for list="{{e.placas}}" as="h" hint-placeholder-count="2"><span class="{{h.classePlaca}}">{{h.n}}</span></sc-for></span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{z2}}" hint-placeholder-val="{{false}}">
+      <div><h2 lang="pt-BR">{{exp.nome}}</h2><p class="suave pequeno">{{exp.quando}} · {{exp.conta}}</p></div>
+      <div class="cv-linhas">
+        <sc-for list="{{exp.historias}}" as="h" hint-placeholder-count="3">
+          <button type="button" class="{{h.classeLinha}}" onClick="{{h.entrar}}">
+            <span class="cv-cab"><span class="{{h.classePlaca}}">{{h.n}}</span><b lang="pt-BR">{{h.nome}}</b><small>{{h.conta}}</small></span>
+            <sc-if value="{{h.comBullet}}" hint-placeholder-val="{{true}}"><span class="cv-bullet" lang="en">{{h.frase}}</span></sc-if>
+            <sc-if value="{{h.semBullet}}" hint-placeholder-val="{{false}}"><span class="cv-sem">{{t.semBullet}}</span></sc-if>
+            <span class="cv-trilho">
+              <sc-for list="{{h.mostra}}" as="p" hint-placeholder-count="4"><span class="{{p.classe}}"><span class="{{p.classeBola}}">{{p.dentro}}</span><span class="cv-rotulo" lang="{{p.lang}}">{{p.curto}}</span><span class="so-leitor">{{p.lida}}</span></span></sc-for>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{expVazia}}" hint-placeholder-val="{{false}}"><p>{{t.pulou}}</p><div><button type="button" class="botao" onClick="{{contarDaExp}}">{{t.contarExp}}</button></div></sc-if>
+    </sc-if>
+
+    <sc-if value="{{z3}}" hint-placeholder-val="{{false}}">
+      <div class="cv-cab"><span class="{{hist.classePlaca}}">{{hist.n}}</span><h2 lang="pt-BR">{{hist.nome}}</h2></div>
+      <sc-if value="{{hist.comBullet}}" hint-placeholder-val="{{true}}"><p class="cv-bullet" lang="en">{{hist.frase}}</p></sc-if>
+      <sc-if value="{{hist.semBullet}}" hint-placeholder-val="{{false}}">
+        <div class="linha-entre"><span class="cv-sem">{{t.semBullet}}</span><button type="button" class="botao" aria-pressed="{{hist.pedida}}" onClick="{{hist.alternar}}">{{hist.rotuloPedido}}</button></div>
+      </sc-if>
+      <p><strong>{{hist.progresso}}</strong></p>
+      <ol class="{{hist.classeViagem}}">
+        <sc-for list="{{hist.paradas}}" as="p" hint-placeholder-count="4">
+          <li class="{{p.classe}}">
+            <span class="{{p.classeBola}}"></span>
+            <div class="cv-parada-cab"><h3>{{p.nome}}</h3><sc-if value="{{p.emObras}}" hint-placeholder-val="{{false}}"><span class="etiqueta falta">{{t.emObras}}</span></sc-if></div>
+            <sc-if value="{{p.semPonto}}" hint-placeholder-val="{{false}}"><div class="cv-ponto"><p class="pequeno" lang="pt-BR">{{p.pergunta}}</p><div class="cv-pe"><p class="suave cv-situacao">{{t.falta}}</p><div class="cv-acoes"><button type="button" class="link" onClick="{{p.responder}}">{{t.responder}}</button></div></div></div></sc-if>
+            <sc-for list="{{p.pontos}}" as="m" hint-placeholder-count="1">
+              <div class="{{m.classe}}">
+                <sc-if value="{{m.contado}}" hint-placeholder-val="{{true}}"><p class="cv-nome"><span class="{{m.classeBola}}"></span><b class="{{m.classeNome}}" lang="pt-BR">{{m.curto}}</b></p></sc-if>
+                <p class="pequeno" lang="pt-BR">{{m.texto}}</p>
+                <div class="cv-pe"><p class="suave cv-situacao">{{m.situacao}}</p>
+                <div class="cv-acoes">
+                  <sc-if value="{{m.pode}}" hint-placeholder-val="{{false}}"><button type="button" class="link" aria-pressed="{{m.pedido}}" onClick="{{m.alternar}}">{{m.rotuloPedido}}</button></sc-if>
+                  <sc-if value="{{m.falta}}" hint-placeholder-val="{{false}}"><button type="button" class="link" onClick="{{m.conversar}}">{{t.responder}}</button></sc-if>
+                  <sc-if value="{{m.contado}}" hint-placeholder-val="{{true}}"><button type="button" class="link neutro" onClick="{{m.conversar}}">{{t.alterar}}</button></sc-if>
+                </div></div>
+              </div>
+            </sc-for>
+          </li>
+        </sc-for>
+      </ol>
+      <sc-if value="{{hist.temExtras}}" hint-placeholder-val="{{false}}">
+        <h3>{{t.contexto}}</h3>
+        <div class="{{hist.classeExtras}}">
+          <sc-for list="{{hist.extras}}" as="m" hint-placeholder-count="2">
+            <div class="{{m.classe}}">
+              <sc-if value="{{m.contado}}" hint-placeholder-val="{{true}}"><p class="cv-nome"><span class="{{m.classeBola}}"></span><b class="{{m.classeNome}}" lang="pt-BR">{{m.curto}}</b></p></sc-if>
+              <p class="pequeno" lang="pt-BR">{{m.texto}}</p>
+              <div class="cv-pe"><p class="suave cv-situacao">{{m.situacao}}</p>
+              <div class="cv-acoes">
+                <sc-if value="{{m.pode}}" hint-placeholder-val="{{false}}"><button type="button" class="link" aria-pressed="{{m.pedido}}" onClick="{{m.alternar}}">{{m.rotuloPedido}}</button></sc-if>
+                <sc-if value="{{m.falta}}" hint-placeholder-val="{{false}}"><button type="button" class="link" onClick="{{m.conversar}}">{{t.responder}}</button></sc-if>
+                <sc-if value="{{m.contado}}" hint-placeholder-val="{{true}}"><button type="button" class="link neutro" onClick="{{m.conversar}}">{{t.alterar}}</button></sc-if>
+              </div></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </sc-if>
+  </section>
+
+  <sc-if value="{{chaveBolas}}" hint-placeholder-val="{{false}}"><p class="cv-chave"><span><i class="cv-bola u"></i>{{t.uso}}</span><span><i class="cv-bola p"></i>{{t.pode}}</span><span><i class="cv-bola f"></i>{{t.falta}}</span></p></sc-if>
+  <sc-if value="{{z3}}" hint-placeholder-val="{{false}}"><p class="legenda"><span><span class="afirmado">25</span> {{t.afirmado}}</span><span><span class="estimado">~30</span> {{t.estimado}}</span></p></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cenario":{"editor":"enum","options":["pouco","normal","muito","completo"],"default":"normal"},"lingua":{"editor":"enum","options":["pt","en"],"default":"pt"},"lugar":{"editor":null,"default":null},"pedidos":{"editor":null,"default":null},"aoNavegar":{"editor":null,"default":null},"aoPedir":{"editor":null,"default":null},"aoConversar":{"editor":null,"default":null},"$preview":{"width":928,"height":620}}'>
+const TEXTOS = {
+  pt: {
+    onde: 'Onde você está', carreira: 'Carreira', suaCarreira: 'Sua carreira', toque: 'Toque numa experiência para chegar mais perto.', hoje: 'hoje', pulada: 'pulada',
+    bullet: 'bullet', bullets: 'bullets', explorar: 'a explorar', semBullet: 'Ainda sem bullet', mais: 'mais',
+    pulou: 'Você pulou esta experiência. Ela ainda não tem histórias.', contarExp: 'Contar algo sobre ela',
+    paradas: ['Como era', 'O que você fez', 'O que mudou', 'Como você sabe'], progresso: (n) => n + ' de 4 paradas contadas',
+    emObras: 'Em obras', responder: 'Responder', alterar: 'Alterar', contexto: 'Mais contexto',
+    pedir: 'Pedir para usar', pedirBullet: 'Pedir um bullet', tirar: 'Tirar o pedido',
+    uso: 'em uso', pode: 'pode entrar', falta: 'falta contar', pedido: 'pedido para a próxima versão',
+    afirmado: 'você afirmou', estimado: 'estimado com você'
+  },
+  en: {
+    onde: 'Where you are', carreira: 'Career', suaCarreira: 'Your career', toque: 'Tap an experience to get closer.', hoje: 'today', pulada: 'skipped',
+    bullet: 'bullet', bullets: 'bullets', explorar: 'to explore', semBullet: 'No bullet yet', mais: 'more',
+    pulou: 'You skipped this experience. It has no stories yet.', contarExp: 'Add something about it',
+    paradas: ['How it was', 'What you did', 'What changed', 'How you know'], progresso: (n) => n + ' of 4 stops covered',
+    emObras: 'Under construction', responder: 'Answer', alterar: 'Change', contexto: 'More context',
+    pedir: 'Ask to use it', pedirBullet: 'Ask for a bullet', tirar: 'Remove request',
+    uso: 'in use', pode: 'could go in', falta: 'not told yet', pedido: 'requested for the next version',
+    afirmado: 'you stated it', estimado: 'estimated with you'
+  }
+};
+// What the interview would ask at a stop with nothing in it. The interview is always in Portuguese.
+const PERGUNTAS = ['Como era antes disso?', 'O que foi feito por você?', 'O que mudou depois?', 'Como você sabe disso?'];
+
+// A point: short title, u = in use | p = could go in | f = not told, its stop (null = extra
+// context), what the person told (or the question), and where a number came from.
+const P = (curto, st, parada, texto, origem) => ({ curto, st, parada, texto, origem });
+const LOJISTAS = P('~8 mil lojistas', 'p', null, 'A empresa tem ~8 mil lojistas ativos.', 'estimado');
+
+// All invented. `n` (and so the colour) belongs to the story and never follows the order.
+const CONCILIACAO = { id: 'conciliacao', n: 1, forca: 3, nome: 'Conciliação de boletos',
+  frase: 'Cut boleto reconciliation from 4 hours to 25 minutes by rewriting the service in Go, with parallel batches read from Kafka.',
+  pontos: [
+    P('PHP de madrugada', 'u', 0, 'O serviço antigo era em PHP e rodava de madrugada.'),
+    P('Reescrita em Go', 'u', 1, 'Você reescreveu o serviço sozinho, com lotes paralelos lidos do Kafka.'),
+    P('4h → 25min', 'u', 2, 'O processamento caiu de 4 horas para 25 minutos.', 'afirmado'),
+    P('10h → 7h', 'p', 2, 'Quando atrasava, o lojista só via o dinheiro às 10h. Agora vê às 7h.', 'afirmado'),
+    P('Grafana', 'u', 3, 'O tempo fica registrado no Grafana.'),
+    P('~1,2 mi por mês', 'p', null, 'O serviço processa ~1,2 milhão de boletos por mês.', 'estimado'),
+    LOJISTAS
+  ] };
+const COBRANCAS = { id: 'cobrancas', n: 2, forca: 3, nome: 'Cobranças duplicadas',
+  frase: 'Ended ~30 support tickets a month about duplicate charges, with none in the following 3 months, by making the charges API idempotent.',
+  pontos: [
+    P('Cobrava 2 vezes', 'u', 0, 'Quando o lojista repetia o pedido, o cliente era cobrado duas vezes.'),
+    P('Chave no Postgres', 'u', 1, 'Você desenhou e implementou a chave de idempotência.'),
+    P('~30 por mês', 'u', 2, 'Antes, chegavam ~30 chamados por mês.', 'estimado'),
+    P('Zero em 3 meses', 'u', 2, 'Nenhum chamado desse tipo nos 3 meses seguintes.', 'afirmado'),
+    P('Zendesk', 'u', 3, 'Você viu os chamados no Zendesk.'),
+    P('Quantas cobranças?', 'f', null, 'Quantas cobranças passam por essa API?'),
+    LOJISTAS
+  ] };
+const MENTORIA = { id: 'mentoria', n: 3, forca: 1, nome: 'Mentoria',
+  frase: 'Mentored 2 junior developers, one promoted within a year.',
+  pontos: [
+    P('Qual ajuda?', 'f', 0, 'De que ajuda os 2 juniores precisavam?'),
+    P('Como ajudou?', 'f', 1, 'O que você fazia com eles no dia a dia?'),
+    P('1 promovido', 'u', 2, 'Um dos 2 juniores foi promovido em 1 ano.', 'afirmado'),
+    P('Qual foi sua parte?', 'f', 3, 'Como você sabe que a sua ajuda contou para a promoção?')
+  ] };
+const FRAUDE = { id: 'fraude', n: 4, forca: 3, nome: 'Fraude no Pix', frase: null,
+  pontos: [
+    P('Alerta no Pix', 'p', 1, 'Você montou o alerta de fraude por velocidade de Pix.'),
+    P('~R$ 50 mil', 'p', 2, 'O alerta barrou ~R$ 50 mil em fraudes no primeiro mês.', 'estimado'),
+    P('Time de risco', 'p', 3, 'O número é do time de risco.')
+  ] };
+const MARACATU = { id: 'maracatu', nome: 'Fintech Maracatu', de: '2022', ate: null };
+const CAPIBARIBE = { id: 'capibaribe', nome: 'Transportadora Capibaribe', de: '2020', ate: '2022', historias: [
+  { id: 'rastreamento', n: 1, forca: 3, nome: 'Rastreamento', frase: 'Built the Node.js delivery-tracking API used by ~400 drivers, who used to call dispatch instead.',
+    pontos: [
+      P('Por telefone', 'u', 0, 'Os motoristas ligavam para a central.'),
+      P('API em Node', 'u', 1, 'Você fez a API de rastreamento sozinho, em Node.'),
+      P('~400 motoristas', 'u', 2, 'A API é usada por ~400 motoristas no app.', 'estimado'),
+      P('~5 mil por dia', 'p', null, 'A API recebe ~5 mil eventos de entrega por dia.', 'estimado')
+    ] },
+  { id: 'frete', n: 2, forca: 2, nome: 'Relatórios de frete', frase: 'Cut freight reporting from ~2 days a month of manual spreadsheet work to one click by automating report generation for the finance team.',
+    pontos: [
+      P('~2 dias por mês', 'u', 0, 'O financeiro levava ~2 dias por mês montando a planilha.', 'estimado'),
+      P('Automação', 'u', 1, 'Você automatizou a geração dos relatórios.'),
+      P('1 clique', 'u', 2, 'O relatório passou a sair com 1 clique.', 'afirmado')
+    ] }
+] };
+const FREVO = { id: 'frevo', nome: 'Agência Frevo Digital', de: '2018', ate: '2019', historias: [] };
+const CENARIOS = {
+  pouco: [{ ...MARACATU, historias: [MENTORIA] }],
+  normal: [{ ...MARACATU, historias: [CONCILIACAO, COBRANCAS, MENTORIA, FRAUDE] }, CAPIBARIBE, FREVO],
+  // Nothing left to ask or to add.
+  completo: [{ ...MARACATU, historias: [{ ...COBRANCAS, pontos: COBRANCAS.pontos.filter((p) => p.st === 'u') }] }],
+  muito: [
+    { ...MARACATU, historias: [
+      { ...CONCILIACAO, pontos: [...CONCILIACAO.pontos, P('Lotes no Kafka', 'u', 1, 'O serviço lê os boletos do Kafka em lotes paralelos.'), P('Quanto custava?', 'f', null, 'Quanto custava manter o serviço antigo?')] },
+      COBRANCAS, MENTORIA, FRAUDE,
+      { id: 'avisos', n: 5, forca: 2, nome: 'Avisos de pagamento', frase: 'Stopped losing payment notifications by adding retries and a dead-letter queue to the webhook service.',
+        pontos: [P('Avisos perdidos', 'u', 0, 'Quando o sistema do lojista caía, o aviso se perdia.'), P('Novas tentativas', 'u', 1, 'Você criou novas tentativas de envio.'), P('Fila de falhas', 'u', 1, 'O que não sai vai para uma fila separada.'), P('Quanto caiu?', 'f', 2, 'Quantos avisos se perdiam antes, e quantos se perdem agora?'), P('Alertas novos', 'p', 3, 'A equipe recebe um alerta quando a fila cresce.')] },
+      { id: 'testes', n: 6, forca: 2, nome: 'Testes de integração', frase: 'Caught boleto format errors before release by adding integration tests for each bank’s layout.',
+        pontos: [P('Erros de formato', 'u', 0, 'Os erros de formato só apareciam em produção.'), P('Testes por banco', 'u', 1, 'Você criou testes para o formato de cada banco.'), P('Quantos erros?', 'f', 2, 'Quantos erros os testes já evitaram?'), P('Relatório do teste', 'p', 3, 'O relatório dos testes mostra o que falhou.')] },
+      { id: 'docs', n: 7, forca: 1, nome: 'Documentação da API', frase: 'Wrote the charges API guide that merchants follow to integrate.',
+        pontos: [P('Dúvidas', 'u', 0, 'Os lojistas tinham dúvidas para integrar.'), P('Guia da API', 'u', 1, 'Você escreveu o guia da API de cobranças.'), P('Quem usou?', 'f', 2, 'Quem usou o guia, e o que ficou mais fácil?')] }
+    ] },
+    CAPIBARIBE, FREVO,
+    { id: 'caju', nome: 'Estúdio Caju', de: '2017', ate: '2018', historias: [{ id: 'loja', n: 1, forca: 2, nome: 'Loja virtual', frase: 'Built the online store that replaced the studio’s phone orders.', pontos: [P('Por telefone', 'u', 0, 'Os pedidos chegavam por telefone.'), P('Loja virtual', 'u', 1, 'Você fez a loja virtual.'), P('Quantas vendas?', 'f', 2, 'Quantas vendas passaram a vir da loja?')] }] },
+    { id: 'mangue', nome: 'Laboratório Mangue', de: '2016', ate: '2017', historias: [] }
+  ]
+};
+// Open points come first when they don't all fit: the bullet already tells what is in use.
+const PRIORIDADE = { p: 0, f: 0, u: 1 };
+// Up to this many fit. Past it, one fewer, and the last place is "+N".
+const CABEM = { cel: 4, pc: 8 };
+const CARREIRA = { exp: null, hist: null };
+
+class Component extends DCLogic {
+  state = {};
+
+  /** The points a line shows on each width, in their own order, with "+N" when some don't fit. */
+  mostrar(pontos, t) {
+    const total = pontos.length;
+    const ordem = pontos.map((_, i) => i).sort((a, b) => PRIORIDADE[pontos[a].st] - PRIORIDADE[pontos[b].st] || a - b);
+    const quais = (tela) => new Set(total <= CABEM[tela] ? ordem : ordem.slice(0, CABEM[tela] - 1));
+    const cel = quais('cel');
+    const pc = quais('pc');
+    const situacao = { u: t.uso, p: t.pode, f: t.falta };
+    const itens = pontos
+      .map((p, i) => ({ curto: p.curto, lang: 'pt-BR', dentro: '', cel: cel.has(i), pc: pc.has(i), classeBola: 'cv-bola ' + p.st, lida: ', ' + situacao[p.st] + '. ' }))
+      .filter((x) => x.pc);
+    const mais = (n, tela) => ({ curto: t.mais, lang: undefined, dentro: '+' + n, cel: tela === 'cel', pc: tela === 'pc', classeBola: 'cv-bola mais', lida: '. ' });
+    if (total > cel.size) itens.push(mais(total - cel.size, 'cel'));
+    if (total > pc.size) itens.push(mais(total - pc.size, 'pc'));
+    const marcas = ['inicio-cel', 'fim-cel', 'inicio-pc', 'fim-pc'];
+    ['cel', 'pc'].forEach((tela) => {
+      const visiveis = itens.filter((x) => x[tela]);
+      visiveis[0]['inicio-' + tela] = true;
+      visiveis[visiveis.length - 1]['fim-' + tela] = true;
+    });
+    return itens.map((x) => ({ ...x, classe: ['cv-estacao', x.cel ? '' : 'fora-cel', x.pc ? '' : 'fora-pc', ...marcas.map((m) => (x[m] ? m : ''))].filter(Boolean).join(' ') }));
+  }
+
+  renderVals() {
+    const s = this.state || {};
+    const props = this.props;
+    const en = props.lingua === 'en';
+    const t = en ? TEXTOS.en : TEXTOS.pt;
+    // Main keeps the place and the requests; alone, this keeps its own.
+    const lugar = props.lugar || s.lugar || CARREIRA;
+    const pedidos = props.pedidos || s.pedidos || [];
+    const irPara = (novo) => (props.aoNavegar ? props.aoNavegar(novo) : this.setState({ lugar: novo }));
+    const alternar = (id) => () => {
+      const novos = pedidos.includes(id) ? pedidos.filter((x) => x !== id) : [...pedidos, id];
+      if (props.aoPedir) props.aoPedir(novos);
+      else this.setState({ pedidos: novos });
+    };
+    const conversar = (linha, lang, pergunta) => () => { if (props.aoConversar) props.aoConversar({ linha, lang, pergunta }); };
+    const simNao = (v) => (v ? 'true' : 'false');
+    const situacao = { u: t.uso, p: t.pode, f: t.falta };
+
+    const lista = CENARIOS[props.cenario] || CENARIOS.normal;
+    const exps = lista.map((e, i) => {
+      // Strongest story first; with the same strength, the one that already has a bullet.
+      const ordenadas = [...e.historias].sort((a, b) => b.forca - a.forca || Number(Boolean(b.frase)) - Number(Boolean(a.frase)));
+      const comBullet = ordenadas.filter((h) => h.frase).length;
+      return {
+        ...e,
+        quando: e.de + '–' + (e.ate || t.hoje),
+        conta: e.historias.length ? comBullet + ' ' + (comBullet === 1 ? t.bullet : t.bullets) : t.pulada,
+        classe: 'cv-empresa' + (i === 0 ? ' primeira' : '') + (i === lista.length - 1 ? ' fim' : '') + (e.historias.length ? '' : ' vazia'),
+        entrar: () => irPara({ exp: e.id, hist: null }),
+        placas: [...e.historias].sort((a, b) => a.n - b.n).map((h) => ({ n: h.n, classePlaca: 'cv-placa cv-l' + h.n })),
+        historias: ordenadas.map((h) => {
+          const chave = e.id + '/' + h.id;
+          const citada = h.frase || h.nome;
+          const langCitada = h.frase ? 'en' : 'pt-BR';
+          const abertos = h.pontos.filter((p) => p.st !== 'u').length;
+          const pedida = pedidos.includes(chave);
+          const pontos = h.pontos.map((p) => {
+            const id = chave + '/' + p.curto;
+            const pedido = pedidos.includes(id);
+            const origem = p.origem ? ' · ' + t[p.origem] : '';
+            return {
+              ...p,
+              // A story with no bullet is asked for whole, not point by point.
+              pode: p.st === 'p' && Boolean(h.frase),
+              falta: p.st === 'f',
+              contado: p.st !== 'f',
+              pedido: simNao(pedido),
+              classe: 'cv-ponto' + (pedido ? ' pedido' : ''),
+              classeNome: p.origem || '',
+              classeBola: 'cv-bola mini ' + p.st,
+              situacao: (pedido ? t.pedido : situacao[p.st]) + origem,
+              rotuloPedido: pedido ? t.tirar : t.pedir,
+              alternar: alternar(id),
+              conversar: conversar(citada, langCitada, p.st === 'f' ? p.texto : 'O que você quer mudar em “' + p.curto + '”?')
+            };
+          });
+          const paradas = t.paradas.map((nome, k) => {
+            const daqui = pontos.filter((p) => p.parada === k);
+            const contados = daqui.filter((p) => p.contado);
+            const estado = contados.some((p) => p.st === 'u') ? 'u' : contados.length ? 'p' : 'f';
+            return {
+              nome,
+              pontos: daqui,
+              emObras: estado === 'f',
+              semPonto: daqui.length === 0,
+              pergunta: PERGUNTAS[k],
+              responder: conversar(citada, langCitada, PERGUNTAS[k]),
+              classe: 'cv-parada' + (k === 0 ? ' primeira' : '') + (k === 3 ? ' fim' : ''),
+              classeBola: 'cv-bola ' + estado
+            };
+          });
+          const extras = pontos.filter((p) => p.parada === null);
+          return {
+            ...h,
+            comBullet: Boolean(h.frase),
+            semBullet: !h.frase,
+            conta: abertos ? abertos + ' ' + t.explorar : '',
+            classeLinha: 'cv-linha cv-l' + h.n,
+            classePlaca: 'cv-placa cv-l' + h.n,
+            classeViagem: 'cv-viagem cv-l' + h.n,
+            classeExtras: 'cv-extras cv-l' + h.n,
+            mostra: this.mostrar(h.pontos, t),
+            paradas,
+            extras,
+            temExtras: extras.length > 0,
+            progresso: t.progresso(paradas.filter((p) => !p.emObras).length),
+            pedida: simNao(pedida),
+            rotuloPedido: pedida ? t.tirar : t.pedirBullet,
+            alternar: alternar(chave),
+            entrar: () => irPara({ exp: e.id, hist: h.id })
+          };
+        })
+      };
+    });
+    const achada = exps.find((e) => e.id === lugar.exp);
+    const exp = achada || { nome: '', quando: '', conta: '', historias: [] };
+    const hist = exp.historias.find((h) => h.id === lugar.hist);
+    const z1 = !achada;
+    const z3 = Boolean(hist);
+    const z2 = !z1 && !z3;
+    return {
+      t, lang: en ? 'en' : 'pt-BR',
+      z1, z2, z3, temVolta: !z1,
+      exps, exp,
+      hist: hist || { nome: '', frase: '', paradas: [], extras: [], comBullet: false, semBullet: false, temExtras: false },
+      expVazia: z2 && exp.historias.length === 0,
+      chaveBolas: !z1 && exp.historias.length > 0,
+      verCarreira: () => irPara(CARREIRA),
+      verExp: () => irPara({ exp: exp.id, hist: null }),
+      contarDaExp: conversar(exp.nome, 'pt-BR', 'O que você fez na ' + exp.nome + ' que vale contar?')
+    };
+  }
+}
+</script>
+</body>
+</html>

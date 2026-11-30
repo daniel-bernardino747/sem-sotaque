@@ -1,0 +1,95 @@
+/* SPIKE, round 2, throwaway: four compact webs. A node is a short label; one
+   shared panel holds the details. Solid = in the bullet, dashed = could go in. */
+.teias .tela{max-width:940px;gap:12px;padding-top:14px}
+.teias h1{font-size:22px}
+.teias .menu a{min-height:60px;padding:8px 2px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none}
+.teias .menu a[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 var(--accent)}
+.faixa-troca{background:#ffd02e;color:#13161b;display:flex;align-items:center;justify-content:center;gap:8px}
+.app .faixa-troca button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.faixa-troca svg{width:20px;height:20px}
+.faixa-troca span{min-width:120px;text-align:center;font:600 14px/1 var(--mono)}
+
+.palco{display:grid;gap:12px}
+.mapa{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.detalhe{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.detalhe .topo-detalhe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px;color:var(--muted)}
+.detalhe .topo-detalhe b{color:var(--ink)}
+.detalhe .acoes{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:auto}
+.linha-pedidos{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;font-size:15px}
+.legenda-teia{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.legenda-teia span{display:inline-flex;align-items:center;gap:6px}
+.legenda-teia i{width:20px;border-top:2px solid var(--ink)}
+.legenda-teia i.pode{border-top:2px dashed var(--controle)}
+.legenda-teia i.sem{border-top:2px dotted var(--reject)}
+
+/* a node */
+.app .nozinho{min-height:44px;width:100%;padding:3px 5px;border:1.5px solid var(--ink);border-radius:8px;background:var(--surface);font-size:13px;font-weight:500;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.app .nozinho.solta{border-style:dashed;border-color:var(--controle)}
+.app .nozinho.falta{border-style:dotted;border-color:var(--reject)}
+.app .nozinho.centro-no{background:var(--ink);color:#fff;font-weight:700}
+.app .nozinho.longe{background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+.app .nozinho.centro-no.longe{background:var(--muted);color:#fff}
+.app .nozinho.pedida{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
+.app .nozinho[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+.fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fio{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fio.solta{stroke:var(--controle);stroke-dasharray:5 4}
+.fio.falta{stroke:var(--reject);stroke-dasharray:2 4}
+.fio.longe{stroke:var(--line)}
+.fio.sumida{display:none}
+
+/* 1: every bullet and every piece at once. 6 rows of 52px = 312px tall */
+.rede{position:relative;display:grid;grid-template-columns:minmax(0,28fr) minmax(0,28fr) minmax(0,28fr);grid-template-rows:repeat(6,52px);column-gap:8%;align-items:center}
+.rede .nozinho{position:relative}
+
+/* 2: one bullet, its pieces around it. 292px tall */
+.escolhas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.orbita{position:relative;height:292px;max-width:460px;margin:0 auto}
+.orbita .sol{position:absolute;left:50%;top:50%;width:108px;height:108px;transform:translate(-50%,-50%)}
+.app .orbita .sol .nozinho{height:108px;border-radius:50%;font-size:14px}
+.orbita .lua{position:absolute;width:29%;transform:translate(-50%,-50%)}
+
+/* 3: a line per bullet, a station per piece. 3 rows of 92px = 276px tall */
+.metro{display:flex;flex-direction:column}
+.linha-metro{height:92px}
+.app .linha-metro .nome-linha{height:24px;min-height:24px;padding:0 4px;border:0;background:none;font-size:14px;font-weight:700;display:block}
+.app .linha-metro .nome-linha[aria-pressed="true"]{color:var(--accent);text-decoration:underline}
+.trilho{position:relative;height:68px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.trilho::before{content:"";position:absolute;left:10%;right:10%;top:15px;border-top:3px solid var(--ink)}
+.app .estacao{position:relative;height:66px;padding:7px 1px 0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:500;line-height:1.12;text-align:center;overflow-wrap:anywhere}
+.estacao i{position:relative;z-index:1;width:18px;height:18px;flex:none;border-radius:50%;border:3px solid var(--ink);background:var(--ink)}
+.estacao.solta i{border:2px dashed var(--controle);background:var(--surface)}
+.estacao.falta i{border:2px dotted var(--reject);background:var(--surface)}
+.estacao.pedida i{border:3px solid var(--accent);background:var(--accent)}
+.app .estacao[aria-pressed="true"]{font-weight:700;color:var(--accent)}
+.estacao[aria-pressed="true"] i{box-shadow:0 0 0 4px var(--accent-soft),0 0 0 6px var(--accent)}
+.trilho .divisa{grid-column:5}
+/* the shared station crosses the lines */
+.linha-metro:not(:last-child) .divisa::after{content:"";position:absolute;left:50%;top:16px;height:92px;margin-left:-1px;border-left:2px dashed var(--controle)}
+.estacao span{position:relative;z-index:1;background:var(--surface);padding:0 1px}
+
+/* 4: a tree, one branch open. 44px a row, 3 + up to 5 rows */
+.ramos .galho{position:relative}
+.app .ramos .tronco{width:100%;min-height:44px;padding:0 6px;border:0;border-top:1px solid var(--line);background:none;display:flex;align-items:center;gap:8px;font-weight:700;text-align:left}
+.ramos .galho:first-child .tronco{border-top:0}
+.ramos .tronco svg{width:16px;height:16px;flex:none}
+.ramos .tronco[aria-expanded="true"] svg{transform:rotate(90deg)}
+.ramos .tronco small{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
+.ramos .folhas{margin:0 0 6px 13px;border-left:2px solid var(--ink)}
+.app .ramos .folhinha{position:relative;width:100%;min-height:44px;padding:0 6px 0 26px;border:0;border-radius:6px;background:none;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:15px}
+.ramos .folhinha::before{content:"";position:absolute;left:0;top:50%;width:20px;border-top:2px solid var(--ink)}
+.ramos .folhinha.solta::before{border-top:2px dashed var(--controle)}
+.ramos .folhinha.falta::before{border-top:2px dotted var(--reject)}
+.ramos .folhinha small{font-size:13px;color:var(--muted);white-space:nowrap}
+.ramos .folhinha.pedida small{color:var(--accent);font-weight:700}
+.app .ramos .folhinha[aria-pressed="true"]{background:var(--accent-soft);font-weight:700}
+
+.soltos{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:grid;grid-template-columns:auto minmax(0,150px);align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+
+@media (min-width:900px){
+  .teias h1{font-size:26px}
+  .teias .menu a{min-height:44px;padding:0 14px;justify-content:flex-start;border-radius:8px;font-size:16px;color:var(--ink)}
+  .teias .menu a[aria-current="page"]{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+  .palco{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+  .mapa{padding:14px}
+}

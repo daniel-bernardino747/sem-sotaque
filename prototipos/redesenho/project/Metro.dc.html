@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIKE: ideias sobre o metrô</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="clio.css">
+<link rel="stylesheet" href="metro.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- SPIKE round 3, throwaway. Question: what can the metro DO for the person, beyond showing
+     links? Map, trip, departures, route to a job, zoom. -->
+<div class="app metros" lang="pt-BR">
+<div class="faixa-troca" role="group" aria-label="Trocar de ideia">
+  <button type="button" aria-label="Ideia anterior" onClick="{{anterior}}"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg></button>
+  <span>{{nomeVariante}}</span>
+  <button type="button" aria-label="Próxima ideia" onClick="{{proxima}}"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"></path></svg></button>
+</div>
+<header class="topo"><div class="topo-dentro"><span class="marca">Clio</span><span class="suave pequeno">Conta</span></div></header>
+<div class="corpo com-menu">
+<nav class="menu" aria-label="Menu principal">
+  <ul>
+    <li><a href="Main.dc.html">Início</a></li>
+    <li><a href="PcConversa.dc.html">Conversa</a></li>
+    <li><a href="PcVagas.dc.html">Vagas</a></li>
+    <li><a href="Metro.dc.html" aria-current="page">Currículo</a></li>
+  </ul>
+</nav>
+<main class="tela">
+  <div><h1>{{titulo}}</h1><p class="suave pequeno">{{subtitulo}}</p></div>
+
+  <div class="{{classePalco}}">
+    <section class="quadro" aria-label="{{nomeVariante}}">
+
+      <sc-if value="{{comLinhas}}" hint-placeholder-val="{{true}}">
+        <div class="linhas" role="group" aria-label="Linhas: uma por bullet">
+          <sc-for list="{{linhas}}" as="l" hint-placeholder-count="3"><button type="button" class="{{l.cor}}" aria-pressed="{{l.ligada}}" onClick="{{l.escolher}}"><span class="placa-linha">{{l.n}}</span>{{l.curto}}</button></sc-for>
+        </div>
+      </sc-if>
+
+      <!-- 1 -->
+      <sc-if value="{{v1}}" hint-placeholder-val="{{true}}">
+        <div class="cidade">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polyline class="{{tr.b1}}" points="12,14 36,14 50,50"></polyline>
+            <polyline class="{{tp.b1}}" points="50,50 66,14 90,14"></polyline>
+            <polyline class="{{tr.b2}}" points="9,80 43,80 50,50"></polyline>
+            <polyline class="{{tp.b2}}" points="50,50 60,80 86,80"></polyline>
+            <polyline class="{{tr.b3}}" points="15,50 50,50"></polyline>
+            <polyline class="{{tp.b3}}" points="50,50 85,50"></polyline>
+          </svg>
+          <sc-for list="{{pontos}}" as="n" hint-placeholder-count="10"><button type="button" class="{{n.classePonto}}" style="{{n.lugar}}" aria-pressed="{{n.marcado}}" aria-label="{{n.nomeCompleto}}" onClick="{{n.abrir}}"><span class="bola"></span><span>{{n.curto}}</span></button></sc-for>
+          <button type="button" class="{{central.classeCentral}}" aria-pressed="{{central.marcado}}" aria-label="{{central.nomeCompleto}}" onClick="{{central.abrir}}">{{central.curto}}</button>
+        </div>
+        <button type="button" class="{{projeto.classeProjeto}}" aria-pressed="{{projeto.marcado}}" onClick="{{projeto.abrir}}"><span class="placa-linha l0">4</span><span><strong>Linha em projeto:</strong> {{projeto.curto}}</span></button>
+      </sc-if>
+
+      <!-- 2 -->
+      <sc-if value="{{v2}}" hint-placeholder-val="{{false}}">
+        <div class="{{classeViagem}}">
+          <sc-for list="{{paradas}}" as="n" hint-placeholder-count="4"><button type="button" class="{{n.classeParada}}" aria-pressed="{{n.marcado}}" onClick="{{n.abrir}}"><span class="bola"></span><small>{{n.tipo}}</small><b>{{n.curto}}</b></button></sc-for>
+        </div>
+        <p class="terminal"><small>{{chegada}}</small><span lang="en">{{linha.frase}}</span></p>
+        <div class="{{classeRamais}}"><span>Ramais:</span><sc-for list="{{ramais}}" as="n" hint-placeholder-count="2"><button type="button" class="{{n.classeRamal}}" aria-pressed="{{n.marcado}}" aria-label="{{n.nomeCompleto}}" onClick="{{n.abrir}}">{{n.curto}}</button></sc-for></div>
+      </sc-if>
+
+      <!-- 3 -->
+      <sc-if value="{{v3}}" hint-placeholder-val="{{false}}">
+        <div class="mini">
+          <sc-for list="{{linhas}}" as="l" hint-placeholder-count="3"><div class="{{l.classeMini}}"><span class="placa-linha">{{l.n}}</span><span class="mini-nome">{{l.curto}}</span><span class="mini-trilho" role="img" aria-label="{{l.resumo}}"><sc-for list="{{l.pecas}}" as="n" hint-placeholder-count="4"><span class="{{n.classeBola}}"></span></sc-for></span></div></sc-for>
+        </div>
+        <div class="partidas">
+          <h2>Próximas partidas</h2>
+          <sc-for list="{{partidas}}" as="n" hint-placeholder-count="6">
+            <div class="partida">
+              <span class="placas" role="img" aria-label="{{n.destino}}"><sc-for list="{{n.placas}}" as="p" hint-placeholder-count="1"><span class="{{p.classe}}">{{p.n}}</span></sc-for></span>
+              <span><b>{{n.curto}}</b><small>{{n.aviso}}</small></span>
+              <sc-if value="{{n.ehSolta}}" hint-placeholder-val="{{true}}"><button type="button" aria-pressed="{{n.pedidaSim}}" onClick="{{n.alternar}}">{{n.embarque}}</button></sc-if>
+              <sc-if value="{{n.ehFalta}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{n.responder}}">Responder</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{conversando}}" hint-placeholder-val="{{false}}"><p class="pequeno"><strong>Aqui a conversa abriria nesta pergunta:</strong> {{sel.texto}}</p></sc-if>
+      </sc-if>
+
+      <!-- 4 -->
+      <sc-if value="{{v4}}" hint-placeholder-val="{{false}}">
+        <p class="de-para"><span class="suave">De</span><strong>Fintech Maracatu</strong><span class="suave">Para</span><strong><span lang="en">Platform Engineer</span>, Brightloop</strong></p>
+        <div class="rota">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polyline class="trecho fundo l1" points="8,14 98,14"></polyline>
+            <polyline class="trecho fundo l2" points="8,46 98,46"></polyline>
+            <polyline class="trecho fundo l3" points="8,78 98,78"></polyline>
+            <polyline class="trecho caminho" points="18,14 37,14 54,46 72,78"></polyline>
+            <polyline class="trecho sem-saida" points="72,78 90,46"></polyline>
+          </svg>
+          <span class="placa-linha l1" style="top: 14%">1</span><span class="placa-linha l2" style="top: 46%">2</span><span class="placa-linha l3" style="top: 78%">3</span>
+          <sc-for list="{{pedidosVaga}}" as="n" hint-placeholder-count="5"><button type="button" class="{{n.classePonto}}" style="{{n.lugar}}" aria-pressed="{{n.marcado}}" aria-label="{{n.nomeCompleto}}" onClick="{{n.abrir}}"><span class="bola"></span><span lang="en">{{n.curto}}</span></button></sc-for>
+        </div>
+        <p class="pequeno"><strong>4 dos 5 pedidos cobertos.</strong> <span class="suave">A rota para antes de Kubernetes.</span></p>
+      </sc-if>
+
+      <!-- 5 -->
+      <sc-if value="{{v5}}" hint-placeholder-val="{{false}}">
+        <div class="trilha-zoom" aria-label="Onde você está">
+          <sc-if value="{{z1}}" hint-placeholder-val="{{true}}"><strong>Carreira</strong></sc-if>
+          <sc-if value="{{temVolta}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{zoomCarreira}}">Carreira</button><span aria-hidden="true">›</span></sc-if>
+          <sc-if value="{{z2}}" hint-placeholder-val="{{false}}"><strong>{{exp.nome}}</strong></sc-if>
+          <sc-if value="{{z3}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{zoomExp}}">{{exp.nome}}</button><span aria-hidden="true">›</span><strong>{{linhaZoom.nome}}</strong></sc-if>
+        </div>
+        <sc-if value="{{z1}}" hint-placeholder-val="{{true}}">
+          <div class="carreira">
+            <sc-for list="{{exps}}" as="e" hint-placeholder-count="3"><button type="button" class="cidadezinha" onClick="{{e.entrar}}"><i></i><span>{{e.nome}}</span><small>{{e.quando}}</small><span class="placas"><sc-for list="{{e.linhas}}" as="l" hint-placeholder-count="2"><span class="{{l.classePlaca}}">{{l.n}}</span></sc-for></span><small>{{e.nota}}</small></button></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{z2}}" hint-placeholder-val="{{false}}">
+          <div>
+            <sc-for list="{{exp.linhas}}" as="l" hint-placeholder-count="3"><button type="button" class="{{l.classeZoom}}" onClick="{{l.entrar}}"><span class="cab"><span class="placa-linha">{{l.n}}</span>{{l.nome}}<small>{{l.conta}}</small></span><span class="bullet-atual" lang="en">{{l.frase}}</span><span class="trilho-nomes" style="{{l.colunas}}"><span class="via" style="{{l.pontas}}"></span><sc-for list="{{l.estacoes}}" as="n" hint-placeholder-count="4"><span class="parada-nome"><span class="{{n.classeBola}}"></span><span>{{n.curto}}</span><span class="so-leitor">{{n.situacaoLida}}</span></span></sc-for></span></button></sc-for>
+            <sc-if value="{{expVazia}}" hint-placeholder-val="{{false}}"><p>Você pulou esta experiência. Ela não tem nenhuma linha.</p><button type="button" class="link" onClick="{{conversar}}">Contar algo sobre ela</button><sc-if value="{{conversando}}" hint-placeholder-val="{{false}}"><p class="pequeno"><strong>Aqui a conversa abriria.</strong></p></sc-if></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{z3}}" hint-placeholder-val="{{false}}">
+          <p class="bullet-atual" lang="en" style="margin-bottom: 8px">{{linhaZoom.frase}}</p>
+          <ul class="{{linhaZoom.classeEstacoes}}">
+            <sc-for list="{{linhaZoom.estacoes}}" as="n" hint-placeholder-count="4"><li><span class="{{n.classeBola}}"></span><span>{{n.curto}}</span><small>{{n.situacao}}</small></li></sc-for>
+          </ul>
+        </sc-if>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{comDetalhe}}" hint-placeholder-val="{{true}}">
+      <section class="detalhe" aria-live="polite">
+        <p class="topo-detalhe"><b>{{sel.tipo}}: {{sel.situacao}}</b><span>{{sel.origem}}</span></p>
+        <p>{{sel.texto}}</p>
+        <p class="suave pequeno">{{sel.ligacoes}}</p>
+        <div class="acoes">
+          <sc-if value="{{sel.ehSolta}}" hint-placeholder-val="{{true}}"><button type="button" class="link" onClick="{{sel.alternar}}">{{sel.rotulo}}</button></sc-if>
+          <sc-if value="{{sel.ehFalta}}" hint-placeholder-val="{{false}}"><button type="button" class="link" onClick="{{conversar}}">Responder</button></sc-if>
+          <sc-if value="{{sel.temTexto}}" hint-placeholder-val="{{true}}"><button type="button" class="link neutro" onClick="{{conversar}}">Alterar</button></sc-if>
+        </div>
+        <sc-if value="{{conversando}}" hint-placeholder-val="{{false}}"><p class="pequeno"><strong>Aqui a conversa abriria neste ponto.</strong></p></sc-if>
+      </section>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{comPedidos}}" hint-placeholder-val="{{true}}">
+    <div class="linha-pedidos" role="status"><strong>{{resumoPedidos}}</strong><sc-if value="{{temPedidos}}" hint-placeholder-val="{{false}}"><button type="button" class="link" onClick="{{gerar}}">Gerar de novo</button></sc-if></div>
+    <sc-if value="{{gerou}}" hint-placeholder-val="{{false}}"><p class="pequeno">Aqui começaria uma nova versão. Um pedido pode ficar de fora para o currículo caber em uma página.</p></sc-if>
+  </sc-if>
+  <sc-if value="{{comChave}}" hint-placeholder-val="{{true}}"><p class="chave l0"><span><i class="bola"></i>em uso</span><span><i class="bola solta"></i>pode entrar</span><span><i class="bola falta"></i>falta contar</span><span><i class="bola pedida"></i>pedido</span></p></sc-if>
+  <p class="suave pequeno">Spike descartável. O Rodrigo, a vaga e os dados são inventados. Nada é gravado.</p>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["1","2","3","4","5"],"default":"1"},"experiencia":{"editor":"enum","options":["","frevo","capibaribe","maracatu"],"default":""},"$preview":{"width":1300,"height":720}}'>
+// Rodrigo, from scripts/personas.ts and the "pleno" fixture: all invented.
+const BULLETS = [
+  { id: 'b1', n: 1, curto: 'Conciliação', nome: 'Conciliação de boletos', frase: 'Cut boleto reconciliation from 4 hours to 25 minutes by rewriting the service in Go, with parallel batches read from Kafka.' },
+  { id: 'b2', n: 2, curto: 'Cobranças', nome: 'Cobranças duplicadas', frase: 'Ended ~30 support tickets a month about duplicate charges, with none in the following 3 months, by making the charges API idempotent.' },
+  { id: 'b3', n: 3, curto: 'Mentoria', nome: 'Mentoria', frase: 'Mentored 2 junior developers, one promoted within a year.' }
+];
+const MATERIAL = [
+  { id: 'm1', st: 'uso', em: ['b1'], curto: '4h → 25min', tipo: 'Número', origem: 'Você afirmou', texto: 'De 4 horas para 25 minutos. O tempo fica registrado no Grafana.' },
+  { id: 'm2', st: 'uso', em: ['b1'], curto: 'PHP → Go', tipo: 'História', origem: 'Da conversa', texto: 'O serviço era em PHP e rodava de madrugada. Você reescreveu sozinho em Go, com lotes paralelos lidos do Kafka.' },
+  { id: 'm3', st: 'solta', em: ['b1'], curto: '~1,2 mi por mês', tipo: 'Número', origem: 'Você estimou', texto: '~1,2 milhão de boletos por mês.' },
+  { id: 'm4', st: 'solta', em: ['b1'], curto: '10h → 7h', tipo: 'Resultado', origem: 'Você afirmou', texto: 'Quando atrasava, o lojista só via o dinheiro às 10h. Agora vê às 7h.' },
+  { id: 'm5', st: 'uso', em: ['b2'], curto: '~30 por mês', tipo: 'Número', origem: 'Você estimou', texto: '~30 chamados por mês sobre cobrança duplicada.' },
+  { id: 'm6', st: 'uso', em: ['b2'], curto: 'Zero em 3 meses', tipo: 'Número', origem: 'Você afirmou', texto: 'Nenhum chamado desse tipo nos 3 meses seguintes. Você viu no Zendesk.' },
+  { id: 'm7', st: 'uso', em: ['b2'], curto: 'Chave no Postgres', tipo: 'História', origem: 'Da conversa', texto: 'Quando o lojista repetia o pedido, o cliente era cobrado duas vezes. Você criou a chave de idempotência com Postgres.' },
+  { id: 'm8', st: 'falta', em: ['b2'], curto: 'Quantas cobranças?', tipo: 'Pergunta', origem: '', texto: 'Quantas cobranças passam por essa API?' },
+  { id: 'm9', st: 'uso', em: ['b3'], curto: '2 juniores', tipo: 'História', origem: 'Da conversa', texto: 'Você mentorou 2 juniores, e um deles foi promovido em 1 ano.' },
+  { id: 'm10', st: 'falta', em: ['b3'], curto: 'Como ajudou?', tipo: 'Pergunta', origem: '', texto: 'O que você fazia com eles no dia a dia?' },
+  { id: 'm11', st: 'solta', em: ['b1', 'b2', 'b3'], curto: '~8 mil lojistas', tipo: 'Empresa', origem: 'Vale para toda a experiência', texto: '~8 mil lojistas ativos.' },
+  { id: 'm12', st: 'solta', em: [], curto: 'Fraude no Pix', tipo: 'História', origem: 'Número do time de risco', texto: 'Alerta de fraude no Pix: barrou ~R$ 50 mil no primeiro mês.' }
+];
+// The trip's four stops are what the evaluator already checks: problem, contribution, result, how they know.
+const PARADAS = [
+  { id: 'p11', em: ['b1'], st: 'uso', tipo: 'Como era', curto: '4 horas, de madrugada', origem: 'Da conversa', texto: 'O serviço antigo era em PHP, rodava de madrugada e levava 4 horas.' },
+  { id: 'p12', em: ['b1'], st: 'uso', tipo: 'O que você fez', curto: 'Reescreveu em Go', origem: 'Da conversa', texto: 'Você reescreveu o serviço sozinho em Go, com lotes paralelos lidos do Kafka.' },
+  { id: 'p13', em: ['b1'], st: 'uso', tipo: 'O que mudou', curto: '4h → 25min', origem: 'Você afirmou', texto: 'O processamento caiu de 4 horas para 25 minutos.' },
+  { id: 'p14', em: ['b1'], st: 'uso', tipo: 'Como você sabe', curto: 'Grafana', origem: 'Você afirmou', texto: 'O tempo fica registrado no Grafana.' },
+  { id: 'p21', em: ['b2'], st: 'uso', tipo: 'Como era', curto: 'Cobrava duas vezes', origem: 'Da conversa', texto: 'Quando o lojista repetia o pedido, o cliente era cobrado duas vezes. Chegavam ~30 chamados por mês.' },
+  { id: 'p22', em: ['b2'], st: 'uso', tipo: 'O que você fez', curto: 'Chave no Postgres', origem: 'Da conversa', texto: 'Você desenhou e implementou a chave de idempotência com Postgres.' },
+  { id: 'p23', em: ['b2'], st: 'uso', tipo: 'O que mudou', curto: '~30 → zero chamados', origem: 'Estimado e afirmado', texto: 'De ~30 chamados por mês para nenhum nos 3 meses seguintes.' },
+  { id: 'p24', em: ['b2'], st: 'uso', tipo: 'Como você sabe', curto: 'Zendesk', origem: 'Você afirmou', texto: 'Você viu os chamados no Zendesk.' },
+  { id: 'p31', em: ['b3'], st: 'falta', tipo: 'Como era', curto: 'Em obras', origem: '', texto: 'De que ajuda os juniores precisavam?' },
+  { id: 'p32', em: ['b3'], st: 'falta', tipo: 'O que você fez', curto: 'Em obras', origem: '', texto: 'O que você fazia com eles no dia a dia?' },
+  { id: 'p33', em: ['b3'], st: 'uso', tipo: 'O que mudou', curto: '1 promovido em 1 ano', origem: 'Da conversa', texto: 'Um dos 2 juniores foi promovido em 1 ano.' },
+  { id: 'p34', em: ['b3'], st: 'falta', tipo: 'Como você sabe', curto: 'Em obras', origem: '', texto: 'Como você ficou sabendo da promoção, e qual foi a sua parte nela?' }
+];
+// An invented job. The app already keeps which résumé line answers each of a job's requests.
+const PEDIDOS_VAGA = [
+  { id: 'r1', em: ['b1'], st: 'coberto', x: 18, y: 14, curto: 'Go', texto: BULLETS[0].frase },
+  { id: 'r2', em: ['b1'], st: 'coberto', x: 37, y: 14, curto: 'Kafka', texto: BULLETS[0].frase },
+  { id: 'r3', em: ['b2'], st: 'coberto', x: 54, y: 46, curto: 'Idempotency', texto: BULLETS[1].frase },
+  { id: 'r4', em: ['b3'], st: 'coberto', x: 72, y: 78, curto: 'Mentoring', texto: BULLETS[2].frase },
+  { id: 'r5', em: [], st: 'fechada', x: 90, y: 46, curto: 'Kubernetes', texto: 'Nada do que você contou mostra isso, e a Clio não inventa. Se você já usou, conte na conversa da vaga.' }
+].map((r) => ({ ...r, tipo: 'Pedido da vaga', origem: '' }));
+const OUTRAS = [
+  { id: 'frevo', nome: 'Agência Frevo Digital', quando: '2018–2019', nota: 'pulada', linhas: [] },
+  { id: 'capibaribe', nome: 'Transportadora Capibaribe', quando: '2020–2022', linhas: [
+    { n: 1, nome: 'Rastreamento', frase: 'Built the Node.js delivery-tracking API used by ~400 drivers, who used to call dispatch instead.', estacoes: [['API em Node', 'uso'], ['~400 motoristas', 'uso'], ['~5 mil eventos por dia', 'solta']] },
+    { n: 2, nome: 'Relatórios de frete', frase: 'Cut freight reporting from ~2 days a month of manual spreadsheet work to one click by automating report generation for the finance team.', estacoes: [['~2 dias → 1 clique', 'uso'], ['O que mais mudou?', 'falta']] }
+  ] }
+];
+const VARIANTES = { 1: '1: Mapa', 2: '2: Viagem', 3: '3: Embarque', 4: '4: Rota da vaga', 5: '5: Zoom' };
+const INICIAL = { 1: 'm3', 2: 'p11', 3: 'm3', 4: 'r3', 5: 'm3' };
+const SITUACAO = { uso: 'em uso', solta: 'pode entrar', falta: 'falta contar', coberto: 'coberto', fechada: 'não coberto' };
+// The map: in use to the left of the shared station, what could go in to its right.
+const PONTOS = { m1: [12, 14], m2: [36, 14], m3: [66, 14], m4: [90, 14], m9: [15, 50], m10: [85, 50], m5: [9, 80], m6: [26, 80], m7: [43, 80], m8: [86, 80] };
+
+class Component extends DCLogic {
+  state = {};
+
+  renderVals() {
+    const s = this.state || {};
+    const variante = String(s.variante ?? this.props.variante ?? '1');
+    const selId = s.sel ?? INICIAL[variante];
+    const pedidos = s.pedidos ?? [];
+    // On the map a line can be lit alone; on the trip one is always chosen.
+    const linhaId = s.linha ?? (variante === '2' ? 'b1' : null);
+    const simNao = (v) => (v ? 'true' : 'false');
+    const limpo = { conversando: false, gerou: false };
+    const trocar = (passo) => () => {
+      const todas = Object.keys(VARIANTES);
+      const nova = todas[(todas.indexOf(variante) + passo + todas.length) % todas.length];
+      this.setState({ variante: nova, sel: INICIAL[nova], linha: null, exp: null, linhaZoom: null, ...limpo });
+    };
+    const bullet = (id) => BULLETS.find((b) => b.id === id);
+
+    const montar = (m) => {
+      const pedida = pedidos.includes(m.id);
+      const extra = ' ' + m.st + (pedida ? ' pedida' : '');
+      const nomes = m.em.map((id) => 'Linha ' + bullet(id).n + ' (' + bullet(id).nome + ')');
+      const situacao = pedida ? 'pedido' : SITUACAO[m.st];
+      const cor = m.em.length === 1 ? ' l' + bullet(m.em[0]).n : ' l0';
+      const apagado = variante === '1' && linhaId && !m.em.includes(linhaId) ? ' apagado' : '';
+      return {
+        ...m,
+        situacao,
+        ligacoes: nomes.length ? nomes.join(', ') : m.st === 'fechada' ? 'Nenhuma linha passa aqui.' : m.st === 'solta' ? 'Pode virar outro bullet.' : '',
+        nomeCompleto: m.curto + ', ' + situacao + (nomes.length ? ', ' + nomes.join(', ') : ''),
+        marcado: simNao(selId === m.id),
+        pedidaSim: simNao(pedida),
+        classePonto: 'ponto' + cor + extra + apagado,
+        classeCentral: 'central' + (pedida ? ' pedida' : ''),
+        classeProjeto: 'projeto' + (pedida ? ' pedida' : ''),
+        classeParada: 'parada' + cor + extra,
+        classeRamal: m.st + (pedida ? ' pedida' : ''),
+        classeBola: 'bola' + extra,
+        lugar: PONTOS[m.id] ? { left: PONTOS[m.id][0] + '%', top: PONTOS[m.id][1] + '%' } : m.x ? { left: m.x + '%', top: m.y + '%' } : {},
+        ehSolta: m.st === 'solta',
+        ehFalta: m.st === 'falta' || m.st === 'fechada',
+        temTexto: m.st === 'uso' || m.st === 'solta',
+        rotulo: pedida ? 'Tirar o pedido' : m.em.length ? 'Pedir para usar' : 'Pedir um bullet novo',
+        embarque: pedida ? 'Embarcou' : 'Embarcar',
+        aviso: m.st === 'falta' ? 'Esperando a sua resposta' : pedida ? 'Vai como pedido na próxima versão' : m.em.length > 1 ? 'Serve para as 3 linhas' : m.em.length ? 'Para ' + bullet(m.em[0]).curto : 'Pode abrir uma linha nova',
+        destino: nomes.length ? nomes.join(', ') : 'Linha nova',
+        placas: (m.em.length === 1 ? m.em : [null]).map((id) => (id ? { n: bullet(id).n, classe: 'placa-linha l' + bullet(id).n } : { n: m.em.length ? 'T' : '+', classe: 'placa-linha l0' })),
+        alternar: () => this.setState({ pedidos: pedida ? pedidos.filter((x) => x !== m.id) : [...pedidos, m.id], ...limpo }),
+        abrir: () => this.setState({ sel: m.id, ...limpo }),
+        responder: () => this.setState({ sel: m.id, conversando: true, gerou: false })
+      };
+    };
+    const pecas = MATERIAL.map(montar);
+    const paradas = PARADAS.map(montar);
+    const pedidosVaga = PEDIDOS_VAGA.map(montar);
+    const todos = [...pecas, ...paradas, ...pedidosVaga];
+    const peca = (id) => pecas.find((m) => m.id === id);
+
+    const linhas = BULLETS.map((b) => {
+      const minhas = pecas.filter((m) => m.em.includes(b.id));
+      const usadas = minhas.filter((m) => m.st === 'uso').length;
+      return {
+        ...b,
+        cor: 'l' + b.n,
+        classeMini: 'mini-linha l' + b.n,
+        ligada: simNao(linhaId === b.id),
+        pecas: minhas,
+        resumo: usadas + ' em uso de ' + minhas.length,
+        escolher: () => this.setState(variante === '2'
+          ? { linha: b.id, sel: PARADAS.find((p) => p.em[0] === b.id).id, ...limpo }
+          : { linha: linhaId === b.id ? null : b.id, ...limpo })
+      };
+    });
+    const tr = {};
+    const tp = {};
+    BULLETS.forEach((b) => {
+      const resto = ' l' + b.n + (linhaId && linhaId !== b.id ? ' apagado' : '');
+      tr[b.id] = 'trecho' + resto;
+      tp[b.id] = 'trecho pode' + resto;
+    });
+
+    const linha = linhas.find((l) => l.id === linhaId) || linhas[0];
+    const doBullet = paradas.filter((p) => p.em.includes(linha.id));
+    const prontas = doBullet.filter((p) => p.st === 'uso').length;
+
+    // Zoom: the same shape for every experience.
+    const maracatu = {
+      id: 'maracatu', nome: 'Fintech Maracatu', quando: '2022–hoje',
+      linhas: BULLETS.map((b) => ({ n: b.n, nome: b.nome, frase: b.frase, estacoes: pecas.filter((m) => m.em.includes(b.id)).map((m) => [m.curto, m.st]) }))
+    };
+    const exps = [...OUTRAS, maracatu].map((e) => ({
+      ...e,
+      nota: e.nota || '',
+      entrar: () => this.setState({ exp: e.id, linhaZoom: null, ...limpo }),
+      linhas: e.linhas.map((l) => {
+        const abertas = l.estacoes.filter((x) => x[1] !== 'uso').length;
+        // Equal columns, and the track runs from the first dot's centre to the last's.
+        const ponta = 50 / l.estacoes.length + '%';
+        return {
+          ...l,
+          colunas: { gridTemplateColumns: 'repeat(' + l.estacoes.length + ', minmax(0, 1fr))' },
+          pontas: { left: ponta, right: ponta },
+          classePlaca: 'placa-linha l' + l.n,
+          classeZoom: 'linha-zoom l' + l.n,
+          classeEstacoes: 'estacoes-zoom l' + l.n,
+          conta: abertas === 1 ? '1 a explorar' : abertas + ' a explorar',
+          entrar: () => this.setState({ linhaZoom: l.n }),
+          estacoes: l.estacoes.map(([curto, st]) => ({ curto, situacao: SITUACAO[st], situacaoLida: ', ' + SITUACAO[st] + '. ', classeBola: 'bola ' + st }))
+        };
+      })
+    }));
+    const vazia = { nome: '', quando: '', linhas: [] };
+    // A board can open inside an experience; going back to the career sets it to null.
+    const expId = s.exp === undefined ? this.props.experiencia || null : s.exp;
+    const exp = exps.find((e) => e.id === expId) || vazia;
+    const linhaZoom = exp.linhas.find((l) => l.n === s.linhaZoom);
+    const z3 = Boolean(linhaZoom);
+    const z2 = Boolean(expId) && !z3;
+    const bulletsDaExp = exp.linhas.length === 0 ? 'nenhum bullet' : exp.linhas.length === 1 ? '1 bullet' : exp.linhas.length + ' bullets';
+    const tituloZoom = z3 ? linhaZoom.nome : z2 ? exp.nome : 'Sua carreira';
+    const subtituloZoom = z3 ? exp.nome : z2 ? exp.quando + ' · ' + bulletsDaExp : 'Toque numa experiência para chegar mais perto';
+
+    const n = pedidos.length;
+    const comDetalhe = ['1', '2', '4'].includes(variante);
+    return {
+      v1: variante === '1', v2: variante === '2', v3: variante === '3', v4: variante === '4', v5: variante === '5',
+      nomeVariante: VARIANTES[variante], anterior: trocar(-1), proxima: trocar(1),
+      titulo: variante === '5' ? tituloZoom : variante === '4' ? 'Rota até a vaga' : 'Fintech Maracatu Pagamentos',
+      subtitulo: variante === '5' ? subtituloZoom : variante === '4' ? 'O que a vaga pede e que linha responde' : 'Back-end · mar 2022 até hoje',
+      classePalco: comDetalhe ? 'palco com-detalhe' : 'palco',
+      comDetalhe,
+      comLinhas: variante === '1' || variante === '2',
+      comPedidos: ['1', '2', '3'].includes(variante),
+      comChave: variante !== '4',
+      linhas, tr, tp,
+      pontos: pecas.filter((m) => PONTOS[m.id]),
+      central: peca('m11'), projeto: peca('m12'),
+      linha, paradas: doBullet,
+      classeViagem: 'viagem l' + linha.n,
+      classeRamais: 'ramais l' + linha.n,
+      chegada: prontas === 4 ? 'Chegada: as 4 paradas estão prontas' : 'Chegada: ' + prontas + (prontas === 1 ? ' de 4 paradas pronta' : ' de 4 paradas prontas'),
+      ramais: pecas.filter((m) => m.em.includes(linha.id) && m.st !== 'uso' && m.id !== 'm10'),
+      partidas: pecas.filter((m) => m.st !== 'uso'),
+      pedidosVaga,
+      exps, exp, linhaZoom: linhaZoom || { nome: '', frase: '', estacoes: [], classeEstacoes: '' },
+      z1: !expId, z2, z3, temVolta: Boolean(expId),
+      expVazia: z2 && exp.linhas.length === 0,
+      zoomCarreira: () => this.setState({ exp: null, linhaZoom: null, ...limpo }),
+      zoomExp: () => this.setState({ linhaZoom: null }),
+      sel: todos.find((m) => m.id === selId) || pecas[0],
+      conversando: s.conversando === true, conversar: () => this.setState({ conversando: true }),
+      temPedidos: n > 0,
+      resumoPedidos: n === 0 ? 'Nenhum pedido ainda' : n === 1 ? '1 pedido para a próxima versão' : n + ' pedidos para a próxima versão',
+      gerar: () => this.setState({ gerou: true }), gerou: s.gerou === true && n > 0
+    };
+  }
+}
+</script>
+</body>
+</html>

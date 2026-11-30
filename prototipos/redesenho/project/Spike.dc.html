@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIKE: a teia do currículo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="clio.css">
+<link rel="stylesheet" href="spike.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- SPIKE, throwaway. Question: how should a person see an experience's bullets linked to the
+     material behind them, and change or add to it? Three variants of the "Currículo" screen. -->
+<div class="app spike" lang="pt-BR">
+<header class="topo"><div class="topo-dentro"><span class="marca">Clio</span><span class="suave pequeno">Conta</span></div></header>
+<div class="corpo com-menu">
+<nav class="menu" aria-label="Menu principal">
+  <ul>
+    <li><a href="Main.dc.html">Início</a></li>
+    <li><a href="PcConversa.dc.html">Conversa</a></li>
+    <li><a href="PcVagas.dc.html">Vagas</a></li>
+    <li><a href="Spike.dc.html" aria-current="page">Currículo</a></li>
+  </ul>
+</nav>
+<main class="tela">
+  <div>
+    <h1>Fintech Maracatu Pagamentos</h1>
+    <p class="suave">Back-end · mar 2022 até hoje · 3 bullets</p>
+  </div>
+
+  <section class="{{classePedidos}}" role="status">
+    <sc-if value="{{semPedidos}}" hint-placeholder-val="{{true}}"><p class="suave">Nenhum pedido para a próxima versão.</p></sc-if>
+    <sc-if value="{{comPedidos}}" hint-placeholder-val="{{false}}">
+      <p><strong>Pedidos para a próxima versão</strong></p>
+      <ul><sc-for list="{{pedidos}}" as="p" hint-placeholder-count="1"><li>{{p.texto}}</li></sc-for></ul>
+      <div class="botoes"><button type="button" class="botao primario" onClick="{{gerar}}">Gerar de novo</button></div>
+    </sc-if>
+  </section>
+
+  <sc-if value="{{comAviso}}" hint-placeholder-val="{{false}}">
+    <section class="conversa-aqui" role="status">
+      <strong>{{avisoTitulo}}</strong>
+      <p>{{avisoTexto}}</p>
+      <div><button type="button" class="link" onClick="{{fecharAviso}}">Fechar</button></div>
+    </section>
+  </sc-if>
+
+  <!-- A: one bullet in the middle, its links around it -->
+  <sc-if value="{{varA}}" hint-placeholder-val="{{true}}">
+    <div class="ligados" role="group" aria-label="Escolha o bullet">
+      <sc-for list="{{bullets}}" as="b" hint-placeholder-count="3">
+        <button type="button" class="ligado" aria-pressed="{{b.escolhido}}" onClick="{{b.escolher}}">{{b.nome}}</button>
+      </sc-for>
+    </div>
+    <div class="teia">
+      <section class="ramo usado">
+        <h3>Sustenta este bullet</h3>
+        <sc-for list="{{teiaUsado}}" as="m" hint-placeholder-count="2">
+          <div class="no"><article class="{{m.classe}}">
+            <p class="tipo"><b>{{m.tipo}}</b><span>{{m.origem}}</span></p>
+            <p>{{m.texto}}</p>
+            <div class="acoes"><button type="button" class="link" onClick="{{m.alterar}}">Alterar</button></div>
+          </article></div>
+        </sc-for>
+      </section>
+      <section class="centro-teia">
+        <p lang="en">{{atual.frase}}</p>
+        <p class="antes">No currículo antigo: “{{atual.original}}”</p>
+      </section>
+      <section class="ramo possivel">
+        <h3>Pode deixar mais forte</h3>
+        <sc-for list="{{teiaPossivel}}" as="m" hint-placeholder-count="2">
+          <div class="no"><article class="{{m.classe}}">
+            <p class="tipo"><b>{{m.tipo}}</b><span>{{m.origem}}</span></p>
+            <p>{{m.texto}}</p>
+            <sc-if value="{{m.compartilhada}}" hint-placeholder-val="{{false}}"><p class="suave pequeno">Também se liga aos outros bullets desta experiência.</p></sc-if>
+            <div class="acoes">
+              <sc-if value="{{m.ehSolta}}" hint-placeholder-val="{{true}}"><button type="button" class="link" onClick="{{m.alternar}}">{{m.rotulo}}</button><button type="button" class="link neutro" onClick="{{m.alterar}}">Alterar</button></sc-if>
+              <sc-if value="{{m.ehFalta}}" hint-placeholder-val="{{false}}"><button type="button" class="link" onClick="{{m.alterar}}">Responder</button></sc-if>
+            </div>
+          </article></div>
+        </sc-for>
+      </section>
+    </div>
+    <h2>Fora dos bullets</h2>
+    <sc-for list="{{fora}}" as="m" hint-placeholder-count="1">
+      <article class="{{m.classe}}">
+        <p class="tipo"><b>{{m.tipo}}</b><span>{{m.origem}}</span></p>
+        <p>{{m.texto}}</p>
+        <div class="acoes"><button type="button" class="link" onClick="{{m.alternar}}">{{m.rotulo}}</button><button type="button" class="link neutro" onClick="{{m.alterar}}">Alterar</button></div>
+      </article>
+    </sc-for>
+  </sc-if>
+
+  <!-- B: touch a stretch of the sentence -->
+  <sc-if value="{{varB}}" hint-placeholder-val="{{false}}">
+    <p class="suave">Toque num trecho sublinhado para ver de onde ele veio.</p>
+    <sc-for list="{{bullets}}" as="b" hint-placeholder-count="3">
+      <section class="frase">
+        <div class="texto">
+          <p class="bullet" lang="en"><sc-for list="{{b.partes}}" as="p" hint-placeholder-count="3"><sc-if value="{{p.liga}}" hint-placeholder-val="{{true}}"><a href="{{p.destino}}" aria-current="{{p.ativa}}" onClick="{{p.abrir}}">{{p.texto}}</a></sc-if><sc-if value="{{p.solto}}" hint-placeholder-val="{{false}}"><span>{{p.texto}}</span></sc-if></sc-for></p>
+          <p class="suave pequeno">No currículo antigo: “{{b.original}}”</p>
+        </div>
+        <div class="margem" id="{{b.ancora}}">
+          <sc-for list="{{b.aberta}}" as="m" hint-placeholder-count="1">
+            <article class="{{m.classe}}">
+              <p class="tipo"><b>{{m.tipo}}</b><span>{{m.origem}}</span></p>
+              <p>{{m.texto}}</p>
+              <div class="acoes"><button type="button" class="link" onClick="{{m.alterar}}">Alterar</button></div>
+            </article>
+          </sc-for>
+          <h3>Dá para somar a esta frase</h3>
+          <sc-for list="{{b.possiveis}}" as="m" hint-placeholder-count="2">
+            <article class="{{m.classe}}">
+              <p>{{m.texto}}</p>
+              <div class="acoes">
+                <sc-if value="{{m.ehSolta}}" hint-placeholder-val="{{true}}"><button type="button" class="link" onClick="{{m.alternar}}">{{m.rotulo}}</button></sc-if>
+                <sc-if value="{{m.ehFalta}}" hint-placeholder-val="{{false}}"><button type="button" class="link" onClick="{{m.alterar}}">Responder</button></sc-if>
+              </div>
+            </article>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+    <h2>Pode virar outro bullet</h2>
+    <sc-for list="{{fora}}" as="m" hint-placeholder-count="1">
+      <article class="{{m.classe}}">
+        <p>{{m.texto}}</p>
+        <p class="suave pequeno">{{m.origem}}</p>
+        <div class="acoes"><button type="button" class="link" onClick="{{m.alternar}}">{{m.rotulo}}</button><button type="button" class="link neutro" onClick="{{m.alterar}}">Alterar</button></div>
+      </article>
+    </sc-for>
+  </sc-if>
+
+  <!-- C: everything told, by whether it is in use -->
+  <sc-if value="{{varC}}" hint-placeholder-val="{{false}}">
+    <div class="ligados" role="group" aria-label="Mostrar o material de">
+      <button type="button" class="ligado" aria-pressed="{{filtroTodos}}" onClick="{{verTodos}}">Tudo</button>
+      <sc-for list="{{bullets}}" as="b" hint-placeholder-count="3">
+        <button type="button" class="ligado" aria-pressed="{{b.filtrado}}" onClick="{{b.filtrar}}">{{b.nome}}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{comFiltro}}" hint-placeholder-val="{{false}}"><p lang="en"><strong>{{filtroFrase}}</strong></p></sc-if>
+    <div class="escolhe-raia" role="group" aria-label="Escolha o grupo">
+      <sc-for list="{{raias}}" as="r" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{r.ativa}}" onClick="{{r.ver}}">{{r.curto}} ({{r.total}})</button>
+      </sc-for>
+    </div>
+    <div class="raias">
+      <sc-for list="{{raias}}" as="r" hint-placeholder-count="3">
+        <section class="{{r.classe}}">
+          <h2>{{r.nome}} ({{r.total}})</h2>
+          <sc-for list="{{r.pecas}}" as="m" hint-placeholder-count="3">
+            <article class="{{m.classe}}">
+              <p class="tipo"><b>{{m.tipo}}</b><span>{{m.origem}}</span></p>
+              <p>{{m.texto}}</p>
+              <div class="ligados">
+                <sc-for list="{{m.destinos}}" as="d" hint-placeholder-count="1"><button type="button" class="ligado" aria-pressed="{{d.filtrado}}" onClick="{{d.filtrar}}">{{d.nome}}</button></sc-for>
+                <sc-if value="{{m.semDestino}}" hint-placeholder-val="{{false}}"><span class="suave pequeno">Pode virar outro bullet</span></sc-if>
+              </div>
+              <div class="acoes">
+                <sc-if value="{{m.ehSolta}}" hint-placeholder-val="{{true}}"><button type="button" class="link" onClick="{{m.alternar}}">{{m.rotulo}}</button></sc-if>
+                <sc-if value="{{m.ehFalta}}" hint-placeholder-val="{{false}}"><button type="button" class="link" onClick="{{m.alterar}}">Responder</button></sc-if>
+                <sc-if value="{{m.temTexto}}" hint-placeholder-val="{{true}}"><button type="button" class="link neutro" onClick="{{m.alterar}}">Alterar</button></sc-if>
+              </div>
+            </article>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <p class="suave pequeno">Spike descartável. O Rodrigo e tudo o que ele contou são inventados. Nada é gravado nem gerado.</p>
+</main>
+</div>
+
+<div class="troca" role="group" aria-label="Trocar de ideia">
+  <button type="button" aria-label="Ideia anterior" onClick="{{anterior}}"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg></button>
+  <span>{{nomeVariante}}</span>
+  <button type="button" aria-label="Próxima ideia" onClick="{{proxima}}"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"></path></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["A","B","C"],"default":"A"},"$preview":{"width":1300,"height":1200}}'>
+// Rodrigo, from scripts/personas.ts and the "pleno" fixture: all invented.
+const BULLETS = [
+  {
+    id: 'b1', nome: 'Conciliação de boletos',
+    original: 'Reescrevi o serviço de conciliação de boletos em Go, reduzindo o tempo de processamento de 4 horas para 25 minutos.',
+    partes: [['Cut boleto reconciliation '], ['from 4 hours to 25 minutes', 'm1'], [' by '], ['rewriting the service in Go, with parallel batches read from Kafka', 'm2'], ['.']]
+  },
+  {
+    id: 'b2', nome: 'Cobranças duplicadas',
+    original: 'Implementei a idempotência na API de cobranças, eliminando cobranças duplicadas.',
+    partes: [['Ended '], ['~30 support tickets a month', 'm5'], [' about duplicate charges, with '], ['none in the following 3 months', 'm6'], [', by '], ['making the charges API idempotent', 'm7'], ['.']]
+  },
+  {
+    id: 'b3', nome: 'Mentoria',
+    original: 'Mentorei 2 desenvolvedores júnior do time de pagamentos.',
+    partes: [['Mentored '], ['2 junior developers, one promoted within a year', 'm9'], ['.']]
+  }
+];
+// `uso`: already in the bullet. `solta`: told, and could go in. `falta`: not told yet.
+const MATERIAL = [
+  { id: 'm1', st: 'uso', em: ['b1'], tipo: 'Número', origem: 'Você afirmou', texto: 'De 4 horas para 25 minutos. O tempo fica registrado no Grafana.' },
+  { id: 'm2', st: 'uso', em: ['b1'], tipo: 'História', origem: 'Da conversa', texto: 'O serviço era em PHP e rodava de madrugada. Você reescreveu sozinho em Go, com lotes paralelos lidos do Kafka.' },
+  { id: 'm3', st: 'solta', em: ['b1'], tipo: 'Número', origem: 'Você estimou', texto: '~1,2 milhão de boletos por mês.' },
+  { id: 'm4', st: 'solta', em: ['b1'], tipo: 'Resultado', origem: 'Você afirmou', texto: 'Quando atrasava, o lojista só via o dinheiro às 10h. Agora vê às 7h.' },
+  { id: 'm5', st: 'uso', em: ['b2'], tipo: 'Número', origem: 'Você estimou', texto: '~30 chamados por mês sobre cobrança duplicada.' },
+  { id: 'm6', st: 'uso', em: ['b2'], tipo: 'Número', origem: 'Você afirmou', texto: 'Nenhum chamado desse tipo nos 3 meses seguintes. Você viu no Zendesk.' },
+  { id: 'm7', st: 'uso', em: ['b2'], tipo: 'História', origem: 'Da conversa', texto: 'Quando o lojista repetia o pedido, o cliente era cobrado duas vezes. Você criou a chave de idempotência com Postgres.' },
+  { id: 'm8', st: 'falta', em: ['b2'], tipo: 'Pergunta', origem: 'Falta contar', texto: 'Quantas cobranças passam por essa API?' },
+  { id: 'm9', st: 'uso', em: ['b3'], tipo: 'História', origem: 'Da conversa', texto: 'Você mentorou 2 juniores, e um deles foi promovido em 1 ano.' },
+  { id: 'm10', st: 'falta', em: ['b3'], tipo: 'Pergunta', origem: 'Falta contar', texto: 'O que você fazia com eles no dia a dia?' },
+  { id: 'm11', st: 'solta', em: ['b1', 'b2', 'b3'], tipo: 'Empresa', origem: 'Vale para toda a experiência', texto: '~8 mil lojistas ativos.' },
+  { id: 'm12', st: 'solta', em: [], tipo: 'História', origem: 'Número do time de risco', texto: 'Alerta de fraude no Pix: barrou ~R$ 50 mil no primeiro mês.' }
+];
+const VARIANTES = { A: 'A: Teia', B: 'B: Frase', C: 'C: Material' };
+const RAIAS = [
+  { st: 'uso', nome: 'Já está nos bullets', curto: 'Em uso' },
+  { st: 'solta', nome: 'Pode entrar', curto: 'Pode entrar' },
+  { st: 'falta', nome: 'Falta contar', curto: 'Falta' }
+];
+
+class Component extends DCLogic {
+  state = {};
+
+  renderVals() {
+    const s = this.state || {};
+    const variante = s.variante ?? this.props.variante ?? 'A';
+    const escolhido = s.bullet ?? 'b1';
+    const filtro = s.filtro ?? null;
+    const raia = s.raia ?? 'solta';
+    const pedidos = s.pedidos ?? [];
+    const trechos = s.trechos ?? { b1: 'm1', b2: 'm5', b3: 'm9' };
+    const simNao = (v) => (v ? 'true' : 'false');
+    const trocar = (passo) => () => {
+      const todas = Object.keys(VARIANTES);
+      this.setState({ variante: todas[(todas.indexOf(variante) + passo + todas.length) % todas.length], aviso: null });
+    };
+
+    const peca = (m) => {
+      const pedida = pedidos.includes(m.id);
+      return {
+        ...m,
+        classe: 'peca' + (m.st === 'solta' ? ' solta' : m.st === 'falta' ? ' falta' : '') + (pedida ? ' pedida' : ''),
+        ehSolta: m.st === 'solta',
+        ehFalta: m.st === 'falta',
+        temTexto: m.st !== 'falta',
+        compartilhada: m.em.length > 1,
+        semDestino: m.em.length === 0,
+        rotulo: pedida ? 'Tirar o pedido' : m.em.length ? 'Pedir para usar' : 'Pedir um bullet novo',
+        alternar: () => this.setState({ pedidos: pedida ? pedidos.filter((x) => x !== m.id) : [...pedidos, m.id] }),
+        alterar: () => {
+          this.setState({ aviso: {
+            titulo: 'Aqui a conversa abriria neste ponto',
+            texto: m.st === 'falta' ? 'A Clio perguntaria: ' + m.texto : 'A Clio mostraria o que você contou e perguntaria o que mudar: ' + m.texto
+          } });
+          if (typeof window !== 'undefined') window.scrollTo(0, 0);
+        },
+        destinos: m.em.map((id) => ({
+          nome: BULLETS.find((b) => b.id === id).nome,
+          filtrado: simNao(filtro === id),
+          filtrar: () => this.setState({ filtro: filtro === id ? null : id })
+        }))
+      };
+    };
+    const pecas = MATERIAL.map(peca);
+    const doBullet = (id) => pecas.filter((m) => m.em.includes(id));
+
+    const bullets = BULLETS.map((b) => ({
+      ...b,
+      frase: b.partes.map((p) => p[0]).join(''),
+      ancora: 'notas-' + b.id,
+      escolhido: simNao(escolhido === b.id),
+      escolher: () => this.setState({ bullet: b.id }),
+      filtrado: simNao(filtro === b.id),
+      filtrar: () => this.setState({ filtro: filtro === b.id ? null : b.id }),
+      partes: b.partes.map(([texto, id]) => ({
+        texto,
+        liga: Boolean(id),
+        solto: !id,
+        destino: '#notas-' + b.id,
+        ativa: id && trechos[b.id] === id ? 'true' : undefined,
+        abrir: () => this.setState({ trechos: { ...trechos, [b.id]: id } })
+      })),
+      aberta: pecas.filter((m) => m.id === trechos[b.id]),
+      possiveis: doBullet(b.id).filter((m) => m.st !== 'uso')
+    }));
+    const atual = bullets.find((b) => b.id === escolhido);
+    const filtradas = pecas.filter((m) => !filtro || m.em.includes(filtro));
+
+    return {
+      varA: variante === 'A', varB: variante === 'B', varC: variante === 'C',
+      nomeVariante: VARIANTES[variante], anterior: trocar(-1), proxima: trocar(1),
+      bullets, atual,
+      teiaUsado: doBullet(escolhido).filter((m) => m.st === 'uso'),
+      teiaPossivel: doBullet(escolhido).filter((m) => m.st !== 'uso'),
+      fora: pecas.filter((m) => m.em.length === 0),
+      filtroTodos: simNao(!filtro), verTodos: () => this.setState({ filtro: null }),
+      comFiltro: Boolean(filtro), filtroFrase: filtro ? bullets.find((b) => b.id === filtro).frase : '',
+      raias: RAIAS.map((r) => {
+        const da = filtradas.filter((m) => m.st === r.st);
+        return { ...r, pecas: da, total: da.length, ativa: simNao(raia === r.st), classe: raia === r.st ? 'raia ativa' : 'raia', ver: () => this.setState({ raia: r.st }) };
+      }),
+      pedidos: pecas.filter((m) => pedidos.includes(m.id)),
+      semPedidos: pedidos.length === 0, comPedidos: pedidos.length > 0,
+      classePedidos: pedidos.length ? 'pedidos tem' : 'pedidos',
+      gerar: () => this.setState({ aviso: { titulo: 'Aqui começaria uma nova versão', texto: 'Os pedidos iriam junto. As regras de uma página e de origem dos números continuam valendo, então um pedido pode ficar de fora.' } }),
+      comAviso: Boolean(s.aviso), avisoTitulo: s.aviso ? s.aviso.titulo : '', avisoTexto: s.aviso ? s.aviso.texto : '',
+      fecharAviso: () => this.setState({ aviso: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

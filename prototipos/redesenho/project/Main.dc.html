@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clio, o app</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="clio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{classeApp}}" lang="{{lang}}">
+
+<header class="topo">
+  <div class="topo-dentro">
+    <span class="marca">Clio</span>
+    <sc-if value="{{comMenu}}" hint-placeholder-val="{{true}}">
+      <button type="button" class="topo-botao voltar" onClick="{{irInicio}}">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg>
+        {{t.voltar}}
+      </button>
+      <button type="button" class="topo-botao" aria-current="{{naConta}}" onClick="{{irConta}}">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"></circle><path d="M3.8 17c.8-3.2 3.2-4.8 6.2-4.8s5.4 1.6 6.2 4.8"></path></svg>
+        {{t.conta}}
+      </button>
+    </sc-if>
+    <sc-if value="{{noEntrar}}" hint-placeholder-val="{{false}}">
+      <div class="lingua" role="group" aria-label="{{t.lingua}}">
+        <button type="button" aria-pressed="{{emPt}}" onClick="{{usarPt}}">PT</button>
+        <button type="button" aria-pressed="{{emEn}}" onClick="{{usarEn}}">EN</button>
+      </div>
+    </sc-if>
+  </div>
+</header>
+
+<div class="{{classeCorpo}}">
+
+<sc-if value="{{comMenu}}" hint-placeholder-val="{{true}}">
+<nav class="menu" aria-label="{{t.menu}}">
+  <ul>
+    <li><button type="button" aria-current="{{noInicio}}" onClick="{{irInicio}}">
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"></path></svg>{{t.inicio}}</button></li>
+    <li><button type="button" aria-current="{{naConversa}}" onClick="{{irConversa}}">
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 4h14v10H9l-4 3v-3H3z"></path></svg>{{t.conversa}}</button></li>
+    <li><button type="button" aria-current="{{nasVagas}}" onClick="{{irVagas}}">
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h14v9H3zM7 7V4h6v3M3 11h14"></path></svg>{{t.vagas}}</button></li>
+    <li><button type="button" aria-current="{{noCurriculo}}" onClick="{{irCurriculo}}">
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2.5h7l3 3v12H5zM8 9h4M8 12h4"></path></svg>{{t.curriculo}}</button></li>
+  </ul>
+</nav>
+</sc-if>
+
+<sc-if value="{{telaInicio}}" hint-placeholder-val="{{true}}">
+<main class="tela">
+  <h1>{{t.inicioTitulo}}</h1>
+  <sc-if value="{{comecando}}" hint-placeholder-val="{{false}}">
+    <section class="cartao">
+      <img class="rosto" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="">
+      <h2>{{t.comecoTitulo}}</h2>
+      <p>{{t.comecoTexto}}</p>
+      <div class="botoes empilha"><button type="button" class="botao primario" onClick="{{irAviso}}">{{t.comecar}}</button></div>
+    </section>
+  </sc-if>
+  <sc-if value="{{noMeio}}" hint-placeholder-val="{{false}}">
+    <section class="cartao">
+      <span class="suave pequeno">{{t.agora}}</span>
+      <h2>{{t.continuar}}</h2>
+      <p>{{t.semCvTexto}}</p>
+      <div class="botoes empilha"><button type="button" class="botao primario" onClick="{{irSeguir}}">{{t.continuar}}</button></div>
+    </section>
+  </sc-if>
+  <sc-if value="{{andando}}" hint-placeholder-val="{{true}}">
+    <section class="cartao">
+      <span class="suave pequeno">{{t.agora}}</span>
+      <h2>{{t.proximoTitulo}}</h2>
+      <p>{{t.proximoTexto}}</p>
+      <div class="botoes empilha">
+        <button type="button" class="botao primario" onClick="{{irVagas}}">{{t.achei}}</button>
+        <button type="button" class="botao" onClick="{{irPergunta}}">{{t.continuar}}</button>
+      </div>
+      <p class="suave pequeno">{{t.abertas}}</p>
+    </section>
+  </sc-if>
+  <section class="cartao">
+    <div class="linha-entre"><h2>{{t.cobertura}}</h2><strong>{{cobertura}}</strong></div>
+    <div class="barra" aria-hidden="true"><span style="{{larguraCobertura}}"></span></div>
+    <p class="suave pequeno">{{t.coberturaDica}}</p>
+  </section>
+  <sc-if value="{{andando}}" hint-placeholder-val="{{true}}">
+    <div class="linha-entre"><h2>{{t.recentes}}</h2><button type="button" class="link" onClick="{{irVagas}}">{{t.verTodas}}</button></div>
+    <ul class="lista">
+      <li><button type="button" class="item" onClick="{{irVaga}}"><span><strong lang="en">Senior Backend Engineer, Payments</strong><span class="suave">Lumen Ledger</span></span><span class="etiqueta">{{t.pronto}}</span></button></li>
+      <li><button type="button" class="item" onClick="{{irEspera}}"><span><strong lang="en">Backend Engineer</strong><span class="suave">Brightloop</span></span><span class="etiqueta neutra">{{t.gerando}}</span></button></li>
+    </ul>
+    <p class="suave pequeno">{{t.exemplo}}</p>
+  </sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{telaConversa}}" hint-placeholder-val="{{false}}">
+<main class="tela conversa">
+  <sc-if value="{{parada}}" hint-placeholder-val="{{false}}">
+    <h1>{{t.conversa}}</h1>
+    <section class="cartao centro">
+      <img class="rosto grande" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="">
+      <h2>{{t.paradaTitulo}}</h2>
+      <p>{{t.paradaTexto}}</p>
+      <div class="botoes empilha">
+        <button type="button" class="botao primario" onClick="{{irPergunta}}">{{t.continuar}}</button>
+        <button type="button" class="botao" onClick="{{irPergunta}}">{{t.contarNovo}}</button>
+      </div>
+    </section>
+  </sc-if>
+  <sc-if value="{{perguntando}}" hint-placeholder-val="{{true}}">
+    <div class="cobertura-fixa">
+      <div class="linha-entre pequeno"><span class="suave">{{t.cobertura}}</span><strong>{{cobertura}}</strong></div>
+      <div class="barra" aria-hidden="true"><span style="{{larguraCobertura}}"></span></div>
+    </div>
+    <sc-if value="{{reforcando}}" hint-placeholder-val="{{false}}">
+      <div class="cartao"><span class="suave pequeno">{{t.reforcando}}</span><p lang="{{reforco.lang}}"><strong>{{reforco.linha}}</strong></p></div>
+    </sc-if>
+    <sc-if value="{{conversaComum}}" hint-placeholder-val="{{true}}">
+      <div class="historico" lang="pt-BR">
+        <p class="pergunta">Você escreveu que o painel de pedidos reduziu os chamados do suporte. Reduziu de quanto para quanto?</p>
+        <p class="resposta">não sei o número</p>
+      </div>
+    </sc-if>
+    <div class="atual" lang="pt-BR">
+      <img class="rosto" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="Clio">
+      <p>{{perguntaAtual}}</p>
+    </div>
+    <sc-if value="{{comErro}}" hint-placeholder-val="{{false}}">
+      <div class="alerta" role="alert"><p>{{t.erroConversa}}</p><button type="button" class="botao" onClick="{{irPergunta}}">{{t.tentar}}</button></div>
+    </sc-if>
+    <div class="compositor">
+      <sc-if value="{{confirmando}}" hint-placeholder-val="{{false}}">
+        <section class="folha" aria-label="{{t.terminei}}">
+          <p><strong>{{t.ficaram}}</strong> {{t.ficaramTexto}}</p>
+          <div class="botoes empilha">
+            <button type="button" class="botao primario" onClick="{{irCurriculo}}">{{t.terminarMesmo}}</button>
+            <button type="button" class="botao" onClick="{{irPergunta}}">{{t.seguir}}</button>
+          </div>
+        </section>
+      </sc-if>
+      <sc-if value="{{respondendo}}" hint-placeholder-val="{{true}}">
+        <div class="campo">
+          <textarea rows="1" lang="pt-BR" aria-label="{{t.suaResposta}}" placeholder="{{t.suaResposta}}"></textarea>
+          <button type="button" class="enviar" aria-label="{{t.enviar}}">
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+        </div>
+        <div class="linha-entre">
+          <button type="button" class="link neutro">{{t.pular}}</button>
+          <sc-if value="{{conversaComum}}" hint-placeholder-val="{{true}}"><button type="button" class="link" onClick="{{abrirFim}}">{{t.terminei}}</button></sc-if>
+          <sc-if value="{{reforcando}}" hint-placeholder-val="{{false}}"><button type="button" class="link" onClick="{{voltarAoCurriculo}}">{{t.voltarCurriculo}}</button></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{telaVagas}}" hint-placeholder-val="{{false}}">
+<main class="tela">
+  <div class="linha-entre">
+    <h1>{{t.vagas}}</h1>
+    <sc-if value="{{vagasComLista}}" hint-placeholder-val="{{true}}"><button type="button" class="botao primario">{{t.achei}}</button></sc-if>
+  </div>
+  <sc-if value="{{vagasTravada}}" hint-placeholder-val="{{false}}">
+    <section class="cartao">
+      <img class="rosto" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="">
+      <h2>{{t.travadaTitulo}}</h2>
+      <div class="linha-entre pequeno"><span class="suave">{{t.cobertura}}</span><strong>{{cobertura}}</strong></div>
+      <div class="barra" aria-hidden="true"><span style="{{larguraCobertura}}"></span></div>
+      <p>{{t.travadaTexto}}</p>
+      <div class="botoes empilha"><button type="button" class="botao primario" onClick="{{irSeguir}}">{{rotuloSeguir}}</button></div>
+    </section>
+  </sc-if>
+  <sc-if value="{{vagasVazia}}" hint-placeholder-val="{{false}}">
+    <section class="cartao centro">
+      <img class="rosto grande" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="">
+      <h2>{{t.vaziaTitulo}}</h2>
+      <p>{{t.vaziaTexto}}</p>
+      <button type="button" class="botao primario">{{t.achei}}</button>
+    </section>
+  </sc-if>
+  <sc-if value="{{vagasComLista}}" hint-placeholder-val="{{true}}">
+    <ul class="lista">
+      <li><button type="button" class="item" onClick="{{irVaga}}"><span><strong lang="en">Senior Backend Engineer, Payments</strong><span class="suave">Lumen Ledger</span></span><span class="etiqueta">{{t.pronto}}</span></button></li>
+      <li><button type="button" class="item" onClick="{{irEspera}}"><span><strong lang="en">Backend Engineer</strong><span class="suave">Brightloop</span></span><span class="etiqueta neutra">{{t.gerando}}</span></button></li>
+    </ul>
+    <p class="suave pequeno">{{t.exemplo}}</p>
+  </sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{telaVaga}}" hint-placeholder-val="{{false}}">
+<main class="tela larga">
+  <div><button type="button" class="link" onClick="{{irVagas}}">{{t.todasVagas}}</button></div>
+  <sc-if value="{{vagaEspera}}" hint-placeholder-val="{{false}}">
+    <div><h1 lang="en">Backend Engineer</h1><p class="suave">Brightloop</p></div>
+    <section class="cartao centro" role="status">
+      <img class="rosto grande" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="">
+      <h2>{{t.curriculoVaga}}</h2>
+      <p>{{t.conferindo}}</p>
+    </section>
+  </sc-if>
+  <sc-if value="{{vagaPronta}}" hint-placeholder-val="{{true}}">
+    <div><h1 lang="en">Senior Backend Engineer, Payments</h1><p class="suave">Lumen Ledger</p></div>
+    <sc-if value="{{vagaErro}}" hint-placeholder-val="{{false}}">
+      <div class="alerta" role="alert"><h2>{{t.vagaErroTitulo}}</h2><p>{{t.vagaErroTexto}}</p><button type="button" class="botao" onClick="{{irEspera}}">{{t.tentar}}</button></div>
+    </sc-if>
+    <sc-if value="{{vagaCerta}}" hint-placeholder-val="{{true}}">
+      <div class="abas" role="tablist" aria-label="{{t.abas}}">
+        <button type="button" role="tab" id="aba-cv" aria-controls="painel-cv" aria-selected="{{abaCvSel}}" onClick="{{verCv}}">{{t.curriculo}}</button>
+        <button type="button" role="tab" id="aba-pede" aria-controls="painel-pede" aria-selected="{{abaPedeSel}}" onClick="{{verPede}}">{{t.pede}}</button>
+      </div>
+      <sc-if value="{{abaCv}}" hint-placeholder-val="{{true}}">
+        <div class="coluna" role="tabpanel" id="painel-cv" aria-labelledby="aba-cv">
+          <div class="linha-entre">
+            <div class="botoes"><button type="button" class="botao primario">{{t.baixar}}</button><button type="button" class="botao">{{t.abrir}}</button></div>
+            <span class="suave pequeno">{{t.versao}}</span>
+          </div>
+          <article class="papel so-pc" lang="en">
+            <strong>Rodrigo S.</strong>
+            <span>Backend engineer building payment APIs and internal tools in Node.js, TypeScript and PostgreSQL on AWS.</span>
+            <ul>
+              <li>Ended ~30 support tickets a month about duplicate charges, with none in the following 3 months, by making the charges API idempotent, so retries are safe.</li>
+              <li>Cut support tickets about stuck orders from ~30 a week to 1–2 by building the order-status panel the support team checks first.</li>
+              <li>Cut freight reporting from ~2 days a month of manual spreadsheet work to one click by automating report generation for the finance team.</li>
+            </ul>
+          </article>
+          <div class="linha-entre"><button type="button" class="botao">{{t.gerarDeNovo}}</button><button type="button" class="link risco">{{t.apagarVaga}}</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{abaPede}}" hint-placeholder-val="{{false}}">
+        <div class="coluna" role="tabpanel" id="painel-pede" aria-labelledby="aba-pede">
+          <ul class="lista">
+            <li class="cartao" style="border: 0; border-radius: 0"><h3 lang="en">Idempotency and safe retries</h3><p class="suave" lang="en">Ended ~30 support tickets a month about duplicate charges…</p></li>
+            <li class="cartao" style="border: 0; border-radius: 0"><h3 lang="en">Work closely with support</h3><p class="suave" lang="en">Cut support tickets about stuck orders from ~30 a week to 1–2…</p></li>
+            <li class="cartao" style="border: 0; border-radius: 0"><h3 lang="en">Event-driven services on Kafka</h3><span><span class="etiqueta falta">{{t.naoCoberto}}</span></span></li>
+            <li class="cartao" style="border: 0; border-radius: 0"><h3 lang="en">Kubernetes</h3><span><span class="etiqueta falta">{{t.naoCoberto}}</span></span></li>
+          </ul>
+          <p class="suave">{{t.naoCobertoDica}}</p>
+          <div class="botoes empilha"><button type="button" class="botao" onClick="{{irPergunta}}">{{t.conversarVaga}}</button></div>
+        </div>
+      </sc-if>
+    </sc-if>
+    <p class="suave pequeno">{{t.exemplo}}</p>
+  </sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{telaCurriculo}}" hint-placeholder-val="{{false}}">
+<main class="tela larga">
+  <h1>{{t.curriculoTitulo}}</h1>
+  <sc-if value="{{semCurriculo}}" hint-placeholder-val="{{false}}">
+    <section class="cartao centro">
+      <img class="rosto grande" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="">
+      <h2>{{t.semCvTitulo}}</h2>
+      <p>{{t.semCvTexto}}</p>
+      <button type="button" class="botao primario" onClick="{{irSeguir}}">{{rotuloSeguir}}</button>
+    </section>
+  </sc-if>
+  <sc-if value="{{comCurriculo}}" hint-placeholder-val="{{true}}">
+    <sc-if value="{{temNovidade}}" hint-placeholder-val="{{false}}">
+      <section class="cartao destaque" role="status">
+        <sc-if value="{{curriculoMudou}}" hint-placeholder-val="{{false}}"><p><strong>{{t.mudou}}</strong></p></sc-if>
+        <sc-if value="{{temPedidos}}" hint-placeholder-val="{{false}}"><p><strong>{{resumoPedidos}}</strong> {{t.pedidoDica}}</p></sc-if>
+        <div class="botoes empilha"><button type="button" class="botao primario">{{t.gerarDeNovo}}</button></div>
+      </section>
+    </sc-if>
+    <div class="botoes"><button type="button" class="{{classeBaixar}}">{{t.baixar}}</button><button type="button" class="botao">{{t.abrir}}</button></div>
+    <dc-import name="Curriculo" cenario="{{cenario}}" lingua="{{lingua}}" lugar="{{lugar}}" pedidos="{{pedidos}}" ao-navegar="{{navegar}}" ao-pedir="{{pedir}}" ao-conversar="{{conversarSobre}}" hint-size="100%,480px"></dc-import>
+    <section class="cartao">
+      <div class="linha-entre"><h2>{{t.versoes}}</h2><sc-if value="{{semNovidade}}" hint-placeholder-val="{{true}}"><button type="button" class="botao">{{t.gerarDeNovo}}</button></sc-if></div>
+      <p class="suave">{{t.versoesTexto}}</p>
+    </section>
+    <section class="cartao">
+      <img class="rosto" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="">
+      <h2>{{t.fimTitulo}}</h2>
+      <p>{{t.fimTexto}}</p>
+    </section>
+    <p class="suave pequeno">{{t.exemplo}}</p>
+  </sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{telaConta}}" hint-placeholder-val="{{false}}">
+<main class="tela">
+  <h1>{{t.conta}}</h1>
+  <section class="cartao">
+    <div class="linha-entre">
+      <h2>{{t.lingua}}</h2>
+      <div class="lingua" role="group" aria-label="{{t.lingua}}">
+        <button type="button" aria-pressed="{{emPt}}" onClick="{{usarPt}}">PT</button>
+        <button type="button" aria-pressed="{{emEn}}" onClick="{{usarEn}}">EN</button>
+      </div>
+    </div>
+    <p class="suave pequeno">{{t.linguaDica}}</p>
+  </section>
+  <section class="cartao"><h2>{{t.corpus}}</h2><p>{{t.corpusTexto}}</p><div class="botoes"><button type="button" class="botao">{{t.baixarCorpus}}</button></div></section>
+  <section class="cartao"><h2>{{t.leitura}}</h2><p>{{t.leituraTexto}}</p><div class="botoes"><button type="button" class="botao">{{t.podeLer}}</button></div></section>
+  <section class="cartao"><h2>{{t.assinatura}}</h2><div class="botoes"><button type="button" class="botao">{{t.gerir}}</button></div></section>
+  <div class="linha-entre">
+    <span class="botoes"><button type="button" class="link neutro">{{t.termos}}</button><button type="button" class="link neutro">{{t.privacidade}}</button></span>
+    <button type="button" class="link neutro" onClick="{{irEntrar}}">{{t.sair}}</button>
+  </div>
+  <sc-if value="{{naoApagando}}" hint-placeholder-val="{{true}}"><div><button type="button" class="link risco" onClick="{{pedirApagar}}">{{t.apagar}}</button></div></sc-if>
+  <sc-if value="{{apagando}}" hint-placeholder-val="{{false}}">
+    <section class="alerta"><h2>{{t.apagarTitulo}}</h2><p>{{t.apagarTexto}}</p><div class="botoes empilha"><button type="button" class="botao perigo">{{t.apagarSim}}</button><button type="button" class="botao" onClick="{{desistirApagar}}">{{t.apagarNao}}</button></div></section>
+  </sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{noEntrar}}" hint-placeholder-val="{{false}}">
+<main class="tela sozinha" style="max-width: 480px">
+  <section class="cartao">
+    <h1>{{t.entrar}}</h1>
+    <p>{{t.entrarTexto}}</p>
+    <button type="button" class="botao" onClick="{{irConsentimento}}">{{t.github}}</button>
+    <button type="button" class="botao" onClick="{{irConsentimento}}">{{t.google}}</button>
+  </section>
+  <p class="suave pequeno">{{t.entrarAviso}}</p>
+</main>
+</sc-if>
+
+<sc-if value="{{telaConsentimento}}" hint-placeholder-val="{{false}}">
+<main class="tela sozinha">
+  <h1>{{t.antesDeComecar}}</h1>
+  <p>{{t.daniel}}</p>
+  <section class="cartao">
+    <sc-if value="{{emPt}}" hint-placeholder-val="{{true}}">
+      <p>O que acontece com o que você contar aqui:</p>
+      <p><strong>O que fica guardado:</strong> o currículo que você enviar, as suas respostas no chat, os currículos em inglês que saem daqui, quanto tempo você levou para responder cada pergunta, o nome e o e-mail da conta com que você entrou e, quando algo dá errado, o tipo do erro e a tela em que ele aconteceu, por 90 dias (nunca o que você escreveu).</p>
+    </sc-if>
+    <p class="lacuna">{{t.consentimentoResto}}</p>
+  </section>
+  <label class="caixa"><input type="checkbox"><span>{{t.aceito}}</span></label>
+  <label class="caixa"><input type="checkbox"><span>{{t.podeLerCaixa}}</span></label>
+  <button type="button" class="botao primario" onClick="{{irComeco}}">{{t.comecarBotao}}</button>
+  <div class="linha-entre"><button type="button" class="link neutro" onClick="{{irEntrar}}">{{t.sair}}</button><button type="button" class="link risco" onClick="{{pedirApagar}}">{{t.apagar}}</button></div>
+  <sc-if value="{{apagando}}" hint-placeholder-val="{{false}}">
+    <section class="alerta"><h2>{{t.apagarTitulo}}</h2><p>{{t.apagarTexto}}</p><div class="botoes empilha"><button type="button" class="botao perigo">{{t.apagarSim}}</button><button type="button" class="botao" onClick="{{desistirApagar}}">{{t.apagarNao}}</button></div></section>
+  </sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{telaAviso}}" hint-placeholder-val="{{false}}">
+<main class="tela">
+  <section class="cartao centro">
+    <img class="rosto grande" src="/_blob/f9bb9525ae6deec079d4de4180864306" alt="">
+    <h1>{{t.avisoTitulo}}</h1>
+    <p>{{t.avisoTexto}}</p>
+    <button type="button" class="botao primario" onClick="{{irPergunta}}">{{t.avisoBotao}}</button>
+  </section>
+</main>
+</sc-if>
+
+</div>
+</div>
+<sc-if value="{{comTeclado}}" hint-placeholder-val="{{false}}"><div class="teclado" aria-hidden="true">teclado do celular</div></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tela":{"editor":"enum","options":["inicio","conversa","vagas","vaga","curriculo","conta","entrar","consentimento","aviso"],"default":"inicio"},"estado":{"editor":"enum","options":["normal","comeco","cedo","teclado","terminei","parada","erro","travada","vazia","pede","espera","falta","reforco","mudou"],"default":"normal"},"lingua":{"editor":"enum","options":["pt","en"],"default":"pt"},"cenario":{"editor":"enum","options":["pouco","normal","muito","completo"],"default":"normal"},"experiencia":{"editor":null,"default":null},"historia":{"editor":null,"default":null},"$preview":{"width":1300,"height":900}}'>
+const TEXTOS = {
+  pt: {
+    voltar: 'Voltar', conta: 'Conta', menu: 'Menu principal', lingua: 'Língua',
+    inicio: 'Início', conversa: 'Conversa', vagas: 'Vagas', curriculo: 'Currículo',
+    inicioTitulo: 'Sua carreira, em inglês', agora: 'Próximo passo',
+    comecoTitulo: 'Comece pela sua carreira', comecoTexto: 'Você manda o currículo que já tem, e a Clio pergunta uma coisa por vez. Leva de 20 a 40 minutos, e dá para parar e voltar quando quiser.', comecar: 'Começar pela sua carreira',
+    proximoTitulo: 'Achou uma vaga?', proximoTexto: 'Cole o anúncio. O currículo dela sai do que você já contou.', achei: 'Achei uma vaga', continuar: 'Continuar a conversa', abertas: '2 coisas ainda abertas na conversa.',
+    cobertura: 'Currículo coberto', coberturaDica: 'O quanto da sua carreira já tem o que o currículo precisa.',
+    recentes: 'Vagas recentes', verTodas: 'Ver todas', pronto: 'Currículo pronto', gerando: 'Gerando o currículo',
+    exemplo: 'Exemplo: o Rodrigo, as empresas e as vagas são inventados.',
+    paradaTitulo: 'Nenhuma pergunta esperando', paradaTexto: 'A conversa terminou, com 2 coisas ainda abertas. Você pode voltar a elas ou contar algo novo.', contarNovo: 'Contar algo novo',
+    erroConversa: 'Não consegui continuar agora.', tentar: 'Tentar de novo',
+    ficaram: 'Ficaram 2 coisas abertas.', ficaramTexto: 'O que ficou aberto não entra no currículo com número. Dá para terminar mesmo assim.', terminarMesmo: 'Terminar mesmo assim', seguir: 'Continuar respondendo',
+    suaResposta: 'Sua resposta', enviar: 'Enviar', pular: 'Pular esta', terminei: 'Terminei',
+    travadaTitulo: 'As vagas ainda não liberaram', travadaTexto: 'Libera quando o seu currículo passar de 70% coberto ou o currículo geral ficar pronto: o currículo da vaga escolhe do que você já me contou.',
+    vaziaTitulo: 'Nenhuma vaga ainda', vaziaTexto: 'Quando você colar uma vaga, ela aparece aqui.', todasVagas: 'Todas as vagas',
+    curriculoVaga: 'O currículo para esta vaga', conferindo: 'Conferindo cada número com o que você me contou…',
+    vagaErroTitulo: 'Não consegui terminar o currículo desta vaga', vagaErroTexto: 'Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.',
+    abas: 'Esta vaga', pede: 'O que a vaga pede', baixar: 'Baixar o PDF', abrir: 'Abrir o PDF', versao: 'Versão 1 de 3', gerarDeNovo: 'Gerar de novo', apagarVaga: 'Apagar esta vaga',
+    naoCoberto: 'Não coberto', naoCobertoDica: 'Não coberto quer dizer que nada do que você me contou mostra isso, e eu não invento. Se você já fez, me conte na conversa da vaga.', conversarVaga: 'Conversar sobre esta vaga',
+    curriculoTitulo: 'Seu currículo em inglês', semCvTitulo: 'Seu currículo ainda não saiu', semCvTexto: 'O seu currículo sai quando a conversa terminar.',
+    mudou: 'Você me contou coisas novas depois deste currículo.',
+    umPedido: '1 pedido para a próxima versão.', pedidos: 'pedidos para a próxima versão.', pedidoDica: 'Um pedido pode ficar de fora para o currículo caber em uma página.',
+    reforcando: 'Para deixar mais forte', voltarCurriculo: 'Voltar para o currículo',
+    versoes: 'Versões anteriores', versoesTexto: 'Esta é a primeira versão.', fimTitulo: 'Antes de ir', fimTexto: 'Umas perguntas rápidas, todas opcionais. Elas continuam aqui, sem mudar.',
+    linguaDica: 'Vale neste navegador. A entrevista é sempre em português.',
+    corpus: 'Seu Corpus', corpusTexto: 'Tudo o que você me contou da sua carreira, num arquivo seu.', baixarCorpus: 'Baixar meu Corpus',
+    leitura: 'Para melhorar o produto', leituraTexto: 'Ninguém lê o que você conta aqui. Se quiser ajudar, o Daniel lê a conversa, os currículos e as vagas para achar onde a ferramenta erra.', podeLer: 'Pode ler',
+    assinatura: 'Assinatura', gerir: 'Gerenciar assinatura', termos: 'Termos de uso', privacidade: 'Privacidade', sair: 'Sair',
+    apagar: 'Apagar meus dados', apagarTitulo: 'Apagar tudo?', apagarTexto: 'Apaga a sua conta e tudo o que está nela, e não dá para desfazer. A assinatura, se houver, é cancelada na hora.', apagarSim: 'Sim, apagar tudo', apagarNao: 'Não apagar',
+    entrar: 'Entrar', entrarTexto: 'Entre com o GitHub ou com o Google. Não peço senha.', github: 'Entrar com GitHub', google: 'Entrar com Google', entrarAviso: 'Clio é o novo nome do sem-sotaque. Se você já tinha conta, ela continua a mesma.',
+    antesDeComecar: 'Antes de começar', daniel: 'Eu sou o Daniel, dev como você, e respondo pela Clio e pelos seus dados. A Clio vai te perguntar sobre o que você fez, até cada linha ter um resultado que você defende numa entrevista.',
+    consentimentoResto: '[O resto do consentimento v4 entra aqui, sem mudar nada.]', aceito: 'Li e concordo com o que está escrito acima.', podeLerCaixa: 'Pode ler para melhorar o produto. Opcional, e dá para desligar quando quiser.', comecarBotao: 'Começar',
+    avisoTitulo: 'Vamos começar', avisoTexto: 'Aqui entra o envio do currículo, como já é hoje. Depois, a Clio faz a primeira pergunta.', avisoBotao: 'Ir para a primeira pergunta'
+  },
+  en: {
+    voltar: 'Back', conta: 'Account', menu: 'Main menu', lingua: 'Language',
+    inicio: 'Home', conversa: 'Interview', vagas: 'Jobs', curriculo: 'Résumé',
+    inicioTitulo: 'Your career, in English', agora: 'Next step',
+    comecoTitulo: 'Start with your career', comecoTexto: 'Send the résumé you already have, and Clio asks one question at a time, in Portuguese. It takes 20 to 40 minutes, and you can stop and come back anytime.', comecar: 'Start with your career',
+    proximoTitulo: 'Found a job?', proximoTexto: 'Paste the ad. Its résumé comes from what you’ve already told Clio.', achei: 'I found a job', continuar: 'Continue the interview', abertas: '2 things still open in the interview.',
+    cobertura: 'Résumé coverage', coberturaDica: 'How much of your career already has what the résumé needs.',
+    recentes: 'Recent jobs', verTodas: 'See all', pronto: 'Résumé ready', gerando: 'Writing the résumé',
+    exemplo: 'Example: Rodrigo, the companies and the jobs are made up.',
+    paradaTitulo: 'No question waiting', paradaTexto: 'The interview ended with 2 things still open. You can go back to them or add something new.', contarNovo: 'Add something new',
+    erroConversa: 'I couldn’t continue right now.', tentar: 'Try again',
+    ficaram: '2 things are still open.', ficaramTexto: 'What’s open goes on the résumé without a number. You can still finish.', terminarMesmo: 'Finish anyway', seguir: 'Keep answering',
+    suaResposta: 'Your answer, in Portuguese', enviar: 'Send', pular: 'Skip this one', terminei: 'I’m done',
+    travadaTitulo: 'Jobs aren’t open yet', travadaTexto: 'They open when your résumé is more than 70% covered or your general résumé is ready: each job’s résumé picks from what you’ve already told me.',
+    vaziaTitulo: 'No jobs yet', vaziaTexto: 'When you paste a job, it shows up here.', todasVagas: 'All jobs',
+    curriculoVaga: 'The résumé for this job', conferindo: 'Checking every number against what you told me…',
+    vagaErroTitulo: 'I couldn’t finish this job’s résumé', vagaErroTexto: 'Something went wrong on my side, not yours. Everything you told me is saved.',
+    abas: 'This job', pede: 'What the job asks for', baixar: 'Download the PDF', abrir: 'Open the PDF', versao: 'Version 1 of 3', gerarDeNovo: 'Generate again', apagarVaga: 'Delete this job',
+    naoCoberto: 'Not covered', naoCobertoDica: 'Not covered means nothing you told me shows it, and I don’t make things up. If you’ve done it, tell me in this job’s interview.', conversarVaga: 'Talk about this job',
+    curriculoTitulo: 'Your résumé in English', semCvTitulo: 'Your résumé isn’t ready yet', semCvTexto: 'Your résumé comes out when the interview ends.',
+    mudou: 'You’ve told me new things since this résumé.',
+    umPedido: '1 request for the next version.', pedidos: 'requests for the next version.', pedidoDica: 'A request can be left out so the résumé fits on one page.',
+    reforcando: 'Making this stronger', voltarCurriculo: 'Back to résumé',
+    versoes: 'Previous versions', versoesTexto: 'This is the first version.', fimTitulo: 'Before you go', fimTexto: 'A few quick questions, all optional. They stay here, unchanged.',
+    linguaDica: 'Applies to this browser. The interview is always in Portuguese.',
+    corpus: 'Your Corpus', corpusTexto: 'Everything you told me about your career, in a file that’s yours.', baixarCorpus: 'Download my Corpus',
+    leitura: 'To improve the product', leituraTexto: 'Nobody reads what you tell me here. If you want to help, Daniel reads the interview, the résumés and the jobs to find where the tool goes wrong.', podeLer: 'Allow reading',
+    assinatura: 'Subscription', gerir: 'Manage subscription', termos: 'Terms of use', privacidade: 'Privacy', sair: 'Sign out',
+    apagar: 'Delete my data', apagarTitulo: 'Delete everything?', apagarTexto: 'This deletes your account and everything in it, and it can’t be undone. If you have a subscription, it’s canceled right away.', apagarSim: 'Yes, delete everything', apagarNao: 'Don’t delete',
+    entrar: 'Sign in', entrarTexto: 'Sign in with GitHub or Google. No password needed.', github: 'Sign in with GitHub', google: 'Sign in with Google', entrarAviso: 'The interview is in Portuguese. Your résumé comes out in English.',
+    antesDeComecar: 'Before you start', daniel: 'I’m Daniel, a developer like you. I’m responsible for Clio and for your data. Clio will ask about what you’ve done until every line has a result you can defend in an interview.',
+    consentimentoResto: '[The English consent goes here. It’s waiting for Daniel’s approval and, ideally, a lawyer’s review.]', aceito: 'I have read and agree to the text above.', podeLerCaixa: 'You can read it to improve the product. Optional, and you can turn it off anytime.', comecarBotao: 'Start',
+    avisoTitulo: 'The interview is in Portuguese', avisoTexto: 'Clio asks in Portuguese, and you answer in Portuguese: that’s where the details come out. Your résumé comes out in English.', avisoBotao: 'Got it, start the interview'
+  }
+};
+
+// What "opened from the résumé" shows when a board starts there.
+const REFORCO_EXEMPLO = { lang: 'en', linha: 'Mentored 2 junior developers, one promoted within a year.', pergunta: 'O que você fazia com eles no dia a dia?' };
+const CARREIRA = { exp: null, hist: null };
+
+class Component extends DCLogic {
+  state = {};
+
+  renderVals() {
+    const s = this.state || {};
+    const tela = s.tela ?? this.props.tela ?? 'inicio';
+    const estado = s.estado ?? this.props.estado ?? 'normal';
+    const lingua = s.lingua ?? this.props.lingua ?? 'pt';
+    const apagando = s.apagando === true;
+    // Before the jobs open, the menu must lead to the screens of that moment.
+    const cedo = ['comeco', 'cedo', 'travada', 'falta'].includes(estado);
+    const zero = estado === 'comeco' || (cedo && s.zero === true);
+    const ir = (proxima, novoEstado = 'normal') => () => {
+      this.setState({ tela: proxima, estado: novoEstado, apagando: false, zero });
+      if (typeof window !== 'undefined') window.scrollTo(0, 0);
+    };
+    const aqui = (sim) => (sim ? 'page' : undefined);
+    const comMenu = !['entrar', 'consentimento'].includes(tela);
+    const perguntando = tela === 'conversa' && estado !== 'parada';
+    const pct = zero ? 0 : cedo ? 34 : 78;
+    const t = TEXTOS[lingua] || TEXTOS.pt;
+    const abaPede = estado === 'pede';
+    const reforcando = tela === 'conversa' && estado === 'reforco';
+    const reforco = s.reforco || REFORCO_EXEMPLO;
+    // Where the person is in the career, and what they asked for: kept here, so the interview doesn't lose them.
+    const lugar = s.lugar || (this.props.experiencia ? { exp: this.props.experiencia, hist: this.props.historia || null } : CARREIRA);
+    const pedidos = s.pedidos || [];
+    const curriculoMudou = estado === 'mudou';
+    const temNovidade = curriculoMudou || pedidos.length > 0;
+    return {
+      reforcando,
+      conversaComum: !reforcando,
+      reforco,
+      perguntaAtual: reforcando ? reforco.pergunta : 'Pensa numa semana normal antes do painel: eram mais perto de 5 chamados ou de 50?',
+      // The prototype pretends the question was answered.
+      voltarAoCurriculo: ir('curriculo', 'mudou'),
+      conversarSobre: (novo) => { this.setState({ reforco: novo }); ir('conversa', 'reforco')(); },
+      cenario: this.props.cenario || 'normal',
+      lingua, lugar, pedidos,
+      navegar: (novo) => this.setState({ lugar: novo }),
+      pedir: (novos) => this.setState({ pedidos: novos }),
+      temPedidos: pedidos.length > 0,
+      resumoPedidos: pedidos.length === 1 ? t.umPedido : pedidos.length + ' ' + t.pedidos,
+      curriculoMudou, temNovidade, semNovidade: !temNovidade,
+      classeBaixar: temNovidade ? 'botao' : 'botao primario',
+      t,
+      rotuloSeguir: zero ? t.comecar : t.continuar,
+      irSeguir: zero ? ir('aviso', 'comeco') : ir('conversa'),
+      lang: lingua === 'en' ? 'en' : 'pt-BR',
+      emPt: lingua !== 'en',
+      emEn: lingua === 'en',
+      usarPt: () => this.setState({ lingua: 'pt' }),
+      usarEn: () => this.setState({ lingua: 'en' }),
+      classeApp: 'app' + (perguntando ? ' na-conversa' : '') + (estado === 'teclado' ? ' com-teclado' : ''),
+      classeCorpo: comMenu ? 'corpo com-menu' : 'corpo',
+      comMenu,
+      comTeclado: estado === 'teclado',
+      cobertura: pct + '%',
+      larguraCobertura: { width: pct + '%' },
+      telaInicio: tela === 'inicio',
+      comecando: estado === 'comeco',
+      noMeio: estado === 'cedo',
+      andando: !cedo,
+      telaConversa: tela === 'conversa',
+      parada: estado === 'parada',
+      perguntando,
+      comErro: estado === 'erro',
+      confirmando: estado === 'terminei',
+      respondendo: estado !== 'terminei',
+      abrirFim: () => this.setState({ estado: 'terminei' }),
+      telaVagas: tela === 'vagas',
+      vagasTravada: estado === 'travada',
+      vagasVazia: estado === 'vazia',
+      vagasComLista: estado !== 'travada' && estado !== 'vazia',
+      telaVaga: tela === 'vaga',
+      vagaEspera: estado === 'espera',
+      vagaPronta: estado !== 'espera',
+      vagaErro: estado === 'erro',
+      vagaCerta: estado !== 'erro',
+      abaCv: !abaPede,
+      abaPede,
+      abaCvSel: abaPede ? 'false' : 'true',
+      abaPedeSel: abaPede ? 'true' : 'false',
+      verCv: () => this.setState({ estado: 'normal' }),
+      verPede: () => this.setState({ estado: 'pede' }),
+      telaCurriculo: tela === 'curriculo',
+      semCurriculo: estado === 'falta',
+      comCurriculo: estado !== 'falta',
+      telaConta: tela === 'conta',
+      noEntrar: tela === 'entrar',
+      telaConsentimento: tela === 'consentimento',
+      telaAviso: tela === 'aviso',
+      apagando,
+      naoApagando: !apagando,
+      pedirApagar: () => this.setState({ apagando: true }),
+      desistirApagar: () => this.setState({ apagando: false }),
+      noInicio: aqui(tela === 'inicio'),
+      naConversa: aqui(tela === 'conversa' || tela === 'aviso'),
+      nasVagas: aqui(tela === 'vagas' || tela === 'vaga'),
+      noCurriculo: aqui(tela === 'curriculo'),
+      naConta: aqui(tela === 'conta'),
+      irInicio: ir('inicio', zero ? 'comeco' : cedo ? 'cedo' : 'normal'),
+      irComeco: ir('inicio', 'comeco'),
+      irAviso: ir('aviso', 'comeco'),
+      // The menu only opens the screen: the buttons inside it reopen the interview.
+      // Early on, the interview hasn't ended: its current question is already open.
+      irConversa: zero ? ir('aviso', 'comeco') : cedo ? ir('conversa') : ir('conversa', 'parada'),
+      irPergunta: ir('conversa'),
+      irVagas: ir('vagas', cedo ? 'travada' : 'normal'),
+      irVaga: ir('vaga'),
+      irEspera: ir('vaga', 'espera'),
+      irCurriculo: () => { this.setState({ lugar: CARREIRA }); ir('curriculo', cedo ? 'falta' : 'normal')(); },
+      irConta: ir('conta', zero ? 'comeco' : cedo ? 'cedo' : 'normal'),
+      irEntrar: ir('entrar'),
+      irConsentimento: ir('consentimento')
+    };
+  }
+}
+</script>
+</body>
+</html>

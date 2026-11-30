@@ -1,0 +1,1118 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-30T14:00:00Z"
+  },
+  "title": "Clio: protótipo do app",
+  "launch": {
+    "view": "canvas",
+    "page": "telas"
+  },
+  "pages": [
+    {
+      "id": "telas",
+      "name": "1. Telas"
+    },
+    {
+      "id": "estados",
+      "name": "2. Estados difíceis"
+    },
+    {
+      "id": "estadospc",
+      "name": "2b. Conta, entrada e estados no computador"
+    },
+    {
+      "id": "ingles",
+      "name": "3. Entrada e inglês"
+    },
+    {
+      "id": "spikes",
+      "name": "4. Spikes: a teia do currículo"
+    },
+    {
+      "id": "teias",
+      "name": "5. Spikes: teias compactas"
+    },
+    {
+      "id": "metros",
+      "name": "6. Spikes: ideias com o metrô"
+    },
+    {
+      "id": "zoom",
+      "name": "7. Zoom: pouco e muito material"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Início (navegável)",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcConversa.dc.html": {
+      "x": 1380,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Conversa",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcVagas.dc.html": {
+      "x": 2760,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Vagas",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcVaga.dc.html": {
+      "x": 4140,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Uma vaga",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcCurriculo.dc.html": {
+      "x": 5520,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Currículo: carreira",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelInicio.dc.html": {
+      "x": 0,
+      "y": 1520,
+      "w": 360,
+      "h": 780,
+      "title": "Início, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelConversa.dc.html": {
+      "x": 440,
+      "y": 1520,
+      "w": 360,
+      "h": 780,
+      "title": "Conversa, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelVagas.dc.html": {
+      "x": 880,
+      "y": 1520,
+      "w": 360,
+      "h": 780,
+      "title": "Vagas, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelVaga.dc.html": {
+      "x": 1320,
+      "y": 1520,
+      "w": 360,
+      "h": 780,
+      "title": "Uma vaga, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelCurriculo.dc.html": {
+      "x": 1760,
+      "y": 1520,
+      "w": 360,
+      "h": 1100,
+      "title": "Currículo: carreira, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelConta.dc.html": {
+      "x": 2200,
+      "y": 1520,
+      "w": 360,
+      "h": 1300,
+      "title": "Conta, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstComeco.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Início: ainda sem currículo",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstTeclado.dc.html": {
+      "x": 440,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Conversa: teclado aberto",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstTerminei.dc.html": {
+      "x": 880,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Conversa: Terminei?",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstParada.dc.html": {
+      "x": 1320,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Conversa: sem pergunta aberta",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstErro.dc.html": {
+      "x": 1760,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Conversa: erro",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstSemReforco.dc.html": {
+      "x": 3520,
+      "y": 1100,
+      "w": 360,
+      "h": 1830,
+      "title": "Currículo: nada a explorar",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstReforco.dc.html": {
+      "x": 2640,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Conversa: aberta pelo currículo",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstMudou.dc.html": {
+      "x": 2640,
+      "y": 900,
+      "w": 360,
+      "h": 1670,
+      "title": "Currículo: depois de responder",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstVagasTravada.dc.html": {
+      "x": 0,
+      "y": 900,
+      "w": 360,
+      "h": 780,
+      "title": "Vagas: antes de liberar",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstVagasVazia.dc.html": {
+      "x": 440,
+      "y": 900,
+      "w": 360,
+      "h": 780,
+      "title": "Vagas: nenhuma ainda",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstVagaPede.dc.html": {
+      "x": 880,
+      "y": 900,
+      "w": 360,
+      "h": 1100,
+      "title": "Uma vaga: não coberto",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstEspera.dc.html": {
+      "x": 1320,
+      "y": 900,
+      "w": 360,
+      "h": 780,
+      "title": "Uma vaga: espera",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstVagaErro.dc.html": {
+      "x": 1760,
+      "y": 900,
+      "w": 360,
+      "h": 780,
+      "title": "Uma vaga: erro",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstSemCurriculo.dc.html": {
+      "x": 2200,
+      "y": 900,
+      "w": 360,
+      "h": 780,
+      "title": "Currículo: ainda sem versão",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EntEntrar.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Entrar",
+      "page": "ingles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EntConsentimento.dc.html": {
+      "x": 440,
+      "y": 0,
+      "w": 360,
+      "h": 1300,
+      "title": "Consentimento, sem menu",
+      "page": "ingles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EnEntrar.dc.html": {
+      "x": 880,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Entrar, em inglês",
+      "page": "ingles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EnAviso.dc.html": {
+      "x": 1320,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Aviso: entrevista em português",
+      "page": "ingles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EnConversa.dc.html": {
+      "x": 1760,
+      "y": 0,
+      "w": 360,
+      "h": 780,
+      "title": "Conversa, interface em inglês",
+      "page": "ingles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EnInicio.dc.html": {
+      "x": 0,
+      "y": 1420,
+      "w": 1300,
+      "h": 900,
+      "title": "Início, em inglês",
+      "page": "ingles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EnCurriculo.dc.html": {
+      "x": 1380,
+      "y": 1420,
+      "w": 1300,
+      "h": 1420,
+      "title": "Currículo em inglês: a Viagem",
+      "page": "ingles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Spike.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1300,
+      "h": 1200,
+      "title": "A: Teia",
+      "page": "spikes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SpikeB.dc.html": {
+      "x": 1380,
+      "y": 0,
+      "w": 1300,
+      "h": 1500,
+      "title": "B: Frase",
+      "page": "spikes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SpikeC.dc.html": {
+      "x": 2760,
+      "y": 0,
+      "w": 1300,
+      "h": 1500,
+      "title": "C: Material",
+      "page": "spikes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SpikeCelA.dc.html": {
+      "x": 0,
+      "y": 1620,
+      "w": 360,
+      "h": 1700,
+      "title": "A: Teia, celular",
+      "page": "spikes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SpikeCelB.dc.html": {
+      "x": 1380,
+      "y": 1620,
+      "w": 360,
+      "h": 1700,
+      "title": "B: Frase, celular",
+      "page": "spikes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SpikeCelC.dc.html": {
+      "x": 2760,
+      "y": 1620,
+      "w": 360,
+      "h": 1700,
+      "title": "C: Material, celular",
+      "page": "spikes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Teia.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1300,
+      "h": 680,
+      "title": "1: Rede",
+      "page": "teias",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Teia2.dc.html": {
+      "x": 1380,
+      "y": 0,
+      "w": 1300,
+      "h": 680,
+      "title": "2: Órbita",
+      "page": "teias",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Teia3.dc.html": {
+      "x": 0,
+      "y": 800,
+      "w": 1300,
+      "h": 680,
+      "title": "3: Metrô",
+      "page": "teias",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Teia4.dc.html": {
+      "x": 1380,
+      "y": 800,
+      "w": 1300,
+      "h": 680,
+      "title": "4: Ramos",
+      "page": "teias",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TeiaCel1.dc.html": {
+      "x": 0,
+      "y": 1600,
+      "w": 360,
+      "h": 880,
+      "title": "1: Rede, celular",
+      "page": "teias",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TeiaCel2.dc.html": {
+      "x": 440,
+      "y": 1600,
+      "w": 360,
+      "h": 880,
+      "title": "2: Órbita, celular",
+      "page": "teias",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TeiaCel3.dc.html": {
+      "x": 880,
+      "y": 1600,
+      "w": 360,
+      "h": 880,
+      "title": "3: Metrô, celular",
+      "page": "teias",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TeiaCel4.dc.html": {
+      "x": 1320,
+      "y": 1600,
+      "w": 360,
+      "h": 880,
+      "title": "4: Ramos, celular",
+      "page": "teias",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Metro.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1300,
+      "h": 720,
+      "title": "1: Mapa",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Metro2.dc.html": {
+      "x": 1380,
+      "y": 0,
+      "w": 1300,
+      "h": 720,
+      "title": "2: Viagem",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Metro3.dc.html": {
+      "x": 2760,
+      "y": 0,
+      "w": 1300,
+      "h": 800,
+      "title": "3: Embarque",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Metro4.dc.html": {
+      "x": 0,
+      "y": 920,
+      "w": 1300,
+      "h": 720,
+      "title": "4: Rota da vaga",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Metro5.dc.html": {
+      "x": 1380,
+      "y": 920,
+      "w": 1300,
+      "h": 720,
+      "title": "5: Zoom",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MetroCel1.dc.html": {
+      "x": 0,
+      "y": 1760,
+      "w": 360,
+      "h": 960,
+      "title": "1: Mapa, celular",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MetroCel2.dc.html": {
+      "x": 440,
+      "y": 1760,
+      "w": 360,
+      "h": 960,
+      "title": "2: Viagem, celular",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MetroCel3.dc.html": {
+      "x": 880,
+      "y": 1760,
+      "w": 360,
+      "h": 960,
+      "title": "3: Embarque, celular",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MetroCel4.dc.html": {
+      "x": 1320,
+      "y": 1760,
+      "w": 360,
+      "h": 960,
+      "title": "4: Rota da vaga, celular",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MetroCel5.dc.html": {
+      "x": 1760,
+      "y": 1760,
+      "w": 360,
+      "h": 960,
+      "title": "5: Zoom, celular",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Metro5Exp.dc.html": {
+      "x": 2760,
+      "y": 920,
+      "w": 1300,
+      "h": 800,
+      "title": "5: Zoom, dentro da experiência",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MetroCel5Exp.dc.html": {
+      "x": 2200,
+      "y": 1760,
+      "w": 360,
+      "h": 1100,
+      "title": "5: Zoom, na experiência, celular",
+      "page": "metros",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Zoom.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1300,
+      "h": 560,
+      "title": "Carreira",
+      "page": "zoom",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ZoomPouco.dc.html": {
+      "x": 1380,
+      "y": 0,
+      "w": 1300,
+      "h": 560,
+      "title": "Pouco material",
+      "page": "zoom",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ZoomNormal.dc.html": {
+      "x": 0,
+      "y": 680,
+      "w": 1300,
+      "h": 980,
+      "title": "Normal",
+      "page": "zoom",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ZoomMuito.dc.html": {
+      "x": 1380,
+      "y": 680,
+      "w": 1300,
+      "h": 1400,
+      "title": "Muito material",
+      "page": "zoom",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ZoomCelCarreira.dc.html": {
+      "x": 0,
+      "y": 2200,
+      "w": 360,
+      "h": 820,
+      "title": "Carreira com 5 experiências, celular",
+      "page": "zoom",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ZoomCelPouco.dc.html": {
+      "x": 440,
+      "y": 2200,
+      "w": 360,
+      "h": 820,
+      "title": "Pouco material, celular",
+      "page": "zoom",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ZoomCelNormal.dc.html": {
+      "x": 880,
+      "y": 2200,
+      "w": 360,
+      "h": 1300,
+      "title": "Normal, celular",
+      "page": "zoom",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ZoomCelMuito.dc.html": {
+      "x": 1320,
+      "y": 2200,
+      "w": 360,
+      "h": 1800,
+      "title": "Muito material, celular",
+      "page": "zoom",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcCurriculoExp.dc.html": {
+      "x": 6900,
+      "y": 0,
+      "w": 1300,
+      "h": 1420,
+      "title": "Currículo: experiência",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcCurriculoHist.dc.html": {
+      "x": 8280,
+      "y": 0,
+      "w": 1300,
+      "h": 1420,
+      "title": "Currículo: a Viagem de uma história",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcCurriculoMuito.dc.html": {
+      "x": 9660,
+      "y": 0,
+      "w": 1300,
+      "h": 1840,
+      "title": "Currículo: muito material",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelCurriculoExp.dc.html": {
+      "x": 2640,
+      "y": 1520,
+      "w": 360,
+      "h": 1640,
+      "title": "Currículo: experiência, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelCurriculoHist.dc.html": {
+      "x": 3080,
+      "y": 1520,
+      "w": 360,
+      "h": 2150,
+      "title": "Currículo: a Viagem, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CelCurriculoMuito.dc.html": {
+      "x": 3520,
+      "y": 1520,
+      "w": 360,
+      "h": 2190,
+      "title": "Currículo: muito material, celular",
+      "page": "telas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstSemBullet.dc.html": {
+      "x": 3080,
+      "y": 0,
+      "w": 360,
+      "h": 1610,
+      "title": "Currículo: história sem bullet",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstPulada.dc.html": {
+      "x": 3520,
+      "y": 0,
+      "w": 360,
+      "h": 980,
+      "title": "Currículo: experiência pulada",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EstPouco.dc.html": {
+      "x": 3960,
+      "y": 0,
+      "w": 360,
+      "h": 1100,
+      "title": "Currículo: pouco material",
+      "page": "estados",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "EnCurriculoCel.dc.html": {
+      "x": 2760,
+      "y": 0,
+      "w": 360,
+      "h": 1670,
+      "title": "Currículo em inglês: experiência, celular",
+      "page": "ingles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Curriculo.dc.html": {
+      "x": 2760,
+      "y": 0,
+      "w": 928,
+      "h": 420,
+      "title": "Peça do Currículo: Zoom e Viagem",
+      "page": "zoom",
+      "is_interactive": true
+    },
+    "PcConta.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Conta",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcEntrar.dc.html": {
+      "x": 1380,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Entrar",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcConsentimento.dc.html": {
+      "x": 2760,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Consentimento, sem menu",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcAvisoEn.dc.html": {
+      "x": 4140,
+      "y": 0,
+      "w": 1300,
+      "h": 900,
+      "title": "Aviso: entrevista em português",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcComeco.dc.html": {
+      "x": 0,
+      "y": 1420,
+      "w": 1300,
+      "h": 900,
+      "title": "Início: ainda sem currículo",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcTerminei.dc.html": {
+      "x": 1380,
+      "y": 1420,
+      "w": 1300,
+      "h": 900,
+      "title": "Conversa: Terminei?",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcParada.dc.html": {
+      "x": 2760,
+      "y": 1420,
+      "w": 1300,
+      "h": 900,
+      "title": "Conversa: sem pergunta aberta",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcErro.dc.html": {
+      "x": 4140,
+      "y": 1420,
+      "w": 1300,
+      "h": 900,
+      "title": "Conversa: erro",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcReforco.dc.html": {
+      "x": 0,
+      "y": 2840,
+      "w": 1300,
+      "h": 900,
+      "title": "Conversa: aberta pelo currículo",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcVagasTravada.dc.html": {
+      "x": 1380,
+      "y": 2840,
+      "w": 1300,
+      "h": 900,
+      "title": "Vagas: antes de liberar",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcVagasVazia.dc.html": {
+      "x": 2760,
+      "y": 2840,
+      "w": 1300,
+      "h": 900,
+      "title": "Vagas: nenhuma ainda",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcVagaPede.dc.html": {
+      "x": 4140,
+      "y": 2840,
+      "w": 1300,
+      "h": 1000,
+      "title": "Uma vaga: não coberto",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcEspera.dc.html": {
+      "x": 0,
+      "y": 4260,
+      "w": 1300,
+      "h": 900,
+      "title": "Uma vaga: espera",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcVagaErro.dc.html": {
+      "x": 1380,
+      "y": 4260,
+      "w": 1300,
+      "h": 900,
+      "title": "Uma vaga: erro",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcSemCurriculo.dc.html": {
+      "x": 2760,
+      "y": 4260,
+      "w": 1300,
+      "h": 900,
+      "title": "Currículo: ainda sem versão",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcSemBullet.dc.html": {
+      "x": 4140,
+      "y": 4260,
+      "w": 1300,
+      "h": 1200,
+      "title": "Currículo: história sem bullet",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcPulada.dc.html": {
+      "x": 0,
+      "y": 5680,
+      "w": 1300,
+      "h": 900,
+      "title": "Currículo: experiência pulada",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcPouco.dc.html": {
+      "x": 1380,
+      "y": 5680,
+      "w": 1300,
+      "h": 900,
+      "title": "Currículo: pouco material",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcNada.dc.html": {
+      "x": 2760,
+      "y": 5680,
+      "w": 1300,
+      "h": 1300,
+      "title": "Currículo: nada a explorar",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PcMudou.dc.html": {
+      "x": 4140,
+      "y": 5680,
+      "w": 1300,
+      "h": 1300,
+      "title": "Currículo: depois de responder",
+      "page": "estadospc",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "PcConversa.dc.html",
+    "PcVagas.dc.html",
+    "PcVaga.dc.html",
+    "PcCurriculo.dc.html",
+    "CelInicio.dc.html",
+    "CelConversa.dc.html",
+    "CelVagas.dc.html",
+    "CelVaga.dc.html",
+    "CelCurriculo.dc.html",
+    "CelConta.dc.html",
+    "EstComeco.dc.html",
+    "EstTeclado.dc.html",
+    "EstTerminei.dc.html",
+    "EstParada.dc.html",
+    "EstErro.dc.html",
+    "EstSemReforco.dc.html",
+    "EstReforco.dc.html",
+    "EstMudou.dc.html",
+    "EstVagasTravada.dc.html",
+    "EstVagasVazia.dc.html",
+    "EstVagaPede.dc.html",
+    "EstEspera.dc.html",
+    "EstVagaErro.dc.html",
+    "EstSemCurriculo.dc.html",
+    "EntEntrar.dc.html",
+    "EntConsentimento.dc.html",
+    "EnEntrar.dc.html",
+    "EnAviso.dc.html",
+    "EnConversa.dc.html",
+    "EnInicio.dc.html",
+    "EnCurriculo.dc.html",
+    "Spike.dc.html",
+    "SpikeB.dc.html",
+    "SpikeC.dc.html",
+    "SpikeCelA.dc.html",
+    "SpikeCelB.dc.html",
+    "SpikeCelC.dc.html",
+    "Teia.dc.html",
+    "Teia2.dc.html",
+    "Teia3.dc.html",
+    "Teia4.dc.html",
+    "TeiaCel1.dc.html",
+    "TeiaCel2.dc.html",
+    "TeiaCel3.dc.html",
+    "TeiaCel4.dc.html",
+    "Metro.dc.html",
+    "Metro2.dc.html",
+    "Metro3.dc.html",
+    "Metro4.dc.html",
+    "Metro5.dc.html",
+    "MetroCel1.dc.html",
+    "MetroCel2.dc.html",
+    "MetroCel3.dc.html",
+    "MetroCel4.dc.html",
+    "MetroCel5.dc.html",
+    "Metro5Exp.dc.html",
+    "MetroCel5Exp.dc.html",
+    "Zoom.dc.html",
+    "ZoomPouco.dc.html",
+    "ZoomNormal.dc.html",
+    "ZoomMuito.dc.html",
+    "ZoomCelCarreira.dc.html",
+    "ZoomCelPouco.dc.html",
+    "ZoomCelNormal.dc.html",
+    "ZoomCelMuito.dc.html",
+    "PcCurriculoExp.dc.html",
+    "PcCurriculoHist.dc.html",
+    "PcCurriculoMuito.dc.html",
+    "CelCurriculoExp.dc.html",
+    "CelCurriculoHist.dc.html",
+    "CelCurriculoMuito.dc.html",
+    "EstSemBullet.dc.html",
+    "EstPulada.dc.html",
+    "EstPouco.dc.html",
+    "EnCurriculoCel.dc.html",
+    "Curriculo.dc.html",
+    "PcConta.dc.html",
+    "PcEntrar.dc.html",
+    "PcConsentimento.dc.html",
+    "PcAvisoEn.dc.html",
+    "PcComeco.dc.html",
+    "PcTerminei.dc.html",
+    "PcParada.dc.html",
+    "PcErro.dc.html",
+    "PcReforco.dc.html",
+    "PcVagasTravada.dc.html",
+    "PcVagasVazia.dc.html",
+    "PcVagaPede.dc.html",
+    "PcEspera.dc.html",
+    "PcVagaErro.dc.html",
+    "PcSemCurriculo.dc.html",
+    "PcSemBullet.dc.html",
+    "PcPulada.dc.html",
+    "PcPouco.dc.html",
+    "PcNada.dc.html",
+    "PcMudou.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}

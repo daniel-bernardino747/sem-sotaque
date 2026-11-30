@@ -1,0 +1,228 @@
+/* Clio app prototype. Tokens from the landing; --controle is new: the
+   landing's line (#c3c9d0) is 1.67:1 on white, and a control needs 3:1. */
+:root{
+  --bg:#e8ebee;--surface:#ffffff;--surface-2:#f5f6f8;
+  --line:#dce0e5;--controle:#747d88;
+  --ink:#13161b;--muted:#545c67;
+  --accent:#0a6a5a;--accent-hover:#08594b;--accent-soft:#e1f1ec;
+  --hit:#ffe97d;--hit-line:#8a6100;
+  --reject:#a3302a;--reject-soft:#fae9e6;
+  --resposta:#eef2f7;
+  --ui:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --display:"Schibsted Grotesk","Instrument Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+.app,.app *{box-sizing:border-box}
+.app{min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+.app h1,.app h2,.app h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.15;margin:0;text-wrap:balance}
+.app h1{font-size:28px;font-weight:800}
+.app h2{font-size:19px;font-weight:700}
+.app h3{font-size:16px;font-weight:700}
+.app p{margin:0;text-wrap:pretty}
+.app ul,.app ol{margin:0;padding:0;list-style:none}
+.app button{font:inherit;color:inherit;cursor:pointer}
+.app a{color:var(--accent)}
+.app :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.suave{color:var(--muted)}
+.pequeno{font-size:14px}
+
+/* top bar */
+.topo{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.topo-dentro{max-width:1200px;margin:0 auto;min-height:56px;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.marca{font:800 22px/1 var(--display);letter-spacing:-.03em}
+.topo-botao{min-height:44px;padding:0 10px;border:0;background:none;border-radius:8px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.topo-botao:hover{background:var(--surface-2)}
+.topo-botao[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.topo-botao svg,.menu svg{width:20px;height:20px;flex:none}
+
+/* shell: bottom menu on a phone, left menu on a computer */
+.corpo{flex:1;display:flex;flex-direction:column}
+.tela{order:1;flex:1;width:100%;max-width:720px;margin:0 auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.tela.larga{max-width:1000px}
+.menu{order:2;position:sticky;bottom:0;z-index:4;background:var(--surface);border-top:1px solid var(--line)}
+.menu ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.menu button{width:100%;min-height:60px;padding:8px 2px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:500;color:var(--muted)}
+.menu button[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 var(--accent)}
+.voltar{display:none}
+@media (max-width:899px){
+  .na-conversa .menu,.na-conversa .marca{display:none}
+  .na-conversa .voltar{display:inline-flex}
+}
+@media (min-width:900px){
+  .corpo.com-menu{display:grid;grid-template-columns:208px minmax(0,1fr);gap:32px;width:100%;max-width:1200px;margin:0 auto;padding:0 16px;align-items:start}
+  .menu{order:0;position:sticky;top:57px;bottom:auto;background:none;border:0;padding-top:28px}
+  .menu ul{grid-template-columns:minmax(0,1fr);gap:4px}
+  .menu button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 14px;border-radius:8px;font-size:16px;color:var(--ink)}
+  .menu button:hover{background:var(--surface-2)}
+  .menu button[aria-current="page"]{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+  .tela{margin:0;padding:28px 0 48px;gap:20px}
+  .tela.sozinha{margin:0 auto;padding-left:16px;padding-right:16px}
+  .app h1{font-size:36px}
+}
+
+/* pieces */
+.cartao{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.linha-entre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.botoes{display:flex;flex-wrap:wrap;gap:10px}
+.app .botao{min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid var(--controle);background:var(--surface);font-weight:600;line-height:1.2}
+.app .botao:hover{border-color:var(--ink)}
+.app .botao.primario{background:var(--accent);border-color:var(--accent);color:#fff}
+.app .botao.primario:hover{background:var(--accent-hover)}
+.app .botao.perigo{background:var(--reject);border-color:var(--reject);color:#fff}
+.app .link{min-width:44px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.app .link.neutro{color:var(--muted)}
+.app .link.risco{color:var(--reject)}
+@media (max-width:480px){.empilha{flex-direction:column}.empilha .botao{width:100%}}
+.etiqueta{display:inline-block;padding:4px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600}
+.etiqueta.neutra{background:var(--surface-2);color:var(--muted)}
+.etiqueta.falta{background:var(--reject-soft);color:var(--reject)}
+.barra{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.barra span{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.rosto{width:44px;height:44px;flex:none;border-radius:50%;background:#efe9fb}
+.rosto.grande{width:88px;height:88px}
+.centro{align-items:center;text-align:center;padding:32px 18px}
+.alerta{background:var(--reject-soft);border:1px solid var(--reject);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+
+/* a number says where it came from by its line and sign, not only its colour */
+.afirmado{font-weight:700;text-decoration:underline solid var(--ink) 2px;text-underline-offset:3px}
+.estimado{font-weight:700;background:var(--hit);padding:0 3px;border-radius:3px;border-bottom:2px dashed var(--hit-line)}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}
+
+/* lists */
+.lista{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lista li+li{border-top:1px solid var(--line)}
+.lista .item{width:100%;min-height:72px;padding:14px 18px;border:0;background:none;text-align:left;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.lista .item:hover{background:var(--surface-2)}
+.lista .item strong{display:block}
+
+/* tabs */
+.abas{display:flex;border-bottom:1px solid var(--controle)}
+.abas button{min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--muted)}
+.abas button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* the document: white paper, never themed */
+.papel{background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 10px 28px -16px rgb(19 22 27 / .4);padding:24px 22px;font:400 13px/1.5 Georgia,"Times New Roman",serif;display:flex;flex-direction:column;gap:10px}
+.papel strong{font-size:18px}
+.papel ul{list-style:disc;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+/* on a phone the PDF opens in its own viewer (V10) */
+@media (max-width:899px){.so-pc{display:none}}
+.destaque{border-color:var(--accent);background:var(--accent-soft)}
+.coluna{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* conversation: one question owns the screen */
+.conversa{padding-bottom:0}
+.cobertura-fixa{display:flex;flex-direction:column;gap:6px}
+.historico{display:flex;flex-direction:column;gap:10px}
+.historico .pergunta{color:var(--muted);font-size:15px}
+.historico .resposta{background:var(--resposta);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.atual{display:flex;gap:12px;align-items:flex-start;padding:6px 0 12px}
+.atual p{font:600 21px/1.35 var(--display);letter-spacing:-.01em}
+.compositor{position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px;display:flex;flex-direction:column;gap:4px}
+.campo{display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--controle);border-radius:12px;padding:6px}
+.campo textarea{flex:1;min-width:0;min-height:48px;padding:10px;border:0;border-radius:8px;resize:none;background:none;font:400 16px/1.5 var(--ui);color:var(--ink)}
+.campo textarea::placeholder{color:var(--muted);opacity:1}
+.campo .enviar{width:48px;height:48px;flex:none;border:0;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center}
+.folha{background:var(--surface);border:1px solid var(--controle);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+/* phone keyboard open: the page shrinks to what is left above it */
+.teclado{height:270px;flex:none;background:#c9ced6;display:grid;place-items:center;color:#3c434d;font-size:14px}
+.com-teclado{min-height:calc(100vh - 270px)}
+.com-teclado .historico,.com-teclado .cobertura-fixa .barra{display:none}
+.com-teclado .tela{padding-top:12px;gap:8px}
+.com-teclado .atual p{font-size:18px}
+
+/* forms and text */
+.caixa{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:12px;border:1px solid var(--controle);border-radius:8px;background:var(--surface)}
+.caixa input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+.lacuna{border:1px dashed var(--controle);border-radius:8px;padding:12px 14px;color:var(--muted);font-size:15px}
+.lingua{display:inline-flex;border:1px solid var(--controle);border-radius:99px;padding:3px;background:var(--surface)}
+.lingua button{min-width:48px;min-height:44px;border:0;border-radius:99px;background:none;font:600 14px/1 var(--mono)}
+.lingua button[aria-pressed="true"]{background:var(--ink);color:#fff}
+@media (prefers-reduced-motion:no-preference){.app .botao,.menu button,.topo-botao{transition:background-color .15s,border-color .15s}}
+
+/* ---- the résumé: career, experience, story. A line's number always goes with
+   its colour, and both belong to the story. Green stays for actions (V13) */
+.app.cv{--l1:#3346b0;--l2:#a84b08;--l3:#86307a;--l4:#0b6285;--l5:#6a5a00;--l6:#6b4a36;--l7:#4b5563;min-height:0;background:none;gap:12px}
+.cv-l1{--cor:var(--l1)}.cv-l2{--cor:var(--l2)}.cv-l3{--cor:var(--l3)}.cv-l4{--cor:var(--l4)}.cv-l5{--cor:var(--l5)}.cv-l6{--cor:var(--l6)}.cv-l7{--cor:var(--l7)}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cv-caminho{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:-8px 0 -6px;font-size:15px}
+.app .cv-caminho button{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.cv-placa{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--cor);color:#fff;font:700 14px/1 var(--display)}
+.cv-placas{display:flex;flex-wrap:wrap;gap:4px}
+/* filled = in use, dashed = could go in, dotted = not told yet */
+.cv-bola{position:relative;z-index:1;display:block;width:18px;height:18px;flex:none;border-radius:50%;border:3px solid var(--cor,var(--ink));background:var(--cor,var(--ink))}
+.cv-bola.p{border:2px dashed var(--cor,var(--ink));background:var(--surface)}
+.cv-bola.f{border:2px dotted var(--reject);background:var(--surface)}
+.cv-bola.mais{display:grid;place-items:center;width:auto;min-width:32px;height:24px;margin:-3px 0;padding:0 5px;border:2px solid var(--cor);border-radius:99px;background:var(--surface);font:700 13px/1 var(--display);color:var(--cor)}
+.cv-chave{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted)}
+.cv-chave span{display:inline-flex;align-items:center;gap:6px}
+.cv-chave .cv-bola{width:14px;height:14px}
+
+/* the career: downwards on a phone, left to right on a computer, newest first */
+.app .cv-empresa{position:relative;width:100%;min-height:76px;padding:10px 6px 10px 48px;border:0;border-radius:8px;background:none;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:left}
+.app .cv-empresa:hover,.app .cv-linha:hover{background:var(--surface-2)}
+.cv-empresa::before{content:"";position:absolute;left:17px;top:0;bottom:0;border-left:6px solid var(--ink)}
+.cv-empresa.primeira::before{top:50%}
+.cv-empresa.fim::before{bottom:50%}
+.cv-empresa.primeira.fim::before{display:none}
+.cv-empresa>i{position:absolute;left:6px;top:calc(50% - 14px);width:28px;height:28px;border-radius:50%;border:5px solid var(--ink);background:var(--surface)}
+.cv-empresa.vazia>i{border-style:dotted;border-color:var(--controle)}
+.cv-empresa b{line-height:1.2}
+.cv-empresa small{font-size:14px;color:var(--muted)}
+
+/* an experience: one row per story, with its bullet and its named points */
+.cv-linhas{display:flex;flex-direction:column}
+.app .cv-linha{width:100%;padding:16px 0;border:0;border-top:1px solid var(--line);background:none;display:flex;flex-direction:column;gap:8px;text-align:left}
+.cv-cab{width:100%;display:flex;align-items:center;gap:8px}
+.cv-cab small{margin-left:auto;flex:none;font-size:13px;color:var(--muted)}
+.cv-bullet{display:block;max-width:72ch;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.cv-sem{font-size:15px;font-weight:600}
+/* each point draws its own piece of track, so a hidden one leaves no gap */
+.cv-trilho{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-top:4px}
+.cv-estacao{position:relative;min-width:0;padding:0 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;font-weight:500;line-height:1.2;text-align:center}
+.cv-estacao::before{content:"";position:absolute;left:0;right:0;top:7px;border-top:4px solid var(--cor)}
+.cv-rotulo{max-width:100%;hyphens:auto;overflow-wrap:anywhere}
+
+/* a story: the trip through its four stops */
+.cv-parada{position:relative;padding:0 0 14px 34px}
+.cv-parada::before{content:"";position:absolute;left:7px;top:0;bottom:0;border-left:4px solid var(--cor)}
+.cv-parada.primeira::before{top:10px}
+.cv-parada.fim::before{bottom:calc(100% - 10px)}
+.cv-parada>.cv-bola{position:absolute;left:0;top:2px}
+.cv-parada-cab{min-height:24px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.cv-ponto{padding:8px 0;display:flex;flex-direction:column;gap:2px}
+.cv-ponto+.cv-ponto{border-top:1px solid var(--line)}
+.cv-ponto.pedido .cv-situacao{color:var(--accent);font-weight:600}
+.cv-situacao{font-size:13px}
+.cv-nome{display:flex;align-items:center;gap:8px}
+.cv-bola.mini{width:12px;height:12px;border-width:2px}
+.cv-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+.cv-acoes{display:flex;flex-wrap:wrap;gap:0 16px}
+.app .cv-acoes .link{min-width:44px;padding:0;font-size:15px;text-align:left}
+
+@media (max-width:899px){
+  .cv-trilho{width:calc(100% + 24px);margin:0 -12px}
+  .cv-estacao{padding:0 2px}
+  .cv-estacao.fora-cel{display:none}
+  .cv-estacao.inicio-cel::before{left:50%}
+  .cv-estacao.fim-cel::before{right:50%}
+}
+@media (min-width:900px){
+  .cv-estacao{font-size:14px}
+  .cv-estacao.fora-pc{display:none}
+  .cv-estacao.inicio-pc::before{left:50%}
+  .cv-estacao.fim-pc::before{right:50%}
+  .cv-empresas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .app .cv-empresa{min-height:160px;padding:52px 8px 10px;justify-content:flex-start;align-items:center;text-align:center}
+  .cv-empresa::before,.cv-empresa.primeira::before,.cv-empresa.fim::before{left:0;right:0;top:25px;bottom:auto;border-left:0;border-top:6px solid var(--ink)}
+  .cv-empresa.primeira::before{left:50%}
+  .cv-empresa.fim::before{right:50%}
+  .cv-empresa>i{left:calc(50% - 14px);top:14px}
+  .cv-placas{justify-content:center}
+  .cv-viagem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cv-parada{padding:30px 14px 0 0}
+  .cv-parada::before,.cv-parada.primeira::before,.cv-parada.fim::before{left:0;right:0;top:9px;bottom:auto;border-left:0;border-top:4px solid var(--cor)}
+  .cv-parada.fim::before{right:calc(100% - 10px)}
+  .cv-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .cv-extras .cv-ponto+.cv-ponto{border-top:0}
+  .cv-viagem .cv-pe,.cv-extras .cv-pe{flex-direction:column;align-items:flex-start}
+}

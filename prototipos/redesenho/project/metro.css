@@ -1,0 +1,152 @@
+/* SPIKE, round 3, throwaway: five ideas on the metro. A line always has its
+   number next to its colour. Green stays for actions and progress (V13). */
+.metros{--l1:#3346b0;--l2:#a84b08;--l3:#86307a}
+.l1{--cor:var(--l1)}.l2{--cor:var(--l2)}.l3{--cor:var(--l3)}.l0{--cor:var(--ink)}
+.metros .tela{max-width:940px;gap:12px;padding-top:14px}
+.metros h1{font-size:22px}
+.metros .menu a{min-height:60px;padding:8px 2px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none}
+.metros .menu a[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 var(--accent)}
+.faixa-troca{background:#ffd02e;color:#13161b;display:flex;align-items:center;justify-content:center;gap:8px}
+.app .faixa-troca button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.faixa-troca svg{width:20px;height:20px}
+.faixa-troca span{min-width:150px;text-align:center;font:600 14px/1 var(--mono)}
+
+.quadro{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.placa-linha{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--cor);color:#fff;font:700 14px/1 var(--display)}
+.linhas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.app .linhas button{min-height:44px;padding:4px 6px;border:1.5px solid var(--controle);border-radius:8px;background:var(--surface);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600}
+.app .linhas button[aria-pressed="true"]{border-color:var(--cor);box-shadow:inset 0 0 0 2px var(--cor)}
+.palco{display:grid;gap:12px}
+.detalhe{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:140px;display:flex;flex-direction:column;gap:6px}
+.topo-detalhe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px;color:var(--muted)}
+.topo-detalhe b{color:var(--ink)}
+.detalhe .acoes{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:auto}
+.linha-pedidos{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;font-size:15px}
+
+/* a station: filled = in use, dashed ring = could go in, dotted ring = not told yet */
+.bola{position:relative;z-index:1;display:block;width:18px;height:18px;flex:none;border-radius:50%;border:3px solid var(--cor);background:var(--cor)}
+.solta>.bola,.bola.solta{border:2px dashed var(--cor);background:var(--surface)}
+.falta>.bola,.bola.falta{border:2px dotted var(--reject);background:var(--surface)}
+.pedida>.bola,.bola.pedida{border:3px solid var(--accent);background:var(--accent)}
+[aria-pressed="true"]>.bola{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
+.chave{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.chave span{display:inline-flex;align-items:center;gap:6px}
+.chave .bola{width:14px;height:14px}
+
+/* 1: the map. 330px tall */
+.cidade{position:relative;height:330px;overflow:hidden}
+.cidade>svg{position:absolute;inset:0;width:100%;height:100%}
+.trecho{fill:none;stroke:var(--cor);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trecho.pode{stroke-width:3;stroke-dasharray:3 8}
+.trecho.apagado{stroke:var(--line)}
+.app .ponto{position:absolute;width:17%;min-height:56px;padding:0;border:0;background:none;transform:translate(-50%,-9px);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:500;line-height:1.12;text-align:center;overflow-wrap:anywhere}
+.ponto span:last-child{position:relative;z-index:1;background:var(--surface);padding:0 2px}
+.app .ponto[aria-pressed="true"]{font-weight:700}
+.app .ponto.apagado{color:var(--muted)}
+.ponto.apagado>.bola{border-color:var(--controle)}
+.ponto.uso.apagado>.bola{background:var(--controle)}
+.app .central{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30%;max-width:150px;min-height:48px;padding:4px 8px;border:3px dashed var(--ink);border-radius:99px;background:var(--surface);font-size:13px;font-weight:700;line-height:1.1}
+.app .central.pedida{border:3px solid var(--accent);background:var(--accent-soft)}
+.app .central[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.app .projeto{width:100%;min-height:48px;margin-top:8px;padding:4px 10px;border:2px dashed var(--controle);border-radius:8px;background:none;display:flex;align-items:center;gap:10px;font-size:14px;text-align:left}
+.app .projeto.pedida{border:2px solid var(--accent);background:var(--accent-soft)}
+.app .projeto[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+
+/* 2: the trip. Four stops, always the same ones */
+.viagem{display:flex;flex-direction:column}
+.app .parada{position:relative;min-height:56px;padding:6px 6px 6px 44px;border:0;border-radius:8px;background:none;text-align:left}
+.parada::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:5px solid var(--cor)}
+.viagem .parada:first-child::before{top:50%}
+.parada.falta::before{border-left:3px dotted var(--reject);margin-left:1px}
+.parada>.bola{position:absolute;left:11.5px;top:calc(50% - 9px)}
+.app .parada[aria-pressed="true"]{background:var(--surface-2)}
+.parada small{display:block;font-size:13px;color:var(--muted)}
+.parada b{display:block;font-size:15px;line-height:1.2}
+.terminal{position:relative;margin-top:0;padding:10px 12px 10px 44px;background:var(--ink);color:#fff;border-radius:0 8px 8px 8px;font:500 15px/1.4 var(--ui)}
+.terminal small{display:block;color:#cdd3db;font-size:13px}
+.terminal::before{content:"";position:absolute;left:16px;top:14px;width:9px;height:9px;border-radius:2px;background:#fff}
+.ramais{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--muted)}
+.app .ramais button{min-height:44px;padding:4px 10px;border:2px dashed var(--cor);border-radius:99px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600}
+.app .ramais button.falta{border:2px dotted var(--reject)}
+.app .ramais button.pedida{border:2px solid var(--accent);background:var(--accent-soft)}
+.app .ramais button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+
+/* 3: the departures board */
+.mini{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.mini-linha{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.mini-nome{width:92px;flex:none}
+.mini-trilho{position:relative;flex:1;display:flex;justify-content:space-between;align-items:center}
+.mini-trilho::before{content:"";position:absolute;left:4px;right:4px;top:50%;margin-top:-2px;border-top:4px solid var(--cor)}
+.mini-trilho .bola{width:14px;height:14px}
+.partidas{background:#14181f;color:#fff;border-radius:10px;overflow:hidden}
+.partidas h2{padding:10px 12px;font:600 14px/1 var(--mono);letter-spacing:0;color:#ffd02e}
+.partida{min-height:56px;padding:4px 8px 4px 12px;border-top:1px solid #343b46;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.partida .placas{display:flex;gap:3px}
+.partida .placa-linha{box-shadow:0 0 0 1px #8d96a3}
+.partida .placa-linha.l0{background:#14181f;border:1px dashed #fff;box-shadow:none}
+.partida b{display:block;font:600 14px/1.25 var(--mono)}
+.partida small{display:block;font-size:13px;line-height:1.25;color:#c3cad4}
+.app .partida button{min-height:44px;min-width:92px;padding:4px 8px;border:1px solid #8d96a3;border-radius:8px;background:none;color:#fff;font-size:13px;font-weight:600}
+.app .partida button[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--accent)}
+
+/* 4: the route to a job. 250px tall */
+.rota{position:relative;height:250px}
+.rota>svg{position:absolute;inset:0;width:100%;height:100%}
+.trecho.fundo{stroke-width:4;opacity:.3}
+.trecho.caminho{stroke:var(--ink);stroke-width:7}
+.trecho.sem-saida{stroke:var(--reject);stroke-width:4;stroke-dasharray:2 9}
+.rota .placa-linha{position:absolute;left:0;transform:translateY(-50%);z-index:2}
+.rota .ponto{width:19%}
+.rota .ponto>.bola{border-color:var(--ink);background:var(--surface);border-width:4px}
+.app .rota .ponto.fechada{color:var(--reject);font-weight:700}
+.rota .ponto.fechada>.bola{border:3px solid var(--reject)}
+.rota .ponto.fechada>.bola::before,.rota .ponto.fechada>.bola::after{content:"";position:absolute;left:5px;top:0;height:12px;border-left:2px solid var(--reject);transform:rotate(45deg)}
+.rota .ponto.fechada>.bola::after{transform:rotate(-45deg)}
+.de-para{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;margin-bottom:6px}
+
+/* 5: zoom, from the career to the stations */
+.trilha-zoom{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;min-height:44px;font-size:14px}
+.app .trilha-zoom button{min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.carreira{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:8px}
+.carreira::before{content:"";position:absolute;left:16.6%;right:16.6%;top:23px;border-top:6px solid var(--ink)}
+.app .cidadezinha{position:relative;min-height:148px;padding:0 4px 8px;border:0;border-radius:8px;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.cidadezinha i{z-index:1;width:36px;height:36px;border-radius:50%;border:6px solid var(--ink);background:var(--surface)}
+.cidadezinha small{font-size:13px;font-weight:500;color:var(--muted)}
+.cidadezinha .placas{display:flex;gap:4px}
+.app .linha-zoom{width:100%;min-height:72px;padding:8px 6px;border:0;border-top:1px solid var(--line);background:none;display:flex;flex-direction:column;gap:8px;text-align:left;font-weight:700}
+.linha-zoom .cab{display:flex;align-items:center;gap:8px;width:100%}
+.linha-zoom .cab small{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
+.app .linha-zoom{padding:14px 6px}
+.app .linha-zoom:hover{background:var(--surface-2)}
+/* the line's current bullet, right under its title */
+.bullet-atual{display:block;max-width:72ch;font-size:15px;font-weight:400;line-height:1.45;color:var(--muted);text-wrap:pretty}
+/* every dot says what it is, without a tap */
+.trilho-nomes{position:relative;width:100%;display:grid;padding-top:4px}
+.trilho-nomes .via{position:absolute;top:11px;border-top:4px solid var(--cor)}
+.parada-nome{min-width:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;font-weight:500;line-height:1.15;text-align:center;overflow-wrap:break-word}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (min-width:900px){.parada-nome{font-size:14px}}
+.estacoes-zoom{display:flex;flex-direction:column}
+.estacoes-zoom li{position:relative;min-height:48px;padding:6px 8px 6px 44px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.estacoes-zoom li::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:5px solid var(--cor)}
+.estacoes-zoom li:first-child::before{top:50%}
+.estacoes-zoom li:last-child::before{bottom:50%}
+.estacoes-zoom li>.bola{position:absolute;left:11.5px;top:calc(50% - 9px)}
+.estacoes-zoom small{font-size:13px;color:var(--muted);white-space:nowrap}
+
+@media (min-width:900px){
+  .metros h1{font-size:26px}
+  .metros .menu a{min-height:44px;padding:0 14px;justify-content:flex-start;border-radius:8px;font-size:16px;color:var(--ink)}
+  .metros .menu a[aria-current="page"]{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+  .palco.com-detalhe{grid-template-columns:minmax(0,1fr) 290px;align-items:start}
+  .quadro{padding:14px}
+  .mini-nome{width:170px}
+  /* the trip runs left to right */
+  .viagem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .app .parada{min-height:104px;padding:40px 8px 8px;text-align:center}
+  .parada::before,.viagem .parada:first-child::before{left:0;right:0;top:20px;bottom:auto;border-left:0;border-top:5px solid var(--cor)}
+  .viagem .parada:first-child::before{left:50%}
+  .parada.falta::before{border-left:0;border-top:3px dotted var(--reject);margin:1px 0 0}
+  .parada>.bola{left:calc(50% - 9px);top:13.5px}
+  .terminal{border-radius:8px;margin-top:8px}
+}

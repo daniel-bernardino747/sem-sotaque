@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIKE: Zoom com pouco e muito material</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="clio.css">
+<link rel="stylesheet" href="metro.css">
+<link rel="stylesheet" href="zoom.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- SPIKE round 4, throwaway. Question: does the zoom hold up with little and a lot of material? -->
+<div class="app metros" lang="pt-BR">
+<div class="faixa-troca" role="group" aria-label="Trocar a quantidade de material">
+  <button type="button" aria-label="Quantidade anterior" onClick="{{anterior}}"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg></button>
+  <span>{{nomeCenario}}</span>
+  <button type="button" aria-label="Próxima quantidade" onClick="{{proxima}}"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"></path></svg></button>
+</div>
+<header class="topo"><div class="topo-dentro"><span class="marca">Clio</span><span class="suave pequeno">Conta</span></div></header>
+<div class="corpo com-menu">
+<nav class="menu" aria-label="Menu principal">
+  <ul>
+    <li><a href="Main.dc.html">Início</a></li>
+    <li><a href="PcConversa.dc.html">Conversa</a></li>
+    <li><a href="PcVagas.dc.html">Vagas</a></li>
+    <li><a href="Zoom.dc.html" aria-current="page">Currículo</a></li>
+  </ul>
+</nav>
+<main class="tela">
+  <div><h1>{{titulo}}</h1><p class="suave pequeno">{{subtitulo}}</p></div>
+
+  <section class="quadro">
+    <sc-if value="{{temVolta}}" hint-placeholder-val="{{false}}">
+      <nav class="trilha-zoom" aria-label="Onde você está">
+        <button type="button" onClick="{{verCarreira}}">Carreira</button><span aria-hidden="true">›</span>
+        <sc-if value="{{z2}}" hint-placeholder-val="{{true}}"><strong>{{exp.nome}}</strong></sc-if>
+        <sc-if value="{{z3}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{verExp}}">{{exp.nome}}</button><span aria-hidden="true">›</span><strong>{{linha.nome}}</strong></sc-if>
+      </nav>
+    </sc-if>
+
+    <sc-if value="{{z1}}" hint-placeholder-val="{{true}}">
+      <div class="empresas">
+        <sc-for list="{{exps}}" as="e" hint-placeholder-count="3">
+          <button type="button" class="{{e.classe}}" onClick="{{e.entrar}}"><i></i><b>{{e.nome}}</b><small>{{e.quando}} · {{e.conta}}</small><span class="placas" aria-hidden="true"><sc-for list="{{e.linhas}}" as="l" hint-placeholder-count="2"><span class="{{l.classePlaca}}">{{l.n}}</span></sc-for></span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{z2}}" hint-placeholder-val="{{false}}">
+      <div>
+        <sc-for list="{{exp.linhas}}" as="l" hint-placeholder-count="3">
+          <button type="button" class="{{l.classe}}" onClick="{{l.entrar}}">
+            <span class="cab"><span class="placa-linha">{{l.n}}</span>{{l.nome}}<small>{{l.conta}}</small></span>
+            <sc-if value="{{l.comBullet}}" hint-placeholder-val="{{true}}"><span class="bullet-atual" lang="en">{{l.frase}}</span></sc-if>
+            <sc-if value="{{l.semBullet}}" hint-placeholder-val="{{false}}"><span class="sem-bullet">Ainda sem bullet</span></sc-if>
+            <span class="estacoes-linha">
+              <sc-for list="{{l.paradas}}" as="p" hint-placeholder-count="4"><span class="{{p.classe}}"><span class="{{p.classeBola}}">{{p.dentro}}</span><span>{{p.curto}}</span><span class="so-leitor">{{p.lida}}</span></span></sc-for>
+            </span>
+          </button>
+        </sc-for>
+        <sc-if value="{{expVazia}}" hint-placeholder-val="{{false}}"><p>Você pulou esta experiência. Ela ainda não tem histórias.</p><button type="button" class="link" onClick="{{conversar}}">Contar algo sobre ela</button></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{z3}}" hint-placeholder-val="{{false}}">
+      <sc-if value="{{linha.comBullet}}" hint-placeholder-val="{{true}}"><p class="bullet-atual" lang="en" style="margin-bottom: 8px">{{linha.frase}}</p></sc-if>
+      <sc-if value="{{linha.semBullet}}" hint-placeholder-val="{{false}}"><p class="sem-bullet" style="margin-bottom: 8px">Ainda sem bullet</p></sc-if>
+      <ul class="{{linha.classeLista}}">
+        <sc-for list="{{linha.todas}}" as="p" hint-placeholder-count="5"><li><span class="{{p.classeBola}}"></span><span>{{p.curto}}</span><small>{{p.situacao}}</small></li></sc-for>
+      </ul>
+    </sc-if>
+
+    <sc-if value="{{conversando}}" hint-placeholder-val="{{false}}"><p class="pequeno" role="status"><strong>Aqui a conversa abriria.</strong></p></sc-if>
+  </section>
+
+  <sc-if value="{{comChave}}" hint-placeholder-val="{{true}}"><p class="chave l0"><span><i class="bola"></i>em uso</span><span><i class="bola solta"></i>pode entrar</span><span><i class="bola falta"></i>falta contar</span></p></sc-if>
+  <p class="suave pequeno">Spike descartável. O Rodrigo e os dados são inventados. Nada é gravado.</p>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cenario":{"editor":"enum","options":["pouco","normal","muito"],"default":"normal"},"experiencia":{"editor":"enum","options":["","maracatu"],"default":""},"$preview":{"width":1300,"height":560}}'>
+// All invented. A stop is [short title, u = in use | p = could go in | f = not told yet].
+// `forca` is the story's, as the app has it today; the bullet is the latest general résumé's.
+const CONCILIACAO = { nome: 'Conciliação de boletos', forca: 3, frase: 'Cut boleto reconciliation from 4 hours to 25 minutes by rewriting the service in Go, with parallel batches read from Kafka.',
+  e: [['4h → 25min', 'u'], ['PHP → Go', 'u'], ['~1,2 mi por mês', 'p'], ['10h → 7h', 'p'], ['~8 mil lojistas', 'p']] };
+const COBRANCAS = { nome: 'Cobranças duplicadas', forca: 3, frase: 'Ended ~30 support tickets a month about duplicate charges, with none in the following 3 months, by making the charges API idempotent.',
+  e: [['~30 por mês', 'u'], ['Zero em 3 meses', 'u'], ['Chave no Postgres', 'u'], ['Quantas cobranças?', 'f'], ['~8 mil lojistas', 'p']] };
+const MENTORIA = { nome: 'Mentoria', forca: 1, frase: 'Mentored 2 junior developers, one promoted within a year.',
+  e: [['2 juniores', 'u'], ['Como ajudou?', 'f']] };
+const FRAUDE = { nome: 'Fraude no Pix', forca: 3, frase: null, e: [['~R$ 50 mil barrados', 'p'], ['Regra por velocidade', 'p']] };
+const CAPIBARIBE = { id: 'capibaribe', nome: 'Transportadora Capibaribe', quando: '2020–2022', linhas: [
+  { nome: 'Relatórios de frete', forca: 2, frase: 'Cut freight reporting from ~2 days a month of manual spreadsheet work to one click by automating report generation for the finance team.', e: [['~2 dias → 1 clique', 'u'], ['O que mais mudou?', 'f']] },
+  { nome: 'Rastreamento', forca: 3, frase: 'Built the Node.js delivery-tracking API used by ~400 drivers, who used to call dispatch instead.', e: [['API em Node', 'u'], ['~400 motoristas', 'u'], ['~5 mil eventos por dia', 'p']] }
+] };
+const FREVO = { id: 'frevo', nome: 'Agência Frevo Digital', quando: '2018–2019', linhas: [] };
+const MARACATU = { id: 'maracatu', nome: 'Fintech Maracatu', quando: '2022–hoje' };
+const CENARIOS = {
+  pouco: [{ ...MARACATU, linhas: [MENTORIA] }],
+  normal: [{ ...MARACATU, linhas: [MENTORIA, CONCILIACAO, FRAUDE, COBRANCAS] }, CAPIBARIBE, FREVO],
+  // 6 bullets with 30 stops, plus a story with no bullet.
+  muito: [
+    { ...MARACATU, linhas: [
+      MENTORIA, FRAUDE,
+      { ...CONCILIACAO, e: [['4h → 25min', 'u'], ['PHP → Go', 'u'], ['Lotes no Kafka', 'u'], ['~1,2 mi por mês', 'p'], ['10h → 7h', 'p'], ['~8 mil lojistas', 'p'], ['Tempo no Grafana', 'p'], ['Quanto custava?', 'f'], ['Quem usava?', 'f']] },
+      { nome: 'Documentação da API', forca: 1, frase: 'Wrote the charges API guide that merchants follow to integrate.', e: [['Guia da API', 'u'], ['Exemplos de código', 'p'], ['Quem usou?', 'f']] },
+      { ...COBRANCAS, e: [['~30 por mês', 'u'], ['Zero em 3 meses', 'u'], ['Chave no Postgres', 'u'], ['~8 mil lojistas', 'p'], ['Desenho próprio', 'p'], ['Quantas cobranças?', 'f'], ['Quanto custava?', 'f']] },
+      { nome: 'Testes de integração', forca: 2, frase: 'Caught boleto format errors before release by adding integration tests for each bank’s layout.', e: [['Formato dos bancos', 'u'], ['Antes do deploy', 'u'], ['Casos reais', 'p'], ['Quantos erros?', 'f']] },
+      { nome: 'Avisos de pagamento', forca: 2, frase: 'Stopped losing payment notifications by adding retries and a dead-letter queue to the webhook service.', e: [['Novas tentativas', 'u'], ['Fila de falhas', 'u'], ['~40 perdidos por dia', 'p'], ['Alertas novos', 'p'], ['Quanto caiu?', 'f']] }
+    ] },
+    CAPIBARIBE,
+    FREVO,
+    { id: 'caju', nome: 'Estúdio Caju', quando: '2017–2018', linhas: [{ nome: 'Loja virtual', forca: 2, frase: 'Built the online store that replaced the studio’s phone orders.', e: [['Pedidos por telefone', 'u'], ['Quantas vendas?', 'f']] }] },
+    { id: 'mangue', nome: 'Laboratório Mangue', quando: '2016–2017', linhas: [] }
+  ]
+};
+const NOMES = { pouco: 'Pouco material', normal: 'Normal', muito: 'Muito material' };
+const CLASSE = { u: 'uso', p: 'solta', f: 'falta' };
+const SITUACAO = { u: 'em uso', p: 'pode entrar', f: 'falta contar' };
+// What is open comes first when a line doesn't fit: the bullet already tells what is in use.
+const PRIORIDADE = { p: 0, f: 0, u: 1 };
+// Up to this many fit. Past it, one fewer, and the last place is "+N".
+const CABEM = { cel: 5, pc: 8 };
+
+class Component extends DCLogic {
+  state = {};
+
+  /** The stops a line shows on each width, in their own order, with "+N" when some don't fit. */
+  paradas(estacoes) {
+    const total = estacoes.length;
+    const ordem = estacoes.map((_, i) => i).sort((a, b) => PRIORIDADE[estacoes[a][1]] - PRIORIDADE[estacoes[b][1]] || a - b);
+    const mostra = (tela) => new Set(total <= CABEM[tela] ? ordem : ordem.slice(0, CABEM[tela] - 1));
+    const cel = mostra('cel');
+    const pc = mostra('pc');
+    const itens = [];
+    estacoes.forEach(([curto, st], i) => {
+      if (pc.has(i)) itens.push({ curto, dentro: '', cel: cel.has(i), pc: true, classeBola: 'bola ' + CLASSE[st], lida: ', ' + SITUACAO[st] + '. ' });
+    });
+    const mais = (n, tela) => ({ curto: 'mais', dentro: '+' + n, cel: tela === 'cel', pc: tela === 'pc', classeBola: 'bola mais', lida: '. ' });
+    if (total > cel.size) itens.push(mais(total - cel.size, 'cel'));
+    if (total > pc.size) itens.push(mais(total - pc.size, 'pc'));
+    ['cel', 'pc'].forEach((tela) => {
+      const visiveis = itens.filter((x) => x[tela]);
+      visiveis[0]['inicio-' + tela] = true;
+      visiveis[visiveis.length - 1]['fim-' + tela] = true;
+    });
+    return itens.map((x) => ({
+      ...x,
+      classe: ['parada-nome', x.cel ? '' : 'so-pc', x.pc ? '' : 'so-cel', ...['inicio-cel', 'fim-cel', 'inicio-pc', 'fim-pc'].map((c) => (x[c] ? c : ''))].filter(Boolean).join(' ')
+    }));
+  }
+
+  renderVals() {
+    const s = this.state || {};
+    const cenario = s.cenario ?? this.props.cenario ?? 'normal';
+    const expId = s.exp === undefined ? this.props.experiencia || null : s.exp;
+    const trocar = (passo) => () => {
+      const todos = Object.keys(CENARIOS);
+      // Maracatu is in every scenario, so the zoom level can stay.
+      const fica = expId === 'maracatu' ? 'maracatu' : null;
+      this.setState({ cenario: todos[(todos.indexOf(cenario) + passo + todos.length) % todos.length], exp: fica, linha: null, conversando: false });
+    };
+    const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+
+    const lista = CENARIOS[cenario];
+    const exps = lista.map((e, i) => {
+      // Strongest story first; with the same strength, the one that already has a bullet.
+      const ordenadas = [...e.linhas].sort((a, b) => b.forca - a.forca || Number(Boolean(b.frase)) - Number(Boolean(a.frase)));
+      const comBullet = ordenadas.filter((l) => l.frase).length;
+      return {
+        ...e,
+        classe: 'empresa' + (i === 0 ? ' primeira' : '') + (i === lista.length - 1 ? ' fim' : '') + (e.linhas.length ? '' : ' vazia'),
+        conta: e.linhas.length ? plural(comBullet, 'bullet', 'bullets') : 'pulada',
+        entrar: () => this.setState({ exp: e.id, linha: null, conversando: false }),
+        linhas: ordenadas.map((l, k) => {
+          const n = k + 1;
+          const abertas = l.e.filter((x) => x[1] !== 'u').length;
+          const todas = [...l.e].sort((a, b) => PRIORIDADE[a[1]] - PRIORIDADE[b[1]]);
+          return {
+            ...l,
+            n,
+            comBullet: Boolean(l.frase),
+            semBullet: !l.frase,
+            classe: 'linha-zoom l' + n,
+            classePlaca: 'placa-linha l' + n,
+            classeLista: 'estacoes-zoom l' + n,
+            conta: abertas ? abertas + ' a explorar' : '',
+            paradas: this.paradas(l.e),
+            todas: todas.map(([curto, st]) => ({ curto, situacao: SITUACAO[st], classeBola: 'bola ' + CLASSE[st] })),
+            entrar: () => this.setState({ linha: n })
+          };
+        })
+      };
+    });
+    const exp = exps.find((e) => e.id === expId) || { nome: '', quando: '', conta: '', linhas: [] };
+    const linha = exp.linhas.find((l) => l.n === s.linha);
+    const z1 = !expId;
+    const z3 = Boolean(linha);
+    const z2 = !z1 && !z3;
+
+    return {
+      nomeCenario: NOMES[cenario], anterior: trocar(-1), proxima: trocar(1),
+      titulo: z3 ? linha.nome : z2 ? exp.nome : 'Sua carreira',
+      subtitulo: z3 ? exp.nome : z2 ? exp.quando + ' · ' + exp.conta : 'Toque numa experiência para chegar mais perto',
+      z1, z2, z3, temVolta: !z1,
+      exps, exp,
+      linha: linha || { nome: '', frase: '', comBullet: false, semBullet: false, classeLista: '', todas: [] },
+      expVazia: z2 && exp.linhas.length === 0,
+      comChave: !z1 && exp.linhas.length > 0,
+      verCarreira: () => this.setState({ exp: null, linha: null, conversando: false }),
+      verExp: () => this.setState({ linha: null }),
+      conversando: s.conversando === true, conversar: () => this.setState({ conversando: true })
+    };
+  }
+}
+</script>
+</body>
+</html>
