@@ -11,7 +11,7 @@ import { CaixaDeEntrada } from './caixa-de-entrada';
 import { ProvedorDaContagem } from './contagem';
 import { Conversa } from './conversa';
 import { Fio } from './fio';
-import { FONTES } from './fontes';
+import { FONTES } from '../_visual/fontes';
 import type { Lingua } from './lingua';
 import { NAO_LIDAS } from './linhas';
 import { Pastas } from './pastas';
