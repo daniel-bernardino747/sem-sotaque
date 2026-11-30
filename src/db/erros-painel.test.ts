@@ -1,11 +1,13 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { sql } from 'drizzle-orm';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 
 import { db, fecharDb } from './client';
 import { criarTester, errosEAtritos, registrarChamadaLlm, registrarEvento } from './index';
 import * as t from './schema';
+import { TEST_DATABASE_URL } from './test-setup';
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -13,6 +15,11 @@ afterAll(fecharDb);
 const DIA = 24 * 60 * 60 * 1000;
 
 describe.skipIf(semBanco)('errosEAtritos (o painel)', () => {
+  it('counts nothing another test file wrote', async () => {
+    const [{ nome }] = await db().execute<{ nome: string }>(sql`select current_database() as nome`);
+    expect(`/${nome}`).not.toBe(new URL(TEST_DATABASE_URL).pathname);
+  });
+
   it("groups the week's errors, and ties a screen's error to the server's by the digest", async () => {
     const marca = `Classe${Date.now()}`;
     const { sessao } = await criarTester({ apelido: 'Fulana Inventada', origem: 'teste' });
