@@ -5,6 +5,10 @@ import type { Viewport } from 'next';
 import { Azeret_Mono, Libre_Caslon_Display } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { HTML_LANG } from '@/lingua';
+import { ProvedorDaLingua } from '@/lingua/cliente';
+import { linguaAtual } from '@/lingua/servidor';
+
 import './globals.css';
 
 // The one web font: field labels, numbers and stamps. Reading text stays in the phone's own face.
@@ -35,10 +39,19 @@ export const viewport: Viewport = {
   interactiveWidget: 'resizes-content',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+/**
+ * The page's `lang` follows the language (V22). The body says Portuguese
+ * again, so what is not in the two languages is marked as it should: the old
+ * screens, the legal texts, the panel. A screen in the two languages says its
+ * own in its wrapper, as the new frame and the landing do.
+ */
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const lingua = await linguaAtual();
   return (
-    <html lang="pt-BR" className={`${mono.variable} ${serifa.variable}`}>
-      <body>{children}</body>
+    <html lang={HTML_LANG[lingua]} className={`${mono.variable} ${serifa.variable}`}>
+      <body lang="pt-BR">
+        <ProvedorDaLingua lingua={lingua}>{children}</ProvedorDaLingua>
+      </body>
     </html>
   );
 }
