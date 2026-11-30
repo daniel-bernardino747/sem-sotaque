@@ -8,5 +8,5 @@ export const generateMetadata = () => tituloDoDocumento('termos');
 export const viewport = VIEWPORT_CLARO;
 
 export default function Termos() {
-  return Documento({ nome: 'termos' });
+  return <Documento nome="termos" />;
 }

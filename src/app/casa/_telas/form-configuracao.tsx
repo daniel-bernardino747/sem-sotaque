@@ -10,11 +10,8 @@ import { useLingua } from '@/lingua/cliente';
 import type { StatusDosCaminhos } from '@/llm/disponibilidade';
 
 import type { EstadoConfiguracao } from '../acoes';
-import { avisoDoCaminho, TEXTOS_DA_CONFIGURACAO } from '../_textos/configuracao';
+import { textoDoAviso, TEXTOS_DA_CONFIGURACAO } from '../_textos/configuracao';
 import { BotaoEnviar } from './botao-enviar';
-
-/** The ways, in the order shown. */
-const CAMINHOS = ['api', 'assinatura_claude', 'assinatura_chatgpt'] as const satisfies readonly CaminhoModelo[];
 
 /**
  * The way to the model (step 28): one box per way, the unavailable ones
@@ -41,7 +38,7 @@ export function FormConfiguracao({
     <form action={acao} className="clio-config">
       <h2 id="caminho-titulo">{t.caminhos}</h2>
       <div className="clio-config-opcoes" role="radiogroup" aria-labelledby="caminho-titulo">
-        {CAMINHOS.map((caminho) => {
+        {(Object.keys(t.opcoes) as CaminhoModelo[]).map((caminho) => {
           const estadoDele = status[caminho];
           return (
             <label key={caminho} className="c-opcao clio-config-opcao">
@@ -59,7 +56,7 @@ export function FormConfiguracao({
                 </span>
                 <span>{t.opcoes[caminho].descricao}</span>
                 <span className="c-suave c-pequeno">
-                  {avisoDoCaminho(t, estadoDele.disponivel ? estadoDele.detalhe : estadoDele.motivo)}
+                  {textoDoAviso(t, estadoDele.disponivel ? estadoDele.detalhe : estadoDele.motivo)}
                 </span>
               </span>
             </label>
@@ -78,7 +75,7 @@ export function FormConfiguracao({
       </label>
       {estado.erro && (
         <p role="alert" className="c-erro">
-          {avisoDoCaminho(t, estado.erro)}
+          {textoDoAviso(t, estado.erro)}
         </p>
       )}
       {estado.salvo && (
