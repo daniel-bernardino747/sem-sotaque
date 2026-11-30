@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { LIMITE_PDF } from '@/import/limites';
@@ -12,6 +12,7 @@ import { useLingua } from '@/lingua/cliente';
 import type { EstadoEnvio } from '../acoes';
 import { TEXTOS_DE_IMPORTAR } from '../_textos/importar';
 import { BotaoEnviar } from './botao-enviar';
+import { useEnvio } from './envio';
 
 /** Always on the page, so a screen reader hears what comes into it. */
 function Espera({ texto }: { texto: string }) {
@@ -35,13 +36,13 @@ export function EnvioCurriculo({
   enviar: (anterior: EstadoEnvio, form: FormData) => Promise<EstadoEnvio>;
 }) {
   const { ou, curriculo: t } = TEXTOS_DE_IMPORTAR[useLingua()];
-  const [estado, acao] = useActionState(enviar, { erro: null, texto: '' });
+  const { estado, form } = useEnvio<EstadoEnvio>(enviar, { erro: null, texto: '' }, { erro: 'sem_resposta', texto: '' });
   const [pdfGrande, setPdfGrande] = useState(false);
   const erro = pdfGrande ? 'grande_demais' : estado.erro;
   const noPdf = erro === 'grande_demais' || erro === 'nao_e_pdf' || erro === 'sem_texto';
 
   return (
-    <form action={acao} className="c-cartao clio-importar-form">
+    <form {...form} className="c-cartao clio-importar-form">
       <label className="c-campo">
         {t.pdf}
         <input
