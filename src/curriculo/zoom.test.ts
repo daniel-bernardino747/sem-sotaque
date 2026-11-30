@@ -58,6 +58,8 @@ describe('the career', () => {
     expect(periodo({ periodoInicio: '2021-05' })).toEqual({ de: '2021', ate: null });
     expect(periodo({ periodoInicio: '2021-05', periodoOriginal: 'mai 2021 - 2023' })).toEqual({ de: '2021', ate: '2023' });
     expect(periodo({ periodoOriginal: '2019 - atual' })).toEqual({ de: '2019', ate: 'hoje' });
+    expect(periodo({ periodoOriginal: 'Jan 2019 – Current' })).toEqual({ de: '2019', ate: 'hoje' });
+    expect(periodo({ periodoInicio: '2019-01', periodoOriginal: 'Jan 2019 - now' })).toEqual({ de: '2019', ate: 'hoje' });
     expect(periodo({ periodoOriginal: '2019' })).toEqual({ de: '2019', ate: null });
     expect(periodo({ periodoFim: '2019-04' })).toEqual({ de: null, ate: '2019' });
     expect(periodo({})).toEqual({ de: null, ate: null });
@@ -232,6 +234,13 @@ describe("a company's name", () => {
     expect(z.carreira.map((e) => e.nome)).toEqual(['Um banco digital', 'Loja Inventada']);
     expect(JSON.stringify(z)).not.toContain('Banco Inventado');
   });
+
+  it("stays as it is in the person's own words, which no screen changes", () => {
+    const banco = empresa('banco', { organizacao: 'Banco Inventado', confidencial: true, descricaoPublica: 'Um banco digital' });
+    const z = zoom(corpus([banco], [historia('h', 'banco', { enunciado: 'No Banco Inventado, refiz a fila.' })]));
+    expect(z.carreira[0].nome).toBe('Um banco digital');
+    expect(z.carreira[0].historias[0].enunciado).toBe('No Banco Inventado, refiz a fila.');
+  });
 });
 
 describe('the points of a line', () => {
@@ -243,6 +252,9 @@ describe('the points of a line', () => {
 
   it.each([
     ['4h → 25min', '4h → 25min'],
+    // An arrow parts two numbers, with or without spaces around it.
+    ['120ms→45ms', '120ms → 45ms'],
+    ['30min->5min por ficha', '30min → 5min por ficha'],
     ['O time inteiro adotou o processo novo', 'O time inteiro adotou o…'],
     // The rest of a number is never cut off: "R$ 50" is not "R$ 50 mil".
     ['Barrou em fraudes um total de R$ 50 mil', 'Barrou em fraudes um total…'],
