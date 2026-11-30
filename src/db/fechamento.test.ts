@@ -102,7 +102,7 @@ describe.skipIf(semBanco)('o fim da sessão', () => {
     f.set('depoimento_pode_usar', 'sim');
     f.set('comentario', 'O PDF demorou.');
     const lido = lerOpiniao(f);
-    if (!lido.ok) throw new Error(lido.erro);
+    if (!lido.ok) throw new Error(lido.erro.tipo);
     await gravarOpiniao(sessaoId, lido.dados);
 
     expect((await fechamentoDaSessao(sessaoId)).fechamento).toMatchObject({
@@ -122,7 +122,7 @@ describe.skipIf(semBanco)('o fim da sessão', () => {
     const f = new FormData();
     f.set('depoimento', 'Pode melhorar.');
     const lido = lerOpiniao(f);
-    if (!lido.ok) throw new Error(lido.erro);
+    if (!lido.ok) throw new Error(lido.erro.tipo);
     await gravarOpiniao(sessaoId, lido.dados);
 
     expect((await fechamentoDaSessao(sessaoId)).fechamento).toMatchObject({ depoimento: 'Pode melhorar.', depoimentoPodeUsar: false });
