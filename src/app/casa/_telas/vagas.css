@@ -180,7 +180,7 @@
 
 /* Wide, as in the prototype: the PDF is a page. */
 .clio-app .clio-tela:has(> .clio-vaga-abas) {
-  max-width: 900px;
+  max-width: 1000px;
 }
 
 .clio-app .clio-vaga-abas {
