@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useId, useState } from 'react';
 
 import { useLingua } from '@/lingua/cliente';
 
@@ -57,6 +57,8 @@ export function ApagarDados({
   visual?: keyof typeof CLASSES;
 }) {
   const t = TEXTOS_DE_APAGAR[useLingua()];
+  // The Conta has two of these: its own and the foot's.
+  const idDoTitulo = useId();
   const [confirmando, setConfirmando] = useState(false);
   // Each step takes the place of the button that had the focus: in the new
   // look the focus goes along, always to a button that erases nothing.
@@ -74,8 +76,8 @@ export function ApagarDados({
   }
 
   return (
-    <form action={acao} className={c.caixa} role="alertdialog" aria-labelledby="apagar-titulo">
-      <p id="apagar-titulo">
+    <form action={acao} className={c.caixa} role="alertdialog" aria-labelledby={idDoTitulo}>
+      <p id={idDoTitulo}>
         <strong>{t.titulo}</strong> {avisoDeApagar(t, { comConta, cancelaAssinatura })}
       </p>
       {baixarAntes && (
