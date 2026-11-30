@@ -78,6 +78,14 @@ export function textoIncluiLeitura(versao: string): boolean {
   return versao === 'v1' || versao === 'v2';
 }
 
+/** The text of the free round (step 30). No screen shows it until step 31. */
+export const CONSENTIMENTO_RODADA_VERSAO = 'rodada-v1';
+
+/** The free round's own consent (R11), `rodada-*`: the one whose data the 90-day cleanup erases. */
+export function textoDaRodada(versao: string | null): boolean {
+  return versao !== null && versao.startsWith('rodada-');
+}
+
 export interface Trecho {
   texto: string;
   negrito: boolean;

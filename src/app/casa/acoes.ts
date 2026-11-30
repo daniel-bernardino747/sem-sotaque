@@ -12,6 +12,7 @@ import { cancelarAntesDeApagar } from '@/assinatura/cancelar';
 import { cobranca } from '@/assinatura/stripe';
 import { entradaAtual, sessaoAtual, sessaoComAcesso } from '@/conta/servidor';
 import {
+  aceitarConsentimentoCompleto,
   apagarSessao,
   assinaturaDaConta,
   apagarVaga as esvaziarVaga,
@@ -137,6 +138,13 @@ export async function aceitarConsentimento(form: FormData): Promise<void> {
   if (form.get('aceito') === 'sim') {
     await registrarConsentimento(sessao.id, CONSENTIMENTO_VERSAO, form.get('pode_ler') === 'sim');
   }
+  redirect('/casa');
+}
+
+/** The whole consent, for who subscribed after the free round (step 30). Without the box ticked the page shows again. */
+export async function aceitarTudo(form: FormData): Promise<void> {
+  const sessao = await sessaoDaAcao();
+  if (form.get('aceito') === 'sim') await aceitarConsentimentoCompleto(sessao.id, CONSENTIMENTO_VERSAO);
   redirect('/casa');
 }
 

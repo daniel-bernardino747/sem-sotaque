@@ -22,6 +22,12 @@ describe('antesDaCasa', () => {
     });
   });
 
+  it('asks who subscribed after the free round for the whole consent, wherever the round stopped', () => {
+    for (const estado of ['consentiu', 'interrogando', 'pronto'] as const) {
+      expect(antesDaCasa({ estado, textoConsentimentoVersao: 'rodada-v1', recusouAvaliadorEm: null })).toBe('consentimento_completo');
+    }
+  });
+
   it('shows consent v2 again to a v1 session in the middle of the interrogation, once', () => {
     const v1 = { estado: 'interrogando' as const, textoConsentimentoVersao: 'v1', recusouAvaliadorEm: null };
     expect(antesDaCasa(v1)).toBe('reconsentimento');

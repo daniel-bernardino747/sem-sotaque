@@ -148,6 +148,20 @@
       "when": 1794227430121,
       "tag": "0020_configuracao",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796036406873,
+      "tag": "0021_rodadas",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796038910213,
+      "tag": "0022_aviso-da-rodada",
+      "breakpoints": true
     }
   ]
 }

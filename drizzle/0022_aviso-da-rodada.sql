@@ -1,0 +1,1 @@
+ALTER TABLE "sessoes" ADD COLUMN "rodada_avisada_em" timestamp with time zone;
