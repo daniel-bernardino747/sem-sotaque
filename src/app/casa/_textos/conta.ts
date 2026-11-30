@@ -15,9 +15,9 @@ interface TextosDaConta {
 }
 
 /**
- * The Conta's words, from the approved prototype. What is not there (the
- * reading turned on, MODO=local, the source code) is what the old home says.
- * Only `pt` shows until #21.
+ * The Conta's words, from the approved prototype. Not in it, and still to be
+ * approved: the reading turned on, the Configuração, the source code and what
+ * a button says while it works. Only `pt` shows until #21.
  */
 export const TEXTOS_DA_CONTA: Record<Lingua, TextosDaConta> = {
   pt: {
