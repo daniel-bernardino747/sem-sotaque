@@ -10,8 +10,8 @@
  */
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 
-/** The fields of a Postgres error that say what failed, with no value in them. */
-const DO_POSTGRES = [
+/** The fields of a cause that say what failed, with no value in them. */
+const CAMPOS = [
   'code',
   'severity',
   'schema_name',
@@ -22,20 +22,24 @@ const DO_POSTGRES = [
   'routine',
 ] as const;
 
-/** A copy: postgres.js locks the query and its values into the error it makes. */
-function semValores(causa: unknown): unknown {
-  if (!(causa instanceof Error) || causa.name !== 'PostgresError') return causa;
-  const original = causa as Error & Partial<Record<(typeof DO_POSTGRES)[number], string>>;
-  const copia = new Error(`Postgres error ${original.code}`);
-  copia.name = causa.name;
-  for (const campo of DO_POSTGRES) {
+/**
+ * A copy of any cause, whatever its class: the production build shortens
+ * `PostgresError` to a letter, so its name says nothing. And not the cause
+ * itself: postgres.js locks the query and its values into it.
+ */
+function semValores(causa: unknown): Error | undefined {
+  if (typeof causa !== 'object' || causa === null) return undefined;
+  const original = causa as Partial<Record<(typeof CAMPOS)[number], unknown>>;
+  const copia = new Error(`database error ${String(original.code ?? '?')}`);
+  copia.name = 'ErroDoBanco';
+  for (const campo of CAMPOS) {
     if (original[campo] !== undefined) Object.assign(copia, { [campo]: original[campo] });
   }
   copia.stack = `${copia.name}: ${copia.message}`;
   return copia;
 }
 
-const causas = new WeakMap<DrizzleQueryError, unknown>();
+const causas = new WeakMap<DrizzleQueryError, Error | undefined>();
 
 /**
  * Drizzle's constructor assigns `params` and `cause`, then captures the stack.
