@@ -21,6 +21,7 @@ Para o Daniel e um advogado. **Nada aqui é parecer jurídico.** O português n�
 15. **"Última atualização".** A tradução repete a data do português. Falta decidir se ela terá uma data própria.
 16. **"Ainda não passaram por um advogado".** A tradução mantém a ressalva. Se a revisão acontecer, decidir se essa frase muda **nas duas línguas**. Nesse caso, veja [`aviso-previo.md`](aviso-previo.md).
 17. **"Levar uma cópia" → "take a copy with you".** Não cita um direito específico. Veja a portabilidade na tabela da LGPD.
+18. **"Não é apagado daqui" → "is not deleted from here".** Em inglês, pode parecer que a cópia continua aqui. "Can't be deleted from here" é mais claro, mas troca "não é" por "não pode ser".
 
 ## Termos da LGPD
 
@@ -62,7 +63,7 @@ A frase sobre qual língua vale está em [`lingua-que-vale.md`](lingua-que-vale.
 
 ## Onde o português não parece bater com o app
 
-Nenhum item foi corrigido, nem no texto nem no código. **Os itens 1 a 4 são os mais importantes.**
+Nenhum item foi corrigido, nem no texto nem no código. **Os itens 1 a 4 e o 19 são os mais importantes.**
 
 1. **O redesenho muda o lugar dos botões, mesmo só em português.** Os textos dizem:
    - "Apagar meus dados" fica no rodapé de toda tela;
@@ -75,17 +76,25 @@ Nenhum item foi corrigido, nem no texto nem no código. **Os itens 1 a 4 são os
    - a descrição das histórias, inclusive as que vieram do currículo importado;
    - as linhas originais do currículo;
    - os resultados, o cargo e as tecnologias;
+   - as anotações que o modelo faz sobre outros assuntos citados na conversa;
    - **na conversa da vaga, o texto de um requisito marcado como "já usei".**
 
    O `vagas-v2` só cita a Anthropic como destino do texto da vaga e do que sai dele. A política também não diz que a TypeSafe recebe algo da vaga.
-3. **A retirada de nomes antes do envio à TypeSafe tem limites.** `pseudonimo.ts` troca o nome encontrado na primeira linha do currículo ou no cabeçalho e as organizações que o app conhece. Um cliente, colega ou empresa citado só numa resposta pode não ser reconhecido. O texto diz, sem ressalvas, "sem o seu nome nem o nome das empresas".
-4. **Detalhes de erros podem ficar fora do prazo de 90 dias.** A tabela `erros` guarda só o tipo e o lugar do erro, mas há outros registros:
-   - `chamadas_llm.erro` e `decisoes_avaliador.erro` podem guardar a mensagem do erro, sem limpeza em 90 dias;
-   - `registrarErro` também escreve a mensagem no log do container. A retenção desse log não foi conferida. Um comentário em `schema.ts` diz que mensagens de erro podem conter texto da pessoa;
-   - "Tentar de novo" e `turno_ocupado` ficam em `eventos`, sem esse prazo. A política não cita o `turno_ocupado`, e o `v4` não cita nenhum dos dois;
-   - a limpeza da tabela `erros` só roda quando outro erro é registrado. Sem erros novos, um registro pode passar dos 90 dias.
+3. **O nome da pessoa pode ir para a TypeSafe.** `pseudonimo.ts` procura o nome na primeira linha do currículo e, se não achar, usa o cabeçalho. **Um nome todo em maiúsculas, como "RODRIGO LIMA", não é reconhecido.** O cabeçalho só é pedido antes da primeira geração, então pode não existir ainda na primeira conversa. Num teste com esse nome inventado e sem cabeçalho, "oi, sou Rodrigo" não mudou, e a conferência do envio não barrou o texto. Com "Rodrigo Lima", o nome foi trocado.
 
-   Não encontrei um caso em que o texto da conversa tenha sido guardado. O que falta é uma garantia de que isso não acontece nesses registros.
+   As organizações que o app conhece também são trocadas. Um cliente, colega ou empresa citado só numa resposta pode não ser reconhecido. O texto diz, sem ressalvas, "sem o seu nome nem o nome das empresas".
+4. **Uma mensagem de erro pode guardar texto do currículo ou da conversa.** A política promete "nunca o texto da sua conversa ou do seu currículo". A tabela `erros` cumpre isso: guarda só o tipo e o lugar do erro. Outros registros podem guardar mais:
+   - **Log do container, na importação:** `registrarErro` escreve a mensagem inteira no log. Se a conferência da importação falhar, ela pode trazer até 60 caracteres de cada linha que o modelo devolveu como original (`src/import/extracao.ts`).
+   - **Log do container, no banco:** quando uma consulta falha, o Drizzle instalado põe os valores dela na mensagem. Se a falha acontecer ao gravar uma resposta ou um currículo, e o erro passar por `registrarErro`, o texto pode ir para o log. A retenção desse log não foi conferida.
+   - **`geracoes.erro`:** guarda até 500 caracteres da mensagem, sem limpeza em 90 dias.
+   - **`decisoes_avaliador.erro`:** quando a conferência barra um envio à TypeSafe, guarda o nome ou a empresa que encontrou. Também não tem limpeza em 90 dias, e "Apagar esta vaga" não apaga essas decisões.
+   - **`chamadas_llm.erro`:** guarda a mensagem de erro da chamada ao modelo, sem limpeza em 90 dias.
+
+   "Apagar meus dados" limpa os três campos do banco, mas não o log. Isso vem da leitura do código. Os logs e o banco de produção **não foram olhados**, então não se sabe se já aconteceu.
+
+   O prazo de 90 dias também tem falhas:
+   - A limpeza da tabela `erros` só roda quando outro erro é registrado. Sem erros novos, um registro pode passar dos 90 dias.
+   - "Tentar de novo" e `turno_ocupado` ficam em `eventos`, sem esse prazo. A política não cita o `turno_ocupado`, e o `v4` não cita nenhum dos dois.
 5. **Alguns dados guardados não estão na política:**
    - a origem, o apelido e quem indicou a pessoa (`testers`);
    - as notas que o Daniel escreve sobre a sessão (`notas_daniel`);
@@ -101,6 +110,8 @@ Nenhum item foi corrigido, nem no texto nem no código. **Os itens 1 a 4 são os
    - os eventos das vagas e as datas, os tempos e os tokens das chamadas ao modelo;
    - os IDs dos eventos do Stripe, sem ligação com a conta nessa tabela.
 
+   A tela depois de apagar diz que "tudo o que saiu deles" não existe mais. Ela não fala do que fica, do backup nem da TypeSafe.
+
    Mesmo sem conteúdo, o advogado precisa avaliar se isso cabe em "sem nada que identifique você". O `vagas-v2` diz que "fica só a contagem" da vaga apagada, mas essas linhas, esses eventos e os custos ficam.
 9. **Apagar uma vaga não apaga o que a conversa dela acrescentou ao Corpus.** A conversa e os currículos da vaga são apagados, mas as histórias, os números e as tecnologias continuam (passo 16). O `vagas-v2` e a confirmação de apagar não dizem isso.
 10. **Nem toda linha do currículo tem número.** Os termos prometem "um número de verdade em cada linha". O app também aceita um resultado `qualitativo`, sem número.
@@ -115,10 +126,13 @@ Nenhum item foi corrigido, nem no texto nem no código. **Os itens 1 a 4 são os
 16. **Uma cópia completa dos dados é feita à mão.** A política promete responder em até 15 dias. O arquivo do Corpus não inclui a conversa, as vagas, os currículos nem os dados do item 5.
 17. **A idade mínima só está nos textos.** O app não pergunta a idade, e a caixa do consentimento não fala dela.
 18. **O consentimento resume menos do que a política guarda.** Em "O que fica guardado", o `v4` não cita o cabeçalho, as indicações, o depoimento, os custos nem os dados da assinatura. Conferir se o link para a política basta.
+19. **Os contatos de quem é indicado:**
+    - **Uso:** o app diz que o Daniel vai falar com a pessoa indicada e contar quem a indicou. Na política, "Para que" não cita esse uso, e nada explica como essa pessoa, que não aceitou nada, é informada ou pode pedir para apagar os dados.
+    - **Exclusão:** "Apagar meus dados" só apaga as indicações **feitas pela conta**. Se outra pessoa indicou quem apagou a conta, o nome e o contato continuam guardados. A política diz que não fica nada que identifique a pessoa.
 
 ## Para o Daniel decidir (#35)
 
-1. **O que fazer com os itens 1 a 4 da seção anterior.** O item 1 precisa de uma decisão antes do lançamento do redesenho, **mesmo só em português**. Os itens 2 a 4 já valem para o app no ar e não dependem do inglês.
+1. **O que fazer com os itens 1 a 4 e o 19 da seção anterior.** O item 1 precisa de uma decisão antes do lançamento do redesenho, **mesmo só em português**. Os itens 2 a 4 e o 19 já valem para o app no ar e não dependem do inglês.
 2. **Como registrar o aceite das vagas.** Hoje, o app grava só a data (`vagas_consentiu_em`), sem a versão nem a língua. Assim, não dá para provar se a pessoa leu `vagas-v2` em português ou em inglês. As opções, descritas no PR #41, são uma coluna nova, um evento ou manter esse texto só em português. A última esbarra na V24: ninguém pode aceitar um texto que não lê. Nenhuma coluna foi criada.
 3. **O que fazer com o novo aceite do v1.** A #34 não inclui a tradução do `v2` (`REACEITE_VERSAO`), de `MUDOU_NO_V2` nem dos botões dessa tela. É preciso traduzir tudo ou manter a tela em português, gravando `v2`. A #27 segue a segunda opção se o texto em inglês não existir, mas isso também esbarra na V24. Antes, conferir se alguma sessão ainda depende dessa tela.
 4. **A frase sobre qual língua vale** (advogado).

@@ -29,13 +29,15 @@ Se a #21 gravar o cookie também para quem não escolheu uma língua, a frase so
 
 **Em português:**
 
-> A política de privacidade muda em {data}: a partir desse dia, a língua que você escolher para a Clio, português ou inglês, fica guardada num cookie neste navegador. Os termos, a política e os textos de aceite também passam a ter uma versão em inglês. A conversa continua em português.
+> A política de privacidade muda em {data}: a partir desse dia, a língua que você escolher para a Clio, português ou inglês, fica guardada num cookie neste navegador. Os termos e a política também passam a ter uma versão em inglês. A conversa continua em português.
 
 **Em inglês:**
 
-> The privacy policy changes on {data}: from that day, the language you choose for Clio, Portuguese or English, is kept in a cookie in this browser. The terms, the policy and the acceptance texts will also have an English version. The interview stays in Portuguese.
+> The privacy policy changes on {data}: from that day, the language you choose for Clio, Portuguese or English, is kept in a cookie in this browser. The terms and the policy will also have an English version. The interview stays in Portuguese.
 
 O link depois do aviso é "Ler a política" / "Read the policy".
+
+O aviso não cita os textos de aceite porque o das vagas e o novo aceite do v1 podem continuar só em português (veja "Para o Daniel decidir" em [`revisao.md`](revisao.md)).
 
 **Frase opcional, só se o advogado confirmar a cláusula e ela mudar os termos e a política:**
 

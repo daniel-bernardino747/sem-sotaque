@@ -11,7 +11,7 @@ Telas: `consentimento.tsx` e, nas partes marcadas, `consentimento-completo.tsx`.
 | Português | Inglês |
 |---|---|
 | Antes de começar | Before you start |
-| Eu sou o Daniel, dev como você. Vou te perguntar sobre o que você fez, em português, até cada linha do seu currículo ter um resultado que você defende numa entrevista. No fim, você recebe o currículo em inglês, em PDF. (dif. 1) | I'm Daniel, a developer like you. I'll ask you about what you've done, in Portuguese, until every line of your résumé has a result you can defend in a job interview. At the end, you get the résumé in English, as a PDF. |
+| Eu sou o Daniel, dev como você. Vou te perguntar sobre o que você fez, em português, até cada linha do seu currículo ter um resultado que você defende numa entrevista. No fim, você recebe o currículo em inglês, em PDF. (**texto de hoje; a #27 não usa este**: dif. 1) | I'm Daniel, a developer like you. I'll ask you about what you've done, in Portuguese, until every line of your résumé has a result you can defend in a job interview. At the end, you get the résumé in English, as a PDF. |
 | De 20 a 40 min | 20 to 40 min |
 | Pode parar e voltar quando quiser | You can stop and come back whenever you want |
 | Nenhum número inventado | No made-up numbers |
@@ -69,13 +69,15 @@ Telas: `sem-acesso.tsx` e `assinar.tsx`.
 | O pagamento é pelo Stripe. Eu não vejo o número do seu cartão. | Payment is through Stripe. I don't see your card number. |
 | Ao assinar, você concorda com os **termos de uso**. O que acontece com os seus dados está na **política de privacidade**. | By subscribing, you agree to the **terms of use**. What happens to your data is in the **privacy policy**. |
 | O que você me contou continua seu, com ou sem assinatura: **Baixar meu Corpus**. | What you told me is still yours, with or without a subscription: **Download my Corpus**. |
+| Recebi o seu pagamento | I received your payment |
+| A sua página abre em alguns segundos. | Your page opens in a few seconds. |
 | O pagamento não passou | The payment didn't go through |
 | O Stripe não conseguiu cobrar o trimestre no seu cartão. Atualize o cartão e a sua página abre de novo. | Stripe couldn't charge your card for the quarter. Update your card and your page opens again. |
 | Gerenciar assinatura / Abrindo… | Manage subscription / Opening… |
 
 ## Apagar
 
-Telas: `apagar-dados.tsx` e `apagar-vaga.tsx`. O app de hoje vale mais que o resumo do protótipo (dif. 4).
+Telas: `apagar-dados.tsx`, `apagar-vaga.tsx` e, depois de apagar, `apagado.tsx`. O app de hoje vale mais que o resumo do protótipo (dif. 4).
 
 | Português | Inglês |
 |---|---|
@@ -92,6 +94,12 @@ Telas: `apagar-dados.tsx` e `apagar-vaga.tsx`. O app de hoje vale mais que o res
 | Apagar esta vaga? | Delete this job? |
 | O texto da vaga, os requisitos e o que você marcou somem para sempre. Ela continua contando no limite de vagas. | The text of the job, the requirements and what you marked are gone forever. It still counts toward the job limit. |
 | Sim, apagar a vaga / Apagando… / Cancelar | Yes, delete the job / Deleting… / Cancel |
+| Seus dados foram apagados | Your data was deleted |
+| O currículo, as respostas e tudo o que saiu deles não existem mais. (veja o item 8 de "Onde o português não parece bater com o app" em [`revisao.md`](revisao.md)) | The résumé, the answers and everything that came out of them no longer exist. |
+| A sua conta saiu junto. | Your account went with them. |
+| Este link não abre mais nada. (link antigo) | This link doesn't open anything anymore. |
+| Obrigado por ter testado. | Thank you for trying it out. |
+| Começar de novo (`MODO=local`) | Start over |
 
 ## Depoimento
 
@@ -124,5 +132,5 @@ Tela: `fim.tsx`. É um consentimento separado, que a política cita.
    - Nenhuma das duas diz que a conversa é em português. A #27 cobre isso com outro aviso, antes da primeira pergunta.
 2. **Caixa "Pode ler".** No protótipo, o inglês é "You can read it to improve the product. Optional, and you can turn it off anytime.". Ele não diz quem lê nem o que é lido. Além disso, o consentimento manda marcar a caixa "Pode ler", que aparece como "Allow reading" no botão do protótipo. A proposta usa "Allow reading" nos três lugares e traduz a explicação inteira.
 3. **"Ninguém lê".** O protótipo diz "what you tell me here". O português não diz "me", e quem pergunta pode ser a Clio. A proposta tira "me".
-4. **Confirmação de apagar.** O resumo do protótipo não diz que o resto do trimestre não volta, nem cita os 7 dias. A proposta traduz o aviso completo de hoje.
+4. **Confirmação de apagar.** O resumo do protótipo não diz que o resto do trimestre não volta, nem cita os 7 dias. A proposta traduz o aviso completo de hoje. O protótipo também troca o botão "Cancelar" por "Não apagar" / "Don't delete", que não se confunde com cancelar a assinatura. A proposta mantém o botão de hoje. Falta escolher um dos dois.
 5. **Link da política.** O protótipo usa só "Privacidade" / "Privacy". A proposta traduz o nome completo, como no rodapé de hoje.

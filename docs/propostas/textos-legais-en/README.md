@@ -20,8 +20,8 @@
 - **Não copie estes arquivos para `src/conteudo` antes da aprovação.** O app lê `consentimento-v4-en.md`, por exemplo, e a #27 pode usar a presença do arquivo como sinal de que ele está disponível. Por isso, as propostas têm outros nomes.
 - `src/conteudo/propostas-em-ingles.test.ts` confere que:
   - cada proposta tem os mesmos blocos, números, nomes e contatos que o texto em português;
-  - o código, os scripts e os arquivos públicos não citam nem copiam as propostas;
+  - o código, os scripts e os arquivos públicos não citam as propostas nem têm uma frase longa igual às delas (um trecho curto ou alterado pode passar);
   - os textos em português não mudaram.
 - O teste não sabe se a tradução é fiel. Isso precisa da revisão de uma pessoa.
 - Se os termos ou a política mudarem com a aprovação do Daniel, atualize a proposta e o hash no teste. Um consentimento já aceito nunca muda.
-- **Na aprovação (#35):** crie os arquivos novos em `src/conteudo`, tire do teste o bloco "the proposals are not in the app" e aponte a comparação para os arquivos aprovados.
+- **Na aprovação (#35):** crie os arquivos novos em `src/conteudo`, tire do teste o bloco "the proposals are not in the app" e aponte a comparação para os arquivos aprovados. Os hashes dos consentimentos ficam. Os dos termos e da política só servem enquanto a tradução é uma proposta: decida se ainda são úteis.
