@@ -51,7 +51,7 @@ export function AntesDepois({ selection, linhas }: { selection: Selection; linha
 }
 
 /**
- * Each number in a new line set in stamp ink: "~" marks an estimate (the
+ * Each number in a new line in the colour of where it came from: "~" marks an estimate (the
  * writing rules put it there), so it gets the estimate's ink; the rest were stated.
  */
 function Numeros({ texto }: { texto: string }) {
