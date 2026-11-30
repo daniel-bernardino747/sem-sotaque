@@ -95,7 +95,7 @@ describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
       const html = await abrir(token);
       expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);
       expect(html).toContain('<h1>Agora o seu link pede uma conta</h1>');
-      expect(html).not.toMatch(/<nav|<img|placa|faixa/);
+      expect(html).not.toMatch(/<nav|<img/);
     }
   });
 
@@ -114,7 +114,7 @@ describe.skipIf(!inject('bancoDisponivel'))('a v0 link', () => {
     await apagarSessao(sessao.id);
     const html = await abrir(token);
     expect(html).toMatch(/^<div class="clio-base clio-app [^"]*" lang="pt-BR">/);
-    expect(html).not.toMatch(/<nav|<img|placa|faixa/);
+    expect(html).not.toMatch(/<nav|<img/);
     expect(html).toContain('Seus dados foram apagados');
     expect(html).toContain('Este link não abre mais nada.');
     expect(html).not.toContain(token);

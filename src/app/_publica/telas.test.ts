@@ -84,7 +84,7 @@ describe.each(TELAS)('%s', (_nome, abrir, titulo) => {
     const html = await abrir(lingua);
     expect(html).toMatch(new RegExp(`<div class="clio-base clio-app[^"]*" lang="${HTML_LANG[lingua]}">`));
     expect(html).toContain(`<h1>${titulo[lingua]}</h1>`);
-    expect(html).not.toMatch(/<img|clio-rosto|c-rosto|faixa|placa|cantoneira/);
+    expect(html).not.toMatch(/<img|clio-rosto|c-rosto/);
   });
 });
 

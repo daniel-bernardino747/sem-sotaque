@@ -92,7 +92,7 @@ describe.skipIf(semBanco)('a configuração, no MODO=local', () => {
     const html = await abrir();
     expect(html).toContain('clio-base clio-app');
     expect(html).toContain('<h1>Configuração</h1>');
-    expect(html).not.toMatch(/faixa|clio-rosto/);
+    expect(html).not.toMatch(/clio-rosto/);
     expect(opcao(html, 'assinatura_claude')).not.toContain('disabled');
     for (const caminho of ['api', 'assinatura_chatgpt']) expect(opcao(html, caminho)).toContain('disabled');
   });

@@ -13,6 +13,7 @@ import { TEXTOS_DE_EXPORTAR } from '../_textos/exportar';
 import '../_telas/ajustes.css';
 
 export const metadata = { robots: { index: false, follow: false } };
+
 /**
  * "Baixar meu Corpus" (step 27): what the file holds and the button that
  * downloads it. Open to any signed-in account, with or without a

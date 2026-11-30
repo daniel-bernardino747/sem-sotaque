@@ -1,7 +1,6 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-
 import { sessaoDaRota } from '../_sessao';
 import { Moldura } from '../_telas/moldura';
 import { Curriculo } from '../_telas/resultado';
@@ -9,6 +8,7 @@ import { MapaDaCarreira } from '../_telas/zoom';
 import { zoomDaSessao } from './_zoom';
 
 export const metadata = { robots: { index: false, follow: false } };
+
 /**
  * The Currículo area (`/casa/curriculo`): the career, the first level of the
  * map, with the general résumé around it. It opens before there is a résumé
