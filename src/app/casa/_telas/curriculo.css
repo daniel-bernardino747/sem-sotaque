@@ -1,0 +1,69 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * What is around the map of the Currículo area, from the approved prototype.
+ * Every rule is under `.clio-app`, so none reaches an old screen.
+ */
+
+/* What the person told after the résumé, and the one thing to do about it. */
+.clio-app .clio-curriculo-mudou {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.clio-app .clio-curriculo-versoes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- the header form, and the ones at the end ---- */
+
+/* The screen is as wide as the map; a field is not. */
+.clio-app .clio-curriculo-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.clio-app .clio-curriculo-form > .c-botao {
+  justify-self: start;
+}
+
+@media (max-width: 480px) {
+  .clio-app .clio-curriculo-form > .c-botao {
+    justify-self: stretch;
+  }
+}
+
+.clio-app .clio-curriculo-topo {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.clio-app .clio-curriculo-topo summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* `flex` takes away the browser's own arrow. */
+.clio-app .clio-curriculo-topo summary::before {
+  content: '+';
+  flex: none;
+  width: 1ch;
+}
+
+.clio-app .clio-curriculo-topo[open] summary::before {
+  content: '−';
+}
+
+.clio-app .clio-curriculo-topo .clio-curriculo-form {
+  padding-top: 8px;
+}
