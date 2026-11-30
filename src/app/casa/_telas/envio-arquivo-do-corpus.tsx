@@ -3,7 +3,6 @@
 
 'use client';
 
-import { useState } from 'react';
 
 import { LIMITE_ARQUIVO } from '@/arquivo-do-corpus/limites';
 import { useLingua } from '@/lingua/cliente';
@@ -11,7 +10,7 @@ import { useLingua } from '@/lingua/cliente';
 import type { EstadoArquivo } from '../acoes';
 import { TEXTOS_DE_IMPORTAR } from '../_textos/importar';
 import { BotaoEnviar } from './botao-enviar';
-import { useEnvio } from './envio';
+import { useArquivo, useEnvio } from './envio';
 
 /**
  * The import screen's third door (step 27): the file "Baixar meu Corpus"
@@ -23,9 +22,10 @@ export function EnvioArquivoDoCorpus({
   enviar: (anterior: EstadoArquivo, form: FormData) => Promise<EstadoArquivo>;
 }) {
   const t = TEXTOS_DE_IMPORTAR[useLingua()].arquivo;
-  const { estado, form } = useEnvio<EstadoArquivo>(enviar, { erro: null, razao: null }, { erro: 'sem_resposta', razao: null });
-  const [grande, setGrande] = useState(false);
-  const erro = grande ? 'grande_demais' : estado.erro;
+  const { estado, mudar, form } = useEnvio<EstadoArquivo>(enviar, { erro: null, razao: null }, { erro: 'sem_resposta', razao: null });
+  const { erro } = estado;
+  const recusado = erro === 'grande_demais' || erro === 'recusado';
+  const corpus = useArquivo(estado, recusado);
 
   return (
     <form {...form} className="c-cartao clio-importar-form" aria-labelledby="arquivo-titulo">
@@ -34,15 +34,14 @@ export function EnvioArquivoDoCorpus({
       <label className="c-campo">
         {t.campo}
         <input
+          ref={corpus}
           type="file"
           name="corpus"
           accept=".json,application/json"
-          aria-invalid={erro === 'grande_demais' || erro === 'recusado'}
+          aria-invalid={recusado}
           onChange={(e) => {
             const arquivo = e.currentTarget.files?.[0];
-            const passou = arquivo !== undefined && arquivo.size > LIMITE_ARQUIVO;
-            setGrande(passou);
-            if (passou) e.currentTarget.value = '';
+            mudar({ erro: arquivo && arquivo.size > LIMITE_ARQUIVO ? 'grande_demais' : null, razao: null });
           }}
         />
       </label>

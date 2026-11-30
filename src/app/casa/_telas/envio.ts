@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { unstable_rethrow } from 'next/navigation';
-import { useActionState, useState, useTransition, type FormEvent } from 'react';
+import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 
 type Enviar<Estado> = (anterior: Estado, form: FormData) => Promise<Estado>;
 
@@ -22,7 +22,8 @@ export async function tentar<Estado>(
 }
 
 /**
- * The state of an import form, and the props of its `<form>`. Without
+ * The state of an import form, and the props of its `<form>`. `mudar` is for
+ * what the form finds out on its own, such as a file that is too big. Without
  * JavaScript, it is the plain action. With it, the send is here, for two
  * reasons: an action that fails replaces the page with the error screen, and
  * one that answers makes React reset the form. Either one loses what the
@@ -45,5 +46,17 @@ export function useEnvio<Estado>(enviar: Enviar<Estado>, inicial: Estado, semRes
     });
   }
 
-  return { estado, form: { action, onSubmit } };
+  return { estado, mudar: setEstado, form: { action, onSubmit } };
+}
+
+/**
+ * For a file input: each time `estado` says the file was refused, it is let
+ * go. Left there, a refused PDF would go again in place of the pasted text.
+ */
+export function useArquivo(estado: unknown, recusado: boolean) {
+  const arquivo = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (recusado && arquivo.current) arquivo.current.value = '';
+  }, [estado, recusado]);
+  return arquivo;
 }

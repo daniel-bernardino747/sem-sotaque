@@ -3,7 +3,6 @@
 
 'use client';
 
-import { useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { LIMITE_PDF } from '@/import/limites';
@@ -12,7 +11,7 @@ import { useLingua } from '@/lingua/cliente';
 import type { EstadoEnvio } from '../acoes';
 import { TEXTOS_DE_IMPORTAR } from '../_textos/importar';
 import { BotaoEnviar } from './botao-enviar';
-import { useEnvio } from './envio';
+import { useArquivo, useEnvio } from './envio';
 
 /** Always on the page, so a screen reader hears what comes into it. */
 function Espera({ texto }: { texto: string }) {
@@ -36,25 +35,24 @@ export function EnvioCurriculo({
   enviar: (anterior: EstadoEnvio, form: FormData) => Promise<EstadoEnvio>;
 }) {
   const { ou, curriculo: t } = TEXTOS_DE_IMPORTAR[useLingua()];
-  const { estado, form } = useEnvio<EstadoEnvio>(enviar, { erro: null, texto: '' }, { erro: 'sem_resposta', texto: '' });
-  const [pdfGrande, setPdfGrande] = useState(false);
-  const erro = pdfGrande ? 'grande_demais' : estado.erro;
+  const { estado, mudar, form } = useEnvio<EstadoEnvio>(enviar, { erro: null, texto: '' }, { erro: 'sem_resposta', texto: '' });
+  const { erro } = estado;
   const noPdf = erro === 'grande_demais' || erro === 'nao_e_pdf' || erro === 'sem_texto';
+  const pdf = useArquivo(estado, noPdf);
 
   return (
     <form {...form} className="c-cartao clio-importar-form">
       <label className="c-campo">
         {t.pdf}
         <input
+          ref={pdf}
           type="file"
           name="pdf"
           accept="application/pdf"
           aria-invalid={noPdf}
           onChange={(e) => {
             const arquivo = e.currentTarget.files?.[0];
-            const grande = arquivo !== undefined && arquivo.size > LIMITE_PDF;
-            setPdfGrande(grande);
-            if (grande) e.currentTarget.value = '';
+            mudar({ ...estado, erro: arquivo && arquivo.size > LIMITE_PDF ? 'grande_demais' : null });
           }}
         />
       </label>
