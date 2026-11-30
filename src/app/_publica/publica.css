@@ -1,0 +1,13 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* What MolduraPublica adds to the frame (moldura.tsx). */
+
+.clio-app .clio-estreita :is(.clio-tela, .clio-pe) {
+  max-width: 480px;
+}
+
+/* Only as tall as what it holds: the foot comes right after it. */
+.clio-app .clio-estreita .clio-tela {
+  flex: none;
+}

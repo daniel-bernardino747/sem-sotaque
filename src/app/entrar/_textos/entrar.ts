@@ -13,7 +13,6 @@ interface TextosDaEntrada {
   erros: { geral: string; link: string };
   /** A v0 link not linked to an account yet (`/s/<token>`). */
   vincular: { titulo: string; texto: string };
-  rodape: { termos: string; privacidade: string; codigo: string };
 }
 
 /**
@@ -36,7 +35,6 @@ export const TEXTOS_DA_ENTRADA: Record<Lingua, TextosDaEntrada> = {
       texto:
         'Para guardar o que você já me contou, entre com o GitHub ou com o Google. Da próxima vez, é só entrar: este link não abre mais nada sozinho.',
     },
-    rodape: { termos: 'Termos de uso', privacidade: 'Privacidade', codigo: 'Código-fonte' },
   },
   en: {
     titulo: 'Sign in',
@@ -52,6 +50,5 @@ export const TEXTOS_DA_ENTRADA: Record<Lingua, TextosDaEntrada> = {
       texto:
         'To keep what you already told me, sign in with GitHub or Google. Next time, just sign in: this link no longer opens anything by itself.',
     },
-    rodape: { termos: 'Terms of use', privacidade: 'Privacy', codigo: 'Source code' },
   },
 };

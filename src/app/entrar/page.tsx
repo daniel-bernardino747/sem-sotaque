@@ -4,15 +4,15 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { CODIGO_FONTE } from '@/app/_documento';
+import { LinksLegais } from '@/app/_documento';
 import { EscolhaDeLingua } from '@/app/_lingua/escolha-de-lingua';
+import { MolduraPublica } from '@/app/_publica/moldura';
 import { VIEWPORT_CLARO } from '@/app/_visual/viewport';
 import { contaAtual } from '@/conta/servidor';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { TEXTOS_DA_ENTRADA } from './_textos/entrar';
 import { BotoesDeEntrar } from './botoes';
-import { MolduraDaEntrada } from './moldura';
 
 export const viewport = VIEWPORT_CLARO;
 
@@ -28,21 +28,11 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
   const erro = codigo === '1' ? t.erros.geral : codigo === 'link' ? t.erros.link : null;
 
   return (
-    <MolduraDaEntrada
+    <MolduraPublica
+      lingua={lingua}
       topo={<EscolhaDeLingua />}
-      rodape={
-        <div className="c-botoes">
-          <a className="c-link c-neutro" href="/termos">
-            {t.rodape.termos}
-          </a>
-          <a className="c-link c-neutro" href="/privacidade">
-            {t.rodape.privacidade}
-          </a>
-          <a className="c-link c-neutro" href={CODIGO_FONTE}>
-            {t.rodape.codigo}
-          </a>
-        </div>
-      }
+      rodape={<LinksLegais lingua={lingua} visual="novo" />}
+      estreita
     >
       <section className="c-cartao">
         <h1>{t.titulo}</h1>
@@ -55,6 +45,6 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
         <BotoesDeEntrar caminho={(p) => `/api/auth/${p}`} />
       </section>
       <p className="c-suave c-pequeno">{t.aviso}</p>
-    </MolduraDaEntrada>
+    </MolduraPublica>
   );
 }

@@ -9,9 +9,8 @@ import { MolduraPublica } from './moldura';
 /**
  * After "Apagar meus dados", the whole page, frame included. `/apagado` (with
  * an account, step 20) says the account went too. A v0 link erased before
- * there were accounts says the link opens nothing: it still has the old
- * screen (`casa/_telas/apagado.tsx`), and #26 moves it here. In MODO=local
- * (step 23) there is no account: the home starts over, empty, and the page
+ * there were accounts says the link opens nothing. In MODO=local (step 23)
+ * there is no account: the home starts over, empty, and the page
  * says so. Clio's face is never here (V14).
  */
 export function DadosApagados({ lingua, deConta = false, local = false }: { lingua: Lingua; deConta?: boolean; local?: boolean }) {

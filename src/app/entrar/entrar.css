@@ -1,19 +1,7 @@
 /* Copyright (C) 2026 DB Software Solutions LTDA */
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
-/*
- * The sign-in and the v0 link, from the approved prototype. Every rule is
- * under `.clio-app`, so none reaches an old screen.
- */
-
-.clio-app .clio-entrada :is(.clio-tela, .clio-pe) {
-  max-width: 480px;
-}
-
-/* Only as tall as its card: the links come right after it. */
-.clio-app .clio-entrada .clio-tela {
-  flex: none;
-}
+/* The mark on each "Entrar com…" (botoes.tsx). */
 
 .clio-app .clio-provedor {
   display: inline-grid;
