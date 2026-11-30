@@ -17,9 +17,12 @@ vi.mock('next/headers', () => ({
     },
   }),
 }));
+// `connection()` marks a page as per request; outside a request it throws.
+vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
 
 const { COOKIE_LINGUA, linguaAtual } = await import('@/lingua/servidor');
 const { Landing } = await import('@/app/_landing/landing');
+const { default: PaginaEmIngles } = await import('../page');
 const { GET } = await import('./route');
 
 beforeEach(() => {
@@ -86,8 +89,9 @@ describe('signing in from the landing in English (V22)', () => {
   it.each([undefined, 'pt', 'en'])('with the lock off and the cookie at %s, the landing at /en stays in English', async (valor) => {
     vi.stubEnv('INGLES', '');
     if (valor) navegador.set(COOKIE_LINGUA, valor);
-    const html = renderToStaticMarkup(createElement(Landing, { lingua: 'en' }));
+    const html = renderToStaticMarkup(await PaginaEmIngles());
     expect(html).toMatch(/<div class="landing [^"]*" lang="en">/);
     expect(html).toContain('Subscribe');
+    expect(gravados).toEqual([]);
   });
 });
