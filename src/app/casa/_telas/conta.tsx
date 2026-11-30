@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { CODIGO_FONTE } from '@/app/_documento';
+import { TEXTOS_DA_LINGUA } from '@/app/_lingua/_textos/lingua';
+import { EscolhaDeLingua } from '@/app/_lingua/escolha-de-lingua';
 import { assinaturaDaConta, temCorpus, type Conta as ContaDaPessoa, type Sessao } from '@/db';
-import { linguaAtual } from '@/lingua/servidor';
+import { inglesDisponivel, linguaAtual } from '@/lingua/servidor';
 import { modo } from '@/modo';
 import { antesDaCasa } from '@/sessao/tela';
 
@@ -15,8 +17,8 @@ import { ApagarDaConta, Sair } from './moldura-nova';
 /**
  * What the person rarely needs, in one place (V3). Each card shows only to
  * whom its action is for; the action checks the account again. Clio's face is
- * never here (V14). MODO=local has only the Corpus, the Configuração and
- * erasing: nobody signs in, pays or reads.
+ * never here (V14). MODO=local has only the language, the Corpus, the
+ * Configuração and erasing: nobody signs in, pays or reads.
  */
 export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: Sessao }) {
   const local = modo() === 'local';
@@ -31,6 +33,16 @@ export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: S
   return (
     <>
       <h1>{t.titulo}</h1>
+
+      {inglesDisponivel() && (
+        <section className="c-cartao">
+          <div className="c-linha">
+            <h2>{TEXTOS_DA_LINGUA[lingua].titulo}</h2>
+            <EscolhaDeLingua />
+          </div>
+          <p className="c-suave c-pequeno">{TEXTOS_DA_LINGUA[lingua].dica}</p>
+        </section>
+      )}
 
       {corpus && (
         <section className="c-cartao">
