@@ -48,8 +48,10 @@ function Icone({ children }: { children: ReactNode }) {
 /**
  * The new frame of the routes under `/casa` (V2, V3, V7, V8), which takes the
  * place of `Moldura` one screen at a time: the top with the Conta, and the
- * menu, at the foot of a phone and at the left of a computer. Without the
- * menu, the foot has "Sair" and "Apagar meus dados", as the Conta does.
+ * menu, at the foot of a phone and at the left of a computer. After every
+ * screen comes the foot, with "Apagar meus dados", as the consents say (#47);
+ * the Conta has its own too. Without the menu, the foot also has "Sair",
+ * except at the Conta, which has it.
  *
  * A page that moves to it also exports `viewport = VIEWPORT_CLARO`.
  */
@@ -123,9 +125,9 @@ export async function MolduraNova({
             )}
             {children}
           </main>
-          {!comMenu && entrada && sessao && area !== 'conta' && (
+          {entrada && sessao && (
             <footer className="clio-pe">
-              <Sair />
+              {!comMenu && area !== 'conta' && <Sair />}
               <ApagarDaConta conta={entrada.conta} sessao={sessao} />
             </footer>
           )}
