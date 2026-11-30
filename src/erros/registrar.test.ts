@@ -3,7 +3,7 @@
 
 import { afterAll, afterEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 import { ERROS_VALEM_A_PARTIR } from '@/conteudo/consentimento';
 import { db, fecharDb } from '@/db/client';
@@ -112,11 +112,15 @@ describe.skipIf(semBanco)('limparErrosVencidos', () => {
       classe: 'Error',
       createdAt: new Date(agora.getTime() - dias * DIA),
     });
-    await db().insert(t.erros).values([linha(91, sessaoId), linha(91, null), linha(89, sessaoId)]);
+    // Only these rows: the ones a run before this one left are still there.
+    const criadas = await db()
+      .insert(t.erros)
+      .values([linha(91, sessaoId), linha(91, null), linha(89, sessaoId)])
+      .returning({ id: t.erros.id });
 
     await limparErrosVencidos(agora);
 
-    const ficaram = await db().select().from(t.erros).where(sql`${t.erros.onde} = 'limpeza'`);
+    const ficaram = await db().select().from(t.erros).where(inArray(t.erros.id, criadas.map((c) => c.id)));
     expect(ficaram).toHaveLength(1);
     expect(ficaram[0].createdAt.getTime()).toBe(agora.getTime() - 89 * DIA);
   });
