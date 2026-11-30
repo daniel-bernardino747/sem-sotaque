@@ -3,10 +3,9 @@
 
 import { Instrument_Sans, JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
 
-// The landing's three faces, the ones the prototype loads from Google Fonts and
-// uses (its Archivo and Geist are loaded there but no rule reaches them). Only
-// the landing carries these variables; the rest of the app keeps its banknote
-// faces (layout.tsx).
+// The three faces of the redesign, for the landing and the new frame (V12).
+// Only their wrappers carry these variables, which tokens.css reads; the old
+// screens keep their banknote faces (layout.tsx) until #36.
 const ui = Instrument_Sans({
   weight: ['400', '500', '600', '700'],
   subsets: ['latin', 'latin-ext'],
@@ -28,5 +27,5 @@ const mono = JetBrains_Mono({
   variable: '--l-jetbrains',
 });
 
-/** The classes that define --l-instrument, --l-schibsted and --l-jetbrains, for the `.landing` wrapper. */
+/** The classes that define --l-instrument, --l-schibsted and --l-jetbrains, for the wrapper that uses them. */
 export const FONTES = `${ui.variable} ${titulo.variable} ${mono.variable}`;
