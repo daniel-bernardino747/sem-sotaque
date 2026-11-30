@@ -408,7 +408,7 @@ export async function enviarOpiniao(anterior: EstadoFim, form: FormData): Promis
 
 // ---- as vagas (passo 15) ------------------------------------------------------
 
-/** The Vagas consent, asked at "Achei uma vaga": yes goes on to paste the posting, no goes back home. */
+/** The Vagas consent, asked at "Achei uma vaga": yes goes on to paste the posting, no goes back to the list. */
 export async function responderVagas(form: FormData): Promise<void> {
   const sessao = await sessaoDaAcao();
   const resposta = form.get('resposta');
@@ -416,7 +416,7 @@ export async function responderVagas(form: FormData): Promise<void> {
     await responderConsentimentoVagas(sessao.id, resposta === 'sim');
     if (resposta === 'sim') redirect('/casa/vagas/nova');
   }
-  redirect('/casa');
+  redirect('/casa/vagas');
 }
 
 export interface EstadoVaga {
@@ -432,7 +432,7 @@ export interface EstadoVaga {
  */
 export async function colarVaga(_anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
   const sessao = await sessaoDaAcao();
-  if (!(await vagasLiberadas(sessao.id))) redirect('/casa');
+  if (!(await vagasLiberadas(sessao.id))) redirect('/casa/vagas');
   const lido = lerVagaColada(form);
   if (!lido.ok) {
     const valores = Object.fromEntries(['texto', 'empresa', 'cargo', 'link'].map((k) => [k, String(form.get(k) ?? '')]));
