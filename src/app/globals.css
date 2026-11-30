@@ -2315,11 +2315,6 @@ a.botao.abrir-pdf {
   border-top: 1px solid var(--linha);
 }
 
-/* The new menu's Vagas lands here until #25: clear of the band. */
-#candidaturas-titulo {
-  scroll-margin-top: calc(var(--faixa-total) + var(--e-4));
-}
-
 .casa-secao h2 {
   margin: 0;
 }

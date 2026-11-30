@@ -1,0 +1,89 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The Vagas and the way a new one comes in, from the approved prototype.
+ * Every rule is under `.clio-app`, so none reaches an old screen.
+ */
+
+/* ---- the list ---- */
+
+.clio-app .clio-vagas {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  list-style: none;
+}
+
+.clio-app .clio-vagas li + li {
+  border-top: 1px solid var(--line);
+}
+
+.clio-app .clio-vagas a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  min-height: 72px;
+  padding: 14px 18px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* Inside, not around: the list cuts what goes past its corners. */
+.clio-app .clio-vagas a:focus-visible {
+  border-radius: var(--r);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .clio-app .clio-vagas a:hover {
+    background: var(--surface-2);
+  }
+}
+
+.clio-app .clio-vaga-nome {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Clio, and how much is covered ---- */
+
+.clio-app .clio-vagas-rosto {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #efe9fb;
+  object-fit: cover;
+}
+
+.clio-app .clio-vagas-rosto.clio-grande {
+  width: 88px;
+  height: 88px;
+}
+
+.clio-app .clio-vagas-centro {
+  align-items: center;
+  padding: 32px 18px;
+  text-align: center;
+}
+
+.clio-app .clio-vagas-barra {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.clio-app .clio-vagas-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
