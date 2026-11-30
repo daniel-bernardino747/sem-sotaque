@@ -8,6 +8,7 @@ import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
 import { assinarConta } from '@/assinatura/falso';
+import { CONSENTIMENTO_VAGAS_VERSAO, textoDoConsentimento } from '@/conteudo/consentimento';
 import {
   apagarVaga,
   confirmarVaga,
@@ -17,6 +18,7 @@ import {
   marcarEstagioDaLeitura,
   registrarConsentimento,
   responderConsentimentoVagas,
+  SEM_LIMITE_DE_VAGAS,
   sessaoDaConta,
 } from '@/db';
 import { db, fecharDb } from '@/db/client';
@@ -38,7 +40,9 @@ vi.mock('@/llm/cliente', async (original) => ({ ...(await original<object>()), l
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
+const { colarVaga, responderVagas } = await import('../acoes');
 const { default: PaginaDasVagas } = await import('../vagas/page');
+const { default: PaginaDaVagaNova } = await import('../vagas/nova/page');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -86,6 +90,26 @@ async function html(no: Parameters<typeof prerender>[0]): Promise<string> {
   return new Response(prelude).text();
 }
 const abrirLista = async () => html(await PaginaDasVagas());
+const abrirNova = async () => html(await PaginaDaVagaNova());
+
+/** Where `redirect()` sends: Next reads the digest of what it throws. */
+async function paraOnde(promessa: Promise<unknown>): Promise<string> {
+  const erro = await promessa.then(
+    () => null,
+    (e: unknown) => e,
+  );
+  const digest = (erro as { digest?: string } | null)?.digest;
+  if (!digest?.startsWith('NEXT_REDIRECT')) throw new Error(`expected a redirect, got ${String(erro)}`);
+  return digest.split(';')[2];
+}
+
+const form = (campos: Record<string, string>) => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(campos)) f.append(k, v);
+  return f;
+};
+const ANUNCIO = 'Lumen Inventada is hiring a backend engineer. '.repeat(6);
+const VAZIO = { erro: null, valores: {} };
 
 /** Reads the app in English: the lock on, and the cookie. */
 function emIngles() {
@@ -208,5 +232,106 @@ describe.skipIf(semBanco)('the list of Vagas', () => {
     const pagina = await abrirLista();
     expect(pagina).toContain('Nenhuma vaga ainda');
     expect(pagina).not.toContain('No jobs yet');
+  });
+});
+
+describe.skipIf(semBanco)('"Achei uma vaga"', () => {
+  it('before it opens, goes to the page that says what is missing, and so does a paste sent by hand', async () => {
+    const id = await travada();
+    await responderConsentimentoVagas(id, true);
+    expect(await paraOnde(PaginaDaVagaNova())).toBe('/casa/vagas');
+    expect(await paraOnde(colarVaga(VAZIO, form({ texto: ANUNCIO })))).toBe('/casa/vagas');
+    expect((await guardado(id)).vagas).toEqual([]);
+  });
+
+  it.each(['pt', 'en'])('asks for the consent first, the whole text in Portuguese and without Clio (interface in %s)', async (lingua) => {
+    if (lingua === 'en') emIngles();
+    await liberada();
+    const pagina = await abrirNova();
+    const aceite = /<section [^>]*lang="pt-BR"[^>]*>([\s\S]*?)<\/section>/.exec(tela(pagina))![1];
+    const dito = semTags(aceite);
+    for (const paragrafo of textoDoConsentimento(CONSENTIMENTO_VAGAS_VERSAO))
+      expect(dito).toContain(paragrafo.map((p) => p.texto).join(' ').replace(/\s+/g, ' ').trim());
+    expect(dito).toContain('Antes da primeira vaga');
+    expect(dito).toMatch(/Aceito, colar a vaga Agora não$/);
+    expect(tela(pagina)).not.toContain('clio-rosto');
+    expect(tela(pagina)).not.toContain('<textarea');
+  });
+
+  it('a no goes back to the list and is kept; coming back asks again, and a yes goes on to the paste', async () => {
+    emIngles();
+    const id = await liberada();
+    expect(await paraOnde(responderVagas(form({ resposta: 'nao' })))).toBe('/casa/vagas');
+    const recusou = (await guardado(id)).sessao[0];
+    expect(recusou.recusouVagasEm).toBeInstanceOf(Date);
+    expect(recusou.vagasConsentiuEm).toBeNull();
+    expect(await abrirNova()).toContain('Antes da primeira vaga');
+
+    expect(await paraOnde(responderVagas(form({ resposta: 'sim' })))).toBe('/casa/vagas/nova');
+    const { sessao, eventos } = await guardado(id);
+    // Only the date, as always: no version, language or event of its own.
+    expect(sessao[0]).toEqual({ ...recusou, vagasLiberadasEm: expect.any(Date), vagasConsentiuEm: expect.any(Date) });
+    expect(eventos.filter((e) => e.tipo.includes('vaga'))).toEqual([]);
+    expect(await abrirNova()).toContain('<textarea');
+  });
+
+  it('shows the paste form and how many are left, with the way back to the list', async () => {
+    const id = await liberada();
+    await responderConsentimentoVagas(id, true);
+    const pagina = await abrirNova();
+    for (const texto of ['O texto da vaga', 'Empresa (opcional)', 'Cargo (opcional)', 'Link da vaga (opcional)', 'Ler a vaga']) {
+      expect(pagina).toContain(texto);
+    }
+    expect(semTags(tela(pagina))).toContain('Você ainda pode colar 15 vagas neste trimestre. A contagem volta a zero em');
+    expect(links(pagina)).toEqual([['/casa/vagas', 'Todas as vagas']]);
+  });
+
+  it('the last one and the limit say so, and an erased Vaga still counts', async () => {
+    const id = await liberada();
+    await db().update(t.sessoes).set({ limiteVagas: 2 }).where(eq(t.sessoes.id, id));
+    await apagarVaga(id, await vaga(id, 'A que apaguei'));
+    expect(semTags(tela(await abrirNova()))).toContain('Esta é a sua última vaga neste trimestre.');
+
+    await vaga(id, 'A outra');
+    const pagina = await abrirNova();
+    expect(pagina).toContain('Você usou as 2 vagas deste trimestre');
+    expect(semTags(tela(pagina))).toMatch(/A contagem volta a zero em .+, na renovação\. Apagar uma vaga não devolve o lugar dela\./);
+    expect(pagina).not.toContain('<textarea');
+    expect(await paraOnde(colarVaga(VAZIO, form({ texto: ANUNCIO })))).toBe('/casa/vagas/nova');
+    expect((await guardado(id)).vagas).toHaveLength(2);
+  });
+
+  it('MODO=local has no limit to say', async () => {
+    const id = await liberada();
+    await responderConsentimentoVagas(id, true);
+    await db().update(t.sessoes).set({ limiteVagas: SEM_LIMITE_DE_VAGAS }).where(eq(t.sessoes.id, id));
+    expect(semTags(tela(await abrirNova()))).not.toMatch(/neste trimestre|A contagem/);
+  });
+
+  it('a paste that does not fit comes back whole; one that does starts one reading', async () => {
+    const id = await liberada();
+    await responderConsentimentoVagas(id, true);
+    const campos = { texto: 'Só o título', empresa: 'Lumen Inventada', cargo: 'Dev', link: '' };
+    expect(await colarVaga(VAZIO, form(campos))).toEqual({ erro: 'texto_curto', valores: campos });
+    expect((await guardado(id)).vagas).toEqual([]);
+
+    const destino = await paraOnde(colarVaga(VAZIO, form({ ...campos, texto: ANUNCIO })));
+    const { vagas } = await guardado(id);
+    expect(vagas).toHaveLength(1);
+    expect(destino).toBe(`/casa/vagas/${vagas[0].id}`);
+    await vi.waitFor(() => expect(chamar).toHaveBeenCalledTimes(1));
+  });
+
+  it('in English, the form and the limit are in English', async () => {
+    emIngles();
+    const id = await liberada();
+    await responderConsentimentoVagas(id, true);
+    const pagina = await abrirNova();
+    for (const texto of ['I found a job', 'Company (optional)', 'Read the job', 'All jobs']) expect(pagina).toContain(texto);
+    expect(semTags(tela(pagina))).toContain('You can still paste 15 jobs this quarter. The count goes back to zero on');
+    expect(tela(pagina)).not.toMatch(/vaga[^s/]|opcional|trimestre/);
+
+    await db().update(t.sessoes).set({ limiteVagas: 0 }).where(eq(t.sessoes.id, id));
+    expect(await abrirNova()).toContain('You’ve used all 0 of this quarter’s jobs');
   });
 });
