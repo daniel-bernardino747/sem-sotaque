@@ -20,6 +20,7 @@ import { Respostas } from './respostas';
 import { TEXTOS } from './textos';
 import { TrocaDeLingua } from './troca-de-lingua';
 import '../_visual/tokens.css';
+import '../_visual/componentes.css';
 import './landing.css';
 
 /** Where every "Entrar" goes, and the price's "Assinar": sign in, then the paywall in the home (step 21). */

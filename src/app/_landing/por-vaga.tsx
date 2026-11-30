@@ -150,7 +150,7 @@ export function PorVaga({ t, lingua }: { t: Textos['vaga']; lingua: Lingua }) {
 
   const rotulo = estado === 'idle' ? t.gerar : estado === 'running' ? t.gerando : t.limpar;
   const til = (
-    <span className="uv-est" title={t.cv.estimadoTitle}>
+    <span className="c-estimado uv-est" title={t.cv.estimadoTitle}>
       ~30
     </span>
   );
@@ -306,19 +306,19 @@ export function PorVaga({ t, lingua }: { t: Textos['vaga']; lingua: Lingua }) {
                 <h4 lang={pt}>{t.cv.experiencia}</h4>
                 <ul>
                   <li>
-                    Ended {til} support tickets a month about duplicate charges, with none in the following 3 months, by making
-                    the charges API <span className="uv-kw">idempotent</span>, so <span className="uv-kw">retries</span> are safe.
+                    Ended {til} support tickets a month about duplicate charges, with <span className="c-afirmado">none</span> in the
+                    following <span className="c-afirmado">3</span> months, by making the charges API <span className="uv-kw">idempotent</span>, so <span className="uv-kw">retries</span> are safe.
                   </li>
                   <li>
-                    Cut support tickets about stuck orders from {til} a week to 1–2 by building the order-status panel the support
-                    team checks first.
+                    Cut support tickets about stuck orders from {til} a week to <span className="c-afirmado">1–2</span> by building the
+                    order-status panel the support team checks first.
                   </li>
                   <li>
                     Cut freight reporting from{' '}
-                    <span className="uv-est" title={t.cv.estimadoTitle}>
+                    <span className="c-estimado uv-est" title={t.cv.estimadoTitle}>
                       ~2
                     </span>{' '}
-                    days a month of manual spreadsheet work to one click by automating report generation for the{' '}
+                    days a month of manual spreadsheet work to <span className="c-afirmado">one</span> click by automating report generation for the{' '}
                     <span className="uv-kw">finance</span> team.
                   </li>
                   <li>
@@ -328,7 +328,7 @@ export function PorVaga({ t, lingua }: { t: Textos['vaga']; lingua: Lingua }) {
                 <div className="uv-cv-foot" lang={pt}>
                   <span>{t.cv.versao}</span>
                   <span>
-                    <span className="uv-est" title={t.cv.estimadoTitle}>
+                    <span className="c-estimado uv-est" title={t.cv.estimadoTitle}>
                       ~
                     </span>{' '}
                     {t.cv.legendaTil}
