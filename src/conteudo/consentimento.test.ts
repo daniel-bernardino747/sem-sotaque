@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   aceitouAvaliador,
   comLingua,
+  CONSENTIMENTO_RODADA_VERSAO,
   CONSENTIMENTO_VAGAS_VERSAO,
   CONSENTIMENTO_VERSAO,
   ERROS_VALEM_A_PARTIR,
@@ -13,6 +14,7 @@ import {
   mostraAvisoDaPolitica,
   MUDOU_NO_V2,
   paragrafos,
+  REACEITE_VERSAO,
   separarLingua,
   textoDaRodada,
   textoDoConsentimento,
@@ -179,6 +181,25 @@ describe('what each accepted version allows', () => {
       });
     }
   }
+
+  it('an unknown version allows nothing of its own: errors wait for the date, as with no consent', () => {
+    for (const versao of ['', 'x', 'v0', 'v5', 'v5-en', 'v10', 'v4-fr', 'v4-en-en', 'V4', 'local-en', 'vagas-v3', 'constructor', '__proto__']) {
+      expect(permite(versao)).toEqual({ avaliador: false, erros: false, leitura: false, rodada: false });
+      expect(gravaErrosEAtritos(versao, ERROS_VALEM_A_PARTIR)).toBe(true);
+    }
+  });
+
+  it('an unknown text of the round is still the round, and allows nothing else', () => {
+    for (const versao of ['rodada-v2', 'rodada-v2-en', 'rodada-v1-fr']) {
+      expect(permite(versao)).toEqual({ avaliador: false, erros: false, leitura: false, rodada: true });
+    }
+  });
+
+  it('every text offered now is a known one', () => {
+    for (const versao of [CONSENTIMENTO_VERSAO, REACEITE_VERSAO, CONSENTIMENTO_RODADA_VERSAO, CONSENTIMENTO_VAGAS_VERSAO]) {
+      expect(PERMITE.map((p) => p.texto)).toContain(versao);
+    }
+  });
 
   it('local, which is no text', () => {
     expect(permite('local')).toEqual({ avaliador: true, erros: true, leitura: false, rodada: false });
