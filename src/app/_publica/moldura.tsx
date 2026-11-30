@@ -28,7 +28,7 @@ export function MolduraPublica({
   lingua: Lingua;
   topo?: ReactNode;
   rodape?: ReactNode;
-  /** A column as wide as one card, with the foot right after it: the sign-in and the v0 link. */
+  /** A column as wide as one card, with the foot, if any, right after it: the sign-in and the v0 link. */
   estreita?: boolean;
   children: ReactNode;
 }) {

@@ -9,7 +9,7 @@ interface TextosDaEntrada {
   aviso: string;
   /** `nome` is the provider's. */
   entrarCom: (nome: string) => string;
-  /** `link`: the v0 link is another account's. `geral`: anything else. */
+  /** `link`: the v0 link is another account's. `geral`: the sign-in failed. */
   erros: { geral: string; link: string };
   /** A v0 link not linked to an account yet (`/s/<token>`). */
   vincular: { titulo: string; texto: string };
