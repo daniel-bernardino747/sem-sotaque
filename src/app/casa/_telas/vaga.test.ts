@@ -236,3 +236,69 @@ describe.skipIf(semBanco)('a confirmed Vaga', () => {
     expect(tela).not.toMatch(/\bvagas?\b|currículo|gerar|pergunta|salv[ao]/i);
   });
 });
+
+describe.skipIf(semBanco)('what the job asks for', () => {
+  /** Each thing asked for, as the tab says it. */
+  const pedidos = (tela: string) =>
+    [.../<ul class="clio-vaga-pedidos">([\s\S]*?)<\/ul>/.exec(paineis(tela).pede)![1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+
+  it('with a résumé, says the line that answers each thing, or "not covered" in words, not only in red', async () => {
+    const p = await pessoa();
+    await versao(p, { mapa: (q) => (q === 'Go' ? { accomplishmentId: p.fila, naStack: false } : NAO_COBERTO) });
+    const tela = await abrir(p.vaga);
+    const [kafka, go] = pedidos(tela);
+    expect(texto(kafka)).toBe('Kafka Não coberto');
+    expect(kafka).toMatch(/<span class="c-etiqueta c-falta">Não coberto<\/span>/);
+    expect(kafka).toMatch(/lang="en"[^>]*>Kafka</);
+    expect(texto(go)).toBe('Go Cut the queue from 4h to 25min.');
+    expect(go).toMatch(/<p (?=[^>]*lang="en")[^>]*>Cut the queue/);
+    // In sight: nothing to open.
+    expect(tela.slice(tela.indexOf('clio-vaga-pedidos'))).not.toContain('<details');
+  });
+
+  it('one answered only by the stack line is covered, without a bullet', async () => {
+    const p = await pessoa({ pede: ['Terraform', 'Kubernetes'] });
+    await versao(p, { mapa: (q) => (q === 'Terraform' ? { accomplishmentId: p.fila, naStack: true } : NAO_COBERTO) });
+    expect(pedidos(await abrir(p.vaga)).map(texto)).toEqual(['Terraform Tech stack: Go, Redis, Terraform.', 'Kubernetes Não coberto']);
+  });
+
+  it('what is not covered leads to this Vaga\'s conversation only while it has a question', async () => {
+    const p = await pessoa();
+    await versao(p, { mapa: () => NAO_COBERTO });
+    const sem = texto(paineis(await abrir(p.vaga)).pede);
+    expect(sem).toContain('eu não invento. Se você já fez, me conte na conversa e gere de novo.');
+    expect(sem).toContain('Nenhuma pergunta em aberto');
+    expect(sem).not.toContain('Conversar sobre esta vaga');
+
+    await jaUsei(p, 'Kafka');
+    const com = texto(paineis(await abrir(p.vaga)).pede);
+    expect(com).toContain('eu não invento. Se você já fez, me conte na conversa da vaga.');
+    expect(com).toContain('1 pergunta em aberto');
+    expect(com).toContain('Conversar sobre esta vaga');
+  });
+
+  it('with all of it covered, does not explain what is not', async () => {
+    const p = await pessoa({ pede: ['Go'] });
+    await versao(p, { mapa: () => ({ accomplishmentId: p.fila, naStack: false }) });
+    expect(await abrir(p.vaga)).not.toContain('Não coberto');
+  });
+
+  it('without a map, says what the reading found', async () => {
+    const p = await pessoa();
+    const antes = texto(paineis(await abrir(p.vaga)).pede);
+    expect(antes).toContain('A vaga pede 2 coisas. 1 já estão no que você me contou. O que já está coberto Go');
+    await versao(p);
+    expect(texto(paineis(await abrir(p.vaga)).pede)).toContain('A vaga pede 2 coisas.');
+  });
+
+  it('says it in English too', async () => {
+    const p = await pessoa();
+    await versao(p, { mapa: () => NAO_COBERTO });
+    emIngles();
+    const semPergunta = texto(paineis(await abrir(p.vaga)).pede);
+    expect(semPergunta).toContain('Kafka Not covered Go Not covered Not covered means nothing you told me shows it');
+    expect(semPergunta).toContain('tell me in the interview and generate it again.');
+    await jaUsei(p, 'Kafka');
+    expect(texto(paineis(await abrir(p.vaga)).pede)).toContain('tell me in this job’s interview.');
+  });
+});
