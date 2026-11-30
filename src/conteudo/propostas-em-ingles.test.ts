@@ -25,6 +25,8 @@ const emIngles = (nome: string) => readFileSync(join(PROPOSTAS, nome), 'utf8');
 const TEXTOS: [portugues: string, proposta: string][] = [
   ['termos.md', 'proposta-termos.en.md'],
   ['privacidade.md', 'proposta-privacidade.en.md'],
+  ['consentimento-v4.md', 'proposta-consentimento-v4.en.md'],
+  ['consentimento-vagas-v2.md', 'proposta-consentimento-vagas-v2.en.md'],
 ];
 
 const NOMES =
