@@ -24,6 +24,7 @@ import {
   registrarMetric,
   responderConsentimentoVagas,
   vagaDaSessao,
+  vagasAbertas,
   vagasCriadas,
   vagasDaSessao,
   vagasLiberadas,
@@ -93,6 +94,22 @@ describe.skipIf(semBanco)('vagas', () => {
     const [selection] = await db().insert(t.selections).values({ sessaoId: sessao.id, geracaoId: geracao.id, json: {} }).returning();
     await db().update(t.geracoes).set({ selectionId: selection.id }).where(eq(t.geracoes.id, geracao.id));
     expect(await vagasLiberadas(sessao.id)).toBe(true);
+  });
+
+  it('says whether it is open without writing: only `vagasLiberadas` keeps it open', async () => {
+    const { sessao } = await criarTester({ apelido: 'Só olhou', origem: 'teste' });
+    const guardado = async () => (await db().select().from(t.sessoes).where(eq(t.sessoes.id, sessao.id)))[0].vagasLiberadasEm;
+    expect(await vagasAbertas(sessao.id)).toBe(false);
+    await db().insert(t.plano).values({ sessaoId: sessao.id, cobertura: 71 });
+    expect(await vagasAbertas(sessao.id)).toBe(true);
+    expect(await guardado()).toBeNull();
+
+    await vagasLiberadas(sessao.id);
+    const quando = await guardado();
+    expect(quando).toBeInstanceOf(Date);
+    await db().update(t.plano).set({ cobertura: 40 }).where(eq(t.plano.sessaoId, sessao.id));
+    expect(await vagasAbertas(sessao.id)).toBe(true);
+    expect(await guardado()).toEqual(quando);
   });
 
   it('creates no Vaga without the consent, and asks again after a no', async () => {
