@@ -8,10 +8,8 @@ import { garantirGeracao } from '@/geracao/segundo-plano';
 import { garantirLeitura } from '@/vaga';
 
 import { vagaDaRota } from '../../_sessao';
-import { Espera } from '../../_telas/espera';
-import { Moldura } from '../../_telas/moldura';
 import { MolduraNova } from '../../_telas/moldura-nova';
-import { Vaga } from '../../_telas/vaga';
+import { Vaga, VagaEscrevendo } from '../../_telas/vaga';
 import { VagaEntrando } from '../../_telas/vaga-entrando';
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -43,9 +41,9 @@ export default async function PaginaDaVaga({
   if (geracao && emAndamento(geracao)) {
     await garantirGeracao(sessao.id, { vagaId: vaga.id });
     return (
-      <Moldura>
-        <Espera etapa={geracao.etapa} />
-      </Moldura>
+      <MolduraNova area="vagas">
+        <VagaEscrevendo vaga={vaga} etapa={geracao.etapa} />
+      </MolduraNova>
     );
   }
   const emAberto = await perguntasEmAberto(sessao.id, vaga.id);

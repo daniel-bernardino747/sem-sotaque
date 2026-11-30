@@ -10,6 +10,7 @@ import { AbasDaVaga } from './abas-da-vaga';
 import { ApagarVaga } from './apagar-vaga';
 import { ConversaDaVaga } from './conversa-da-vaga';
 import { CurriculoDaVaga } from './curriculo-da-vaga';
+import { Escrevendo } from './escrevendo';
 import { AvisoDeVagaEmPortugues, ConferirVaga, NomeDaVaga } from './partes-da-vaga';
 import { PedidosDaVaga } from './pedidos-da-vaga';
 import { TodasAsVagas } from './vaga-nova';
@@ -71,6 +72,17 @@ export async function Vaga({
       <div>
         <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} visual="novo" />
       </div>
+    </>
+  );
+}
+
+/** A confirmed Vaga while its résumé is written: with nothing to press, as it has always been. */
+export async function VagaEscrevendo({ vaga, etapa }: { vaga: VagaComRequisitos; etapa: string | null }) {
+  return (
+    <>
+      <TodasAsVagas />
+      <NomeDaVaga vaga={vaga} />
+      <Escrevendo etapa={etapa} titulo={TEXTOS_DAS_VAGAS[await linguaAtual()].curriculo.titulo} />
     </>
   );
 }
