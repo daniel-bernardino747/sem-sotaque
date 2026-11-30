@@ -60,16 +60,20 @@ export const CONSENTIMENTO_VAGAS_VERSAO = 'vagas-v2';
  */
 export const ERROS_VALEM_A_PARTIR = new Date('2026-11-13T03:00:00Z');
 
-/** Text versions before v4, whose consent said nothing about errors. */
-const SEM_ERROS = new Set(['v1', 'v2', 'v3']);
+/**
+ * The texts (and `local`) that let a session's errors be recorded before the
+ * date: v1 to v3 said nothing about them. Who is in, not who is out: a version
+ * nobody knows allows nothing. A new text goes here only if it says so.
+ */
+const COM_ERROS = new Set(['v4', 'rodada-v1', 'vagas-v1', 'vagas-v2', 'local']);
 
 /**
  * Whether a session's errors and frictions are recorded (step 26, decision 9):
- * from the consent for a v4 session, from `ERROS_VALEM_A_PARTIR` for any other
- * (an older text, or none accepted yet).
+ * from the consent for a version in `COM_ERROS`, from `ERROS_VALEM_A_PARTIR`
+ * for any other (an older text, an unknown one, or none accepted yet).
  */
 export function gravaErrosEAtritos(versao: string | null, agora = new Date()): boolean {
-  if (versao !== null && !SEM_ERROS.has(separarLingua(versao).texto)) return true;
+  if (versao !== null && COM_ERROS.has(separarLingua(versao).texto)) return true;
   return agora.getTime() >= ERROS_VALEM_A_PARTIR.getTime();
 }
 
@@ -85,9 +89,16 @@ export function mostraAvisoDaPolitica(versao: string | null, agora = new Date())
   return versao !== null && !gravaErrosEAtritos(versao, agora);
 }
 
-/** v2 and later name the TypeSafe: the evaluator may run only for them. */
+/**
+ * The texts (and `local`) the evaluator may run for: v1 did not name the
+ * TypeSafe. Who is in, as in `COM_ERROS`: a new text goes here only if it
+ * names it.
+ */
+const COM_AVALIADOR = new Set(['v2', 'v3', 'v4', 'rodada-v1', 'vagas-v1', 'vagas-v2', 'local']);
+
+/** Whether the evaluator may run: only for a version in `COM_AVALIADOR`. */
 export function aceitouAvaliador(versao: string | null): boolean {
-  return versao !== null && separarLingua(versao).texto !== 'v1';
+  return versao !== null && COM_AVALIADOR.has(separarLingua(versao).texto);
 }
 
 /**
