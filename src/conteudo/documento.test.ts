@@ -5,7 +5,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement, type FunctionComponent } from 'react';
+import { prerender } from 'react-dom/static';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** The browser's cookies, as `next/headers` reads them in a request. */
@@ -18,6 +19,12 @@ vi.mock('next/headers', () => ({
 
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { blocos, documento, documentoNaLingua } = await import('./documento');
+
+/** A page as the server sends it. */
+async function paginaComo(Pagina: FunctionComponent): Promise<string> {
+  const { prelude } = await prerender(createElement(Pagina));
+  return new Response(prelude).text();
+}
 
 beforeEach(() => navegador.clear());
 afterEach(() => vi.unstubAllEnvs());
@@ -112,9 +119,9 @@ describe('the language of the terms and the policy (V24)', () => {
     navegador.set(COOKIE_LINGUA, 'en');
 
     vi.stubEnv('INGLES', '');
-    expect(renderToStaticMarkup(await Termos())).toContain('<h1>Termos inventados</h1>');
+    expect(await paginaComo(Termos)).toContain('<h1>Termos inventados</h1>');
     vi.stubEnv('INGLES', 'ligado');
-    const ingles = renderToStaticMarkup(await Termos());
+    const ingles = await paginaComo(Termos);
     expect(ingles).toContain('<h1>Invented terms</h1>');
     expect(ingles).toMatch(/<article[^>]*lang="en"/);
   });
@@ -155,7 +162,7 @@ const palavras = (html: string) =>
 describe.each(PAGINAS)('/%s', (nome, abrir) => {
   const html = async () => {
     const { default: Pagina } = await abrir();
-    return renderToStaticMarkup(await Pagina());
+    return paginaComo(Pagina);
   };
 
   it.each([
