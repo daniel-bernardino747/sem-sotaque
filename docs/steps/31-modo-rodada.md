@@ -2,12 +2,12 @@
 
 ## Objetivo
 
-A rodada grátis de verdade (`docs/decisoes.md`, "A rodada grátis"): a pessoa que entrou pelo LinkedIn cola a última experiência ou sobe o PDF do perfil, a Clio escolhe a linha que mais ganha com a conversa, faz até 4 perguntas na tela de interrogatório que o app já tem e entrega 1 bullet em inglês, saído do pipeline de geração, sem número inventado.
+A rodada grátis de verdade (`docs/decisoes.md`, "A rodada grátis"): a pessoa que entrou com o GitHub ou o Google cola a última experiência ou sobe o PDF do perfil, a Clio escolhe a linha que mais ganha com a conversa, faz até 4 perguntas na tela de interrogatório que o app já tem e entrega 1 bullet em inglês, saído do pipeline de geração, sem número inventado.
 
 ## Ler antes
 
 - `docs/decisoes.md`: "A rodada grátis" (R4–R9, R12), Q16, e a decisão 14 (o modelo nunca escreve LaTeX)
-- `docs/steps/30-login-linkedin.md` e as notas dele
+- `docs/steps/30-fundacao-da-rodada.md` e as notas dele
 - `CONTEXT.md`: Corpus, Accomplishment, Metric, Âncora, Linha Original, Assunto, Avaliador, Cobertura, Crítico
 - `src/interrogatorio/turno.ts` (o teto, `encerrarInterrogatorio`), `prompt.md`, `falas.ts`
 - `src/geracao/pipeline.ts`, `rascunho.ts`, `checagens.ts`

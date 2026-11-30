@@ -7,7 +7,7 @@ O resultado da rodada grátis ganha uma página que a dona pode compartilhar, e 
 ## Ler antes
 
 - `docs/decisoes.md`: "A rodada grátis" (R7, R9, R10, R12)
-- `docs/steps/30-login-linkedin.md` e `31-modo-rodada.md`, com as notas
+- `docs/steps/30-fundacao-da-rodada.md` e `31-modo-rodada.md`, com as notas
 - `src/app/_landing/busca.tsx` e `teste-de-linha.ts`: o campo do topo da landing nova
 - A página de venda no ar (passo 25) e `src/app/page.tsx`
 - `DESIGN.md`
@@ -18,7 +18,7 @@ O resultado da rodada grátis ganha uma página que a dona pode compartilhar, e 
 2. **Pública, ela mostra** o primeiro nome, a linha de antes, o bullet de depois e "Teste a sua linha", que leva à landing. **Nunca** a conversa, a origem dos números, a foto ou o sobrenome.
 3. **Sempre `noindex`**, publicada ou não. O endereço não leva o nome da pessoa.
 4. **Antes de publicar,** a dona vê a prévia exata do que vai aparecer.
-5. **A porta** (R7): o painel do campo do topo, depois da leitura de regras, ganha "Fazer a rodada grátis: entrar com LinkedIn". Na página de venda no ar, o mesmo botão onde fizer sentido. Quando o teto diário bate (R12), a porta mostra "As rodadas grátis de hoje acabaram".
+5. **A porta** (R7): o painel do campo do topo, depois da leitura de regras, ganha "Fazer a rodada grátis", que leva à entrada com GitHub ou Google. Na página de venda no ar, o mesmo botão onde fizer sentido. Quando o teto diário bate (R12), a porta mostra "As rodadas grátis de hoje acabaram".
 6. **A limpeza de 90 dias leva a página junto** (R11).
 
 ## Fazer
