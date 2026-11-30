@@ -5,6 +5,9 @@ import type { ReactNode } from 'react';
 
 import { NOMES, provedoresConfigurados } from '@/conta/oauth';
 import type { Provedor } from '@/db/schema';
+import { linguaAtual } from '@/lingua/servidor';
+
+import { TEXTOS_DA_ENTRADA } from './_textos/entrar';
 
 /** Each provider's own mark, so the button is found before it is read. */
 const MARCAS: Record<Provedor, ReactNode> = {
@@ -27,15 +30,12 @@ const MARCAS: Record<Provedor, ReactNode> = {
  * One button per provider set up on this server, the two of equal weight:
  * neither is the "right" one. Plain links: a prefetch must not start an OAuth.
  */
-export function BotoesDeEntrar({ caminho }: { caminho: (provedor: string) => string }) {
-  return (
-    <div className="botoes-entrar">
-      {provedoresConfigurados().map((p) => (
-        <a key={p} href={caminho(p)} className="botao" rel="nofollow">
-          <span className={`marca-provedor ${p}`}>{MARCAS[p]}</span>
-          Entrar com {NOMES[p]}
-        </a>
-      ))}
-    </div>
-  );
+export async function BotoesDeEntrar({ caminho }: { caminho: (provedor: Provedor) => string }) {
+  const t = TEXTOS_DA_ENTRADA[await linguaAtual()];
+  return provedoresConfigurados().map((p) => (
+    <a key={p} href={caminho(p)} className="c-botao" rel="nofollow">
+      <span className="clio-provedor">{MARCAS[p]}</span>
+      {t.entrarCom(NOMES[p])}
+    </a>
+  ));
 }
