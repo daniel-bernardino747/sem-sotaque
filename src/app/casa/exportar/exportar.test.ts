@@ -77,6 +77,13 @@ describe.skipIf(semBanco)('the page that downloads the Corpus', () => {
     expect(await abrir()).not.toContain(aviso);
   });
 
+  it('with the lock off, is in Portuguese even with the cookie in English', async () => {
+    vi.stubEnv('INGLES', '');
+    navegador.set(COOKIE_LINGUA, 'en');
+    await pessoa({ confidencial: true });
+    expect(await abrir()).toContain(TEXTOS_DE_EXPORTAR.pt.confidenciais);
+  });
+
   it('has the warning in the words it always had', () => {
     expect(TEXTOS_DE_EXPORTAR.pt.confidenciais).toBe(
       'O arquivo traz o nome das empresas marcadas como confidenciais. Só mande para quem pode saber.',
