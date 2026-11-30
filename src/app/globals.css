@@ -318,7 +318,6 @@ a.discreto {
   opacity: 1;
 }
 
-.ou,
 .aviso {
   margin: 0;
   text-align: center;
@@ -334,13 +333,8 @@ a.discreto {
   color: var(--texto);
 }
 
-.envio button,
-.seguir button {
+.envio button {
   width: 100%;
-}
-
-.seguir {
-  margin-top: var(--e-5);
 }
 
 .visualmente-oculto {
@@ -354,106 +348,8 @@ a.discreto {
 
 /* ---- the import ---- */
 
-/* The PDF field: a dashed slot to drop a document in, with the phone's picker as its button. */
-.campo.arquivo input {
-  padding: var(--e-4);
-  border-style: dashed;
-  background: var(--folha);
-  color: var(--suave);
-  font-size: var(--t-pequeno);
-  cursor: pointer;
-}
-
-.campo.arquivo input::file-selector-button {
-  font: inherit;
-  font-weight: 600;
-  min-height: 44px;
-  margin-right: var(--e-3);
-  padding: var(--e-2) var(--e-4);
-  border: 1px solid var(--acento);
-  border-radius: var(--raio);
-  background: var(--campo-fundo);
-  color: var(--acento);
-  cursor: pointer;
-}
-
-.ou {
-  display: flex;
-  align-items: center;
-  gap: var(--e-3);
-  font-family: var(--fonte-mono);
-  font-size: var(--t-rotulo);
-  letter-spacing: var(--rastreio-rotulo);
-  text-transform: uppercase;
-}
-
-.ou::before,
-.ou::after {
-  content: '';
-  flex: 1;
-  border-top: 1px solid var(--linha);
-}
-
 .envio .aviso {
   font-size: var(--t-pequeno);
-}
-
-/* What the import found: one field per Affiliation, its Accomplishments still drafts, under the ochre rule. */
-.encontrado {
-  list-style: none;
-  padding: 0;
-  margin: var(--e-5) 0 0;
-  background: var(--folha);
-  border: 1px solid var(--linha);
-  border-top: 2px solid var(--ocre);
-  border-radius: 0 0 var(--raio) var(--raio);
-}
-
-.encontrado > li {
-  padding: var(--e-4);
-}
-
-.encontrado > li + li {
-  border-top: 1px solid var(--linha);
-}
-
-.encontrado h2 {
-  font-size: 1.0625rem;
-  line-height: 1.35;
-  margin: 0;
-}
-
-.encontrado .subtitulo {
-  margin: var(--e-1) 0 0;
-  font-family: var(--fonte-mono);
-  font-size: var(--t-rotulo);
-  letter-spacing: 0.04em;
-  color: var(--suave);
-}
-
-.encontrado ul {
-  list-style: none;
-  margin: var(--e-3) 0 0;
-  padding: 0;
-  display: grid;
-  gap: var(--e-2);
-}
-
-/* A draft: an empty stamp slot beside each line, waiting for its number. */
-.encontrado ul li {
-  display: grid;
-  grid-template-columns: 1rem 1fr;
-  gap: var(--e-3);
-  font-size: var(--t-pequeno);
-}
-
-.encontrado ul li::before {
-  content: '';
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.2rem;
-  border: 1px dashed var(--linha-forte);
-  border-radius: var(--raio-carimbo);
 }
 
 /* ---- o chat do interrogatório ---- */
