@@ -41,13 +41,15 @@ describe.skipIf(semBanco)('registrarErro', () => {
     expect(JSON.stringify(linhas)).not.toContain('Padaria');
   });
 
-  it('keeps the console.error, with the message, for the container log', async () => {
+  it("tells the container log the error's kind, and the message only in MODO=local", async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const sessaoId = await sessaoNa('v4');
 
-    await registrarErro({ origem: 'servidor', onde: 'import', erro: new Error('quebrou'), sessaoId, log: 'import failed:' }, { modo: 'hospedado' });
+    await registrarErro({ origem: 'servidor', onde: 'import', erro: erroComCurriculo(), sessaoId, log: 'import failed:' }, { modo: 'hospedado' });
+    expect(log.mock.calls).toEqual([['import failed:', 'TypeError']]);
 
-    expect(log).toHaveBeenCalledWith('import failed:', 'quebrou');
+    await registrarErro({ origem: 'servidor', onde: 'import', erro: new Error('quebrou'), log: 'import failed:' }, { modo: 'local' });
+    expect(log).toHaveBeenLastCalledWith('import failed:', 'quebrou');
   });
 
   it('writes nothing in MODO=local: the terminal is the log', async () => {

@@ -56,7 +56,7 @@ describe('criarJev', () => {
     const linhas: LinhaChamada[] = [];
     const jev = criarJev({ sdk, registrar: async (l) => linhas.push(l) });
     await jev.classificar({ sessaoId: 's1', state: null, questions: perguntas });
-    expect(linhas.map((l) => l.erro)).toEqual(['socket hang up', null]);
+    expect(linhas.map((l) => l.erro)).toEqual(['Error', null]);
   });
 
   it('fails after the second failure, and on an answer that does not fit the questions', async () => {
@@ -68,6 +68,7 @@ describe('criarJev', () => {
     const erro = await invalida.classificar({ sessaoId: 's1', state: null, questions: perguntas }).catch((e: unknown) => e);
     expect(erro).toBeInstanceOf(ErroClassificador);
     expect(erro).toMatchObject({ motivo: 'invalida' });
+    expect((erro as Error).message).not.toContain('outra');
   });
 
   it('does not call past the session spending cap', async () => {

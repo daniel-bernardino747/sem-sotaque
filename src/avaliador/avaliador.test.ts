@@ -86,7 +86,10 @@ describe('classificarProtegido', () => {
   it('refuses a payload with the person or an organisation, without calling', async () => {
     const { classificador, pedidos } = jevFalso(porTexto);
     for (const state of [{ x: 'a Ada fez' }, { x: 'na loja inventada' }]) {
-      await expect(classificarProtegido(classificador, { sessaoId: 's', state, questions: {} }, lista)).rejects.toMatchObject({ motivo: 'payload' });
+      await expect(classificarProtegido(classificador, { sessaoId: 's', state, questions: {} }, lista)).rejects.toMatchObject({
+        motivo: 'payload',
+        message: expect.not.stringMatching(/ada|souza|inventada/i),
+      });
     }
     expect(pedidos).toHaveLength(0);
   });
@@ -175,7 +178,7 @@ describe.skipIf(semBanco)('the evaluator', () => {
     expect(r.estado.assunto).toMatchObject({ id: s.medio.id });
     expect(r.estado.cobertura).toBe(0);
     const ultima = (await decisoesDaSessao(s.id)).at(-1);
-    expect(ultima).toMatchObject({ gatilho: 'metric', decisao: 'trocar', backend: 'reserva', erro: expect.stringContaining('timeout') });
+    expect(ultima).toMatchObject({ gatilho: 'metric', decisao: 'trocar', backend: 'reserva', erro: 'ErroClassificador (api)' });
 
     expect((await checkpoint(s.id, 'perguntas', { classificador: foraDoAr })).mudou).toBe(false);
     expect((await checkpoint(s.id, 'nao_sei', { classificador: foraDoAr })).estado.assunto).toMatchObject({ id: s.fraco.id });
