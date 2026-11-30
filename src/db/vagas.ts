@@ -36,8 +36,8 @@ type Tx = Parameters<Parameters<ReturnType<typeof db>['transaction']>[0]>[0];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Whether "Achei uma vaga" is open (P5), and whether that is already kept for good. */
-async function portao(sessaoId: string): Promise<{ abertas: boolean; guardado: boolean }> {
-  const [sessao] = await db()
+async function portao(sessaoId: string, tx: Tx | ReturnType<typeof db> = db()): Promise<{ abertas: boolean; guardado: boolean }> {
+  const [sessao] = await tx
     .select({ liberadas: sessoes.vagasLiberadasEm, apagada: sessoes.apagadaEm })
     .from(sessoes)
     .where(eq(sessoes.id, sessaoId));
@@ -45,8 +45,8 @@ async function portao(sessaoId: string): Promise<{ abertas: boolean; guardado: b
   if (sessao.liberadas) return { abertas: true, guardado: true };
 
   const [[cobertura], [entregue]] = await Promise.all([
-    db().select({ valor: plano.cobertura }).from(plano).where(eq(plano.sessaoId, sessaoId)),
-    db()
+    tx.select({ valor: plano.cobertura }).from(plano).where(eq(plano.sessaoId, sessaoId)),
+    tx
       .select({ id: geracoes.id })
       .from(geracoes)
       .where(and(eq(geracoes.sessaoId, sessaoId), isNotNull(geracoes.selectionId), isNotNull(geracoes.terminadaEm)))
@@ -65,15 +65,30 @@ export async function vagasAbertas(sessaoId: string): Promise<boolean> {
  * was delivered. Once open it stays open (`vagas_liberadas_em`), even when a
  * skipped record comes back and the coverage drops.
  */
-export async function vagasLiberadas(sessaoId: string): Promise<boolean> {
-  const { abertas, guardado } = await portao(sessaoId);
+export async function vagasLiberadas(sessaoId: string, tx: Tx | ReturnType<typeof db> = db()): Promise<boolean> {
+  const { abertas, guardado } = await portao(sessaoId, tx);
   if (abertas && !guardado) {
-    await db()
+    await tx
       .update(sessoes)
       .set({ vagasLiberadasEm: new Date() })
       .where(and(eq(sessoes.id, sessaoId), isNull(sessoes.vagasLiberadasEm)));
   }
   return abertas;
+}
+
+/**
+ * Changes the coverage and keeps the Vagas open if it opened them (P5), so no
+ * screen has to. Asked before the change too: a session already open by the
+ * rule, with no date yet, must not close when the coverage drops. The session
+ * row is locked first, as in `apagarSessao`.
+ */
+export async function mudandoACobertura(sessaoId: string, mudar: (tx: Tx) => Promise<unknown>): Promise<void> {
+  await db().transaction(async (tx) => {
+    await tx.select({ id: sessoes.id }).from(sessoes).where(eq(sessoes.id, sessaoId)).for('update');
+    await vagasLiberadas(sessaoId, tx);
+    await mudar(tx);
+    await vagasLiberadas(sessaoId, tx);
+  });
 }
 
 /**
