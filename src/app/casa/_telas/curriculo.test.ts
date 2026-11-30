@@ -22,6 +22,7 @@ import {
 } from '@/db';
 import { db, fecharDb } from '@/db/client';
 import { geracoes, sessoes, type EstadoSessao } from '@/db/schema';
+import { ErroDoCaminho } from '@/llm/caminho';
 import sample from '@/render/__fixtures__/sample-selection.json';
 
 /** The browser's cookies, as `next/headers` would read them in a request. */
@@ -41,6 +42,7 @@ vi.mock('@/geracao/pipeline', async (original) => ({ ...(await original<object>(
 
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
+const { enviarCabecalho, tentarDeNovo } = await import('../acoes');
 const { default: PaginaDoCurriculo } = await import('../curriculo/page');
 const { default: PaginaDaExperiencia } = await import('../curriculo/[experiencia]/page');
 const { default: PaginaDaHistoria } = await import('../curriculo/[experiencia]/[historia]/page');
@@ -89,8 +91,8 @@ async function versao(p: { id: string; fila: string }, { entregue = true }: { en
   return geracao.id;
 }
 
-async function falhada(p: { id: string; fila: string }) {
-  await db().update(geracoes).set({ erro: 'falhou' }).where(eq(geracoes.id, await versao(p, { entregue: false })));
+async function falhada(p: { id: string; fila: string }, erro = 'falhou') {
+  await db().update(geracoes).set({ erro }).where(eq(geracoes.id, await versao(p, { entregue: false })));
 }
 
 /** Every row of this session, in every table that has one: other test files share the database. */
@@ -171,5 +173,107 @@ describe.skipIf(semBanco)('opening the page, any number of times', () => {
     for (let i = 0; i < 3; i++) await abrir();
     expect(gerarCurriculo.mock.calls).toEqual([[p.id, geracaoId]]);
     expect(await db().select({ id: geracoes.id }).from(geracoes).where(eq(geracoes.sessaoId, p.id))).toEqual([{ id: geracaoId }]);
+  });
+});
+
+const ROSTO = '/clio/clio-rosto.webp';
+/** Where `redirect()` sends: Next reads the digest of what it throws. */
+const paraOnde = async (acao: Promise<unknown>) =>
+  ((await acao.then(() => null, (e: unknown) => e)) as { digest?: string } | null)?.digest?.split(';')[2];
+const versoesDe = (sessaoId: string) =>
+  db().select({ versao: geracoes.versao }).from(geracoes).where(eq(geracoes.sessaoId, sessaoId)).orderBy(geracoes.versao);
+
+describe.skipIf(semBanco)('the header, before the first version', () => {
+  it('is asked for, above the map, and filled in with what is already saved', async () => {
+    const p = await pessoa({ estado: 'gerando' });
+    const tela = await abrir();
+    expect(texto(tela)).toMatch(/Seu currículo em inglês Falta só o topo do currículo O que vai no cabeçalho: .* Gerar meu currículo Sua carreira/);
+    expect(tela).toContain('value="Ada Teste"');
+    expect(tela).toContain(`href="/casa/curriculo/${p.loja}"`);
+    expect(tela).not.toMatch(/clio-antigo|class="(campo|envio|primario)"/);
+  });
+
+  it('is asked for in English too', async () => {
+    await pessoa({ estado: 'gerando', topo: false });
+    emIngles();
+    expect(texto(await abrir())).toMatch(/Only the top of the résumé is missing .* Write my résumé/);
+  });
+
+  const enviado = (campos: Record<string, string> = {}) => {
+    const form = new FormData();
+    for (const [k, v] of Object.entries({ nome: 'Ada Nova', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada', github: '', local: 'Recife, Brazil', ...campos })) form.set(k, v);
+    return form;
+  };
+  const vazio = { erro: null, valores: {} };
+
+  it('with an error, gives back all that was typed and starts nothing', async () => {
+    const p = await pessoa({ estado: 'gerando', topo: false });
+    expect(await enviarCabecalho(vazio, enviado({ local: 'Recife', github: 'ada' }))).toEqual({
+      erro: 'local',
+      valores: { nome: 'Ada Nova', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada', github: 'ada', local: 'Recife' },
+    });
+    expect(await versoesDe(p.id)).toEqual([]);
+    expect(gerarCurriculo).not.toHaveBeenCalled();
+  });
+
+  it('sent twice, starts one version', async () => {
+    const p = await pessoa({ estado: 'gerando', topo: false });
+    expect(await paraOnde(enviarCabecalho(vazio, enviado()))).toBe('/casa/curriculo');
+    expect(await paraOnde(enviarCabecalho(vazio, enviado()))).toBe('/casa/curriculo');
+    await abrir();
+    expect(await versoesDe(p.id)).toEqual([{ versao: 1 }]);
+    expect(gerarCurriculo).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe.skipIf(semBanco)('while a version is being written', () => {
+  it("has Clio's face, the stage and the map, and nothing to press", async () => {
+    const p = await pessoa({ estado: 'gerando' });
+    const id = await versao(p, { entregue: false });
+    await db().update(geracoes).set({ etapa: 'conferindo' }).where(eq(geracoes.id, id));
+    const tela = await abrir();
+    expect(tela).toMatch(/role="status"/);
+    expect(tela).toContain(ROSTO);
+    expect(texto(tela)).toMatch(/Escrevendo seu currículo Conferindo cada número com o que você me contou… Leva um ou dois minutos\./);
+    expect(tela).toContain(`href="/casa/curriculo/${p.loja}"`);
+    expect(tela).not.toMatch(/<form|<button|clio-antigo/);
+
+    emIngles();
+    expect(texto(await abrir())).toMatch(/Writing your résumé Checking every number against what you told me… It takes a minute or two\./);
+  });
+});
+
+describe.skipIf(semBanco)('after a failure', () => {
+  it("says so without Clio's face, offers to try again and keeps the map", async () => {
+    const p = await pessoa({ estado: 'gerando' });
+    await falhada(p);
+    const tela = await abrir();
+    expect(tela).toMatch(/role="alert"/);
+    expect(tela).not.toContain(ROSTO);
+    expect(texto(tela)).toMatch(/Não consegui terminar seu currículo Algo deu errado do meu lado, não do seu\. .* Tentar de novo/);
+    expect(tela).toContain(`href="/casa/curriculo/${p.loja}"`);
+    expect(tela).not.toMatch(/clio-antigo|class="(seguir|primario)"/);
+
+    emIngles();
+    expect(texto(await abrir())).toMatch(/I couldn’t finish your résumé Something went wrong on my side, not yours\. .* Try again/);
+  });
+
+  it('through a subscription, says which and where to fix it, in the language of the screen', async () => {
+    const p = await pessoa({ estado: 'gerando' });
+    await falhada(p, new ErroDoCaminho('assinatura_claude', new Error('x')).message);
+    expect(texto(await abrir())).toMatch(/Falhou pela assinatura do Claude\. Confira se ela continua logada em Configuração : eu não passo/);
+    emIngles();
+    const tela = await abrir();
+    expect(texto(tela)).toMatch(/It failed through the Claude subscription\. Check that it’s still signed in under Settings : I never switch/);
+    expect(tela).toContain('href="/casa/configuracao"');
+  });
+
+  it('"Tentar de novo", pressed twice, runs the same version once', async () => {
+    const p = await pessoa({ estado: 'gerando' });
+    await falhada(p);
+    expect(await paraOnde(tentarDeNovo())).toBe('/casa/curriculo');
+    expect(await paraOnde(tentarDeNovo())).toBe('/casa/curriculo');
+    expect(await versoesDe(p.id)).toEqual([{ versao: 1 }]);
+    expect(gerarCurriculo).toHaveBeenCalledTimes(1);
   });
 });
