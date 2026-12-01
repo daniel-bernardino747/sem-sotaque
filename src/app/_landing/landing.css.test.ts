@@ -122,4 +122,14 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     expect(valor('.okm-tools .linkbtn::after', 'z-index')).toBe('1');
     expect(landing).not.toMatch(/\.okm-tools \.linkbtn\{/);
   });
+
+  it('"Veja mais" and the "again" of the chat, right under a text, grow more downwards', () => {
+    expect(deTexto.split(',')).toContain('.sched-more');
+    const [acima, , abaixo] = doTexto(valor(':is(.sched-more,.cvs-tools .linkbtn)::after', 'margin'));
+    // "Veja mais" is one line of 14.5px x 1.55, and the list cuts what leaves the 16px under it.
+    expect(acima - 14.5 * 1.55).toBeLessThan(6);
+    expect(abaixo).toBeLessThanOrEqual(parseFloat(valor('.scheduled li', 'padding')));
+    // The "again" of the chat has 4px of padding and a text of 16px: its area is 8px above it, and 12px below.
+    expect([acima - 16 - 4, abaixo - 4]).toEqual([8, 12]);
+  });
 });
