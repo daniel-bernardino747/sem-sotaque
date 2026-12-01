@@ -741,6 +741,21 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .cvs .cvs-bub.cvs-p .cvs-who{color:#e4dcff}
 .landing .cvs .cvs-typing.cvs-me{background:#5233c4;border-color:#5233c4}
 
+/* ---------- áreas de toque de 44 px (V12) ---------- */
+/* What looks smaller keeps its look: an invisible ::after takes the touch. It must not reach another control, nor the letters of
+   a text, which could not be selected. Links in a sentence have none. Two kinds of control stay smaller, as 44px would change
+   the look: the folders in the middle of the menu on a desktop, 39px apart, and the tabs of "por vaga" on a phone, 43.5px.
+
+   A positioned control moves to another layer of the browser: on Windows, its text loses its LCD smoothing, and the control
+   covers the focus ring of the one next to it. So only these are positioned, which have their own background or are in the bar
+   on top, the panel under it or a modal. :where() lets any rule of one control, below, win. */
+.landing :where(.brand,.btn-small,.sound-btn,.sched-x,.bs-testar,.bs-exemplos button,.bs-pe a){position:relative}
+.landing :where(.brand,.btn-small,.sound-btn,.sched-x,.bs-testar,.bs-exemplos button,.bs-pe a)::after{content:"";position:absolute;inset:min(0px,50% - 22px)}
+@media (max-width:900px){
+  .landing .folders ul a{position:relative}
+  .landing .folders ul a::after{content:"";position:absolute;inset:min(0px,50% - 22px)}
+}
+
 /* ---------- a porta do React ---------- */
 /* The inbox is the first thing on screen: with JavaScript on and motion allowed, its rows wait unseen
    (keeping their room) until the client empties the box and lets them arrive, instead of flashing full first. */
