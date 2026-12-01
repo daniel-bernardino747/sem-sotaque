@@ -65,7 +65,7 @@ export const TEXTOS_DO_ACEITE: Record<Lingua, TextosDoAceite> = {
       abertura:
         'I’m Daniel, a developer like you. I’m responsible for Clio and for your data. Clio will ask about what you’ve done until every line has a result you can defend in an interview.',
       linguas: 'The interview is in Portuguese, and the résumé comes out in English, as a PDF.',
-      esperar: ['20 to 40 min', 'Stop and come back anytime', 'No made-up numbers'],
+      esperar: ['20 to 40 min', 'You can stop and come back whenever you want', 'No made-up numbers'],
       botao: 'Start',
       enviando: 'Starting…',
     },
