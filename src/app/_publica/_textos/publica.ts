@@ -12,9 +12,10 @@ interface TextosPublicos {
 
 /**
  * The words of the screens outside the four areas. They are not in the
- * prototype: the Portuguese is what the app already said, and the English
- * still waits for Daniel's approval. The general error (global-error.tsx) has
- * its own words, only in Portuguese: it counts on nothing else.
+ * prototype: the Portuguese is what the app already said, but the text of the
+ * error, which Daniel approved (#64), and the English still waits for his
+ * approval. The general error (global-error.tsx) has its own words, only in
+ * Portuguese: it counts on nothing else.
  */
 export const TEXTOS_PUBLICOS: Record<Lingua, TextosPublicos> = {
   pt: {
