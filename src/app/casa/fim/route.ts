@@ -3,6 +3,7 @@
 
 import { sessaoComAcesso } from '@/conta/servidor';
 import { encerrarSessao } from '@/db';
+import { antesDaCasa } from '@/sessao/tela';
 
 /**
  * The person left the end section without sending anything: the page sends a
@@ -14,6 +15,8 @@ export async function POST() {
   if (sessao === 'sem_conta') return new Response(null, { status: 401 });
   // Without a subscription (step 21): the home shows the paywall.
   if (sessao === 'sem_acesso') return new Response(null, { status: 402 });
+  // With a consent to answer, the home asks for it first.
+  if (antesDaCasa(sessao)) return new Response(null, { status: 409 });
   await encerrarSessao(sessao.id);
   return new Response(null, { status: 204 });
 }
