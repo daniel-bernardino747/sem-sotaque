@@ -141,4 +141,22 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     expect(cresce(doTexto(valor('.ab-aba::after', 'margin')))).toEqual({ acima: 8, lado: 15, abaixo: 0 });
     expect(cresce(doTexto(valor('.ab-aba:last-child::after', 'margin')))).toEqual({ acima: 0, lado: 15, abaixo: 8 });
   });
+
+  it('a link of the footer is a box with the size and the place of its text, so its area can be in the flow', () => {
+    expect(deTexto.split(',')).toContain('.foot-in a');
+    expect(valor('.foot-in a', 'line-height')).toBe('normal');
+    // The line is as high as it was, and the browser rounds the room above a text down: (14.5 x 1.55 - 18) / 2 is 2.2.
+    const [, linha] = /\.landing\{[^}]*line-height:([\d.]+)/.exec(landing) ?? [];
+    expect(valor('.foot-in li', 'height')).toBe(`${linha}em`);
+    expect(valor('.foot-in li', 'padding-top')).toBe(`${Math.floor((14.5 * Number(linha) - 18) / 2)}px`);
+  });
+
+  it('on a phone, the links of the footer may take two lines, 28.5px apart: the last one grows down, the others up', () => {
+    const celular = em('max-width:480px');
+    const outros = doTexto(valor('.foot-in a::after', 'margin', celular));
+    const ultimo = doTexto(valor('.foot-in li:last-child a::after', 'margin', celular));
+    // From the bottom of a text in the first line to the bottom of the one under it: a line, and the 6px gap.
+    expect(outros[2] + ultimo[0]).toBeLessThanOrEqual(14.5 * 1.55 + 6);
+    expect([outros[1], ultimo[1]]).toEqual([0, 0]);
+  });
 });
