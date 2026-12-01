@@ -81,7 +81,7 @@ Os PRs dizem o que foi conferido em cada tela, com os números e os limites. Aqu
 ### A conferir
 
 - **Textos:** os que estão fora do protótipo, nos PRs #49, #58, #59 e #61. Todo o inglês em volta do consentimento e da assinatura é da #35.
-- **O que saiu da abertura do consentimento:** "De 20 a 40 min", "Pode parar e voltar quando quiser" e "Nenhum número inventado". A abertura também não diz mais que a conversa é em português e que o currículo sai em inglês, em PDF. O Daniel pode pedir para voltar.
+- **O que saiu da abertura do consentimento:** "De 20 a 40 min", "Pode parar e voltar quando quiser" e "Nenhum número inventado". A abertura também não dizia mais que a conversa é em português e que o currículo sai em inglês, em PDF. **Decidido em 30/11/2026 (#64): voltaram**, entre a abertura e o texto legal, fora do cartão dele e na mesma língua que ele. Ainda falta conferir a frase sobre as línguas, que foi reescrita, e o inglês, que é aprovado com a #35.
 - **O aviso da entrevista em português** fica no fim do rascunho, e não numa tela só dele, como no protótipo.
 - **Com o inglês ligado e sem os termos em inglês,** a tela de assinar pediria, em inglês, o aceite de um texto que só existe em português.
 - **Na Conta, os dois "Apagar meus dados"** ficam perto um do outro. Vale olhar no celular.
