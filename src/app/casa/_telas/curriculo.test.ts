@@ -291,6 +291,25 @@ describe.skipIf(semBanco)('after a failure', () => {
     expect(texto(await abrir())).toMatch(/I couldn’t finish your résumé Something went wrong on my side, not yours\. .* Try again/);
   });
 
+  it("keeps the ready PDFs in sight after the error, without Clio's face", async () => {
+    const p = await pessoa();
+    await versao(p);
+    await versao(p);
+    await falhada(p);
+    const tela = await abrir();
+    const antes = prontasAntes(tela)!;
+    expect(tela.indexOf('Tentar de novo')).toBeLessThan(tela.indexOf(antes));
+    expect(tela.indexOf(antes)).toBeLessThan(tela.indexOf('id="carreira"'));
+    expect(tela).not.toContain(ROSTO);
+    expect(texto(antes)).toMatch(/A versão nova ainda não saiu\. Versão 2, de .* Baixar o PDF Abrir o PDF Versão 1, de /);
+    expect(antes).toContain('href="/casa/pdf?v=2&amp;baixar=1"');
+    expect(abrirPdfs(antes)).toEqual(['2', '1']);
+    expect(tela).not.toContain('id="fim"');
+
+    emIngles();
+    expect(texto(prontasAntes(await abrir())!)).toMatch(/The new version isn’t out yet\. Version 2, from .* Download the PDF Open the PDF Version 1, from /);
+  });
+
   it('through a subscription, says which and where to fix it, in the language of the screen', async () => {
     const p = await pessoa({ estado: 'gerando' });
     await falhada(p, new ErroDoCaminho('assinatura_claude', new Error('x')).message);
