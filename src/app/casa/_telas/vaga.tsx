@@ -41,7 +41,7 @@ export async function Vaga({
   emAberto: number;
 }) {
   const t = TEXTOS_DAS_VAGAS[await linguaAtual()].conferida;
-  // After a failure, the one before it is not shown, as on the general résumé.
+  // After a failure, only the PDFs ready before it are shown (`VersoesProntas`), not their map.
   const curriculo = geracao?.erro ? null : await curriculoEntregue(sessaoId, undefined, vaga.id);
   return (
     <div className="clio-vaga-tela">
