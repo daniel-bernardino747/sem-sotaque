@@ -236,6 +236,7 @@ describe('the offer to stop', () => {
   /** The chat at the offer, with one subject pending. */
   const oferta = (lingua: Lingua, mudar: Partial<ComponentProps<typeof Chat>> = {}) => {
     const chat = createElement(Chat, {
+      conversa: 'sessao/geral',
       endereco: '/casa/chat',
       inicial: [{ id: 'm1', papel: 'assistente', texto: 'Quer parar aqui?' }],
       progressoInicial: { fechadas: 1, total: 2, cobertura: 83 },
