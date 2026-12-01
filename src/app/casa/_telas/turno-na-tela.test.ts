@@ -215,6 +215,14 @@ describe.skipIf(semBanco)('a turn on the screen, over the real stream and a fake
     expect(aba.agora()).toMatchObject({ reler: null, escrevendo: null, mensagens: [], rascunho: 'demorava' });
   });
 
+  it('when the check that it ended fails, the answer still comes, as the error of always', async () => {
+    const pedido = new Request('http://localhost/casa/chat', { method: 'POST', body: '{"tipo":"continuar"}' });
+    // Not an id, so the database refuses to read the session.
+    const r = await turnoEmFluxo(pedido, 'nao-e-um-id');
+    expect(r.status).toBe(200);
+    expect((await r.text()).trim().split('\n').map((l) => JSON.parse(l).t)).toEqual(['erro']);
+  });
+
   it('a failure halfway keeps what was read, and trying again puts the whole question in its place', async () => {
     const id = await sessaoInventada();
     const aba = abrirAba(id);
