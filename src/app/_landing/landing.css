@@ -760,6 +760,10 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .lang-switch a:first-child::after{right:0;left:min(0px,100% - 44px)}
 .landing .lang-switch a:last-child::after{left:0;right:min(0px,100% - 44px)}
 
+/* text buttons: the area is in the flow, under the text, and its margins undo its 44px and pull it up over the text, so the
+   button itself is not positioned. Its top margin is what the area takes above the bottom of the text; the last one, below it */
+.landing :where(.linkbtn)::after{content:"";display:block;position:relative;height:44px;margin:-31px -5px -13px}
+
 /* ---------- a porta do React ---------- */
 /* The inbox is the first thing on screen: with JavaScript on and motion allowed, its rows wait unseen
    (keeping their room) until the client empties the box and lets them arrive, instead of flashing full first. */
