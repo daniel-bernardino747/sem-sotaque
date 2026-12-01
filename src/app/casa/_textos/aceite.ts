@@ -11,7 +11,7 @@ interface TextosDoAceite {
   aceito: string;
   podeLer: string;
   podeLerDica: string;
-  comecar: { titulo: string; abertura: string; linguas: string; esperar: string[]; botao: string; enviando: string };
+  comecar: { titulo: string; abertura: string; linguas: string; oQueEsperar: string[]; botao: string; enviando: string };
   completo: { titulo: string; abertura: string; botao: string; enviando: string };
   reaceite: { titulo: string; textoInteiro: string; sim: string; nao: string };
 }
@@ -35,7 +35,7 @@ export const TEXTOS_DO_ACEITE: Record<Lingua, TextosDoAceite> = {
       abertura:
         'Eu sou o Daniel, dev como você, e respondo pela Clio e pelos seus dados. A Clio vai te perguntar sobre o que você fez, até cada linha ter um resultado que você defende numa entrevista.',
       linguas: 'A conversa é em português, e o currículo sai em inglês, em PDF.',
-      esperar: ['De 20 a 40 min', 'Pode parar e voltar quando quiser', 'Nenhum número inventado'],
+      oQueEsperar: ['De 20 a 40 min', 'Pode parar e voltar quando quiser', 'Nenhum número inventado'],
       botao: 'Começar',
       enviando: 'Começando…',
     },
@@ -65,7 +65,7 @@ export const TEXTOS_DO_ACEITE: Record<Lingua, TextosDoAceite> = {
       abertura:
         'I’m Daniel, a developer like you. I’m responsible for Clio and for your data. Clio will ask about what you’ve done until every line has a result you can defend in an interview.',
       linguas: 'The interview is in Portuguese, and the résumé comes out in English, as a PDF.',
-      esperar: ['20 to 40 min', 'You can stop and come back whenever you want', 'No made-up numbers'],
+      oQueEsperar: ['20 to 40 min', 'You can stop and come back whenever you want', 'No made-up numbers'],
       botao: 'Start',
       enviando: 'Starting…',
     },
