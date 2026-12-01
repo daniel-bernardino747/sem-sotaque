@@ -952,6 +952,8 @@ describe.skipIf(semBanco)('what was written in a tab open since before it ended'
     expect(temChat(pagina)).toBe(true);
     expect(naoSalvos(pagina)).toEqual(['uns 40 por dia']);
     expect(pagina).toMatch(/<textarea name="resposta"[^>]*><\/textarea>/);
+    // The browser does not keep what is typed there with the tab's history.
+    expect(pagina).toMatch(/<textarea name="resposta"[^>]*autoComplete="off"/);
     expect(await retrato(s.id)).toEqual(antes);
     expect(modelo.chamadas).toBe(0);
   });
