@@ -1,0 +1,265 @@
+// Copyright (C) 2026 DB Software Solutions LTDA
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { randomUUID } from 'node:crypto';
+import { globSync } from 'node:fs';
+import path from 'node:path';
+
+import { eq, sql } from 'drizzle-orm';
+import { afterAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+
+import { assinarConta, daAssinatura } from '@/assinatura/falso';
+import { tratarEvento } from '@/assinatura/webhook';
+import {
+  confirmarVaga as gravarConfirmacao,
+  corpusDaSessao,
+  criarVaga,
+  entrar,
+  gravarImportacao,
+  gravarLeitura,
+  responderConsentimentoVagas,
+  sessaoDaConta,
+} from '@/db';
+import { db, fecharDb } from '@/db/client';
+import * as t from '@/db/schema';
+
+/** The browser's cookies, as `next/headers` would read them in a request. */
+const navegador = new Map<string, string>();
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (nome: string) => (navegador.has(nome) ? { name: nome, value: navegador.get(nome) } : undefined),
+    delete: () => {},
+  }),
+}));
+// `connection()` marks a page as per request; outside a request it throws.
+vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
+// What could reach a model: none of it may even start.
+const modelo = vi.hoisted(() => ({ chamadas: 0 }));
+vi.mock('@/llm/cliente', async (original) => ({
+  ...(await original<object>()),
+  llm: () => ({
+    chamar: async () => {
+      modelo.chamadas++;
+      throw new Error('no access test may call the model');
+    },
+  }),
+}));
+
+const { COOKIE_CONTA } = await import('./acesso');
+const acoes = await import('@/app/casa/acoes');
+
+const semBanco = !inject('bancoDisponivel');
+afterAll(fecharDb);
+beforeEach(() => {
+  navegador.clear();
+  modelo.chamadas = 0;
+});
+
+/** What the routes and the actions are asked about. */
+interface Ids {
+  vaga: string;
+  experiencia: string;
+  historia: string;
+}
+
+const pedido = (corpo = '{"tipo":"continuar"}') => new Request('http://localhost:3000/', { method: 'POST', body: corpo });
+const PASTA = path.join(process.cwd(), 'src/app/casa');
+/** Every screen and route under `/casa`, as it is on the disk. */
+const ARQUIVOS = globSync('**/{page.tsx,route.ts}', { cwd: PASTA }).map((a) => a.replaceAll('\\', '/'));
+
+/** Asks for a screen or a route with these ids in its address. */
+async function pedir(arquivo: string, ids: Ids): Promise<unknown> {
+  const modulo = await import(/* @vite-ignore */ path.join(PASTA, arquivo));
+  const params = Promise.resolve({ id: ids.vaga, experiencia: ids.experiencia, historia: ids.historia });
+  if (modulo.default) return modulo.default({ params, searchParams: Promise.resolve({}) });
+  return modulo.POST ? modulo.POST(pedido(), { params }) : modulo.GET(new Request('http://localhost:3000/'), { params });
+}
+
+/** These answer a script, so they say it with a status. */
+const COM_STATUS = ['chat/route.ts', 'vagas/[id]/chat/route.ts', 'fim/route.ts'];
+/** Open without a subscription and before the consent (V3), or with the home's own screens. */
+const SEM_PORTAO = ['page.tsx', 'conta/page.tsx', 'exportar/page.tsx', 'exportar/arquivo/route.ts'];
+/** Only in `MODO=local`. */
+const SO_LOCAL = ['configuracao/page.tsx'];
+const COM_PORTAO = ARQUIVOS.filter((a) => ![...SEM_PORTAO, ...SO_LOCAL].includes(a));
+
+const nada = () => new FormData();
+const form = (campos: Record<string, string>) => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(campos)) f.set(k, v);
+  return f;
+};
+const CABECALHO = { nome: 'Ada Teste', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada-teste', local: 'Recife, Brazil' };
+const INICIAL = { erro: null, valores: {} };
+
+/** Each action that asks for the subscription, called with everything it needs to act. */
+const ACOES: Record<string, (ids: Ids) => Promise<unknown>> = {
+  aceitarConsentimento: () => acoes.aceitarConsentimento(form({ aceito: 'sim' })),
+  aceitarTudo: () => acoes.aceitarTudo(form({ aceito: 'sim' })),
+  reaceitarConsentimento: () => acoes.reaceitarConsentimento(form({ resposta: 'sim' })),
+  enviarCurriculo: () => acoes.enviarCurriculo({ erro: null, texto: '' }, form({ texto: 'Loja Inventada — Dev. '.repeat(20) })),
+  enviarArquivoDoCorpus: () => acoes.enviarArquivoDoCorpus({ erro: null, razao: null }, nada()),
+  comecarPerguntas: () => acoes.comecarPerguntas(),
+  terminar: () => acoes.terminar(),
+  continuarConversa: () => acoes.continuarConversa(nada()),
+  contarAlgo: () => acoes.contarAlgo(nada()),
+  enviarCabecalho: () => acoes.enviarCabecalho(INICIAL, form(CABECALHO)),
+  gerarDeNovo: () => acoes.gerarDeNovo(),
+  tentarDeNovo: () => acoes.tentarDeNovo(),
+  enviarIndicacoes: () => acoes.enviarIndicacoes({ erro: null, enviados: 0, valores: {} }, form({ nome: 'Beto', contato: 'beto' })),
+  enviarOpiniao: () => acoes.enviarOpiniao({ erro: null, enviados: 0, valores: {} }, form({ depoimento: 'Gostei' })),
+  responderVagas: () => acoes.responderVagas(form({ resposta: 'nao' })),
+  colarVaga: () => acoes.colarVaga(INICIAL, form({ texto: 'Another invented company is hiring. '.repeat(20) })),
+  lerDeNovo: (ids) => acoes.lerDeNovo(ids.vaga),
+  confirmarVaga: (ids) => acoes.confirmarVaga(ids.vaga, INICIAL, form({ empresa: 'Outra', cargo: 'Outro' })),
+  apagarVaga: (ids) => acoes.apagarVaga(ids.vaga),
+  gerarParaAVaga: (ids) => acoes.gerarParaAVaga(ids.vaga),
+  enviarCabecalhoDaVaga: (ids) => acoes.enviarCabecalhoDaVaga(ids.vaga, INICIAL, form(CABECALHO)),
+  tentarDeNovoNaVaga: (ids) => acoes.tentarDeNovoNaVaga(ids.vaga),
+  conversarSobreAVaga: (ids) => acoes.conversarSobreAVaga(ids.vaga),
+};
+/** The ones about a Vaga: another account's id must reach nothing of hers. */
+const DA_VAGA = [
+  'lerDeNovo',
+  'confirmarVaga',
+  'apagarVaga',
+  'gerarParaAVaga',
+  'enviarCabecalhoDaVaga',
+  'tentarDeNovoNaVaga',
+  'conversarSobreAVaga',
+];
+/** The Conta's, the paywall's and `MODO=local`'s: their own rules are in `conta.test.ts`, `assinar.test.ts` and `configuracao.test.ts`. */
+const OUTRAS_REGRAS = ['abriuOLink', 'sairDaConta', 'assinar', 'gerirAssinatura', 'mudarLeitura', 'apagarDados', 'salvarConfiguracao'];
+
+/** How a request ended: where it sent, its status, or that it opened. */
+async function fim(promessa: Promise<unknown>): Promise<string> {
+  try {
+    const r = await promessa;
+    return r instanceof Response ? String(r.status) : 'opened';
+  } catch (erro) {
+    const digest = (erro as { digest?: string }).digest;
+    if (digest?.startsWith('NEXT_REDIRECT')) return `redirect ${digest.split(';')[2]}`;
+    if (digest === 'NEXT_HTTP_ERROR_FALLBACK;404') return '404';
+    throw erro;
+  }
+}
+
+/** An invented person with a story and a confirmed Vaga, its header given and the résumé ready. */
+async function pessoa() {
+  const r = await entrar({ provedor: 'github', idNoProvedor: `acesso-${randomUUID()}`, email: null, nome: 'Inventada' });
+  if (r.tipo !== 'entrou') throw new Error(r.tipo);
+  const assinatura = await assinarConta(r.conta.id);
+  const { id } = (await sessaoDaConta(r.conta.id))!;
+  await db().update(t.sessoes).set({ estado: 'consentiu', consentiuEm: new Date(), textoConsentimentoVersao: 'v4' }).where(eq(t.sessoes.id, id));
+  await gravarImportacao(id, {
+    formato: 'texto',
+    textoExtraido: 'Loja Inventada — Dev',
+    corpus: {
+      affiliations: [{ ref: 'a1', organizacao: 'Loja Inventada', cargo: 'Dev', periodoOriginal: '2019 – 2021', stack: [] }],
+      accomplishments: [{ ref: 'c1', affiliationRef: 'a1', tipo: 'engineering', enunciado: 'Fiz o painel de pedidos' }],
+      linhas: [],
+    },
+  });
+  await db().update(t.sessoes).set({ estado: 'pronto', vagasLiberadasEm: new Date() }).where(eq(t.sessoes.id, id));
+  await responderConsentimentoVagas(id, true);
+  const criada = await criarVaga(id, { texto: 'Acme Inventada is hiring.', empresa: null, cargo: null, link: null });
+  if (criada.tipo !== 'criada') throw new Error(criada.tipo);
+  await gravarLeitura(criada.vaga.id, { empresa: 'Acme Inventada', cargo: 'Dev', senioridade: null, lingua: 'en', requisitos: [], rascunhos: [] });
+  await gravarConfirmacao(id, criada.vaga.id, { empresa: 'Acme Inventada', cargo: 'Dev', respostas: new Map() });
+  const corpus = await corpusDaSessao(id);
+  const ids: Ids = { vaga: criada.vaga.id, experiencia: corpus.affiliations[0].id, historia: corpus.accomplishments[0].id };
+  return { acesso: r.acesso, id, ids, assinatura };
+}
+type Pessoa = Awaited<ReturnType<typeof pessoa>>;
+
+/** Stripe ended the subscription and the webhook wrote it. */
+async function semAssinatura({ assinatura: { ids, stripe } }: Pessoa) {
+  stripe.assinaturas.set(ids.sub, { ...stripe.assinaturas.get(ids.sub)!, status: 'canceled' });
+  await tratarEvento(daAssinatura('customer.subscription.deleted', ids), stripe);
+}
+
+/** Everything in the database about a session, whatever the table. */
+async function retrato(sessaoId: string) {
+  const tabelas = await db().execute<{ nome: string }>(
+    sql`select table_name as nome from information_schema.columns where table_schema = 'public' and column_name = 'sessao_id'`,
+  );
+  const linhas: Record<string, unknown> = { sessoes: await db().select().from(t.sessoes).where(eq(t.sessoes.id, sessaoId)) };
+  for (const { nome } of tabelas) {
+    linhas[nome] = await db().execute(sql`select t::text from ${sql.identifier(nome)} t where sessao_id = ${sessaoId} order by 1`);
+  }
+  return linhas;
+}
+
+/** Asks, and checks that nothing was written about `dona` and no model was called. */
+async function semEfeito(dona: Pessoa, pedir: () => Promise<unknown>): Promise<string> {
+  const antes = await retrato(dona.id);
+  const como = await fim(pedir());
+  expect(await retrato(dona.id)).toEqual(antes);
+  expect(modelo.chamadas).toBe(0);
+  return como;
+}
+
+it('every screen, route and action is in one of the lists: a new one needs its access here', () => {
+  expect(ARQUIVOS).toHaveLength(18);
+  expect(ARQUIVOS).toEqual(expect.arrayContaining([...SEM_PORTAO, ...SO_LOCAL, ...COM_STATUS]));
+  const exportadas = Object.entries(acoes).filter(([, acao]) => typeof acao === 'function').map(([nome]) => nome);
+  expect([...Object.keys(ACOES), ...OUTRAS_REGRAS].sort()).toEqual(exportadas.sort());
+});
+
+describe.skipIf(semBanco)('signed out', () => {
+  it.each([...COM_PORTAO, ...SEM_PORTAO])('%s opens nothing', async (arquivo) => {
+    const dona = await pessoa();
+    expect(await semEfeito(dona, () => pedir(arquivo, dona.ids))).toBe(COM_STATUS.includes(arquivo) ? '401' : 'redirect /entrar');
+  });
+
+  it.each(Object.keys(ACOES))('%s goes to /entrar and changes nothing', async (nome) => {
+    const dona = await pessoa();
+    expect(await semEfeito(dona, () => ACOES[nome](dona.ids))).toBe('redirect /entrar');
+  });
+});
+
+describe.skipIf(semBanco)('without a subscription', () => {
+  async function semAcesso() {
+    const p = await pessoa();
+    navegador.set(COOKIE_CONTA, p.acesso);
+    await semAssinatura(p);
+    return p;
+  }
+
+  it.each(COM_PORTAO)('%s goes to the home, which shows the paywall', async (arquivo) => {
+    const p = await semAcesso();
+    expect(await semEfeito(p, () => pedir(arquivo, p.ids))).toBe(COM_STATUS.includes(arquivo) ? '402' : 'redirect /casa');
+  });
+
+  it.each(Object.keys(ACOES))('%s goes to the home and changes nothing', async (nome) => {
+    const p = await semAcesso();
+    expect(await semEfeito(p, () => ACOES[nome](p.ids))).toBe('redirect /casa');
+  });
+});
+
+describe.skipIf(semBanco)("with another account's ids", () => {
+  it.each(COM_PORTAO.filter((a) => /\[\w+\]/.test(a)))('%s is a 404', async (arquivo) => {
+    const dona = await pessoa();
+    navegador.set(COOKIE_CONTA, (await pessoa()).acesso);
+    expect(await semEfeito(dona, () => pedir(arquivo, dona.ids))).toBe('404');
+  });
+
+  it.each(DA_VAGA)('%s changes nothing of hers', async (nome) => {
+    const dona = await pessoa();
+    navegador.set(COOKIE_CONTA, (await pessoa()).acesso);
+    expect(await semEfeito(dona, () => ACOES[nome](dona.ids))).toMatch(/^redirect \/casa/);
+  });
+});
+
+describe.skipIf(semBanco)('a screen before the consent', () => {
+  it.each(COM_PORTAO.filter((a) => a.endsWith('page.tsx') || a.endsWith('pdf/route.ts')))('%s goes to the home, which shows it', async (arquivo) => {
+    const p = await pessoa();
+    navegador.set(COOKIE_CONTA, p.acesso);
+    await db().update(t.sessoes).set({ estado: 'novo', consentiuEm: null, textoConsentimentoVersao: null }).where(eq(t.sessoes.id, p.id));
+    expect(await semEfeito(p, () => pedir(arquivo, p.ids))).toBe('redirect /casa');
+  });
+});
+
+it('hosted, the configuration does not exist', async () => {
+  expect(await fim(pedir(SO_LOCAL[0], { vaga: '', experiencia: '', historia: '' }))).toBe('404');
+});
