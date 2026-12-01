@@ -43,7 +43,7 @@ export const TEXTOS_DO_FIM: Record<Lingua, TextosDoFim> = {
     texto: 'Tudo aqui é opcional. O seu PDF continua aí em cima, preencha você ou não.',
     indicar: {
       titulo: 'Conhece outro dev que está tentando vaga lá fora?',
-      texto: 'Me passe o contato e eu conto da Clio para essa pessoa, dizendo que foi você que indicou.',
+      texto: 'Passe o contato, e o Daniel conta da Clio para essa pessoa, dizendo que foi você que indicou.',
       pessoa: (n) => `Pessoa ${n}`,
       nome: 'Nome',
       contato: 'WhatsApp ou LinkedIn',
@@ -75,7 +75,7 @@ export const TEXTOS_DO_FIM: Record<Lingua, TextosDoFim> = {
     texto: 'Everything here is optional. Your PDF stays up there, whether you fill this in or not.',
     indicar: {
       titulo: 'Do you know another developer trying for a job abroad?',
-      texto: 'Give me their contact and I’ll tell them about Clio, saying you referred them.',
+      texto: 'Share their contact, and Daniel will tell them about Clio, saying you referred them.',
       pessoa: (n) => `Person ${n}`,
       nome: 'Name',
       contato: 'WhatsApp or LinkedIn',
