@@ -302,7 +302,7 @@ describe.skipIf(semBanco)('the words around the text', () => {
       [
         'until every line has a result you can defend in an interview.',
         'The interview is in Portuguese, and the résumé comes out in English, as a PDF.',
-        '20 to 40 min Stop and come back anytime No made-up numbers',
+        '20 to 40 min You can stop and come back whenever you want No made-up numbers',
         textoDe('v4-en'),
       ].join(' '),
     );
