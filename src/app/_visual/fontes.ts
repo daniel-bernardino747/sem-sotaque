@@ -17,6 +17,8 @@ import localFont from 'next/font/local';
 // declare another: in Turbopack, its variable would still have the const's
 // name, and the text would be in the fallback font. Each const has a name no
 // other face has, in layout.tsx too (src/fontes/fontes.test.ts).
+//
+// The `fallback` of each is in src/fontes/reservas.css, which says why.
 const instrumentSansExt = localFont({
   src: [
     { path: '../../fontes/instrument-sans/latin-ext.woff2', weight: '400', style: 'normal' },
@@ -41,6 +43,8 @@ const instrumentSans = localFont({
   ],
   display: 'swap',
   variable: '--l-instrument',
+  adjustFontFallback: false,
+  fallback: ['instrumentSans Reserva'],
   declarations: [
     { prop: 'unicode-range', value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD' },
   ],
@@ -68,6 +72,8 @@ const schibstedGrotesk = localFont({
   ],
   display: 'swap',
   variable: '--l-schibsted',
+  adjustFontFallback: false,
+  fallback: ['schibstedGrotesk Reserva'],
   declarations: [
     { prop: 'unicode-range', value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD' },
   ],
@@ -97,6 +103,8 @@ const jetbrainsMono = localFont({
   ],
   display: 'swap',
   variable: '--l-jetbrains',
+  adjustFontFallback: false,
+  fallback: ['jetbrainsMono Reserva'],
   declarations: [
     { prop: 'unicode-range', value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD' },
   ],

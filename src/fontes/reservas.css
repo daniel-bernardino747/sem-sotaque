@@ -1,0 +1,44 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The fallback of each face: Arial, with the size of the face, so the text
+ * moves little when the face loads. It also has what is in neither file of
+ * the face, like the landing's "→", so it shows even after the face loads.
+ *
+ * These are the numbers Next has for the Google version of each font. From
+ * the files, next/font/local works out others, and the text would change.
+ * Each name is in the `fallback` of the latin call (fontes.ts, layout.tsx).
+ */
+@font-face {
+  font-family: 'instrumentSans Reserva';
+  src: local('Arial');
+  ascent-override: 94.42%;
+  descent-override: 24.33%;
+  line-gap-override: 0%;
+  size-adjust: 102.74%;
+}
+@font-face {
+  font-family: 'schibstedGrotesk Reserva';
+  src: local('Arial');
+  ascent-override: 93.46%;
+  descent-override: 24.67%;
+  line-gap-override: 0%;
+  size-adjust: 104.49%;
+}
+@font-face {
+  font-family: 'jetbrainsMono Reserva';
+  src: local('Arial');
+  ascent-override: 75.79%;
+  descent-override: 22.29%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
+@font-face {
+  font-family: 'azeretMono Reserva';
+  src: local('Arial');
+  ascent-override: 64.26%;
+  descent-override: 15.77%;
+  line-gap-override: 0%;
+  size-adjust: 145.81%;
+}
