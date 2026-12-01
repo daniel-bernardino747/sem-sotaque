@@ -42,7 +42,7 @@ export const TEXTOS_SEM_ACESSO: Record<Lingua, TextosSemAcesso> = {
       condicoes: [
         '15 vagas por trimestre, cada uma com até 3 versões',
         'Cancela quando quiser: o acesso vai até o fim do trimestre pago',
-        'Nos 7 dias depois de assinar, devolvo tudo: é só me mandar um e-mail',
+        'Nos 7 dias depois de assinar, o Daniel devolve tudo: é só mandar um e-mail para ele',
       ],
       botao: 'Assinar por R$ 99/trimestre',
       abrindo: 'Abrindo o pagamento…',
@@ -68,7 +68,7 @@ export const TEXTOS_SEM_ACESSO: Record<Lingua, TextosSemAcesso> = {
       condicoes: [
         '15 jobs per quarter, each with up to 3 versions',
         'Cancel anytime: you keep access until the end of the quarter you paid for',
-        'For 7 days after subscribing, you can get a full refund: just email me',
+        'For 7 days after subscribing, you can get a full refund: just email Daniel',
       ],
       botao: 'Subscribe for R$ 99/quarter',
       abrindo: 'Opening the payment page…',
