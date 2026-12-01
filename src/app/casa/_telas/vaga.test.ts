@@ -479,7 +479,32 @@ describe.skipIf(semBanco)('its résumé, with a version ready', () => {
   });
 });
 
+/** The part with what was ready before, or undefined. */
+const prontasAntes = (tela: string) => /<section (?=[^>]*aria-labelledby="prontas-antes")[\s\S]*?<\/section>/.exec(tela)?.[0];
+/** Every PDF a page leads to, in order. */
+const pdfsDe = (trecho: string) => [...trecho.matchAll(/href="([^"]*\/pdf\?v=[^"]*)"/g)].map((m) => m[1].replace('&amp;', '&'));
+
 describe.skipIf(semBanco)('while its résumé is being written', () => {
+  it('keeps the ones already ready in sight after the waiting card, with nothing that starts another', async () => {
+    const p = await pessoa();
+    await versao(p);
+    await versao(p);
+    await versao(p, { entregue: false });
+    const tela = await abrir(p.vaga);
+    const antes = prontasAntes(tela)!;
+    expect(tela.indexOf('role="status"')).toBeLessThan(tela.indexOf(antes));
+    expect(texto(antes)).toMatch(
+      /^Versões anteriores O que está aqui ficou pronto antes\. A versão nova ainda não saiu\. Versão 2, de \d+ de \p{L}+ \(PDF\) Baixar o PDF Abrir o PDF Versão 1, de /u,
+    );
+    const pdf = `/casa/vagas/${p.vaga}/pdf?v=`;
+    expect(pdfsDe(antes)).toEqual([`${pdf}2&baixar=1`, `${pdf}2`, `${pdf}1`]);
+    // The page is read every few seconds: no PDF is loaded in it.
+    expect(tela).not.toMatch(/<form|<button|<object/);
+
+    emIngles();
+    expect(texto(prontasAntes(await abrir(p.vaga))!)).toMatch(/^Previous versions What’s here was ready before\. .* Download the PDF Open the PDF Version 1, from /);
+  });
+
   it("has Clio's face, the stage, the role and the way back, and nothing to press", async () => {
     const p = await pessoa();
     const id = await versao(p, { entregue: false });
