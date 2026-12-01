@@ -25,7 +25,7 @@ import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
 import { Escrevendo } from './escrevendo';
 import { FimDaSessao } from './fim-da-sessao';
-import { enderecoDoPdf, ListaDeVersoes, VersoesProntas } from './versoes';
+import { BotoesDoPdf, enderecoDoPdf, ListaDeVersoes, VersoesProntas } from './versoes';
 
 import './curriculo.css';
 
@@ -116,7 +116,6 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
     );
   }
   const violacoes = curriculo.selection.violacoes as Partial<Violacoes>;
-  const pdf = enderecoDoPdf(curriculo.versao);
   const anteriores = versoes.filter((v) => v.versao !== curriculo.versao);
   // One at a time on the screen: with what changed, or beside the versions (P7).
   const deNovo = (
@@ -138,14 +137,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
           {deNovo}
         </section>
       )}
-      <div className="c-botoes">
-        <a href={`${pdf}&baixar=1`} download="resume.pdf" className={mudou ? 'c-botao' : 'c-botao c-primario'}>
-          {t.baixar}
-        </a>
-        <a href={pdf} target="_blank" rel="noopener" className="c-botao">
-          {t.abrir}
-        </a>
-      </div>
+      <BotoesDoPdf pdf={enderecoDoPdf(curriculo.versao)} principal={!mudou} />
       <p className="c-suave c-pequeno">{t.teste}</p>
       {violacoes.preenchimento_insuficiente && <p>{t.curta}</p>}
 
