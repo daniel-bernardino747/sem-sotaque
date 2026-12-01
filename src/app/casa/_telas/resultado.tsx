@@ -25,7 +25,7 @@ import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
 import { Escrevendo } from './escrevendo';
 import { FimDaSessao } from './fim-da-sessao';
-import { enderecoDoPdf, ListaDeVersoes } from './versoes';
+import { enderecoDoPdf, ListaDeVersoes, VersoesProntas } from './versoes';
 
 import './curriculo.css';
 
@@ -94,6 +94,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
       <>
         <h1>{t.titulo}</h1>
         <Escrevendo etapa={geracao.etapa} />
+        <VersoesProntas geracao={geracao} />
         {mapa}
       </>
     );
