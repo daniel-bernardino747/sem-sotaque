@@ -526,7 +526,7 @@ describe.skipIf(semBanco)('the end of the session', () => {
       'Antes de ir',
       'Tudo aqui é opcional. O seu PDF continua aí em cima, preencha você ou não.',
       'Conhece outro dev que está tentando vaga lá fora?',
-      'Me passe o contato e eu conto da Clio para essa pessoa, dizendo que foi você que indicou.',
+      'Passe o contato, e o Daniel conta da Clio para essa pessoa, dizendo que foi você que indicou.',
       'Nome', 'WhatsApp ou LinkedIn', '+ mais uma pessoa', 'Indicar',
       'Sua opinião', 'O que achou? (opcional)', CAIXA, SEM_MARCAR, 'Algo deu errado ou ficou estranho? (opcional)', 'Enviar',
     ]) expect(texto(fim(tela))).toContain(t);
@@ -556,6 +556,7 @@ describe.skipIf(semBanco)('the end of the session', () => {
     emIngles();
     const secao = fim(await abrir());
     expect(texto(secao)).toMatch(/Before you go .* Do you know another developer .* Refer Your opinion .* Send/);
+    expect(secao).toContain('<p>Share their contact, and Daniel will tell them about Clio, saying you referred them.</p>');
     const caixa = /<label class="c-opcao" lang="pt-BR">[\s\S]*?<\/label>/.exec(secao)![0];
     expect(caixa).toContain('name="depoimento_pode_usar"');
     expect(texto(caixa).trim()).toBe(`${CAIXA} ${SEM_MARCAR}`);
