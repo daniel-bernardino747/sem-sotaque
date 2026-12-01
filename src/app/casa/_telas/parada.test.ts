@@ -875,6 +875,15 @@ describe.skipIf(semBanco)('what was written in a tab open since before it ended'
     expect(modelo.chamadas).toBe(chamadas);
   });
 
+  it('shows the refused answer even if another tab saved the same words', async () => {
+    const s = await conversando();
+    const aba = await abrirAba(POST, s.id);
+    await registrarMensagem(s.id, { papel: 'pessoa', conteudo: 'sim' });
+    await terminou(s.id, 'pessoa');
+    expect(await aba.responder('sim')).toBe('ocupado');
+    expect(naoSalvos(await abrirCom(aba.deixou(), await PaginaDaConversa()))).toEqual(['sim']);
+  });
+
   it('is on the screen that waits for the first résumé, too, and in English', async () => {
     const s = await conversando();
     const aba = await abrirAba(POST, s.id);
