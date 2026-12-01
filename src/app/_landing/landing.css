@@ -762,13 +762,17 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 
 /* text buttons: the area is in the flow, under the text, and its margins undo its 44px and pull it up over the text, so the
    button itself is not positioned. Its top margin is what the area takes above the bottom of the text; the last one, below it */
-.landing :where(.linkbtn,.sched-more)::after{content:"";display:block;position:relative;height:44px;margin:-31px -5px -13px}
+.landing :where(.linkbtn,.sched-more,.ab-aba)::after{content:"";display:block;position:relative;height:44px;margin:-31px -5px -13px}
 
 /* the cards of the reply float over this area: only the area, which is invisible, goes above them */
 .landing .okm-tools .linkbtn::after{z-index:1}
 
 /* right under a text: more of the area is below, so the letters above can still be selected */
 .landing :is(.sched-more,.cvs-tools .linkbtn)::after{margin:-28px -5px -16px}
+
+/* when the examples take two lines, they are 42px apart: the last one grows down, and the others up */
+.landing .ab-aba::after{margin:-33px -15px -11px}
+.landing .ab-aba:last-child::after{margin:-25px -15px -19px}
 
 /* ---------- a porta do React ---------- */
 /* The inbox is the first thing on screen: with JavaScript on and motion allowed, its rows wait unseen
