@@ -3,42 +3,15 @@
 
 'use client';
 
-import { createContext, useContext, useEffect, useId, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 
 import { useLingua } from '@/lingua/cliente';
 
 import { TEXTOS_DA_CONVERSA } from '../_textos/conversa';
-import { aindaNaoSalvos, mudarGuardados, type Guardados, type MudancaDosGuardados, type NaoEnviado } from './nao-enviados';
+import { ContextoDosGuardados } from './memoria-dos-guardados';
+import { aindaNaoSalvos, type NaoEnviado } from './nao-enviados';
 
 import './nao-enviados.css';
-
-interface MemoriaDaPagina {
-  guardados: Guardados;
-  mudar: Dispatch<MudancaDosGuardados>;
-}
-
-export const ContextoDosGuardados = createContext<MemoriaDaPagina>({ guardados: {}, mudar: () => {} });
-
-/** Only the way to change it: this does not change with what is kept. */
-export const useGuardar = () => useContext(ContextoDosGuardados).mudar;
-
-/**
- * Keeps the texts not saved while the server changes the screen, only in
- * React's memory. It is in the layout of `/casa` (casa/layout.tsx): going
- * from there to `/entrar` ("Sair") or `/apagado` drops it, as a reload does.
- */
-export function MemoriaDosGuardados({ children }: { children: ReactNode }) {
-  const [guardados, mudar] = useReducer(mudarGuardados, {});
-  useEffect(() => {
-    // The browser may keep the whole page for its "Back", even after signing
-    // out: the texts go before it is frozen.
-    const saiu = () => flushSync(() => mudar({ t: 'saiu' }));
-    window.addEventListener('pagehide', saiu);
-    return () => window.removeEventListener('pagehide', saiu);
-  }, []);
-  return <ContextoDosGuardados value={{ guardados, mudar }}>{children}</ContextoDosGuardados>;
-}
 
 type Feito = { t: 'copiou' | 'selecionou'; qual: number | null } | { t: 'descartou' };
 
@@ -58,6 +31,9 @@ export function NaoEnviados({ conversa, salvas }: { conversa: string; salvas: st
   const [vez, setVez] = useState(0);
 
   const tem = textos.length > 0;
+  useEffect(() => {
+    if (tem) mudar({ t: 'conferiu', conversa, salvas });
+  }, [tem, mudar, conversa, salvas]);
   useEffect(() => {
     // The field that had the focus went away with the conversation: the
     // focus comes here, which also brings this into view.
@@ -96,7 +72,7 @@ export function NaoEnviados({ conversa, salvas }: { conversa: string; salvas: st
           <ul>
             {textos.map((n, i) => (
               <Texto
-                key={`${n.salvoCom} ${n.texto}`}
+                key={i}
                 texto={n.texto}
                 qual={textos.length > 1 ? i + 1 : null}
                 aoCopiar={dizer}

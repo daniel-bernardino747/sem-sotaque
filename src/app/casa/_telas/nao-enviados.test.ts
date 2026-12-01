@@ -122,7 +122,7 @@ describe('where the texts may be', () => {
     readFileSync(path.join(__dirname, arquivo), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
 
   // What a browser would keep or send is checked there; this says no file that has them even reaches for it.
-  it.each(['nao-enviados.ts', 'aviso-nao-enviados.tsx', 'nao-enviados-da-conversa.tsx', '../layout.tsx', 'chat.tsx', 'turno-na-tela.ts'])(
+  it.each(['nao-enviados.ts', 'memoria-dos-guardados.tsx', 'aviso-nao-enviados.tsx', 'nao-enviados-da-conversa.tsx', '../layout.tsx', 'chat.tsx', 'turno-na-tela.ts'])(
     '%s has no way to the storage, a cookie, the address or a log',
     (arquivo) => {
       expect(codigo(arquivo)).not.toMatch(
@@ -132,7 +132,7 @@ describe('where the texts may be', () => {
   );
 
   it('nothing that keeps or shows them asks the server for anything, nor opens the conversation', () => {
-    for (const arquivo of ['nao-enviados.ts', 'aviso-nao-enviados.tsx', '../layout.tsx']) {
+    for (const arquivo of ['nao-enviados.ts', 'memoria-dos-guardados.tsx', 'aviso-nao-enviados.tsx', '../layout.tsx']) {
       expect(codigo(arquivo)).not.toMatch(/\bfetch|fazerTurno\(|acoes|useRouter|<form|type="submit"/);
     }
   });
