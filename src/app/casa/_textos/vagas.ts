@@ -200,7 +200,7 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       semVisor: 'Este navegador não mostra o PDF aqui.',
       restam: (n) => (n === 1 ? 'Dá para gerar mais uma vez para esta vaga.' : `Dá para gerar mais ${n} vezes para esta vaga.`),
       limite: (n) =>
-        `Você já gerou ${n} currículos para esta vaga, o limite deste teste. Se precisar de outro, me chame no WhatsApp.`,
+        `Você já gerou ${n} currículos para esta vaga, o limite deste teste. Se precisar de outro, chame o Daniel no WhatsApp.`,
       chamar: 'Chamar o Daniel no WhatsApp',
     },
     apagar: {
@@ -323,7 +323,7 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       restam: (n) =>
         n === 1 ? 'You can generate it one more time for this job.' : `You can generate it ${n} more times for this job.`,
       limite: (n) =>
-        `You’ve already generated ${n} résumés for this job, the limit for this test. If you need another one, message me on WhatsApp.`,
+        `You’ve already generated ${n} résumés for this job, the limit for this test. If you need another one, message Daniel on WhatsApp.`,
       chamar: 'Message Daniel on WhatsApp',
     },
     apagar: {
