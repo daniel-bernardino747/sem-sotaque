@@ -117,4 +117,9 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     // "Clear" is the narrowest, 34.8px of text.
     expect(34.8 + 2 * lado).toBeGreaterThanOrEqual(44);
   });
+
+  it('the cards of the reply float over the area of its button, and do not take its touch; the button stays under them', () => {
+    expect(valor('.okm-tools .linkbtn::after', 'z-index')).toBe('1');
+    expect(landing).not.toMatch(/\.okm-tools \.linkbtn\{/);
+  });
 });
