@@ -150,7 +150,8 @@ Este documento descreve o que está no código. As decisões são as V1–V26, e
 | Arquivo | O que tem |
 |---|---|
 | `src/app/_visual/tokens.css` | Cores, fontes e canto, na classe `clio-base` |
-| `src/app/_visual/fontes.ts` | As três fontes, pelo `next/font/google` |
+| `src/app/_visual/fontes.ts` | As três fontes do app e da landing, pelo `next/font/local` |
+| `src/fontes/` | Os arquivos das quatro fontes (a quarta, Azeret Mono, é do painel), cada uma com a licença e a origem, e as reservas |
 | `src/app/_visual/componentes.css` | As peças comuns, com o prefixo `c-` |
 | `src/app/_visual/moldura.css` | O topo, o menu, a tela e o rodapé do app |
 | `src/app/casa/_telas/*.css`, `_publica/*.css` e `entrar/entrar.css` | O que é só de uma tela, com o prefixo `clio-` |
@@ -186,6 +187,9 @@ Os tokens ficam na classe `clio-base`, e não no `:root`, então o painel nunca 
 
 - **Tamanhos no app:** o `h1` tem 28 px (36 px a partir de 900 px de largura), o `h2`, 19 px, e o `h3`, 16 px. O texto tem 16 px, e `c-pequeno`, 14 px. A pergunta atual tem 21 px.
 - **Nomes reais:** as variáveis do `next/font` (`--l-instrument`, `--l-schibsted` e `--l-jetbrains`) só existem em quem usa a classe `FONTES`.
+- **Cada fonte tem dois arquivos,** `latin` e `latin-ext`, em duas chamadas do `next/font/local`, para cada um ter o seu `unicode-range`. As duas formam uma família só, com o nome da constante da chamada `latin`. Nenhuma outra fonte pode usar esse nome, nem no `layout.tsx`. Se um dos dois nomes mudar sozinho, o texto perde uma das faixas, sem erro no build. `src/fontes/fontes.test.ts` confere isso.
+- **As reservas** (`src/fontes/reservas.css`) são o Arial com o tamanho de cada fonte. Valem enquanto a fonte carrega e, depois disso, para os caracteres que ela não tem, como o `→` da landing. Os números são os que o Next usa para as mesmas fontes no Google. O cálculo a partir dos arquivos dá outros e muda o texto.
+- **Para trocar ou atualizar uma fonte,** troque os dois arquivos, o `OFL.txt` e o `ORIGEM.md` e confira a licença, a reserva e as telas.
 
 ## Layout
 

@@ -64,12 +64,12 @@ As áreas novas. Chamadas pagas ao modelo.
 - **"O que você já tinha enviado está guardado"** aparecia em qualquer erro, até com o banco fora do ar e em páginas públicas. O app não conferia isso. **Decidido em 30/11/2026 (#64): a frase saiu** das duas telas de erro, e ficou só o que fazer. Falta conferir o inglês, que só a tela de erro comum tem.
 - **`/apagado` agradece "por ter testado"** também a quem assinou. Já era assim.
 - **Em inglês, "Terms of use" e "Privacy policy"** levam a textos em português, sem avisar.
-- **Guardar as fontes novas no repositório,** em vez de baixá-las a cada build: veja os Achados.
+- **Guardar as fontes no repositório:** **aprovado pelo Daniel em 30/11/2026 e feito na #63.** Veja os Achados.
 - **Os 16 px do modal do pitch** parecem um acidente, e tirá-los mudaria a landing. **Decidido em 30/11/2026 (#64): ficam como estão.**
 
 ## Achados
 
-- **O build pode falhar ao baixar as fontes do Google.** Nos PRs que contaram, falhou em 1 de 2 tentativas (#54, e só a primeira, no meio do trabalho), em 2 de 5 (#59) e em 2 de 4 (#61). Nessas vezes, tentar de novo sem mudar o código funcionou. Na #60, o build final passou na primeira tentativa, e na #36 nenhum falhou (o PR tem a contagem). As fontes novas também vêm do Google, então tirar a Libre Caslon Display não resolve. **Isso também pode derrubar o build da imagem de produção.** Guardar as fontes no repositório evitaria o problema, mas a decisão é do Daniel. A #37 deve conferir o build da imagem.
+- **O build podia falhar ao baixar as fontes do Google. Resolvido na #63:** as quatro fontes ficam em `src/fontes/`, e o `DESIGN.md` diz como funcionam. Nos PRs que contaram, falhou em 1 de 2 tentativas (#54, e só a primeira, no meio do trabalho), em 2 de 5 (#59) e em 2 de 4 (#61). Nessas vezes, tentar de novo sem mudar o código funcionou. Na #60, o build final passou na primeira tentativa, e na #36 nenhum falhou (o PR tem a contagem). O build da imagem de produção não foi conferido na #63.
 - **A Azeret Mono é só do painel, mas carrega em todas as páginas:** a variável dela precisa estar no `<html>`, onde o `:root` a lê.
 - **Repetições que ficaram:** `.clio-form` e `.clio-vaga-form`; o `summary` com "+" e "−" de `.clio-curriculo-topo` e `.clio-vaga-cobertos`; a lista de versões, em `resultado.tsx` e `curriculo-da-vaga.tsx`; o `small` de `c-opcao`, em `aceite.css` e `curriculo.css`; as listas de `documento.css` e `ajustes.css`; o cartão com o rosto da Clio, em `parada.tsx`, `resultado.tsx` e `escrevendo.tsx`; e os links legais, também na Conta. São parecidas, mas não iguais, e juntá-las poderia mudar a aparência. As regras que devolvem o menu no fim da conversa continuam no `conversa.css`.
 - **O nome `_documento.tsx`** não diz mais o que o arquivo tem: o link do código e os links do rodapé.

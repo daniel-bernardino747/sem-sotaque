@@ -77,7 +77,7 @@ npm run db:migrate
 MODO=local npm run dev           # e abra http://localhost:3000
 ```
 
-**No Windows,** o `next dev` com Turbopack (o padrão) quebra ao baixar as fontes do Google ("next/font/google queries have exactly one entry"). Use o webpack: `MODO=local npx next dev --webpack`. No Linux, o Turbopack funciona (conferido em 2026-11-05, dentro da imagem).
+**No Windows,** o `next dev` com Turbopack (o padrão) também funciona (conferido em 2026-12-01). Antes, ele quebrava ao baixar as fontes do Google, que agora ficam no repositório, em `src/fontes/`.
 
 **Pela assinatura, em vez da chave:** na Conta, abra a Configuração (só no `MODO=local`) e escolha por onde o app fala com o modelo: a chave da API da Anthropic (o padrão), a assinatura do Claude ou a do ChatGPT. A escolha fica no banco e vale da próxima pergunta em diante. A tela confere cada caminho nesta máquina e desliga, com o motivo, o que não está pronto:
 
@@ -118,3 +118,4 @@ O modelo lê o que você contou e devolve uma Selection: um JSON validado com o 
 - `docs/deploy.md`: como o hospedado sobe
 - `CONTRIBUTING.md`: como contribuir, o CLA e o fluxo de passos
 - `LICENSE`: AGPL-3.0
+- `src/fontes/`: as fontes, cada uma com a sua licença (SIL Open Font License 1.1) e a sua origem
