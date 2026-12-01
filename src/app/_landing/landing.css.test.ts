@@ -132,4 +132,13 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     // The "again" of the chat has 4px of padding and a text of 16px: its area is 8px above it, and 12px below.
     expect([acima - 16 - 4, abaixo - 4]).toEqual([8, 12]);
   });
+
+  it('the examples of "Antes e depois" may take two lines, 42px apart: the last one grows down, the others up', () => {
+    expect(deTexto.split(',')).toContain('.ab-aba');
+    // 36px, with 14px of text in the middle: 11px on each side of it, and 15px at its sides.
+    expect(valor('.ab-aba', 'min-height')).toBe('36px');
+    const cresce = ([acima, lado, abaixo]: number[]) => ({ acima: acima - 14 - 11, lado, abaixo: abaixo - 11 });
+    expect(cresce(doTexto(valor('.ab-aba::after', 'margin')))).toEqual({ acima: 8, lado: 15, abaixo: 0 });
+    expect(cresce(doTexto(valor('.ab-aba:last-child::after', 'margin')))).toEqual({ acima: 0, lado: 15, abaixo: 8 });
+  });
 });
