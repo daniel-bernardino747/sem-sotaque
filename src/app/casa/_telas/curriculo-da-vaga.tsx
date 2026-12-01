@@ -20,7 +20,7 @@ import { AvisoDoCaminho } from './aviso-do-caminho';
 import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
 import { ConviteDaConversa } from './convite-da-conversa';
-import { enderecoDoPdf, ListaDeVersoes } from './versoes';
+import { enderecoDoPdf, ListaDeVersoes, VersoesProntas } from './versoes';
 
 import './curriculo.css';
 import './vagas.css';
@@ -30,7 +30,7 @@ export type CurriculoEntregue = NonNullable<Awaited<ReturnType<typeof curriculoE
 
 /**
  * A confirmed Vaga's résumé (step 17), in its tab: the header form for someone
- * with no résumé yet, the failure, "Gerar agora", or the newest Version with
+ * with no résumé yet, the failure with the Versions ready before it, "Gerar agora", or the newest Version with
  * its PDF, "Gerar de novo" while generations are left, and the older Versions.
  * Until there is one, the conversation's questions come first. The waiting
  * screen is the page's (`/casa/vagas/<id>`). The interview questions are never
@@ -47,7 +47,7 @@ export async function CurriculoDaVaga({
   vaga: VagaComRequisitos;
   /** Its newest generation, which is not running. */
   geracao: Geracao | null;
-  /** None after a failure, until "Tentar de novo" goes through. */
+  /** None after a failure, until "Tentar de novo" goes through: `VersoesProntas` has the PDFs. */
   curriculo: CurriculoEntregue | null;
   /** The questions of its conversation still open. */
   emAberto: number;
@@ -72,18 +72,21 @@ export async function CurriculoDaVaga({
   // Never with Clio's face (V14).
   if (geracao?.erro) {
     return (
-      <section className="c-aviso c-alerta">
-        <div role="alert" className="clio-vaga-falhou">
-          <h2>{t.falhou}</h2>
-          <p>{geral.falhou.texto}</p>
-          <AvisoDoCaminho erro={geracao.erro} lingua={lingua} />
-        </div>
-        <form action={tentarDeNovoNaVaga.bind(null, vaga.id)}>
-          <BotaoEnviar pendente={geral.falhou.recomecando} className="c-botao">
-            {geral.falhou.tentar}
-          </BotaoEnviar>
-        </form>
-      </section>
+      <>
+        <section className="c-aviso c-alerta">
+          <div role="alert" className="clio-vaga-falhou">
+            <h2>{t.falhou}</h2>
+            <p>{geral.falhou.texto}</p>
+            <AvisoDoCaminho erro={geracao.erro} lingua={lingua} />
+          </div>
+          <form action={tentarDeNovoNaVaga.bind(null, vaga.id)}>
+            <BotaoEnviar pendente={geral.falhou.recomecando} className="c-botao">
+              {geral.falhou.tentar}
+            </BotaoEnviar>
+          </form>
+        </section>
+        <VersoesProntas geracao={geracao} />
+      </>
     );
   }
 
