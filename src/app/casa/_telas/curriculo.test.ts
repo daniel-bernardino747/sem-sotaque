@@ -248,6 +248,34 @@ describe.skipIf(semBanco)('while a version is being written', () => {
   });
 });
 
+/** The part with what was ready before, or undefined. */
+const prontasAntes = (tela: string) => /<section (?=[^>]*aria-labelledby="prontas-antes")[\s\S]*?<\/section>/.exec(tela)?.[0];
+const abrirPdfs = (trecho: string) => [...trecho.matchAll(/href="\/casa\/pdf\?v=(\d+)"/g)].map((m) => m[1]);
+
+describe.skipIf(semBanco)('while a version is written, with others ready', () => {
+  it('keeps them in sight after the waiting card: the newest to download and to open, then the older ones', async () => {
+    const p = await pessoa();
+    for (let i = 0; i < 3; i++) await versao(p);
+    await versao(p, { entregue: false });
+    const tela = await abrir();
+    const antes = prontasAntes(tela)!;
+    expect(tela.indexOf('role="status"')).toBeLessThan(tela.indexOf(antes));
+    expect(tela.indexOf(antes)).toBeLessThan(tela.indexOf('id="carreira"'));
+    expect(texto(antes)).toMatch(
+      /Versões anteriores O que está aqui ficou pronto antes\. A versão nova ainda não saiu\. Versão 3, de \d+ de \p{L}+ \(PDF\) Baixar o PDF Abrir o PDF Versão 2, de .* Versão 1, de /u,
+    );
+    expect(antes).toMatch(/<a (?=[^>]*href="\/casa\/pdf\?v=3&amp;baixar=1")(?=[^>]*download="resume\.pdf")[^>]*>Baixar o PDF<\/a>/);
+    expect(abrirPdfs(antes)).toEqual(['3', '2', '1']);
+    // Still nothing that starts a version, and the end waits for the new one.
+    expect(tela).not.toMatch(/<form|<button|id="fim"/);
+
+    emIngles();
+    expect(texto(prontasAntes(await abrir())!)).toMatch(
+      /Previous versions What’s here was ready before\. The new version isn’t out yet\. Version 3, from .* Download the PDF Open the PDF Version 2, from /,
+    );
+  });
+});
+
 describe.skipIf(semBanco)('after a failure', () => {
   it("says so without Clio's face, offers to try again and keeps the map", async () => {
     const p = await pessoa({ estado: 'gerando' });
