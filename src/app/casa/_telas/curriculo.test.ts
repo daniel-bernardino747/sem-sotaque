@@ -518,7 +518,7 @@ describe.skipIf(semBanco)('the end of the session', () => {
   };
   const vazio = { erro: null, enviados: 0, valores: {} };
 
-  it('is the last part, with the same words and questions, all optional, and the box unticked', async () => {
+  it('is the last part, with its words and questions, all optional, and the box unticked', async () => {
     await pronta();
     const tela = await abrir();
     expect(tela.indexOf('id="fim"')).toBeGreaterThan(tela.indexOf('versoes-titulo'));
@@ -530,6 +530,8 @@ describe.skipIf(semBanco)('the end of the session', () => {
       'Nome', 'WhatsApp ou LinkedIn', '+ mais uma pessoa', 'Indicar',
       'Sua opinião', 'O que achou? (opcional)', CAIXA, SEM_MARCAR, 'Algo deu errado ou ficou estranho? (opcional)', 'Enviar',
     ]) expect(texto(fim(tela))).toContain(t);
+    // Nothing before or after the approved words (#70).
+    expect(tela).toContain('<p>Passe o contato, e o Daniel conta da Clio para essa pessoa, dizendo que foi você que indicou.</p>');
     expect([...fim(tela).matchAll(/ name="(\w+)"/g)].map((m) => m[1])).toEqual(
       expect.arrayContaining(['nome', 'contato', 'depoimento', 'depoimento_pode_usar', 'comentario']),
     );
