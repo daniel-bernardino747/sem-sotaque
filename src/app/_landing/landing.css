@@ -749,12 +749,16 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
    A positioned control moves to another layer of the browser: on Windows, its text loses its LCD smoothing, and the control
    covers the focus ring of the one next to it. So only these are positioned, which have their own background or are in the bar
    on top, the panel under it or a modal. :where() lets any rule of one control, below, win. */
-.landing :where(.brand,.btn-small,.sound-btn,.sched-x,.bs-testar,.bs-exemplos button,.bs-pe a){position:relative}
-.landing :where(.brand,.btn-small,.sound-btn,.sched-x,.bs-testar,.bs-exemplos button,.bs-pe a)::after{content:"";position:absolute;inset:min(0px,50% - 22px)}
+.landing :where(.brand,.btn-small,.sound-btn,.sched-x,.bs-testar,.bs-exemplos button,.bs-pe a,.lang-switch a){position:relative}
+.landing :where(.brand,.btn-small,.sound-btn,.sched-x,.bs-testar,.bs-exemplos button,.bs-pe a,.lang-switch a)::after{content:"";position:absolute;inset:min(0px,50% - 22px)}
 @media (max-width:900px){
   .landing .folders ul a{position:relative}
   .landing .folders ul a::after{content:"";position:absolute;inset:min(0px,50% - 22px)}
 }
+
+/* PT and EN touch each other: each one grows away from the other */
+.landing .lang-switch a:first-child::after{right:0;left:min(0px,100% - 44px)}
+.landing .lang-switch a:last-child::after{left:0;right:min(0px,100% - 44px)}
 
 /* ---------- a porta do React ---------- */
 /* The inbox is the first thing on screen: with JavaScript on and motion allowed, its rows wait unseen
