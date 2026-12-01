@@ -105,7 +105,7 @@ const { POST: postDaVaga } = await import('../vagas/[id]/chat/route');
 const { default: PaginaDaConversaDaVaga } = await import('../vagas/[id]/conversa/page');
 const { default: PaginaDaConversa } = await import('../conversa/page');
 const { default: PaginaDaVaga } = await import('../vagas/[id]/page');
-const { ContextoDosGuardados } = await import('./aviso-nao-enviados');
+const { ContextoDosGuardados } = await import('./memoria-dos-guardados');
 const { chaveDaConversa, deixadosNaTela } = await import('./nao-enviados');
 const { fazerTurno, mudarTela, telaInicial } = await import('./turno-na-tela');
 

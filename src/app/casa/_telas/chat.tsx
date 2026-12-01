@@ -5,6 +5,7 @@
 
 import { useRouter } from 'next/navigation';
 import {
+  useContext,
   useEffect,
   useLayoutEffect,
   useReducer,
@@ -20,9 +21,10 @@ import type { Progresso } from '@/interrogatorio/estado';
 import { useLingua } from '@/lingua/cliente';
 
 import { CONTINUANDO, TEXTOS_DA_CONVERSA } from '../_textos/conversa';
-import { NaoEnviados, useGuardar } from './aviso-nao-enviados';
+import { NaoEnviados } from './aviso-nao-enviados';
 import { BotaoEnviar } from './botao-enviar';
 import { ampliada, espacoApertado, rolaSozinho, type Espaco } from './espaco-da-tela';
+import { ContextoDosGuardados } from './memoria-dos-guardados';
 import { deixadosNaTela, falasSalvas } from './nao-enviados';
 import { fazerTurno, mudarTela, perguntaAtual, telaInicial, type MensagemDoChat, type Pedido } from './turno-na-tela';
 
@@ -100,7 +102,7 @@ export function Chat({
   const comPoucoEspaco = apertada !== null;
   useFocoQueNaoSePerde(conversa, pergunta);
 
-  const guardar = useGuardar();
+  const { mudar: mudarGuardados } = useContext(ContextoDosGuardados);
   const telaAtual = useRef(tela);
   useLayoutEffect(() => {
     telaAtual.current = tela;
@@ -110,9 +112,9 @@ export function Chat({
   useLayoutEffect(
     () => () => {
       const ultima = telaAtual.current;
-      if (ultima.reler) guardar({ t: 'deixou', conversa: chave, textos: deixadosNaTela(ultima) });
+      if (ultima.reler) mudarGuardados({ t: 'deixou', conversa: chave, textos: deixadosNaTela(ultima) });
     },
-    [chave, guardar],
+    [chave, mudarGuardados],
   );
 
   const ocupado = escrevendo !== null;
