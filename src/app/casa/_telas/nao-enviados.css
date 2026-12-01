@@ -5,8 +5,6 @@
 
 .clio-app .clio-nao-enviados {
   align-items: stretch;
-  /* What brings it into view stops below the top. */
-  scroll-margin-top: 73px;
 }
 
 .clio-app .clio-nao-enviados [role='alert'] {
@@ -28,7 +26,7 @@
   min-width: 0;
 }
 
-/* Always there, or its first words would not be announced: empty, it takes no gap. */
+/* Always there, or its first words would not be announced: empty, it takes back the notice's gap. */
 .clio-app .clio-nao-enviados [role='status']:empty {
   margin-top: -12px;
 }
