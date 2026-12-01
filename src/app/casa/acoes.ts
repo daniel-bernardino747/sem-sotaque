@@ -46,6 +46,7 @@ import { lerCabecalho } from '@/geracao/cabecalho';
 import { garantirGeracao, novaGeracao } from '@/geracao/segundo-plano';
 import { emSerie } from '@/interrogatorio/trava';
 import { lerIndicacoes, lerOpiniao, type Lido } from '@/sessao/fechamento';
+import { antesDaCasa } from '@/sessao/tela';
 import { encerrarInterrogatorio } from '@/interrogatorio/turno';
 import { garantirLeitura } from '@/vaga';
 import { lerConfirmacao, lerVagaColada } from '@/vaga/entrada';
@@ -54,16 +55,24 @@ import { escolhaPermitida, statusDosCaminhos } from '@/llm/disponibilidade';
 import { modo } from '@/modo';
 
 /**
- * The signed-in session every action works on, read again on each call (an
- * action is a public endpoint; it never trusts a session id from the page).
- * Signed out, or with the data erased, goes to `/entrar`; without a
- * subscription, to the home and its paywall (step 21). Erasing and signing
- * out need no subscription.
+ * The signed-in session of an action, read again on each call (an action is a
+ * public endpoint; it never trusts a session id from the page). Signed out, or
+ * with the data erased, goes to `/entrar`; without a subscription, to the home
+ * and its paywall (step 21). Erasing the account and signing out need no
+ * subscription. On its own, only for answering a consent and for erasing a
+ * Vaga: the other actions use `sessaoDaAcao`.
  */
-async function sessaoDaAcao(): Promise<Sessao> {
+async function sessaoAssinada(): Promise<Sessao> {
   const sessao = await sessaoComAcesso();
   if (sessao === 'sem_conta') redirect('/entrar');
   if (sessao === 'sem_acesso') redirect('/casa');
+  return sessao;
+}
+
+/** The same, past the consents too: with one to answer, the home asks for it, as it does for the screens. */
+async function sessaoDaAcao(): Promise<Sessao> {
+  const sessao = await sessaoAssinada();
+  if (antesDaCasa(sessao)) redirect('/casa');
   return sessao;
 }
 
@@ -134,7 +143,7 @@ export async function gerirAssinatura(): Promise<void> {
  * again. "Pode ler" is its own box (step 22), never required.
  */
 export async function aceitarConsentimento(form: FormData): Promise<void> {
-  const sessao = await sessaoDaAcao();
+  const sessao = await sessaoAssinada();
   if (form.get('aceito') === 'sim') {
     await registrarConsentimento(sessao.id, CONSENTIMENTO_VERSAO, form.get('pode_ler') === 'sim');
   }
@@ -143,14 +152,14 @@ export async function aceitarConsentimento(form: FormData): Promise<void> {
 
 /** The whole consent, for who subscribed after the free round (step 30). Without the box ticked the page shows again. */
 export async function aceitarTudo(form: FormData): Promise<void> {
-  const sessao = await sessaoDaAcao();
+  const sessao = await sessaoAssinada();
   if (form.get('aceito') === 'sim') await aceitarConsentimentoCompleto(sessao.id, CONSENTIMENTO_VERSAO);
   redirect('/casa');
 }
 
 /** Consent v2 shown again to a v1 session mid-interrogation: yes or no, and the chat goes on. */
 export async function reaceitarConsentimento(form: FormData): Promise<void> {
-  const sessao = await sessaoDaAcao();
+  const sessao = await sessaoAssinada();
   const resposta = form.get('resposta');
   if (resposta === 'sim' || resposta === 'nao') {
     await gravarReaceite(sessao.id, REACEITE_VERSAO, resposta === 'sim');
@@ -162,12 +171,15 @@ export async function reaceitarConsentimento(form: FormData): Promise<void> {
  * "Pode ler" / "Não quero mais" at the home (step 22): the reading opt-in on
  * or off. The panel reads it on every request, so it takes effect at once.
  * Like erasing, it needs no subscription: a lapsed one still decides who reads.
+ * With a consent to answer, it only turns off.
  */
 export async function mudarLeitura(form: FormData): Promise<void> {
   const sessao = (await entradaAtual())?.sessao;
   if (!sessao) redirect('/entrar');
   const leitura = form.get('leitura');
-  if (leitura === 'ligar' || leitura === 'desligar') await definirLeitura(sessao.id, leitura === 'ligar');
+  if (leitura === 'desligar' || (leitura === 'ligar' && !antesDaCasa(sessao))) {
+    await definirLeitura(sessao.id, leitura === 'ligar');
+  }
   redirect('/casa');
 }
 
@@ -463,7 +475,7 @@ export async function confirmarVaga(vagaId: string, _anterior: EstadoVaga, form:
 
 /** "Apagar esta vaga", after the second confirmation. After a turn of its conversation in flight, so nothing of it is written after. */
 export async function apagarVaga(vagaId: string): Promise<void> {
-  const { id } = await sessaoDaAcao();
+  const { id } = await sessaoAssinada();
   await emSerie(id, () => esvaziarVaga(id, vagaId));
   redirect('/casa');
 }

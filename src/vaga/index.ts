@@ -29,14 +29,15 @@ export async function lerEGravar(sessaoId: string, vagaId: string, cliente: Clie
   } catch (erro) {
     // The ids, never the token or the posting.
     await registrarErro({ origem: 'servidor', onde: 'leitura_vaga', erro, sessaoId, log: `reading of vaga ${vagaId} failed for session ${sessaoId}:` });
-    await marcarEstagioDaLeitura(vagaId, 'leitura_falhou');
+    await marcarEstagioDaLeitura(sessaoId, vagaId, 'leitura_falhou');
   }
 }
 
-/** Starts the reading of a Vaga in `lendo` unless it is already running (`deNovo` clears a failure first). */
+/** Starts the reading of this session's Vaga in `lendo` unless it is already running (`deNovo` clears a failure first). */
 export async function garantirLeitura(sessaoId: string, vagaId: string, opcoes: { deNovo?: boolean } = {}): Promise<void> {
   if (rodando.has(vagaId)) return;
-  if (opcoes.deNovo) await marcarEstagioDaLeitura(vagaId, 'lendo');
+  if (!(await vagaDaSessao(sessaoId, vagaId))) return;
+  if (opcoes.deNovo) await marcarEstagioDaLeitura(sessaoId, vagaId, 'lendo');
   if (rodando.has(vagaId)) return;
   rodando.add(vagaId);
   void lerEGravar(sessaoId, vagaId).finally(() => rodando.delete(vagaId));

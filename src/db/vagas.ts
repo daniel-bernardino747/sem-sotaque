@@ -223,12 +223,23 @@ export async function gravarLeitura(vagaId: string, leitura: LeituraGravada): Pr
   });
 }
 
-/** The reading failed: the page offers "tentar de novo". `lendo` again starts it over. */
-export async function marcarEstagioDaLeitura(vagaId: string, estagio: 'lendo' | 'leitura_falhou'): Promise<void> {
+/** The reading failed: the page offers "tentar de novo". `lendo` again starts it over. Only a live Vaga of this session. */
+export async function marcarEstagioDaLeitura(
+  sessaoId: string,
+  vagaId: string,
+  estagio: 'lendo' | 'leitura_falhou',
+): Promise<void> {
   await db()
     .update(vagas)
     .set({ estagio })
-    .where(and(eq(vagas.id, vagaId), isNull(vagas.apagadaEm), inArray(vagas.estagio, AINDA_LENDO)));
+    .where(
+      and(
+        eq(vagas.id, vagaId),
+        eq(vagas.sessaoId, sessaoId),
+        isNull(vagas.apagadaEm),
+        inArray(vagas.estagio, AINDA_LENDO),
+      ),
+    );
 }
 
 /**

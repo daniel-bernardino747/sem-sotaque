@@ -3,7 +3,7 @@
 
 import { sessaoComAcesso } from '@/conta/servidor';
 import { vagaDaSessao } from '@/db';
-import { precisaReaceitar } from '@/sessao/tela';
+import { antesDaCasa } from '@/sessao/tela';
 
 import { turnoEmFluxo } from '../../../_chat';
 
@@ -20,6 +20,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (sessao === 'sem_acesso') return new Response(null, { status: 402 });
   const vaga = await vagaDaSessao(sessao.id, id);
   if (!vaga) return new Response(null, { status: 404 });
-  if (vaga.estagio !== 'confirmada' || precisaReaceitar(sessao)) return new Response(null, { status: 409 });
+  if (vaga.estagio !== 'confirmada' || antesDaCasa(sessao)) return new Response(null, { status: 409 });
   return turnoEmFluxo(request, sessao.id, vaga.id);
 }
