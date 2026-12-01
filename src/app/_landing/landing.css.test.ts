@@ -159,4 +159,13 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     expect(outros[2] + ultimo[0]).toBeLessThanOrEqual(14.5 * 1.55 + 6);
     expect([outros[1], ultimo[1]]).toEqual([0, 0]);
   });
+
+  it('on a desktop, the first and the last folder grow outwards; no folder is positioned, so none covers a focus ring', () => {
+    const largo = em('min-width:901px');
+    expect(valor('.folders ul', 'position', largo)).toBe('relative');
+    expect(largo).not.toMatch(/\.folders [^{]*a\{/);
+    // A folder is 15px x 1.55 + 2 x 8px = 39.25px, and the area starts 5px outside it.
+    expect([valor('.folders li:is(:first-child,:last-child) a::after', 'inset', largo), valor('.folders li:last-child a::after', 'inset', largo)]).toEqual(['-5px 0 auto', 'auto 0 -5px']);
+    expect(15 * 1.55 + 2 * 8 + 5).toBeGreaterThanOrEqual(44);
+  });
 });
