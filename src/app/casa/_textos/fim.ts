@@ -36,7 +36,7 @@ interface TextosDoFim {
 export const CAIXA_DO_DEPOIMENTO = 'Pode usar meu depoimento com meu nome para divulgar.';
 export const SEM_A_CAIXA = 'Sem marcar, o que você escreveu fica só comigo.';
 
-/** The end of the session. The Portuguese is the app's, unchanged. */
+/** The end of the session. The Portuguese is the app's, unchanged but for who gets in touch: Daniel (#70). */
 export const TEXTOS_DO_FIM: Record<Lingua, TextosDoFim> = {
   pt: {
     titulo: 'Antes de ir',
