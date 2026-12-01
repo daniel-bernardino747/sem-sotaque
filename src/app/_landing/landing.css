@@ -775,14 +775,15 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .ab-aba:last-child::after{margin:-25px -15px -19px}
 
 /* the links of the footer become boxes, where their texts already were: in a line as high as before (1.55em), under the 2px
-   the browser leaves above a text. No area at their sides: on a phone, Chrome would take a touch there for the link above */
+   the browser leaves above a text */
 .landing .foot-in li{display:flex;align-items:flex-start;height:1.55em;padding-top:2px}
 .landing .foot-in a{line-height:normal}
 .landing .foot-in a::after{margin:-31px 0 -13px}
-/* on a phone they may take two lines, 28.5px apart: the last one grows down, and the others up */
+/* on a phone they may take two lines, 28.5px apart: the last one grows down, and the others up, with 3.5px between the areas.
+   With less than 3px, Chrome gave a touch in a corner of the last one to the link above */
 @media (max-width:480px){
-  .landing .foot-in a::after{margin:-43px 0 -1px}
-  .landing .foot-in li:last-child a::after{margin:-27px 0 -17px}
+  .landing .foot-in a::after{margin:-44px 0 0}
+  .landing .foot-in li:last-child a::after{margin:-25px 0 -19px}
 }
 
 /* on a desktop, only the two ends of the menu have room, outside it. The areas stand on the list, so no folder is positioned */
