@@ -312,7 +312,9 @@ describe.skipIf(semBanco)('what the job asks for', () => {
     const p = await pessoa();
     await versao(p, { mapa: () => NAO_COBERTO });
     const sem = texto(paineis(await abrir(p.vaga)).pede);
-    expect(sem).toContain('eu não invento. Se você já fez, me conte na conversa e gere de novo.');
+    expect(sem).toContain(
+      'Não coberto quer dizer que nenhuma linha deste currículo mostra isso, e eu não invento. Se você já fez, me conte na conversa e gere de novo.',
+    );
     expect(sem).toContain('Nenhuma pergunta em aberto');
     expect(sem).not.toContain('Conversar sobre esta vaga');
 
@@ -342,7 +344,9 @@ describe.skipIf(semBanco)('what the job asks for', () => {
     await versao(p, { mapa: () => NAO_COBERTO });
     emIngles();
     const semPergunta = texto(paineis(await abrir(p.vaga)).pede);
-    expect(semPergunta).toContain('Kafka Not covered Go Not covered Not covered means nothing you told me shows it');
+    expect(semPergunta).toContain(
+      'Kafka Not covered Go Not covered Not covered means no line in this résumé shows it, and I don’t make things up.',
+    );
     expect(semPergunta).toContain('tell me in the interview and generate it again.');
     await jaUsei(p, 'Kafka');
     expect(texto(paineis(await abrir(p.vaga)).pede)).toContain('tell me in this job’s interview.');
