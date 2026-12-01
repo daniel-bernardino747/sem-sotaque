@@ -21,7 +21,7 @@ export const TEXTOS_PUBLICOS: Record<Lingua, TextosPublicos> = {
     links: { termos: 'Termos de uso', privacidade: 'Política de privacidade', codigo: 'Código-fonte' },
     erro: {
       titulo: 'Algo deu errado nesta tela',
-      texto: 'O que você já tinha enviado está guardado. Tente abrir de novo; se continuar, volte daqui a pouco.',
+      texto: 'Tente abrir de novo; se continuar, volte daqui a pouco.',
       deNovo: 'Abrir de novo',
       voltar: 'Voltar para a minha página',
     },
@@ -39,7 +39,7 @@ export const TEXTOS_PUBLICOS: Record<Lingua, TextosPublicos> = {
     links: { termos: 'Terms of use', privacidade: 'Privacy policy', codigo: 'Source code' },
     erro: {
       titulo: 'Something went wrong on this screen',
-      texto: 'What you had already sent is saved. Try opening it again; if it keeps happening, come back in a little while.',
+      texto: 'Try opening it again; if it keeps happening, come back in a little while.',
       deNovo: 'Open it again',
       voltar: 'Back to my page',
     },

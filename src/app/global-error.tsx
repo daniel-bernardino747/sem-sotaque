@@ -62,7 +62,7 @@ export default function DeuErradoNoTodo({ error }: { error: Error & { digest?: s
       <body className="erro-geral">
         <main>
           <h1>Algo deu errado</h1>
-          <p>O que você já tinha enviado está guardado. Recarregue a página daqui a pouco.</p>
+          <p>Recarregue a página daqui a pouco.</p>
           <p>
             <a href="/casa">Voltar para a minha página</a>
           </p>
