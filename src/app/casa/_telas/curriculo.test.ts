@@ -483,6 +483,13 @@ describe.skipIf(semBanco)('with a version ready', () => {
     expect(historia).toContain('Refiz a fila de pedidos');
   });
 
+  it('says it is a test, and to tell Daniel what is wrong, in either language (V15)', async () => {
+    await versao(await pessoa());
+    expect(await abrir()).toContain('>Versão de teste: se algo estiver errado, conte para o Daniel.</p>');
+    emIngles();
+    expect(await abrir()).toContain('>Test version: if anything is wrong, tell Daniel.</p>');
+  });
+
   it('is in English too', async () => {
     const p = await pessoa();
     await versao(p);
