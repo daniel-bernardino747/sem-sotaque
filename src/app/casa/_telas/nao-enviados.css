@@ -3,7 +3,8 @@
 
 /* The texts that were not saved (aviso-nao-enviados.tsx), on the notice of componentes.css. */
 
-.clio-app .clio-nao-enviados {
+/* Over the alignment of `.c-aviso`, whichever file comes first. */
+.clio-app .c-aviso.clio-nao-enviados {
   align-items: stretch;
 }
 
