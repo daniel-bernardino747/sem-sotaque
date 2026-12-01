@@ -513,7 +513,7 @@ describe.skipIf(semBanco)('while its résumé is being written', () => {
     const antes = prontasAntes(tela)!;
     expect(tela.indexOf('role="status"')).toBeLessThan(tela.indexOf(antes));
     expect(texto(antes)).toMatch(
-      /^Versões anteriores O que está aqui ficou pronto antes\. A versão nova ainda não saiu\. Versão 2, de \d+ de \p{L}+ \(PDF\) Baixar o PDF Abrir o PDF Versão 1, de /u,
+      /^Versões anteriores O que está aqui ficou pronto antes e não inclui a versão nova\. Versão 2, de \d+ de \p{L}+ \(PDF\) Baixar o PDF Abrir o PDF Versão 1, de /u,
     );
     const pdf = `/casa/vagas/${p.vaga}/pdf?v=`;
     expect(pdfsDe(antes)).toEqual([`${pdf}2&baixar=1`, `${pdf}2`, `${pdf}1`]);
@@ -521,7 +521,7 @@ describe.skipIf(semBanco)('while its résumé is being written', () => {
     expect(tela).not.toMatch(/<form|<button|<object/);
 
     emIngles();
-    expect(texto(prontasAntes(await abrir(p.vaga))!)).toMatch(/^Previous versions What’s here was ready before\. .* Download the PDF Open the PDF Version 1, from /);
+    expect(texto(prontasAntes(await abrir(p.vaga))!)).toMatch(/^Previous versions What’s here was ready before and .* Download the PDF Open the PDF Version 1, from /);
   });
 
   it("has Clio's face, the stage, the role and the way back, and nothing to press", async () => {
@@ -589,14 +589,14 @@ describe.skipIf(semBanco)('after its résumé failed', () => {
     expect(aberta).toBe('curriculo');
     const antes = prontasAntes(curriculo)!;
     expect(curriculo.indexOf('Tentar de novo')).toBeLessThan(curriculo.indexOf(antes));
-    expect(texto(antes)).toMatch(/A versão nova ainda não saiu\. Versão 2, de .* Baixar o PDF Abrir o PDF Versão 1, de /);
+    expect(texto(antes)).toMatch(/não inclui a versão nova\. Versão 2, de .* Baixar o PDF Abrir o PDF Versão 1, de /);
     const pdf = `/casa/vagas/${p.vaga}/pdf?v=`;
     expect(pdfsDe(antes)).toEqual([`${pdf}2&baixar=1`, `${pdf}2`, `${pdf}1`]);
     expect(prontasAntes(pede)).toBeUndefined();
     expect(tela).not.toContain(ROSTO);
 
     emIngles();
-    expect(texto(prontasAntes(await abrir(p.vaga))!)).toMatch(/The new version isn’t out yet\. Version 2, from .* Download the PDF Open the PDF Version 1, from /);
+    expect(texto(prontasAntes(await abrir(p.vaga))!)).toMatch(/doesn’t include the new version\. Version 2, from .* Download the PDF Open the PDF Version 1, from /);
   });
 
   it("says so without Clio's face, and what can be changed or answered is still there", async () => {
