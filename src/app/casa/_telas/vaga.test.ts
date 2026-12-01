@@ -467,7 +467,9 @@ describe.skipIf(semBanco)('its résumé, with a version ready', () => {
     const p = await pessoa();
     for (let i = 0; i < 3; i++) await versao(p);
     const { curriculo } = paineis(await abrir(p.vaga));
-    expect(texto(curriculo)).toContain('Você já gerou 3 currículos para esta vaga, o limite deste teste.');
+    expect(curriculo).toContain(
+      '<p>Você já gerou 3 currículos para esta vaga, o limite deste teste. Se precisar de outro, chame o Daniel no WhatsApp.</p>',
+    );
     expect(controle(curriculo, 'Chamar o Daniel no WhatsApp')).toMatch(/href="(https:\/\/wa\.me|mailto:)/);
     expect(texto(curriculo)).not.toContain('Gerar de novo');
     expect(await paraOnde(gerarParaAVaga(p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
@@ -494,7 +496,9 @@ describe.skipIf(semBanco)('its résumé, with a version ready', () => {
     );
     expect(curriculo).toContain('aria-label="The résumé for this job, as a PDF"');
     await versao(p);
-    expect(texto(paineis(await abrir(p.vaga)).curriculo)).toMatch(/You’ve already generated 3 résumés for this job, .* Message Daniel on WhatsApp/);
+    expect(texto(paineis(await abrir(p.vaga)).curriculo)).toContain(
+      'You’ve already generated 3 résumés for this job, the limit for this test. If you need another one, message Daniel on WhatsApp. Message Daniel on WhatsApp',
+    );
   });
 });
 
