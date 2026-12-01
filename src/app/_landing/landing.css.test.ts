@@ -46,7 +46,7 @@ describe('the labels of "Antes e depois de um bullet"', () => {
   /** What one rule of the landing gives a property. */
   const valor = (seletor: string, nome: string) => {
     const regra = landing.split('}').find((r) => r.trim().startsWith(`.landing ${seletor}{`));
-    return new RegExp(`(?:^|[;{\s])${nome}:([^;]+)`).exec(regra ?? '')?.[1] ?? '';
+    return new RegExp(`(?:^|[;{\\s])${nome}:([^;]+)`).exec(regra ?? '')?.[1] ?? '';
   };
 
   it('fit between the lines at any size of the text: the room is in px, as they are', () => {

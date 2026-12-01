@@ -15,6 +15,7 @@ import {
   corpusDaSessao,
   criarVaga,
   entrar,
+  gravarCabecalho,
   gravarImportacao,
   gravarLeitura,
   gravarPlano,
@@ -74,7 +75,11 @@ async function retrato(sessaoId: string) {
   const tabelas = await db().execute<{ nome: string }>(
     sql`select table_name as nome from information_schema.columns where table_schema = 'public' and column_name = 'sessao_id'`,
   );
-  const linhas: Record<string, unknown> = { sessoes: await db().select().from(t.sessoes).where(eq(t.sessoes.id, sessaoId)) };
+  const linhas: Record<string, unknown> = {
+    sessoes: await db().select().from(t.sessoes).where(eq(t.sessoes.id, sessaoId)),
+    // With the Metrics, which have no session of their own.
+    corpus: await corpusDaSessao(sessaoId),
+  };
   for (const { nome } of tabelas) {
     linhas[nome] = await db().execute(sql`select t::text from ${sql.identifier(nome)} t where sessao_id = ${sessaoId} order by 1`);
   }
@@ -110,6 +115,8 @@ async function pessoa(estado: (typeof ESTADOS)[number]) {
     const criada = await criarVaga(id, { texto: 'Acme Inventada: Kafka.', empresa: null, cargo: null, link: null });
     if (criada.tipo !== 'criada') throw new Error(criada.tipo);
     await gravarLeitura(criada.vaga.id, { empresa: 'Acme Inventada', cargo: 'Dev', senioridade: null, lingua: 'en', requisitos: [], rascunhos: [] });
+    // With the header, nothing but the screen keeps a generation from starting.
+    await gravarCabecalho(id, { nome: 'Ada Teste', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada-teste', github: null, local: 'Recife, Brazil' });
     await confirmarVaga(id, criada.vaga.id, { empresa: 'Acme Inventada', cargo: 'Dev', respostas: new Map() });
   }
   // The date that #24 stopped the screens from writing.
@@ -119,8 +126,10 @@ async function pessoa(estado: (typeof ESTADOS)[number]) {
 }
 
 /**
- * The one exception, as before: the résumé's page resumes a generation the
- * server lost (`curriculo.test.ts`). Nobody here has one.
+ * What the server does. As before, there are two exceptions, and neither
+ * happens here: the résumé's page resumes a generation the server lost
+ * (`curriculo.test.ts`), and, in the browser, the chat asks for a question it
+ * is owed (`continuarAoAbrir`).
  */
 describe.skipIf(semBanco)('the menu only opens the areas (V6)', () => {
   it.each(ESTADOS)('%s: opening every area, twice, writes nothing and calls no model', async (estado) => {
@@ -130,6 +139,9 @@ describe.skipIf(semBanco)('the menu only opens the areas (V6)', () => {
       expect(await abrir(area), area).toContain('<main');
       expect(await retrato(id), area).toEqual(antes);
     }
+    // What a screen might have left running.
+    await new Promise((r) => setTimeout(r, 300));
+    expect(await retrato(id)).toEqual(antes);
     expect(modelo.chamadas).toBe(0);
   });
 });
