@@ -29,7 +29,7 @@ Não é "IA que escreve currículo". É um interrogatório que nunca inventa nú
 
 ## Capabilities and Constraints
 
-- Next.js 16.1.6, CSS puro com custom properties em `src/app/globals.css`; sem Tailwind e sem lib de componentes.
+- Next.js 16.4.6, CSS puro com custom properties em `src/app/globals.css`; sem Tailwind e sem lib de componentes.
 - Mudanças de design não alteram lógica, server actions, rotas nem fluxo.
 - O PDF do currículo é um template LaTeX fixo, fora do escopo de design.
 - Interface e interrogatório em português; currículo em inglês.
