@@ -67,7 +67,7 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
     versoes: 'Versões anteriores',
     versao: (n, data) => `Versão ${n}, de ${data} (PDF)`,
     primeira: 'Esta é a primeira versão.',
-    prontasAntes: 'O que está aqui ficou pronto antes. A versão nova ainda não saiu.',
+    prontasAntes: 'O que está aqui ficou pronto antes e não inclui a versão nova.',
     espera: {
       titulo: 'Escrevendo seu currículo',
       etapas: {
@@ -128,7 +128,7 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
     versoes: 'Previous versions',
     versao: (n, data) => `Version ${n}, from ${data} (PDF)`,
     primeira: 'This is the first version.',
-    prontasAntes: 'What’s here was ready before. The new version isn’t out yet.',
+    prontasAntes: 'What’s here was ready before and doesn’t include the new version.',
     espera: {
       titulo: 'Writing your résumé',
       etapas: {
