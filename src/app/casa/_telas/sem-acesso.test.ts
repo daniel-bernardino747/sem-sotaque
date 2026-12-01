@@ -127,7 +127,7 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
       '15 vagas por trimestre, cada uma com até 3 versões',
       'Cancela quando quiser: o acesso vai até o fim do trimestre pago',
       'Nos 7 dias depois de assinar, o Daniel devolve tudo: é só mandar um e-mail para ele',
-      'O pagamento é pelo Stripe. Eu não vejo o número do seu cartão.',
+      'O pagamento é pelo Stripe. O Daniel não vê o número do seu cartão.',
       'Ao assinar, você concorda com os termos de uso',
     ]) {
       expect(texto).toContain(frase);
@@ -136,12 +136,13 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
     expect(links(tela)).toEqual(['/termos', '/privacidade']);
   });
 
-  it('says in English too who refunds', async () => {
+  it('says in English too who refunds, and who never sees the card', async () => {
     await pessoa('assinar');
     emIngles();
     expect(await abrir('assinar')).toContain(
       '<li>For 7 days after subscribing, you can get a full refund: just email Daniel</li>',
     );
+    expect(await abrir('assinar')).toContain('>Stripe handles the payment, and Daniel never sees your card number.</p>');
   });
 
   it('when the Checkout does not open, says so above the button, never beside it', async () => {
