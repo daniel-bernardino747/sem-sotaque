@@ -279,7 +279,7 @@ describe.skipIf(semBanco)('while a version is written, with others ready', () =>
     expect(tela.indexOf('role="status"')).toBeLessThan(tela.indexOf(antes));
     expect(tela.indexOf(antes)).toBeLessThan(tela.indexOf('id="carreira"'));
     expect(texto(antes)).toMatch(
-      /Versões anteriores O que está aqui ficou pronto antes\. A versão nova ainda não saiu\. Versão 3, de \d+ de \p{L}+ \(PDF\) Baixar o PDF Abrir o PDF Versão 2, de .* Versão 1, de /u,
+      /Versões anteriores O que está aqui ficou pronto antes e não inclui a versão nova\. Versão 3, de \d+ de \p{L}+ \(PDF\) Baixar o PDF Abrir o PDF Versão 2, de .* Versão 1, de /u,
     );
     expect(antes).toMatch(/<a (?=[^>]*href="\/casa\/pdf\?v=3&amp;baixar=1")(?=[^>]*download="resume\.pdf")[^>]*>Baixar o PDF<\/a>/);
     expect(abrirPdfs(antes)).toEqual(['3', '2', '1']);
@@ -288,7 +288,7 @@ describe.skipIf(semBanco)('while a version is written, with others ready', () =>
 
     emIngles();
     expect(texto(prontasAntes(await abrir())!)).toMatch(
-      /Previous versions What’s here was ready before\. The new version isn’t out yet\. Version 3, from .* Download the PDF Open the PDF Version 2, from /,
+      /Previous versions What’s here was ready before and doesn’t include the new version\. Version 3, from .* Download the PDF Open the PDF Version 2, from /,
     );
   });
 });
@@ -305,7 +305,7 @@ describe.skipIf(semBanco)('the PDFs ready before', () => {
     }
   });
 
-  it("are only this account's, and only the general résumé's", async () => {
+  it("are only this account's", async () => {
     const outra = await pessoa();
     for (let i = 0; i < 3; i++) await versao(outra);
     const p = await pessoa();
@@ -351,13 +351,13 @@ describe.skipIf(semBanco)('after a failure', () => {
     expect(tela.indexOf('Tentar de novo')).toBeLessThan(tela.indexOf(antes));
     expect(tela.indexOf(antes)).toBeLessThan(tela.indexOf('id="carreira"'));
     expect(tela).not.toContain(ROSTO);
-    expect(texto(antes)).toMatch(/A versão nova ainda não saiu\. Versão 2, de .* Baixar o PDF Abrir o PDF Versão 1, de /);
+    expect(texto(antes)).toMatch(/não inclui a versão nova\. Versão 2, de .* Baixar o PDF Abrir o PDF Versão 1, de /);
     expect(antes).toContain('href="/casa/pdf?v=2&amp;baixar=1"');
     expect(abrirPdfs(antes)).toEqual(['2', '1']);
     expect(tela).not.toContain('id="fim"');
 
     emIngles();
-    expect(texto(prontasAntes(await abrir())!)).toMatch(/The new version isn’t out yet\. Version 2, from .* Download the PDF Open the PDF Version 1, from /);
+    expect(texto(prontasAntes(await abrir())!)).toMatch(/doesn’t include the new version\. Version 2, from .* Download the PDF Open the PDF Version 1, from /);
   });
 
   it('through a subscription, says which and where to fix it, in the language of the screen', async () => {
