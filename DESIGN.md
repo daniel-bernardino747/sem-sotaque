@@ -187,9 +187,10 @@ Os tokens ficam na classe `clio-base`, e não no `:root`, então o painel nunca 
 
 - **Tamanhos no app:** o `h1` tem 28 px (36 px a partir de 900 px de largura), o `h2`, 19 px, e o `h3`, 16 px. O texto tem 16 px, e `c-pequeno`, 14 px. A pergunta atual tem 21 px.
 - **Nomes reais:** as variáveis do `next/font` (`--l-instrument`, `--l-schibsted` e `--l-jetbrains`) só existem em quem usa a classe `FONTES`.
-- **Cada fonte tem dois arquivos,** `latin` e `latin-ext`, em duas chamadas do `next/font/local`, para cada um ter o seu `unicode-range`. As duas formam uma família só, com o nome da constante da chamada `latin`. Nenhuma outra fonte pode usar esse nome, nem no `layout.tsx`. Se um dos dois nomes mudar sozinho, o texto perde uma das faixas, sem erro no build. `src/fontes/fontes.test.ts` confere isso.
+- **Cada fonte tem dois arquivos,** `latin` e `latin-ext`, em duas chamadas do `next/font/local`, para cada um ter o seu `unicode-range`. As duas formam uma família só, com o nome da constante da chamada `latin`. Nenhuma outra fonte pode usar esse nome, nem no `layout.tsx`. Se um dos dois nomes mudar sozinho, o texto perde uma das faixas, sem erro no build. `src/fontes/fontes.test.ts` confere isso no código, mas não vê o CSS do build.
+- **Isso foi conferido no build com Turbopack,** que o `npm run build` usa. Pelo código do Next, o `next build --webpack` pode tirar o `latin-ext` sem avisar, porque ninguém usa as constantes dele. Antes de trocar, procure as duas faixas no CSS do build.
 - **As reservas** (`src/fontes/reservas.css`) são o Arial com o tamanho de cada fonte. Valem enquanto a fonte carrega e, depois disso, para os caracteres que ela não tem, como o `→` da landing. Os números são os que o Next usa para as mesmas fontes no Google. O cálculo a partir dos arquivos dá outros e muda o texto.
-- **Para trocar ou atualizar uma fonte,** troque os dois arquivos, o `OFL.txt` e o `ORIGEM.md` e confira a licença, a reserva e as telas.
+- **Para trocar ou atualizar uma fonte,** troque os dois arquivos, o `OFL.txt` e o `ORIGEM.md` e confira a licença, as duas faixas (`unicode-range`), a reserva e as telas.
 
 ## Layout
 
