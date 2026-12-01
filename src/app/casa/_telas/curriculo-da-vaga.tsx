@@ -20,7 +20,7 @@ import { AvisoDoCaminho } from './aviso-do-caminho';
 import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
 import { ConviteDaConversa } from './convite-da-conversa';
-import { enderecoDoPdf, ListaDeVersoes, VersoesProntas } from './versoes';
+import { BotoesDoPdf, enderecoDoPdf, ListaDeVersoes, VersoesProntas } from './versoes';
 
 import './curriculo.css';
 import './vagas.css';
@@ -115,14 +115,7 @@ export async function CurriculoDaVaga({
   return (
     <>
       <div className="c-linha">
-        <div className="c-botoes">
-          <a href={`${pdf}&baixar=1`} download="resume.pdf" className="c-botao c-primario">
-            {geral.baixar}
-          </a>
-          <a href={pdf} target="_blank" rel="noopener" className="c-botao">
-            {geral.abrir}
-          </a>
-        </div>
+        <BotoesDoPdf pdf={pdf} principal />
         <span className="c-suave c-pequeno">{t.versaoDe(curriculo.versao, GERACOES_POR_VAGA)}</span>
       </div>
 
