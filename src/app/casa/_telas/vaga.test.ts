@@ -353,9 +353,14 @@ describe.skipIf(semBanco)('what the job asks for', () => {
   it('without a map, says what the reading found', async () => {
     const p = await pessoa();
     const antes = texto(paineis(await abrir(p.vaga)).pede);
-    expect(antes).toContain('A vaga pede 2 coisas. 1 já estão no que você me contou. O que já está coberto Go');
+    expect(antes).toContain('A vaga pede 2 coisas. 1 já está no que você me contou. O que já está coberto Go');
     await versao(p);
     expect(texto(paineis(await abrir(p.vaga)).pede)).toContain('A vaga pede 2 coisas.');
+  });
+
+  it('with one thing asked, says it in the singular', async () => {
+    const p = await pessoa({ pede: ['Go'] });
+    expect(texto(paineis(await abrir(p.vaga)).pede)).toContain('A vaga pede 1 coisa, e tudo já está no que você me contou.');
   });
 
   it('says it in English too', async () => {

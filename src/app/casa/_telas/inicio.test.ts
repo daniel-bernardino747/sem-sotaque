@@ -153,7 +153,8 @@ describe.skipIf(semBanco)('Início', () => {
   it('with the first résumé owed, leads to it and opens no conversation', async () => {
     await pessoa({ estado: 'gerando', cobertura: 34, abertas: 2 });
     const pagina = await abrir();
-    expect(links(pagina)).toEqual([['/casa/curriculo', 'Ver o currículo']]);
+    expect(links(pagina)).toEqual([['/casa/curriculo', 'Ir para o currículo']]);
+    expect(texto(pagina)).toContain('Falta gerar o seu currículo');
     expect(botoes(pagina)).toEqual([]);
     expect(texto(pagina)).not.toContain('na conversa.');
   });
