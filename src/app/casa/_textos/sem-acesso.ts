@@ -29,9 +29,10 @@ interface TextosSemAcesso {
 
 /**
  * What the home says without a subscription. The Portuguese is what the app
- * already said: the price and the conditions do not change (#26). The English
- * follows the landing where it has the same words, and is still to be
- * approved. It is not the proposal of #34, which the app does not use (#35).
+ * already said: the price and the conditions do not change (#26). Only who
+ * refunds and who never sees the card is now said by name: Daniel (#70). The
+ * English follows the landing where it has the same words, and still depends
+ * on #35. It is not the proposal of #34, which the app does not use.
  */
 export const TEXTOS_SEM_ACESSO: Record<Lingua, TextosSemAcesso> = {
   pt: {
