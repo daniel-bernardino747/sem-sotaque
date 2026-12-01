@@ -32,8 +32,8 @@ import './curriculo.css';
 /**
  * The general résumé around the map (V11). Above it, the PDF, or what there is
  * in its place: what is missing, the header form, the waiting screen or the
- * failure. Below it, once a Version is ready, the older ones, the header and
- * the end of the session. `mapa` (zoom.tsx) is always there.
+ * failure, these two with the Versions ready before. Below it, with the newest
+ * Version ready, the older ones, the header and the end of the session. `mapa` (zoom.tsx) is always there.
  */
 export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactNode }) {
   const lingua = await linguaAtual();
@@ -83,6 +83,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
             </BotaoEnviar>
           </form>
         </section>
+        <VersoesProntas geracao={geracao} />
         {mapa}
       </>
     );
