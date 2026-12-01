@@ -18,6 +18,10 @@ import localFont from 'next/font/local';
 // name, and the text would be in the fallback font. Each const has a name no
 // other face has, in layout.tsx too (src/fontes/fontes.test.ts).
 //
+// The latin-ext call comes first: both ranges have U+0304, U+0308 and U+0329,
+// and the last face wins. Nothing uses its const. Turbopack, which makes our
+// build, keeps its faces anyway; `next build --webpack` may drop them.
+//
 // The `fallback` of each is in src/fontes/reservas.css, which says why.
 const instrumentSansExt = localFont({
   src: [

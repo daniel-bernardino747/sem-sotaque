@@ -44,7 +44,7 @@ describe('the fonts are in the repository', () => {
 /** The `localFont` calls of a file, as next/font reads them: from the source, at build time. */
 function chamadas(arquivo: string) {
   const codigo = readFileSync(path.join(SRC, arquivo), 'utf8');
-  return [...codigo.matchAll(/^const (\w+) = localFont\(\{\n([\s\S]*?)^\}\);/gm)].map(([, nome, corpo]) => {
+  return [...codigo.matchAll(/^(?:export )?const (\w+) = localFont\(\{\n([\s\S]*?)^\}\);/gm)].map(([, nome, corpo]) => {
     const valor = (regex: RegExp) => regex.exec(corpo)?.[1];
     return {
       nome,
@@ -60,6 +60,11 @@ function chamadas(arquivo: string) {
   });
 }
 
+/** What Google gives each subset. */
+const LATIN = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+const LATIN_EXT =
+  'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF';
+
 describe('each face is one family of two subsets', () => {
   const todas = [...chamadas('app/_visual/fontes.ts'), ...chamadas('app/layout.tsx')];
   const FACES = [
@@ -69,17 +74,24 @@ describe('each face is one family of two subsets', () => {
     { pasta: 'azeret-mono', variavel: '--mono-carregada', pesos: '400 600' },
   ];
 
-  it('and there is no other call', () => {
+  it('and there is no other call, in any file of src', () => {
     expect(todas).toHaveLength(2 * FACES.length);
+    const codigo = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter((a) => /\.tsx?$/.test(a) && !a.endsWith('.test.ts'));
+    const comFonte = codigo.filter((a) => readFileSync(path.join(SRC, a), 'utf8').includes("from 'next/font/"));
+    expect(comFonte.map((a) => a.replaceAll('\\', '/')).sort()).toEqual(['app/_visual/fontes.ts', 'app/layout.tsx']);
+    const chamadasNoTexto = comFonte.flatMap((a) => readFileSync(path.join(SRC, a), 'utf8').match(/\blocalFont\(/g) ?? []);
+    expect(chamadasNoTexto).toHaveLength(todas.length);
   });
 
   it.each(FACES)('$pasta: the same weights in both, and each with its own range', ({ pasta, variavel, pesos }) => {
     const latin = todas.find((c) => c.variavel === variavel);
     const ext = todas.find((c) => c.arquivos.includes(`${pasta}/latin-ext.woff2`));
     expect(latin).toMatchObject({ arquivos: [`${pasta}/latin.woff2`], pesos, display: 'swap' });
-    expect(latin?.faixa).toMatch(/^U\+0000-00FF, /);
+    expect(latin?.faixa).toBe(LATIN);
     expect(ext).toMatchObject({ arquivos: [`${pasta}/latin-ext.woff2`], pesos, display: 'swap', variavel: undefined });
-    expect(ext?.faixa).toMatch(/^U\+0100-02BA, /);
+    expect(ext?.faixa).toBe(LATIN_EXT);
+    // Both ranges have U+0304, U+0308 and U+0329, and the last face wins: latin, as from Google.
+    expect(todas.indexOf(ext!)).toBeLessThan(todas.indexOf(latin!));
 
     // Turbopack puts the name of the const in the variable, even when the call
     // declares another family: the text would be in the fallback font.
@@ -87,9 +99,14 @@ describe('each face is one family of two subsets', () => {
     expect(ext?.familia).toBe(latin?.nome);
   });
 
-  it('whose name no other face has, in any file: the browser would mix them', () => {
-    const nomes = todas.filter((c) => c.variavel).map((c) => c.nome);
-    expect(new Set(nomes).size).toBe(FACES.length);
+  it('whose name no other call has: the browser would mix them', () => {
+    expect(new Set(todas.map((c) => c.nome)).size).toBe(todas.length);
+  });
+
+  it('and the screens get its variable: the app and the landing from FONTES, the panel from the <html>', () => {
+    const doApp = chamadas('app/_visual/fontes.ts').filter((c) => c.variavel).map((c) => `\${${c.nome}.variable}`);
+    expect(readFileSync(path.join(SRC, 'app/_visual/fontes.ts'), 'utf8')).toContain(`export const FONTES = \`${doApp.join(' ')}\`;`);
+    expect(readFileSync(path.join(SRC, 'app/layout.tsx'), 'utf8')).toContain('className={azeretMono.variable}');
   });
 });
 
