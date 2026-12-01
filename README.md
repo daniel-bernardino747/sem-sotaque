@@ -77,7 +77,7 @@ npm run db:migrate
 MODO=local npm run dev           # e abra http://localhost:3000
 ```
 
-**No Windows,** o `next dev` com Turbopack (o padrão) também funciona (conferido em 2026-12-01). Antes, ele quebrava ao baixar as fontes do Google, que agora ficam no repositório, em `src/fontes/`.
+**No Windows,** o `next dev` com Turbopack (o padrão) funciona (conferido em 2026-12-01). Antes, ele quebrava ao baixar as fontes do Google, que agora ficam no repositório, em `src/fontes/`. No Linux, foi conferido em 2026-11-05, dentro da imagem.
 
 **Pela assinatura, em vez da chave:** na Conta, abra a Configuração (só no `MODO=local`) e escolha por onde o app fala com o modelo: a chave da API da Anthropic (o padrão), a assinatura do Claude ou a do ChatGPT. A escolha fica no banco e vale da próxima pergunta em diante. A tela confere cada caminho nesta máquina e desliga, com o motivo, o que não está pronto:
 
