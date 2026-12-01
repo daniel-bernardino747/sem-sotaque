@@ -26,6 +26,7 @@ import {
   registrarConsentimento,
   responderConsentimentoVagas,
   sessaoDaConta,
+  ultimaGeracao,
   type LinhaDoMapaGravada,
 } from '@/db';
 import { db, fecharDb } from '@/db/client';
@@ -53,6 +54,7 @@ const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { conversarSobreAVaga, enviarCabecalhoDaVaga, gerarParaAVaga, tentarDeNovoNaVaga } = await import('../acoes');
 const { GET: rotaDoPdf } = await import('../vagas/[id]/pdf/route');
+const { VersoesProntas } = await import('./versoes');
 const paginaDaVaga = await import('../vagas/[id]/page');
 
 const semBanco = !inject('bancoDisponivel');
@@ -154,6 +156,23 @@ async function versao(
   const linhas = mapa && (await pedidosDe(p)).map((q) => ({ requisitoId: q.id, ...mapa(q.texto) }));
   await entregarSelection(p.id, geracao.id, { selectionId, revisar: false, evento: {}, mapa: linhas });
   return geracao.id;
+}
+
+/** Another confirmed Vaga of the same person. */
+async function outraVaga(p: Pessoa) {
+  const criada = await criarVaga(p.id, { texto: 'Faro Inventado is hiring.', empresa: 'Faro Inventado', cargo: 'Data Engineer', link: null });
+  if (criada.tipo !== 'criada') throw new Error(criada.tipo);
+  const vaga = criada.vaga.id;
+  await gravarLeitura(vaga, { empresa: null, cargo: null, senioridade: null, lingua: 'en', requisitos: [], rascunhos: [] });
+  await confirmarVaga(p.id, vaga, { empresa: 'Faro Inventado', cargo: 'Data Engineer', respostas: new Map() });
+  return vaga;
+}
+
+/** A ready version of the general résumé. */
+async function versaoGeral(p: Pessoa) {
+  const { id } = (await criarGeracao(p.id))!;
+  const selectionId = await gravarTentativa(p.id, id, { json: sample, tentativa: 1, violacoes: {}, aprovada: true, pdf: Buffer.from('%PDF-geral'), medida: {} });
+  await entregarSelection(p.id, id, { selectionId, revisar: false, evento: {} });
 }
 
 async function falhada(p: Pessoa, erro = 'falhou') {
@@ -525,6 +544,40 @@ describe.skipIf(semBanco)('while its résumé is being written', () => {
   });
 });
 
+describe.skipIf(semBanco)('its PDFs ready before', () => {
+  it('are not there, while one is written or after it failed, when none is ready', async () => {
+    const p = await pessoa();
+    const id = await versao(p, { entregue: false });
+    for (const erro of [null, 'falhou']) {
+      await db().update(geracoes).set({ erro }).where(eq(geracoes.id, id));
+      const tela = await abrir(p.vaga);
+      expect(pdfsDe(tela)).toEqual([]);
+      expect(tela).not.toMatch(/Versões anteriores|prontas-antes/);
+    }
+  });
+
+  it("are only this Vaga's: not the general résumé's, another Vaga's or another account's", async () => {
+    const outra = await pessoa();
+    for (let i = 0; i < 2; i++) await versao(outra);
+    const p = await pessoa();
+    const segunda = await outraVaga(p);
+    for (let i = 0; i < 2; i++) await versao({ ...p, vaga: segunda });
+    for (let i = 0; i < 2; i++) await versaoGeral(p);
+    await versao(p);
+    const id = await versao(p, { entregue: false });
+    const pdf = `/casa/vagas/${p.vaga}/pdf?v=1`;
+    for (const erro of [null, 'falhou']) {
+      await db().update(geracoes).set({ erro }).where(eq(geracoes.id, id));
+      expect(pdfsDe(await abrir(p.vaga))).toEqual([`${pdf}&baixar=1`, pdf]);
+    }
+
+    // Nor does the general résumé have a Vaga's.
+    await criarGeracao(p.id);
+    const geral = await html(await VersoesProntas({ geracao: (await ultimaGeracao(p.id))! }));
+    expect(pdfsDe(geral)).toEqual(['/casa/pdf?v=2&baixar=1', '/casa/pdf?v=2', '/casa/pdf?v=1']);
+  });
+});
+
 describe.skipIf(semBanco)('after its résumé failed', () => {
   it("keeps the ones already ready in sight after the error, in its tab, without Clio's face", async () => {
     const p = await pessoa();
@@ -619,6 +672,16 @@ describe.skipIf(semBanco)('opening or reloading a Vaga', () => {
     await Promise.all([abrir(p.vaga), abrir(p.vaga)]);
     expect(gerarCurriculo.mock.calls).toEqual([[p.id, geracaoId]]);
     expect(await versoesDe(p)).toEqual([1]);
+  });
+
+  it('with a version running after one that is ready, still resumes only that one, once, and writes nothing', async () => {
+    const p = await pessoa();
+    await versao(p);
+    const geracaoId = await versao(p, { entregue: false });
+    const antes = await retrato(p.id);
+    for (let i = 0; i < 3; i++) expect(prontasAntes(await abrir(p.vaga))).toBeDefined();
+    expect(await retrato(p.id)).toEqual(antes);
+    expect(gerarCurriculo.mock.calls).toEqual([[p.id, geracaoId]]);
   });
 });
 

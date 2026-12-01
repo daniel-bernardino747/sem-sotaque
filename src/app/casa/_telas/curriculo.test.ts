@@ -48,6 +48,7 @@ const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { enviarCabecalho, enviarIndicacoes, enviarOpiniao, gerarDeNovo, tentarDeNovo } = await import('../acoes');
 const { GET: rotaDoPdf } = await import('../pdf/route');
+const { VersoesProntas } = await import('./versoes');
 const { default: PaginaDoCurriculo } = await import('../curriculo/page');
 const { default: PaginaDaExperiencia } = await import('../curriculo/[experiencia]/page');
 const { default: PaginaDaHistoria } = await import('../curriculo/[experiencia]/[historia]/page');
@@ -157,6 +158,12 @@ describe.skipIf(semBanco)('opening the page, any number of times', () => {
       await falhada(p);
       return p;
     }],
+    ['after a failure that came after a version', async () => {
+      const p = await pessoa();
+      await versao(p);
+      await falhada(p);
+      return p;
+    }],
     ['with a version ready', async () => {
       const p = await pessoa();
       await versao(p);
@@ -178,6 +185,16 @@ describe.skipIf(semBanco)('opening the page, any number of times', () => {
     for (let i = 0; i < 3; i++) await abrir();
     expect(gerarCurriculo.mock.calls).toEqual([[p.id, geracaoId]]);
     expect(await db().select({ id: geracoes.id }).from(geracoes).where(eq(geracoes.sessaoId, p.id))).toEqual([{ id: geracaoId }]);
+  });
+
+  it('with a version running after one that is ready, still resumes only that one, once, and writes nothing', async () => {
+    const p = await pessoa();
+    await versao(p);
+    const geracaoId = await versao(p, { entregue: false });
+    const antes = await retrato(p.id);
+    for (let i = 0; i < 3; i++) expect(prontasAntes(await abrir())).toBeDefined();
+    expect(await retrato(p.id)).toEqual(antes);
+    expect(gerarCurriculo.mock.calls).toEqual([[p.id, geracaoId]]);
   });
 });
 
@@ -273,6 +290,39 @@ describe.skipIf(semBanco)('while a version is written, with others ready', () =>
     expect(texto(prontasAntes(await abrir())!)).toMatch(
       /Previous versions What’s here was ready before\. The new version isn’t out yet\. Version 3, from .* Download the PDF Open the PDF Version 2, from /,
     );
+  });
+});
+
+describe.skipIf(semBanco)('the PDFs ready before', () => {
+  it('are not there, while a version is written or after it failed, when none is ready', async () => {
+    const p = await pessoa({ estado: 'gerando' });
+    const id = await versao(p, { entregue: false });
+    for (const erro of [null, 'falhou']) {
+      await db().update(geracoes).set({ erro }).where(eq(geracoes.id, id));
+      const tela = await abrir();
+      expect(prontasAntes(tela)).toBeUndefined();
+      expect(tela).not.toMatch(/\/casa\/pdf|Versões anteriores|prontas-antes/);
+    }
+  });
+
+  it("are only this account's, and only the general résumé's", async () => {
+    const outra = await pessoa();
+    for (let i = 0; i < 3; i++) await versao(outra);
+    const p = await pessoa();
+    await versao(p);
+    const id = await versao(p, { entregue: false });
+    for (const erro of [null, 'falhou']) {
+      await db().update(geracoes).set({ erro }).where(eq(geracoes.id, id));
+      expect(abrirPdfs(await abrir())).toEqual(['1']);
+    }
+  });
+
+  it('never have the version being written, even if it ends while the page is read', async () => {
+    const p = await pessoa();
+    await versao(p);
+    await versao(p);
+    const secao = await html(await VersoesProntas({ geracao: { sessaoId: p.id, vagaId: null, versao: 2 } }));
+    expect(abrirPdfs(secao)).toEqual(['1']);
   });
 });
 
