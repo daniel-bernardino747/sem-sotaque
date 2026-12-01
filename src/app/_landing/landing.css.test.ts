@@ -41,3 +41,25 @@ describe('where a number came from, on the landing (V13)', () => {
     expect(regras.filter(([, , corpo]) => /--(accent|uv-ok)|dotted|dashed|border:|border-bottom:/.test(corpo)).map((r) => r[0].trim())).toEqual([]);
   });
 });
+
+describe('the labels of "Antes e depois de um bullet"', () => {
+  /** What one rule of the landing gives a property. */
+  const valor = (seletor: string, nome: string) => {
+    const regra = landing.split('}').find((r) => r.trim().startsWith(`.landing ${seletor}{`));
+    return new RegExp(`(?:^|[;{\s])${nome}:([^;]+)`).exec(regra ?? '')?.[1] ?? '';
+  };
+
+  it('fit between the lines at any size of the text: the room is in px, as they are', () => {
+    const [, distancia] = /^calc\(100% \+ (\d+)px\)$/.exec(valor('.ab-n::after', 'top')) ?? [];
+    const [, letra] = /^600 (\d+)px\/1 /.exec(valor('.ab-n::after', 'font')) ?? [];
+    const [, folga] = /^(\d+)px /.exec(valor('.ab-n::after', 'padding')) ?? [];
+    const etiqueta = Number(distancia) + Number(letra) + 2 * Number(folga);
+    expect(etiqueta).toBe(18);
+
+    // A mark's box, and then the room. The border under an estimate takes 2 px of it.
+    const caixa = valor('.ab-n', 'line-height');
+    const [, linha, espaco] = /\/calc\(([\d.]+)em \+ (\d+)px\) /.exec(valor('.ab-depois p', 'font')) ?? [];
+    expect(linha).toBe(caixa);
+    expect(Number(espaco)).toBeGreaterThanOrEqual(etiqueta + 2);
+  });
+});
