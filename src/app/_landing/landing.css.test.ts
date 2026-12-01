@@ -86,4 +86,11 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     const [, acima] = /^(\d+)px /.exec(valor('.folders ul', 'padding', em('max-width:900px'))) ?? [];
     expect(Number(acima)).toBeGreaterThanOrEqual((44 - (14 * 1.55 + 2 * 7)) / 2);
   });
+
+  it('PT and EN touch each other: each area grows away from the other', () => {
+    expect(landing).toMatch(/:where\([^)]*\.lang-switch a\)::after/);
+    const lados = (qual: string) => [valor(`.lang-switch a:${qual}-child::after`, 'left'), valor(`.lang-switch a:${qual}-child::after`, 'right')];
+    expect(lados('first')).toEqual(['min(0px,100% - 44px)', '0']);
+    expect(lados('last')).toEqual(['0', 'min(0px,100% - 44px)']);
+  });
 });
