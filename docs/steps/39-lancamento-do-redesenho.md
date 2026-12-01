@@ -61,11 +61,11 @@ As áreas novas. Chamadas pagas ao modelo.
 ### A conferir
 
 - **Textos:** os que estão fora do protótipo, no PR #57, e todos os textos legais em inglês (#35).
-- **"O que você já tinha enviado está guardado"** aparece em qualquer erro, até com o banco fora do ar e em páginas públicas. O app não confere isso. Já era assim, e o Daniel decide se o texto muda.
+- **"O que você já tinha enviado está guardado"** aparece em qualquer erro, até com o banco fora do ar e em páginas públicas. O app não confere isso. **Decidido em 30/11/2026 (#64): a frase saiu** das duas telas de erro, e ficou só o que fazer. Falta conferir o inglês, que só a tela de erro comum tem.
 - **`/apagado` agradece "por ter testado"** também a quem assinou. Já era assim.
 - **Em inglês, "Terms of use" e "Privacy policy"** levam a textos em português, sem avisar.
 - **Guardar as fontes novas no repositório,** em vez de baixá-las a cada build: veja os Achados.
-- **Os 16 px do modal do pitch** parecem um acidente. Tirá-los mudaria a landing, e o Daniel decide.
+- **Os 16 px do modal do pitch** parecem um acidente, e tirá-los mudaria a landing. **Decidido em 30/11/2026 (#64): ficam como estão.**
 
 ## Achados
 
