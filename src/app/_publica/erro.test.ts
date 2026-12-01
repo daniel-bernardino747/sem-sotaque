@@ -3,13 +3,16 @@
 
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
-import { type Lingua } from '@/lingua';
+import type { Lingua } from '@/lingua';
 import { ProvedorDaLingua } from '@/lingua/cliente';
 
 import DeuErrado from '../error';
 import DeuErradoNoTodo from '../global-error';
+
+// The error's button asks the router for the page again.
+vi.mock('next/navigation', async (original) => ({ ...(await original<object>()), useRouter: () => ({ refresh() {} }) }));
 
 /** What was sent is saved: no error screen can know it. */
 const PROMESSA = /guardad|salv[ao]|saved/i;
