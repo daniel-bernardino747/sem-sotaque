@@ -10,6 +10,7 @@ import type { Progresso } from '@/interrogatorio/estado';
 import type { Entrada } from '@/interrogatorio/turno';
 
 import type { EventoChat } from '../_chat';
+import { aindaNaoSalvos, emDuvida, falasDaPessoa } from './nao-enviados';
 
 export interface MensagemDoChat {
   id: string;
@@ -76,16 +77,6 @@ export function perguntaAtual({ mensagens, escrevendo, parcial }: Tela): Mensage
   return escrevendo === null && ultima?.papel === 'assistente' && ultima.id !== parcial ? ultima : null;
 }
 
-const vezes = (mensagens: MensagemDoChat[], fala: string) =>
-  mensagens.filter((m) => m.papel === 'pessoa' && m.texto === fala).length;
-
-/** The answers in doubt that the database does not have. Each is compared with its own words, which may repeat ("não sei"). */
-function perdidas(tela: Tela, salvas: MensagemDoChat[]): string[] {
-  return [...new Set(tela.semSinal)].flatMap((fala) =>
-    Array<string>(Math.max(0, vezes(tela.mensagens, fala) - vezes(salvas, fala))).fill(fala),
-  );
-}
-
 function comMensagem(tela: Tela, papel: MensagemDoChat['papel'], texto: string): Tela {
   return { ...tela, mensagens: [...tela.mensagens, { id: `local-${tela.mensagens.length}`, papel, texto }] };
 }
@@ -140,7 +131,9 @@ export function mudarTela(tela: Tela, mudanca: Mudanca): Tela {
 
     case 'salvas': {
       const { mensagens, progresso, opcoes } = mudanca;
-      const rascunho = [...perdidas(tela, mensagens), tela.rascunho].filter(Boolean).join('\n\n');
+      // The answers in doubt that the database does not have go back to the field.
+      const perdidas = aindaNaoSalvos(emDuvida(tela), falasDaPessoa(mensagens)).map((n) => n.texto);
+      const rascunho = [...perdidas, tela.rascunho].filter(Boolean).join('\n\n');
       return { ...tela, mensagens, progresso, opcoes, rascunho, escrevendo: null, parcial: null, semSinal: [], reler: null };
     }
   }
