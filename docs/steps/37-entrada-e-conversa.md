@@ -62,11 +62,13 @@ Os PRs dizem o que foi conferido em cada tela, com os números e os limites. Aqu
 
 **A resposta enviada de uma aba antiga (#66):**
 - Quando a conversa termina em outra aba e a página troca a tela, o que não foi salvo aparece na tela da conversa parada ou na página da vaga, com "Copiar" e "Descartar": as respostas em dúvida e o que estava no campo. Se um botão reabrir a conversa, o aviso continua acima do campo.
-- O texto fica só na memória do React, no layout de `/casa` (`casa/layout.tsx`, `aviso-nao-enviados.tsx`). Sair ou apagar os dados leva para fora de `/casa`, e a memória some. Ela também é limpa no `pagehide`, porque o navegador pode guardar a página para o "Voltar" dele.
+- O texto fica só na memória do React, no layout de `/casa` (`casa/layout.tsx`, `memoria-dos-guardados.tsx`). Sair ou apagar os dados leva para fora de `/casa`, e a memória some. Ela também é limpa no `pagehide`, porque o navegador pode guardar a página para o "Voltar" dele.
 - A chave é a sessão mais a vaga (ou a geral), e o `Chat` também usa essa chave. Assim, o texto de uma conversa ou de uma conta nunca aparece em outra.
+- **Uma resposta recusada com 409 e um rascunho com certeza não foram salvos** e sempre aparecem. Eles só saem do aviso se a pessoa enviar as mesmas palavras depois de vê-los. Uma resposta em dúvida (sem confirmação do servidor) é comparada com o banco por quantas vezes as palavras dela aparecem. Se outra aba salvou as mesmas palavras, essa resposta pode não aparecer.
+- `casa/error.tsx` é o erro da raiz dentro do layout de `/casa`: com o erro da raiz, a memória sumiria antes de "Abrir de novo".
 - A comparação com o banco é feita no navegador (`nao-enviados.ts`). Por isso, as duas telas mandam para o navegador o que a pessoa já disse naquela conversa. O texto não salvo não vai para o servidor.
 - O campo do aviso tem `autoComplete="off"` e não tem nome. Sem isso, o navegador pode guardar o valor dele com o histórico da aba.
-- **Ainda se perde** ao fechar ou recarregar a aba, e também ao usar um link do menu ou "Voltar", que abre outra página. O mesmo vale se o Next recarregar a página inteira no lugar de só trocar a tela, como depois de um deploy ou quando a leitura falha. Guardar por mais tempo pode pedir uma mudança na política de privacidade, e o Daniel ainda não decidiu isso.
+- **Ainda se perde** ao fechar ou recarregar a aba, e também ao usar um link do menu ou "Voltar", que abre outra página. O mesmo vale se o Next recarregar a página inteira no lugar de só trocar a tela, como depois de um deploy ou quando a leitura falha. Se a pessoa perder o acesso ou precisar aceitar um texto novo, ela vai para o Início, que não mostra o aviso. Outra aba que já estava aberta não percebe se a pessoa sair ou apagar os dados nesta. Guardar por mais tempo pode pedir uma mudança na política de privacidade, e o Daniel ainda não decidiu isso.
 
 **A entrada e as telas sem Assinatura (PR #59, #26):**
 - `MolduraPublica` tem `topo` (para o PT/EN) e `estreita` (480 px).
@@ -99,7 +101,7 @@ Os PRs dizem o que foi conferido em cada tela, com os números e os limites. Aqu
 
 - **Uma resposta com mais de 4.000 caracteres é recusada,** e a tela só mostra o erro genérico. Já era assim. Falar do limite pede um texto novo.
 - **Depois de um 409, a página pergunta de novo cerca de uma vez por segundo,** enquanto o turno durar e faltar uma pergunta. Cada 409 grava `turno_ocupado`. A recarga de antes também repetia.
-- **Conversas reabertas antes do PR #58,** sem nenhuma fala depois, aparecem encerradas. "Continuar" resolve. Uma resposta enviada de uma aba antiga, depois que a conversa termina, não se perde mais (#66).
+- **Conversas reabertas antes do PR #58,** sem nenhuma fala depois, aparecem encerradas. "Continuar" resolve. Uma resposta enviada de uma aba antiga, depois que a conversa termina, aparece para copiar, mas só enquanto a página continua aberta (#66).
 - **Corrida rara:** a rota do chat confere o fim antes da trava. Se outro turno encerrar a conversa nesse intervalo, um pedido já conferido ainda pode rodar. Conferir de novo dentro da trava resolveria. Não há teste.
 - **Só um bloco de empresa, uma formação ou uma anotação da fila em aberto** não mostra "Continuar", embora `retomar` possa abrir um deles. Mudar isso pede a mesma regra no Início.
 - **"Contar algo novo" no Início** ainda pode trocar o assunto que outra aba acabou de reabrir.

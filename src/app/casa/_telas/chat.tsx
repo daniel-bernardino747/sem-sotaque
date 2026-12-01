@@ -108,12 +108,10 @@ export function Chat({
     telaAtual.current = tela;
   });
   // The page, read again, may have no chat: the conversation ended in another
-  // tab. What was not saved stays in the open page's memory.
+  // tab. Whatever took this screen away, what was not saved stays in the open
+  // page's memory.
   useLayoutEffect(
-    () => () => {
-      const ultima = telaAtual.current;
-      if (ultima.reler) mudarGuardados({ t: 'deixou', conversa: chave, textos: deixadosNaTela(ultima) });
-    },
+    () => () => mudarGuardados({ t: 'deixou', conversa: chave, textos: deixadosNaTela(telaAtual.current) }),
     [chave, mudarGuardados],
   );
 
@@ -326,6 +324,8 @@ export function Chat({
             <div className="clio-resposta">
               <textarea
                 name="resposta"
+                // Otherwise, the browser keeps what is typed with the tab's history.
+                autoComplete="off"
                 rows={1}
                 lang={PORTUGUES}
                 value={rascunho}
