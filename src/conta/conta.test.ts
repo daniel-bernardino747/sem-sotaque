@@ -274,11 +274,13 @@ describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
     );
   });
 
-  it.each(ESTADOS)('%s: "Pode ler" asks only for the sign-in, as before, and changes only this account', async (estado) => {
+  it.each(ESTADOS)('%s: "Pode ler" needs no subscription, turns on only past the consent, and changes only this account', async (estado) => {
     const outra = await pessoa('assinando');
     const { contaId } = await pessoa(estado);
     await destino(mudarLeitura(leitura('ligar')));
-    expect((await sessaoDaConta(contaId))!.podeLerEm).toBeInstanceOf(Date);
+    const { podeLerEm } = (await sessaoDaConta(contaId))!;
+    if (COM_CORPUS.includes(estado)) expect(podeLerEm).toBeInstanceOf(Date);
+    else expect(podeLerEm).toBeNull();
     expect((await sessaoDaConta(outra.contaId))!.podeLerEm).toBeNull();
   });
 
