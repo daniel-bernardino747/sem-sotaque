@@ -91,7 +91,7 @@ const tela = (pagina: string) => /<main[\s\S]*<\/main>/.exec(pagina)![0];
 const mostrado = (pagina: string) =>
   tela(pagina)
     .replace(/<!-- -->/g, '')
-    .replace(/<\/(h1|p|span|small|button)>/g, ' ')
+    .replace(/<\/(h1|p|li|span|small|button)>/g, ' ')
     .replace(/<[^>]+>/g, '')
     .replaceAll('&quot;', '"')
     .replaceAll('&#x27;', "'")
@@ -272,23 +272,66 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
 });
 
 describe.skipIf(semBanco)('the words around the text', () => {
-  it('in the first consent: the approved opening, then the boxes as they were', async () => {
+  it('in the first consent: the approved opening, what to expect, the text, then the boxes and the button as they were', async () => {
     await pessoa();
-    const palavras = mostrado(await abrir());
-    for (const trecho of [
-      'Eu sou o Daniel, dev como você, e respondo pela Clio e pelos seus dados. A Clio vai te perguntar sobre o que você fez, até cada linha ter um resultado que você defende numa entrevista.',
-      'O resto está nos termos de uso e na política de privacidade.',
-      'Li e concordo com o que está escrito acima.',
-      'Pode ler para melhorar o produto. O Daniel lê a conversa, os currículos e as vagas para achar onde a ferramenta erra. Opcional, e dá para desligar na sua página quando quiser.',
-    ]) {
-      expect(palavras).toContain(trecho);
-    }
+    expect(mostrado(await abrir())).toContain(
+      [
+        'Antes de começar',
+        'Eu sou o Daniel, dev como você, e respondo pela Clio e pelos seus dados. A Clio vai te perguntar sobre o que você fez, até cada linha ter um resultado que você defende numa entrevista.',
+        'A conversa é em português, e o currículo sai em inglês, em PDF.',
+        'De 20 a 40 min Pode parar e voltar quando quiser Nenhum número inventado',
+        textoDe('v4'),
+        'O resto está nos termos de uso e na política de privacidade.',
+        'Li e concordo com o que está escrito acima.',
+        'Pode ler para melhorar o produto. O Daniel lê a conversa, os currículos e as vagas para achar onde a ferramenta erra. Opcional, e dá para desligar na sua página quando quiser.',
+        'Começar',
+      ].join(' '),
+    );
   });
 
-  it('in the second acceptance of v1: what changed, word for word', async () => {
+  it('in the first consent: what to expect is outside the card of the text, which holds only the text', async () => {
+    await pessoa();
+    const cartao = /<div class="c-cartao clio-aceite-texto">([\s\S]*?)<\/div>/.exec(await abrir())![1];
+    expect(mostrado(`<main>${cartao}</main>`)).toBe(textoDe('v4'));
+  });
+
+  it('in the first consent in English: what to expect is in English too', async () => {
+    aprovarEmIngles();
+    await pessoa();
+    expect(mostrado(await abrir('en'))).toContain(
+      [
+        'until every line has a result you can defend in an interview.',
+        'The interview is in Portuguese, and the résumé comes out in English, as a PDF.',
+        '20 to 40 min Stop and come back anytime No made-up numbers',
+        textoDe('v4-en'),
+      ].join(' '),
+    );
+  });
+
+  it('in the whole consent after the round: as they were, without what to expect', async () => {
+    await pessoa('rodada-v1');
+    expect(mostrado(await abrir())).toContain(
+      [
+        'Antes de continuar',
+        'Na rodada grátis, você aceitou um texto só para ela. Agora que você assinou, vale o texto do produto inteiro. A sua escolha sobre a leitura continua a mesma, e dá para mudar na sua página.',
+        textoDe('v4'),
+        'O resto está nos termos de uso e na política de privacidade.',
+        'Li e concordo com o que está escrito acima.',
+        'Continuar',
+      ].join(' '),
+    );
+  });
+
+  it('in the second acceptance of v1: what changed, word for word, the text and the two answers', async () => {
     await pessoa('v1');
     expect(mostrado(await abrir())).toContain(
-      'Mudou uma coisa desde que você começou: agora uma segunda empresa, a TypeSafe, lê trechos das suas respostas, sem o seu nome nem o nome das empresas, para decidir quando passar para o próximo assunto. Se você não aceitar, a conversa segue do mesmo jeito, só sem essa avaliação.',
+      [
+        'Uma mudança antes de continuar',
+        'Mudou uma coisa desde que você começou: agora uma segunda empresa, a TypeSafe, lê trechos das suas respostas, sem o seu nome nem o nome das empresas, para decidir quando passar para o próximo assunto. Se você não aceitar, a conversa segue do mesmo jeito, só sem essa avaliação.',
+        'O texto completo, como fica agora:',
+        textoDe('v2'),
+        'Aceito, continuar Não aceito, continuar sem isso',
+      ].join(' '),
     );
   });
 
