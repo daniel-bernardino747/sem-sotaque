@@ -145,7 +145,9 @@ describe.skipIf(semBanco)('o fim da sessão', () => {
     const { token, sessaoId } = await sessaoPronta();
     await entrarNa(token);
 
-    const saida = await sairDaSecao();
+    const saida = await sairDaSecao(
+      new Request('http://localhost/casa/fim', { method: 'POST', body: JSON.stringify({ daPagina: sessaoId }) }),
+    );
     expect(saida.status).toBe(204);
     expect(await estado(sessaoId)).toBe('encerrado');
     expect((await fechamentoDaSessao(sessaoId)).fechamento).toBeNull();

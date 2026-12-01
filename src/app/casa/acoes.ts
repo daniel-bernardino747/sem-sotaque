@@ -8,6 +8,7 @@ import { notFound, redirect } from 'next/navigation';
 
 import { LIMITE_ARQUIVO } from '@/arquivo-do-corpus';
 import { COOKIE_CONTA } from '@/conta/acesso';
+import { ehDaPagina } from '@/conta/pagina';
 import { cancelarAntesDeApagar } from '@/assinatura/cancelar';
 import { cobranca } from '@/assinatura/stripe';
 import { entradaAtual, sessaoAtual, sessaoComAcesso } from '@/conta/servidor';
@@ -61,17 +62,21 @@ import { modo } from '@/modo';
  * and its paywall (step 21). Erasing the account and signing out need no
  * subscription. On its own, only for answering a consent and for erasing a
  * Vaga: the other actions use `sessaoDaAcao`.
+ *
+ * An action is for the session its page was made for: `daPagina`, its first
+ * argument, which the server component binds. For any other session it goes to
+ * the home and does nothing. The actions without it say why.
  */
-async function sessaoAssinada(): Promise<Sessao> {
+async function sessaoAssinada(daPagina: string): Promise<Sessao> {
   const sessao = await sessaoComAcesso();
   if (sessao === 'sem_conta') redirect('/entrar');
-  if (sessao === 'sem_acesso') redirect('/casa');
+  if (sessao === 'sem_acesso' || !ehDaPagina(sessao, daPagina)) redirect('/casa');
   return sessao;
 }
 
 /** The same, past the consents too: with one to answer, the home asks for it, as it does for the screens. */
-async function sessaoDaAcao(): Promise<Sessao> {
-  const sessao = await sessaoAssinada();
+async function sessaoDaAcao(daPagina: string): Promise<Sessao> {
+  const sessao = await sessaoAssinada(daPagina);
   if (antesDaCasa(sessao)) redirect('/casa');
   return sessao;
 }
@@ -81,13 +86,13 @@ async function sessaoDaAcao(): Promise<Sessao> {
  * loads, not while rendering it, so a link preview (WhatsApp fetches the link
  * to draw one) does not count as the person opening it.
  */
-export async function abriuOLink(): Promise<void> {
-  // Called from an effect: signed out, it records nothing and sends nowhere.
+export async function abriuOLink(daPagina: string): Promise<void> {
+  // Called from an effect: signed out, or for another session, it records nothing and sends nowhere.
   const sessao = await sessaoAtual();
-  if (sessao) await registrarAbertura(sessao.id);
+  if (sessao && ehDaPagina(sessao, daPagina)) await registrarAbertura(sessao.id);
 }
 
-/** "Sair": this browser's sign-in ends, on the server too. */
+/** "Sair": this browser's sign-in ends, on the server too. Always allowed, from any page: no `daPagina`. */
 export async function sairDaConta(): Promise<void> {
   const jar = await cookies();
   const acesso = jar.get(COOKIE_CONTA)?.value;
@@ -108,10 +113,10 @@ export interface EstadoAssinar {
  * the portal) never gets a second one. After one ended, the same Stripe
  * customer keeps the billing history in one place.
  */
-export async function assinar(_anterior: EstadoAssinar, _form: FormData): Promise<EstadoAssinar> {
+export async function assinar(daPagina: string, _anterior: EstadoAssinar, _form: FormData): Promise<EstadoAssinar> {
   const entrada = await entradaAtual();
   if (!entrada) redirect('/entrar');
-  if (modo() === 'local') redirect('/casa');
+  if (modo() === 'local' || !ehDaPagina(entrada.sessao, daPagina)) redirect('/casa');
   const assinatura = await assinaturaDaConta(entrada.conta.id);
   if (situacao(assinatura) !== 'sem') redirect('/casa');
   let url: string;
@@ -129,10 +134,10 @@ export async function assinar(_anterior: EstadoAssinar, _form: FormData): Promis
 }
 
 /** "Gerenciar assinatura": the Customer Portal (card, cancel, invoices), where Stripe does it all. */
-export async function gerirAssinatura(): Promise<void> {
+export async function gerirAssinatura(daPagina: string): Promise<void> {
   const entrada = await entradaAtual();
   if (!entrada) redirect('/entrar');
-  if (modo() === 'local') redirect('/casa');
+  if (modo() === 'local' || !ehDaPagina(entrada.sessao, daPagina)) redirect('/casa');
   const assinatura = await assinaturaDaConta(entrada.conta.id);
   if (!assinatura) redirect('/casa');
   redirect(await cobranca().portal(assinatura.stripeCustomerId));
@@ -142,8 +147,8 @@ export async function gerirAssinatura(): Promise<void> {
  * The consent form: without the box ticked nothing changes and the page shows
  * again. "Pode ler" is its own box (step 22), never required.
  */
-export async function aceitarConsentimento(form: FormData): Promise<void> {
-  const sessao = await sessaoAssinada();
+export async function aceitarConsentimento(daPagina: string, form: FormData): Promise<void> {
+  const sessao = await sessaoAssinada(daPagina);
   if (form.get('aceito') === 'sim') {
     await registrarConsentimento(sessao.id, CONSENTIMENTO_VERSAO, form.get('pode_ler') === 'sim');
   }
@@ -151,15 +156,15 @@ export async function aceitarConsentimento(form: FormData): Promise<void> {
 }
 
 /** The whole consent, for who subscribed after the free round (step 30). Without the box ticked the page shows again. */
-export async function aceitarTudo(form: FormData): Promise<void> {
-  const sessao = await sessaoAssinada();
+export async function aceitarTudo(daPagina: string, form: FormData): Promise<void> {
+  const sessao = await sessaoAssinada(daPagina);
   if (form.get('aceito') === 'sim') await aceitarConsentimentoCompleto(sessao.id, CONSENTIMENTO_VERSAO);
   redirect('/casa');
 }
 
 /** Consent v2 shown again to a v1 session mid-interrogation: yes or no, and the chat goes on. */
-export async function reaceitarConsentimento(form: FormData): Promise<void> {
-  const sessao = await sessaoAssinada();
+export async function reaceitarConsentimento(daPagina: string, form: FormData): Promise<void> {
+  const sessao = await sessaoAssinada(daPagina);
   const resposta = form.get('resposta');
   if (resposta === 'sim' || resposta === 'nao') {
     await gravarReaceite(sessao.id, REACEITE_VERSAO, resposta === 'sim');
@@ -173,9 +178,10 @@ export async function reaceitarConsentimento(form: FormData): Promise<void> {
  * Like erasing, it needs no subscription: a lapsed one still decides who reads.
  * With a consent to answer, it only turns off.
  */
-export async function mudarLeitura(form: FormData): Promise<void> {
+export async function mudarLeitura(daPagina: string, form: FormData): Promise<void> {
   const sessao = (await entradaAtual())?.sessao;
   if (!sessao) redirect('/entrar');
+  if (!ehDaPagina(sessao, daPagina)) redirect('/casa');
   const leitura = form.get('leitura');
   if (leitura === 'desligar' || (leitura === 'ligar' && !antesDaCasa(sessao))) {
     await definirLeitura(sessao.id, leitura === 'ligar');
@@ -194,10 +200,11 @@ export interface EstadoApagar {
  * Stripe fails, nothing is erased and the form says so. No subscription is
  * needed to erase.
  */
-export async function apagarDados(_anterior: EstadoApagar, _form: FormData): Promise<EstadoApagar> {
+export async function apagarDados(daPagina: string, _anterior: EstadoApagar, _form: FormData): Promise<EstadoApagar> {
   const entrada = await entradaAtual();
   const sessao = entrada?.sessao;
   if (!entrada || !sessao) redirect('/entrar');
+  if (!ehDaPagina(sessao, daPagina)) redirect('/casa');
   try {
     await cancelarAntesDeApagar(entrada.conta.id);
   } catch (erro) {
@@ -221,15 +228,16 @@ export interface EstadoEnvio {
  * the conversation shows the result.
  */
 export async function enviarCurriculo(
+  daPagina: string,
   _anterior: EstadoEnvio,
   form: FormData,
 ): Promise<EstadoEnvio> {
+  const sessao = await sessaoDaAcao(daPagina);
+  if (sessao.estado !== 'consentiu') redirect('/casa/conversa');
+
   const texto = form.get('texto');
   const colado = typeof texto === 'string' ? texto : '';
   const falhou = (erro: string): EstadoEnvio => ({ erro, texto: colado });
-
-  const sessao = await sessaoDaAcao();
-  if (sessao.estado !== 'consentiu') redirect('/casa/conversa');
 
   const arquivo = form.get('pdf');
   let entrada: EntradaImport;
@@ -263,8 +271,8 @@ export interface EstadoArquivo {
  * check comes back with the reason; nothing is written. A session that already
  * has a Corpus never sees the form: a stale tab goes to the conversation.
  */
-export async function enviarArquivoDoCorpus(_anterior: EstadoArquivo, form: FormData): Promise<EstadoArquivo> {
-  const sessao = await sessaoDaAcao();
+export async function enviarArquivoDoCorpus(daPagina: string, _anterior: EstadoArquivo, form: FormData): Promise<EstadoArquivo> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (sessao.estado !== 'consentiu') redirect('/casa/conversa');
 
   const arquivo = form.get('corpus');
@@ -284,8 +292,8 @@ export async function enviarArquivoDoCorpus(_anterior: EstadoArquivo, form: Form
 }
 
 /** "Começar as perguntas" on the import result. */
-export async function comecarPerguntas(): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function comecarPerguntas(daPagina: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   await iniciarInterrogatorio(sessao.id);
   redirect('/casa/conversa');
 }
@@ -295,8 +303,8 @@ export async function comecarPerguntas(): Promise<void> {
  * open: the interrogation ends as it is and the page moves on to the résumé.
  * In a retomada nothing ends: the person goes back home.
  */
-export async function terminar(): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function terminar(daPagina: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (sessao.estado === 'interrogando') {
     // After a turn in flight, so nothing writes to the Corpus once it has ended.
     const { id } = sessao;
@@ -311,8 +319,8 @@ export async function terminar(): Promise<void> {
  * opens a retomada (the open queue, the offer to stop allowed again); before,
  * the chat just goes on.
  */
-export async function continuarConversa(): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function continuarConversa(daPagina: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (emRetomada(sessao.estado) && sessao.estado !== 'gerando') {
     const { id } = sessao;
     await emSerie(id, () => retomar(id));
@@ -321,8 +329,8 @@ export async function continuarConversa(): Promise<void> {
 }
 
 /** "Contar algo novo" on the home: a subject for a record that is not there yet, in front of the queue. */
-export async function contarAlgo(): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function contarAlgo(daPagina: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (['interrogando', 'pronto', 'encerrado'].includes(sessao.estado)) {
     const { id } = sessao;
     await emSerie(id, () => contarAlgoNovo(id));
@@ -341,8 +349,8 @@ export interface EstadoCabecalho {
  * "gerar de novo" after it: saved, then a new Version starts in the background
  * and the page shows the waiting screen. Only once the interrogation has ended.
  */
-export async function enviarCabecalho(_anterior: EstadoCabecalho, form: FormData): Promise<EstadoCabecalho> {
-  const sessao = await sessaoDaAcao();
+export async function enviarCabecalho(daPagina: string, _anterior: EstadoCabecalho, form: FormData): Promise<EstadoCabecalho> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (!emRetomada(sessao.estado)) redirect('/casa');
   const lido = lerCabecalho(form);
   if (!lido.ok) {
@@ -357,15 +365,15 @@ export async function enviarCabecalho(_anterior: EstadoCabecalho, form: FormData
 }
 
 /** "Gerar de novo" on the home: a new Version with the header already given. */
-export async function gerarDeNovo(): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function gerarDeNovo(daPagina: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (emRetomada(sessao.estado)) await novaGeracao(sessao.id);
   redirect('/casa/curriculo');
 }
 
 /** "Tentar de novo" after a generation failed: the same Version runs again. */
-export async function tentarDeNovo(): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function tentarDeNovo(daPagina: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   await anotarAtrito(sessao.id, 'tentou_de_novo', { onde: 'resultado' });
   await garantirGeracao(sessao.id, { deNovo: true });
   redirect('/casa/curriculo');
@@ -395,12 +403,13 @@ const valoresDo = (form: FormData): EstadoFim['valores'] => {
  * delivered; the first one sent closes the session (`encerrado`).
  */
 async function enviarFim<T>(
+  daPagina: string,
   anterior: EstadoFim,
   form: FormData,
   ler: (form: FormData) => Lido<T>,
   gravar: (sessaoId: string, dados: T) => Promise<boolean>,
 ): Promise<EstadoFim> {
-  const sessao = await sessaoDaAcao();
+  const sessao = await sessaoDaAcao(daPagina);
   const lido = ler(form);
   if (!lido.ok) return { ...anterior, erro: lido.erro, valores: valoresDo(form) };
   if (!(await gravar(sessao.id, lido.dados))) redirect('/casa/curriculo');
@@ -408,20 +417,20 @@ async function enviarFim<T>(
 }
 
 /** "Conhece outro dev…": names and contacts. Daniel makes their tokens with `--indicado-por`. */
-export async function enviarIndicacoes(anterior: EstadoFim, form: FormData): Promise<EstadoFim> {
-  return enviarFim(anterior, form, lerIndicacoes, registrarIndicacoes);
+export async function enviarIndicacoes(daPagina: string, anterior: EstadoFim, form: FormData): Promise<EstadoFim> {
+  return enviarFim(daPagina, anterior, form, lerIndicacoes, registrarIndicacoes);
 }
 
 /** The testimonial (with its own consent) and "algo deu errado?". */
-export async function enviarOpiniao(anterior: EstadoFim, form: FormData): Promise<EstadoFim> {
-  return enviarFim(anterior, form, lerOpiniao, gravarOpiniao);
+export async function enviarOpiniao(daPagina: string, anterior: EstadoFim, form: FormData): Promise<EstadoFim> {
+  return enviarFim(daPagina, anterior, form, lerOpiniao, gravarOpiniao);
 }
 
 // ---- as vagas (passo 15) ------------------------------------------------------
 
 /** The Vagas consent, asked at "Achei uma vaga": yes goes on to paste the posting, no goes back home. */
-export async function responderVagas(form: FormData): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function responderVagas(daPagina: string, form: FormData): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   const resposta = form.get('resposta');
   if (resposta === 'sim' || resposta === 'nao') {
     await responderConsentimentoVagas(sessao.id, resposta === 'sim');
@@ -441,8 +450,8 @@ export interface EstadoVaga {
  * the same transaction) and its reading starts in the background; the Vaga's
  * page waits for it.
  */
-export async function colarVaga(_anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
-  const sessao = await sessaoDaAcao();
+export async function colarVaga(daPagina: string, _anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (!(await vagasLiberadas(sessao.id))) redirect('/casa');
   const lido = lerVagaColada(form);
   if (!lido.ok) {
@@ -457,16 +466,16 @@ export async function colarVaga(_anterior: EstadoVaga, form: FormData): Promise<
 }
 
 /** "Tentar de novo" after the reading failed. */
-export async function lerDeNovo(vagaId: string): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function lerDeNovo(daPagina: string, vagaId: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   await anotarAtrito(sessao.id, 'tentou_de_novo', { onde: 'vaga' });
   await garantirLeitura(sessao.id, vagaId, { deNovo: true });
   redirect(`/casa/vagas/${vagaId}`);
 }
 
 /** Company and role confirmed, the gaps marked: saved, and the page shows them as they are now. */
-export async function confirmarVaga(vagaId: string, _anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
-  const sessao = await sessaoDaAcao();
+export async function confirmarVaga(daPagina: string, vagaId: string, _anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
+  const sessao = await sessaoDaAcao(daPagina);
   const lido = lerConfirmacao(form);
   if (!lido.ok) return { erro: lido.erro, valores: { empresa: String(form.get('empresa') ?? ''), cargo: String(form.get('cargo') ?? '') } };
   await gravarConfirmacao(sessao.id, vagaId, lido.dados);
@@ -474,8 +483,8 @@ export async function confirmarVaga(vagaId: string, _anterior: EstadoVaga, form:
 }
 
 /** "Apagar esta vaga", after the second confirmation. After a turn of its conversation in flight, so nothing of it is written after. */
-export async function apagarVaga(vagaId: string): Promise<void> {
-  const { id } = await sessaoAssinada();
+export async function apagarVaga(daPagina: string, vagaId: string): Promise<void> {
+  const { id } = await sessaoAssinada(daPagina);
   await emSerie(id, () => esvaziarVaga(id, vagaId));
   redirect('/casa');
 }
@@ -485,15 +494,15 @@ export async function apagarVaga(vagaId: string): Promise<void> {
  * Version of its résumé in the background, while it has generations left.
  * Another account's Vaga starts nothing (`criarGeracao` checks it).
  */
-export async function gerarParaAVaga(vagaId: string): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function gerarParaAVaga(daPagina: string, vagaId: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   await novaGeracao(sessao.id, vagaId);
   redirect(`/casa/vagas/${vagaId}`);
 }
 
 /** The header form on a Vaga, for someone with no résumé yet: saved, then the Vaga's first Version starts. */
-export async function enviarCabecalhoDaVaga(vagaId: string, _anterior: EstadoCabecalho, form: FormData): Promise<EstadoCabecalho> {
-  const sessao = await sessaoDaAcao();
+export async function enviarCabecalhoDaVaga(daPagina: string, vagaId: string, _anterior: EstadoCabecalho, form: FormData): Promise<EstadoCabecalho> {
+  const sessao = await sessaoDaAcao(daPagina);
   const lido = lerCabecalho(form);
   if (!lido.ok) {
     const valores = Object.fromEntries(['nome', 'email', 'linkedin', 'github', 'local'].map((k) => [k, String(form.get(k) ?? '')]));
@@ -504,8 +513,8 @@ export async function enviarCabecalhoDaVaga(vagaId: string, _anterior: EstadoCab
 }
 
 /** "Tentar de novo" after a Vaga's generation failed: the same Version runs again. */
-export async function tentarDeNovoNaVaga(vagaId: string): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function tentarDeNovoNaVaga(daPagina: string, vagaId: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   await anotarAtrito(sessao.id, 'tentou_de_novo', { onde: 'curriculo_da_vaga' });
   if (await vagaDaSessao(sessao.id, vagaId)) {
     await garantirGeracao(sessao.id, { deNovo: true, vagaId });
@@ -517,8 +526,8 @@ export async function tentarDeNovoNaVaga(vagaId: string): Promise<void> {
  * "Responder às perguntas" on a confirmed Vaga (step 16): its conversation
  * opens on the first of its queue. Another account's Vaga goes back home.
  */
-export async function conversarSobreAVaga(vagaId: string): Promise<void> {
-  const { id } = await sessaoDaAcao();
+export async function conversarSobreAVaga(daPagina: string, vagaId: string): Promise<void> {
+  const { id } = await sessaoDaAcao(daPagina);
   const vaga = await vagaDaSessao(id, vagaId);
   if (!vaga) redirect('/casa');
   if (vaga.estagio !== 'confirmada') redirect(`/casa/vagas/${vagaId}`);
@@ -534,7 +543,8 @@ export interface EstadoConfiguracao {
 /**
  * The configuration screen's "Guardar" (step 28): only in `MODO=local`, and
  * only a way available now, checked again here (a stale tab cannot save one
- * that fell). It applies from the next model call.
+ * that fell). It applies from the next model call. No `daPagina`: that mode has
+ * one account, and the configuration is the machine's.
  */
 export async function salvarConfiguracao(_anterior: EstadoConfiguracao, form: FormData): Promise<EstadoConfiguracao> {
   if (modo() !== 'local') notFound();

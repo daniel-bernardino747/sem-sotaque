@@ -47,7 +47,8 @@ async function entrou() {
   return r.conta;
 }
 
-const apagar = () => destino(apagarDados({ erro: false }, new FormData()));
+const apagar = async (contaId: string) =>
+  destino(apagarDados((await sessaoDaConta(contaId))!.id, { erro: false }, new FormData()));
 
 describe.skipIf(semBanco)('apagar a conta', () => {
   it('cancels the subscription at Stripe now, then erases', async () => {
@@ -55,7 +56,7 @@ describe.skipIf(semBanco)('apagar a conta', () => {
     const { ids, stripe } = await assinarConta(conta.id);
     usarCobranca(stripe);
 
-    expect(await apagar()).toBe('redirect /apagado');
+    expect(await apagar(conta.id)).toBe('redirect /apagado');
     expect(stripe.canceladas).toEqual([ids.sub]);
     expect(await sessaoDaConta(conta.id)).toBeNull();
     expect(await assinaturaDaConta(conta.id)).toBeNull();
@@ -67,7 +68,7 @@ describe.skipIf(semBanco)('apagar a conta', () => {
     stripe.falhar = true;
     usarCobranca(stripe);
 
-    expect(await apagar()).toEqual({ erro: true });
+    expect(await apagar(conta.id)).toEqual({ erro: true });
     expect(await sessaoDaConta(conta.id)).not.toBeNull();
   });
 
@@ -78,7 +79,7 @@ describe.skipIf(semBanco)('apagar a conta', () => {
     await tratarEvento(daAssinatura('customer.subscription.deleted', ids), stripe);
     usarCobranca(stripe);
 
-    expect(await apagar()).toBe('redirect /apagado');
+    expect(await apagar(conta.id)).toBe('redirect /apagado');
     expect(stripe.canceladas).toEqual([]);
   });
 
@@ -87,7 +88,7 @@ describe.skipIf(semBanco)('apagar a conta', () => {
     const stripe = cobrancaFalsa();
     stripe.falhar = true;
     usarCobranca(stripe);
-    expect(await apagar()).toBe('redirect /apagado');
+    expect(await apagar(conta.id)).toBe('redirect /apagado');
     expect(await sessaoDaConta(conta.id)).toBeNull();
   });
 });

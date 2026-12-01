@@ -72,7 +72,8 @@ async function terminar({ ids, stripe }: Awaited<ReturnType<typeof pessoa>>) {
   await tratarEvento(daAssinatura('customer.subscription.deleted', ids), stripe);
 }
 
-const pedido = (caminho: string) => new Request(`http://localhost:3000${caminho}`, { method: 'POST', body: '{}' });
+const pedido = (caminho: string, daPagina: string) =>
+  new Request(`http://localhost:3000${caminho}`, { method: 'POST', body: JSON.stringify({ daPagina }) });
 
 describe.skipIf(semBanco)('o paywall', () => {
   it('subscribed, the routes open', async () => {
@@ -94,9 +95,9 @@ describe.skipIf(semBanco)('o paywall', () => {
   it('without a subscription, the chat and the end beacon are a 402', async () => {
     const p = await pessoa();
     await terminar(p);
-    expect((await chat(pedido('/casa/chat'))).status).toBe(402);
-    expect((await chatDaVaga(pedido(`/casa/vagas/${p.vagaId}/chat`), { params: Promise.resolve({ id: p.vagaId }) })).status).toBe(402);
-    expect((await fim()).status).toBe(402);
+    expect((await chat(pedido('/casa/chat', p.sessaoId))).status).toBe(402);
+    expect((await chatDaVaga(pedido(`/casa/vagas/${p.vagaId}/chat`, p.sessaoId), { params: Promise.resolve({ id: p.vagaId }) })).status).toBe(402);
+    expect((await fim(pedido('/casa/fim', p.sessaoId))).status).toBe(402);
   });
 
   it('without a subscription, an action sends to the home and changes nothing', async () => {
@@ -105,7 +106,7 @@ describe.skipIf(semBanco)('o paywall', () => {
     navegador.set(COOKIE_CONTA, r.acesso);
     const form = new FormData();
     form.set('aceito', 'sim');
-    expect(await interrompe(aceitarConsentimento(form))).toBe('redirect /casa');
+    expect(await interrompe(aceitarConsentimento((await sessaoDaConta(r.conta.id))!.id, form))).toBe('redirect /casa');
     expect((await sessaoDaConta(r.conta.id))!.estado).toBe('novo');
   });
 

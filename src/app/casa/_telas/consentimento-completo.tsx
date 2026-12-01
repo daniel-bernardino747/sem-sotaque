@@ -10,7 +10,7 @@ import { TextoDoConsentimento } from './texto-consentimento';
  * place of the round's. No reading box: that choice stays as it was, and the
  * home turns it on and off.
  */
-export function ConsentimentoCompleto() {
+export function ConsentimentoCompleto({ sessaoId }: { sessaoId: string }) {
   return (
     <>
       <h1>Antes de continuar</h1>
@@ -22,7 +22,7 @@ export function ConsentimentoCompleto() {
       <p className="dados-intro">
         O resto está nos <a href="/termos">termos de uso</a> e na <a href="/privacidade">política de privacidade</a>.
       </p>
-      <form action={aceitarTudo} className="consentimento">
+      <form action={aceitarTudo.bind(null, sessaoId)} className="consentimento">
         <label className="caixa">
           <input type="checkbox" name="aceito" value="sim" required />
           <span>Li e concordo com o que está escrito acima.</span>

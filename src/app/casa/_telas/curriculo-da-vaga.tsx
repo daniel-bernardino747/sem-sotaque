@@ -45,14 +45,14 @@ export async function CurriculoDaVaga({ sessaoId, vaga, principal }: { sessaoId:
     cabecalhoDaSessao(sessaoId),
     geracoesRestantes(sessaoId, vaga.id),
   ]);
-  const gerar = gerarParaAVaga.bind(null, vaga.id);
+  const gerar = gerarParaAVaga.bind(null, sessaoId, vaga.id);
 
   if (!cabecalho) {
     return (
       <section className="curriculo-da-vaga" aria-labelledby="curriculo-da-vaga">
         <h2 id="curriculo-da-vaga">O currículo para esta vaga</h2>
         <p>Antes do primeiro currículo, falta o topo dele: seu nome e como falar com você.</p>
-        <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, vaga.id)} rotulo="Gerar agora" />
+        <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, sessaoId, vaga.id)} rotulo="Gerar agora" />
       </section>
     );
   }
@@ -63,7 +63,7 @@ export async function CurriculoDaVaga({ sessaoId, vaga, principal }: { sessaoId:
         <h2 id="curriculo-da-vaga">Não consegui terminar o currículo desta vaga</h2>
         <p>Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.</p>
         <AvisoDoCaminho erro={geracao.erro} />
-        <form action={tentarDeNovoNaVaga.bind(null, vaga.id)} className="seguir">
+        <form action={tentarDeNovoNaVaga.bind(null, sessaoId, vaga.id)} className="seguir">
           <BotaoEnviar pendente="Recomeçando…" className="primario">
             Tentar de novo
           </BotaoEnviar>

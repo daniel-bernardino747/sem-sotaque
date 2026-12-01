@@ -100,26 +100,26 @@ async function retrato(sessaoId: string) {
 const CABECALHO = { nome: 'Pessoa Inventada', email: 'inventada@example.com' };
 
 /** The actions that need every consent answered, each with something it could act on. */
-const COM_PORTAO: Record<string, (vagaId: string) => Promise<unknown>> = {
-  enviarCurriculo: () => acoes.enviarCurriculo({ erro: null, texto: '' }, form({ texto: 'Um currículo inventado. '.repeat(40) })),
-  enviarArquivoDoCorpus: () => acoes.enviarArquivoDoCorpus({ erro: null }, form()),
-  comecarPerguntas: () => acoes.comecarPerguntas(),
-  terminar: () => acoes.terminar(),
-  continuarConversa: () => acoes.continuarConversa(),
-  contarAlgo: () => acoes.contarAlgo(),
-  enviarCabecalho: () => acoes.enviarCabecalho({ erro: null } as never, form(CABECALHO)),
-  gerarDeNovo: () => acoes.gerarDeNovo(),
-  tentarDeNovo: () => acoes.tentarDeNovo(),
-  enviarIndicacoes: () => acoes.enviarIndicacoes({} as never, form()),
-  enviarOpiniao: () => acoes.enviarOpiniao({} as never, form({ comentario: 'Uma opinião inventada.' })),
-  responderVagas: () => acoes.responderVagas(form({ resposta: 'sim' })),
-  colarVaga: () => acoes.colarVaga({} as never, form({ texto: 'Acme is hiring. '.repeat(40) })),
-  lerDeNovo: (vagaId) => acoes.lerDeNovo(vagaId),
-  confirmarVaga: (vagaId) => acoes.confirmarVaga(vagaId, {} as never, form({ empresa: 'Acme', cargo: 'Backend Engineer' })),
-  gerarParaAVaga: (vagaId) => acoes.gerarParaAVaga(vagaId),
-  enviarCabecalhoDaVaga: (vagaId) => acoes.enviarCabecalhoDaVaga(vagaId, { erro: null } as never, form(CABECALHO)),
-  tentarDeNovoNaVaga: (vagaId) => acoes.tentarDeNovoNaVaga(vagaId),
-  conversarSobreAVaga: (vagaId) => acoes.conversarSobreAVaga(vagaId),
+const COM_PORTAO: Record<string, (pagina: string, vagaId: string) => Promise<unknown>> = {
+  enviarCurriculo: (pagina) => acoes.enviarCurriculo(pagina, { erro: null, texto: '' }, form({ texto: 'Um currículo inventado. '.repeat(40) })),
+  enviarArquivoDoCorpus: (pagina) => acoes.enviarArquivoDoCorpus(pagina, { erro: null }, form()),
+  comecarPerguntas: (pagina) => acoes.comecarPerguntas(pagina),
+  terminar: (pagina) => acoes.terminar(pagina),
+  continuarConversa: (pagina) => acoes.continuarConversa(pagina),
+  contarAlgo: (pagina) => acoes.contarAlgo(pagina),
+  enviarCabecalho: (pagina) => acoes.enviarCabecalho(pagina, { erro: null } as never, form(CABECALHO)),
+  gerarDeNovo: (pagina) => acoes.gerarDeNovo(pagina),
+  tentarDeNovo: (pagina) => acoes.tentarDeNovo(pagina),
+  enviarIndicacoes: (pagina) => acoes.enviarIndicacoes(pagina, {} as never, form()),
+  enviarOpiniao: (pagina) => acoes.enviarOpiniao(pagina, {} as never, form({ comentario: 'Uma opinião inventada.' })),
+  responderVagas: (pagina) => acoes.responderVagas(pagina, form({ resposta: 'sim' })),
+  colarVaga: (pagina) => acoes.colarVaga(pagina, {} as never, form({ texto: 'Acme is hiring. '.repeat(40) })),
+  lerDeNovo: (pagina, vagaId) => acoes.lerDeNovo(pagina, vagaId),
+  confirmarVaga: (pagina, vagaId) => acoes.confirmarVaga(pagina, vagaId, {} as never, form({ empresa: 'Acme', cargo: 'Backend Engineer' })),
+  gerarParaAVaga: (pagina, vagaId) => acoes.gerarParaAVaga(pagina, vagaId),
+  enviarCabecalhoDaVaga: (pagina, vagaId) => acoes.enviarCabecalhoDaVaga(pagina, vagaId, { erro: null } as never, form(CABECALHO)),
+  tentarDeNovoNaVaga: (pagina, vagaId) => acoes.tentarDeNovoNaVaga(pagina, vagaId),
+  conversarSobreAVaga: (pagina, vagaId) => acoes.conversarSobreAVaga(pagina, vagaId),
 };
 
 /** The others, and why each does not need it. `mudarLeitura` has its own tests below. */
@@ -150,7 +150,7 @@ describe.skipIf(semBanco).each(casos)('with the answer to $nome pending', ({ est
   it.each(Object.keys(COM_PORTAO))('%s goes to the home, changes nothing and starts nothing', async (nome) => {
     const p = await pessoa(estado);
     const antes = await retrato(p.sessaoId);
-    expect(await destino(COM_PORTAO[nome](p.vagaId))).toBe('/casa');
+    expect(await destino(COM_PORTAO[nome](p.sessaoId, p.vagaId))).toBe('/casa');
     expect(await retrato(p.sessaoId)).toEqual(antes);
     for (const inicio of Object.values(comecou)) expect(inicio).not.toHaveBeenCalled();
   });
@@ -158,10 +158,10 @@ describe.skipIf(semBanco).each(casos)('with the answer to $nome pending', ({ est
   it('both conversations and the end are a 409, and change and start nothing', async () => {
     const p = await pessoa(estado);
     const antes = await retrato(p.sessaoId);
-    const pedido = () => new Request('http://localhost:3000/x', { method: 'POST', body: JSON.stringify({ tipo: 'nada' }) });
+    const pedido = () => new Request('http://localhost:3000/x', { method: 'POST', body: JSON.stringify({ tipo: 'nada', daPagina: p.sessaoId }) });
     expect((await chat(pedido())).status).toBe(409);
     expect((await chatDaVaga(pedido(), { params: Promise.resolve({ id: p.vagaId }) })).status).toBe(409);
-    expect((await fim()).status).toBe(409);
+    expect((await fim(pedido())).status).toBe(409);
     expect(await retrato(p.sessaoId)).toEqual(antes);
     expect(comecou.turnoEmFluxo).not.toHaveBeenCalled();
   });
@@ -169,17 +169,17 @@ describe.skipIf(semBanco).each(casos)('with the answer to $nome pending', ({ est
   it('the reading can be turned off, but not on', async () => {
     const p = await pessoa(estado);
     const podeLerEm = async () => (await retrato(p.sessaoId)).sessao.podeLerEm;
-    await destino(acoes.mudarLeitura(form({ leitura: 'ligar' })));
+    await destino(acoes.mudarLeitura(p.sessaoId, form({ leitura: 'ligar' })));
     expect(await podeLerEm()).toBeNull();
     await db().update(t.sessoes).set({ podeLerEm: new Date() }).where(eq(t.sessoes.id, p.sessaoId));
-    await destino(acoes.mudarLeitura(form({ leitura: 'desligar' })));
+    await destino(acoes.mudarLeitura(p.sessaoId, form({ leitura: 'desligar' })));
     expect(await podeLerEm()).toBeNull();
   });
 
   it('a Vaga can be erased, and the Corpus downloaded', async () => {
     const p = await pessoa(estado);
     expect((await exportar()).status).toBe(200);
-    await destino(acoes.apagarVaga(p.vagaId));
+    await destino(acoes.apagarVaga(p.sessaoId, p.vagaId));
     const [vaga] = await db().select().from(t.vagas).where(eq(t.vagas.id, p.vagaId));
     expect(vaga?.apagadaEm ?? 'gone').not.toBeNull();
   });
@@ -188,13 +188,13 @@ describe.skipIf(semBanco).each(casos)('with the answer to $nome pending', ({ est
 describe.skipIf(semBanco)('with every consent answered', () => {
   it('the actions, both conversations and the reading work', async () => {
     const p = await pessoa(EM_DIA);
-    expect(await destino(acoes.lerDeNovo(p.vagaId))).toBe(`/casa/vagas/${p.vagaId}`);
+    expect(await destino(acoes.lerDeNovo(p.sessaoId, p.vagaId))).toBe(`/casa/vagas/${p.vagaId}`);
     expect(comecou.garantirLeitura).toHaveBeenCalledWith(p.sessaoId, p.vagaId, { deNovo: true });
-    const pedido = () => new Request('http://localhost:3000/x', { method: 'POST', body: '{}' });
+    const pedido = () => new Request('http://localhost:3000/x', { method: 'POST', body: JSON.stringify({ daPagina: p.sessaoId }) });
     expect((await chat(pedido())).status).toBe(200);
     expect((await chatDaVaga(pedido(), { params: Promise.resolve({ id: p.vagaId }) })).status).toBe(200);
-    await destino(acoes.mudarLeitura(form({ leitura: 'ligar' })));
+    await destino(acoes.mudarLeitura(p.sessaoId, form({ leitura: 'ligar' })));
     expect((await retrato(p.sessaoId)).sessao.podeLerEm).not.toBeNull();
-    expect((await fim()).status).toBe(204);
+    expect((await fim(pedido())).status).toBe(204);
   });
 });

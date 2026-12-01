@@ -35,7 +35,7 @@ export function Vaga({
       <VoltarParaACasa />
       <Estagio sessaoId={sessaoId} vaga={vaga} salvo={salvo} emAberto={emAberto} />
       <div className="apagar-vaga">
-        <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} />
+        <ApagarVaga apagar={apagarVaga.bind(null, sessaoId, vaga.id)} />
       </div>
     </>
   );
@@ -75,7 +75,7 @@ function Estagio({
       <>
         <h1>Não consegui ler a vaga</h1>
         <p>Deu um erro do meu lado, não no que você colou.</p>
-        <form action={lerDeNovo.bind(null, vaga.id)} className="seguir">
+        <form action={lerDeNovo.bind(null, sessaoId, vaga.id)} className="seguir">
           <BotaoEnviar pendente="Começando…">Tentar de novo</BotaoEnviar>
         </form>
       </>
@@ -117,7 +117,7 @@ function Estagio({
       {emAberto !== null && (
         <div className="acao conversa-da-vaga">
           {emAberto > 0 && (
-            <form action={conversarSobreAVaga.bind(null, vaga.id)}>
+            <form action={conversarSobreAVaga.bind(null, sessaoId, vaga.id)}>
               <BotaoEnviar pendente="Abrindo…" className="primario">
                 Responder às perguntas
               </BotaoEnviar>
@@ -134,7 +134,7 @@ function Estagio({
 
       {salvo && <p className="recebido">Salvo.</p>}
       <ConfirmarVaga
-        confirmar={confirmarVaga.bind(null, vaga.id)}
+        confirmar={confirmarVaga.bind(null, sessaoId, vaga.id)}
         empresa={vaga.empresa}
         cargo={vaga.cargo}
         lacunas={lacunas.map((l) => ({ id: l.id, texto: l.texto, obrigatorio: l.tipo === 'obrigatorio', resposta: l.resposta }))}

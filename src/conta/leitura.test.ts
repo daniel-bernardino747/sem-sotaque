@@ -45,6 +45,9 @@ async function entrou() {
   return r.conta;
 }
 
+/** The session its page was made for. */
+const pagina = async (conta: { id: string }) => (await sessaoDaConta(conta.id))!.id;
+
 const formulario = (campos: Record<string, string>) => {
   const form = new FormData();
   for (const [k, v] of Object.entries(campos)) form.set(k, v);
@@ -54,7 +57,7 @@ const formulario = (campos: Record<string, string>) => {
 describe.skipIf(semBanco)('o opt-in de leitura', () => {
   it('the consent alone does not let Daniel read', async () => {
     const conta = await entrou();
-    expect(await destino(aceitarConsentimento(formulario({ aceito: 'sim' })))).toBe('redirect /casa');
+    expect(await destino(aceitarConsentimento(await pagina(conta), formulario({ aceito: 'sim' })))).toBe('redirect /casa');
     const sessao = await sessaoDaConta(conta.id);
     expect(sessao?.estado).toBe('consentiu');
     expect(sessao?.textoConsentimentoVersao).toBe('v4');
@@ -63,13 +66,13 @@ describe.skipIf(semBanco)('o opt-in de leitura', () => {
 
   it('the separate box, ticked, does', async () => {
     const conta = await entrou();
-    await destino(aceitarConsentimento(formulario({ aceito: 'sim', pode_ler: 'sim' })));
+    await destino(aceitarConsentimento(await pagina(conta), formulario({ aceito: 'sim', pode_ler: 'sim' })));
     expect((await sessaoDaConta(conta.id))?.podeLerEm).toBeInstanceOf(Date);
   });
 
   it('the box without the consent changes nothing', async () => {
     const conta = await entrou();
-    await destino(aceitarConsentimento(formulario({ pode_ler: 'sim' })));
+    await destino(aceitarConsentimento(await pagina(conta), formulario({ pode_ler: 'sim' })));
     const sessao = await sessaoDaConta(conta.id);
     expect(sessao?.estado).toBe('novo');
     expect(sessao?.podeLerEm).toBeNull();
@@ -77,18 +80,20 @@ describe.skipIf(semBanco)('o opt-in de leitura', () => {
 
   it('at home, turning it on opens the panel and turning it off closes it again', async () => {
     const conta = await entrou();
-    await destino(aceitarConsentimento(formulario({ aceito: 'sim' })));
+    await destino(aceitarConsentimento(await pagina(conta), formulario({ aceito: 'sim' })));
     const id = (await sessaoDaConta(conta.id))!.id;
     expect((await sessaoParaPainel(id))?.conteudo).toBeNull();
 
-    expect(await destino(mudarLeitura(formulario({ leitura: 'ligar' })))).toBe('redirect /casa');
+    expect(await destino(mudarLeitura(await pagina(conta), formulario({ leitura: 'ligar' })))).toBe('redirect /casa');
     expect((await sessaoParaPainel(id))?.conteudo).not.toBeNull();
 
-    expect(await destino(mudarLeitura(formulario({ leitura: 'desligar' })))).toBe('redirect /casa');
+    expect(await destino(mudarLeitura(await pagina(conta), formulario({ leitura: 'desligar' })))).toBe('redirect /casa');
     expect((await sessaoParaPainel(id))?.conteudo).toBeNull();
   });
 
   it('signed out, the switch sends to /entrar and changes nothing', async () => {
-    expect(await destino(mudarLeitura(formulario({ leitura: 'ligar' })))).toBe('redirect /entrar');
+    const conta = await entrou();
+    navegador.clear();
+    expect(await destino(mudarLeitura(await pagina(conta), formulario({ leitura: 'ligar' })))).toBe('redirect /entrar');
   });
 });

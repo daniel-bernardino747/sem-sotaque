@@ -24,9 +24,9 @@ export async function Importar({ sessao }: { sessao: Sessao }) {
           Comece pelo que você já tem. Eu leio, separo onde você trabalhou e o que fez, e depois faço
           perguntas sobre cada coisa.
         </p>
-        <EnvioCurriculo enviar={enviarCurriculo} />
+        <EnvioCurriculo enviar={enviarCurriculo.bind(null, sessao.id)} />
         <p className="ou">ou</p>
-        <EnvioArquivoDoCorpus enviar={enviarArquivoDoCorpus} />
+        <EnvioArquivoDoCorpus enviar={enviarArquivoDoCorpus.bind(null, sessao.id)} />
       </>
     );
   }
@@ -53,7 +53,7 @@ export async function Importar({ sessao }: { sessao: Sessao }) {
         </>
       )}
       <Encontrado corpus={corpus} />
-      <form action={comecarPerguntas} className="seguir">
+      <form action={comecarPerguntas.bind(null, sessao.id)} className="seguir">
         <BotaoEnviar pendente="Abrindo…">{doArquivo ? 'Continuar a conversa' : 'Começar as perguntas'}</BotaoEnviar>
       </form>
     </>

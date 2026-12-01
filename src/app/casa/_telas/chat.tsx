@@ -27,6 +27,7 @@ export interface MensagemDoChat {
  * interrogation: stopping goes back home.
  */
 export function Chat({
+  daPagina,
   endereco,
   inicial,
   progressoInicial,
@@ -40,6 +41,8 @@ export function Chat({
   rotuloVolta = 'Voltar para a minha página',
   local = false,
 }: {
+  /** The session the page was made for: every turn says it. */
+  daPagina: string;
   endereco: string;
   inicial: MensagemDoChat[];
   progressoInicial: Progresso;
@@ -89,7 +92,7 @@ export function Chat({
       const resposta = await fetch(endereco, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(entrada),
+        body: JSON.stringify({ ...entrada, daPagina }),
       });
       if (resposta.status === 409) {
         // The session moved on (ended in another tab) or a turn is running:

@@ -25,15 +25,15 @@ export async function FimDaSessao({ sessao }: { sessao: Sessao }) {
       <div className="bloco">
         <h3>Conhece outro dev que está tentando vaga lá fora?</h3>
         <p>Me passe o contato e eu conto da Clio para essa pessoa, dizendo que foi você que indicou.</p>
-        <FormularioIndicacao enviar={enviarIndicacoes} jaIndicou={indicacoes} />
+        <FormularioIndicacao enviar={enviarIndicacoes.bind(null, sessao.id)} jaIndicou={indicacoes} />
       </div>
 
       <div className="bloco">
         <h3>Sua opinião</h3>
-        <FormularioOpiniao enviar={enviarOpiniao} jaEnviou={opiniaoEnviada} />
+        <FormularioOpiniao enviar={enviarOpiniao.bind(null, sessao.id)} jaEnviou={opiniaoEnviada} />
       </div>
 
-      {sessao.estado === 'pronto' && <SaidaDaSecao alvo={ID_FIM} url={`/casa/fim`} />}
+      {sessao.estado === 'pronto' && <SaidaDaSecao alvo={ID_FIM} url={`/casa/fim`} daPagina={sessao.id} />}
     </section>
   );
 }

@@ -36,7 +36,7 @@ describe.skipIf(semBanco)('os erros do servidor', () => {
 
     const form = new FormData();
     form.set('pdf', new File([Buffer.from('isto não é um pdf')], 'cv.pdf', { type: 'application/pdf' }));
-    const estado = await enviarCurriculo({ erro: null, texto: '' }, form);
+    const estado = await enviarCurriculo(sessao.id, { erro: null, texto: '' }, form);
 
     expect(estado.erro).toContain('não é um PDF');
     expect(await db().select().from(t.erros).where(eq(t.erros.sessaoId, sessao.id))).toMatchObject([

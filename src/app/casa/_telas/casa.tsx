@@ -130,7 +130,7 @@ export async function Casa({ sessao }: { sessao: Sessao }) {
                 Continuar a conversa
               </a>
             ) : (
-              <form action={continuarConversa}>
+              <form action={continuarConversa.bind(null, sessao.id)}>
                 {conversando && (!terminou || abertos > 0) ? (
                   <BotaoEnviar pendente="Abrindo…" className={liberadas ? 'vazado' : 'primario'}>
                     Continuar a conversa
@@ -144,7 +144,7 @@ export async function Casa({ sessao }: { sessao: Sessao }) {
             )}
             <p className="em-aberto">{contagem(abertos)}</p>
             {conversando && (
-              <form action={contarAlgo}>
+              <form action={contarAlgo.bind(null, sessao.id)}>
                 <BotaoEnviar pendente="Abrindo…" className="discreto">
                   Contar algo novo
                 </BotaoEnviar>
@@ -189,7 +189,7 @@ export async function Casa({ sessao }: { sessao: Sessao }) {
             {ultima && !gerando && (
               <div className={mudou ? 'gerar-de-novo mudou' : 'gerar-de-novo'}>
                 {mudou && <p>Você me contou coisas novas depois deste currículo.</p>}
-                <form action={gerarDeNovo}>
+                <form action={gerarDeNovo.bind(null, sessao.id)}>
                   <BotaoEnviar pendente="Começando…" className="vazado">
                     Gerar de novo
                   </BotaoEnviar>
@@ -203,7 +203,7 @@ export async function Casa({ sessao }: { sessao: Sessao }) {
       {importou && <SeuCorpus />}
 
       {/* Nobody reads anything in MODO=local: there is no Daniel and no panel. */}
-      {modo() !== 'local' && <Leitura ligada={sessao.podeLerEm !== null} />}
+      {modo() !== 'local' && <Leitura sessaoId={sessao.id} ligada={sessao.podeLerEm !== null} />}
     </div>
   );
 }
@@ -222,7 +222,7 @@ function SeuCorpus() {
 }
 
 /** "Pode ler para melhorar o produto" (step 22): the reading opt-in, on or off, from the home. */
-function Leitura({ ligada }: { ligada: boolean }) {
+function Leitura({ sessaoId, ligada }: { sessaoId: string; ligada: boolean }) {
   return (
     <section className="casa-secao" aria-labelledby="leitura-titulo">
       <h2 id="leitura-titulo">Para melhorar o produto</h2>
@@ -234,7 +234,7 @@ function Leitura({ ligada }: { ligada: boolean }) {
           onde a ferramenta erra.
         </p>
       )}
-      <form action={mudarLeitura}>
+      <form action={mudarLeitura.bind(null, sessaoId)}>
         <input type="hidden" name="leitura" value={ligada ? 'desligar' : 'ligar'} />
         <BotaoEnviar pendente="Guardando…" className="vazado">
           {ligada ? 'Não quero mais' : 'Pode ler'}
