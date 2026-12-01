@@ -15,7 +15,6 @@ import {
 } from '@/db';
 import type { Violacoes } from '@/geracao/pipeline';
 import { garantirGeracao } from '@/geracao/segundo-plano';
-import { HTML_LANG, type Lingua } from '@/lingua';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { enviarCabecalho, gerarDeNovo, tentarDeNovo } from '../acoes';
@@ -26,12 +25,9 @@ import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
 import { Escrevendo } from './escrevendo';
 import { FimDaSessao } from './fim-da-sessao';
+import { enderecoDoPdf, ListaDeVersoes } from './versoes';
 
 import './curriculo.css';
-
-/** "27 de outubro" or "October 27", in Brazil's time. */
-export const dataCurta = (d: Date, lingua: Lingua) =>
-  d.toLocaleDateString(HTML_LANG[lingua], { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
 
 /**
  * The general résumé around the map (V11). Above it, the PDF, or what there is
@@ -118,7 +114,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
     );
   }
   const violacoes = curriculo.selection.violacoes as Partial<Violacoes>;
-  const pdf = `/casa/pdf?v=${curriculo.versao}`;
+  const pdf = enderecoDoPdf(curriculo.versao);
   const anteriores = versoes.filter((v) => v.versao !== curriculo.versao);
   // One at a time on the screen: with what changed, or beside the versions (P7).
   const deNovo = (
@@ -159,15 +155,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
           {!mudou && deNovo}
         </div>
         {anteriores.length > 0 ? (
-          <ul className="clio-curriculo-versoes">
-            {anteriores.map((v) => (
-              <li key={v.versao}>
-                <a className="c-link" href={`/casa/pdf?v=${v.versao}`} target="_blank" rel="noopener">
-                  {t.versao(v.versao, dataCurta(v.terminadaEm, lingua))}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <ListaDeVersoes versoes={anteriores} />
         ) : (
           <p className="c-suave">{t.primeira}</p>
         )}

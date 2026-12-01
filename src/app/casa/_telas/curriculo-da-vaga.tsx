@@ -20,7 +20,7 @@ import { AvisoDoCaminho } from './aviso-do-caminho';
 import { BotaoEnviar } from './botao-enviar';
 import { FormularioCabecalho } from './cabecalho';
 import { ConviteDaConversa } from './convite-da-conversa';
-import { dataCurta } from './resultado';
+import { enderecoDoPdf, ListaDeVersoes } from './versoes';
 
 import './curriculo.css';
 import './vagas.css';
@@ -107,16 +107,16 @@ export async function CurriculoDaVaga({
 
   const [restantes, versoes] = await Promise.all([geracoesRestantes(sessaoId, vaga.id), versoesEntregues(sessaoId, vaga.id)]);
   const anteriores = versoes.filter((v) => v.versao !== curriculo.versao);
-  const pdf = (versao: number) => `/casa/vagas/${vaga.id}/pdf?v=${versao}`;
+  const pdf = enderecoDoPdf(curriculo.versao, vaga.id);
 
   return (
     <>
       <div className="c-linha">
         <div className="c-botoes">
-          <a href={`${pdf(curriculo.versao)}&baixar=1`} download="resume.pdf" className="c-botao c-primario">
+          <a href={`${pdf}&baixar=1`} download="resume.pdf" className="c-botao c-primario">
             {geral.baixar}
           </a>
-          <a href={pdf(curriculo.versao)} target="_blank" rel="noopener" className="c-botao">
+          <a href={pdf} target="_blank" rel="noopener" className="c-botao">
             {geral.abrir}
           </a>
         </div>
@@ -124,10 +124,10 @@ export async function CurriculoDaVaga({
       </div>
 
       <div className="clio-vaga-pdf">
-        <object data={pdf(curriculo.versao)} type="application/pdf" aria-label={t.pdf}>
+        <object data={pdf} type="application/pdf" aria-label={t.pdf}>
           <p>
             {t.semVisor}{' '}
-            <a className="c-link" href={pdf(curriculo.versao)}>
+            <a className="c-link" href={pdf}>
               {geral.abrir}
             </a>
           </p>
@@ -161,15 +161,7 @@ export async function CurriculoDaVaga({
       {anteriores.length > 0 && (
         <section className="c-cartao" aria-labelledby="versoes-da-vaga">
           <h2 id="versoes-da-vaga">{geral.versoes}</h2>
-          <ul className="clio-curriculo-versoes">
-            {anteriores.map((v) => (
-              <li key={v.versao}>
-                <a className="c-link" href={pdf(v.versao)} target="_blank" rel="noopener">
-                  {geral.versao(v.versao, dataCurta(v.terminadaEm, lingua))}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <ListaDeVersoes versoes={anteriores} vagaId={vaga.id} />
         </section>
       )}
     </>
