@@ -93,4 +93,10 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     expect(lados('first')).toEqual(['min(0px,100% - 44px)', '0']);
     expect(lados('last')).toEqual(['0', 'min(0px,100% - 44px)']);
   });
+
+  it('the search field, which cannot have a ::after, is 44px itself, in the middle of a box of 40px', () => {
+    expect(valor('.search input', 'height')).toBe('44px');
+    expect(valor('.search input', 'background')).toBe('none');
+    expect([valor('.search', 'height'), valor('.search', 'align-items')]).toEqual(['40px', 'center']);
+  });
 });
