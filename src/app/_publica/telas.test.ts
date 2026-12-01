@@ -35,7 +35,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.doUnmock('@/lingua/cliente');
-  vi.doUnmock('next/font/google');
+  vi.doUnmock('next/font/local');
   vi.resetModules();
 });
 
@@ -133,7 +133,7 @@ describe('the general error', () => {
     vi.doMock('@/lingua/cliente', () => {
       throw new Error('the language failed');
     });
-    vi.doMock('next/font/google', () => {
+    vi.doMock('next/font/local', () => {
       throw new Error('the fonts failed');
     });
     expect(await abrir()).toContain('Algo deu errado');
