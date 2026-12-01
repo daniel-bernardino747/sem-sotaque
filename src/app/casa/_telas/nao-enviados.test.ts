@@ -1,6 +1,9 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { aindaNaoSalvos, deixadosNaTela, falasSalvas, mudarGuardados, type Guardados } from './nao-enviados';
@@ -83,5 +86,26 @@ describe('the texts the open page keeps', () => {
     const tudo = { t: 'deixou' as const, conversa: 'geral', textos: [a, b] };
     expect(guardar(tudo, { t: 'descartou', conversa: 'geral', texto: a })).toEqual({ geral: [b] });
     expect(guardar(tudo, { t: 'saiu' })).toEqual({});
+  });
+});
+
+describe('where the texts may be', () => {
+  const codigo = (arquivo: string) =>
+    readFileSync(path.join(__dirname, arquivo), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+
+  // What a browser would keep or send is checked there; this says no file that has them even reaches for it.
+  it.each(['nao-enviados.ts', 'aviso-nao-enviados.tsx', 'nao-enviados-da-conversa.tsx', '../layout.tsx', 'chat.tsx', 'turno-na-tela.ts'])(
+    '%s has no way to the storage, a cookie, the address or a log',
+    (arquivo) => {
+      expect(codigo(arquivo)).not.toMatch(
+        /\b(localStorage|sessionStorage|indexedDB|caches|cookies?|cookieStore|history|location|searchParams|console|sendBeacon|BroadcastChannel|registrarErro|anotarAtrito)\b/,
+      );
+    },
+  );
+
+  it('nothing that keeps or shows them asks the server for anything, nor opens the conversation', () => {
+    for (const arquivo of ['nao-enviados.ts', 'aviso-nao-enviados.tsx', '../layout.tsx']) {
+      expect(codigo(arquivo)).not.toMatch(/\bfetch|fazerTurno\(|acoes|useRouter|<form|type="submit"/);
+    }
   });
 });
