@@ -6,6 +6,8 @@ import type { NextConfig } from 'next';
 // The image runs `next start` from the full build, not a standalone server: the
 // same image also runs `npm run render:fixture` (tsx), which needs node_modules.
 const nextConfig: NextConfig = {
+  // No screen uses next/image, so /_next/image answers 404.
+  images: { unoptimized: true },
   // A v0 link (`/s/<token>`) still leads to its Tester until it is linked, and
   // the OAuth callback carries a one-time code: keep both out of the request
   // log `next dev` prints.
