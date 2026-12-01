@@ -52,6 +52,7 @@ Conta no CNPJ do Daniel. O app só cria a Checkout Session e a sessão do portal
 3. **Customer Portal:** Settings → Billing → Customer portal: ligar, com "cancelar" **no fim do período** (não "imediatamente"), atualizar cartão e ver faturas. Sem trocar de plano (há um Price só). O link de volta é `APP_URL/casa` (o app manda o dele em cada sessão).
 4. **Reembolso dos 7 dias:** à mão, no dashboard (Payments → o pagamento → Refund, integral). O `charge.refunded` corta o acesso e cancela a assinatura, para o trimestre seguinte não ser cobrado. Reembolso parcial não muda o acesso.
 5. **Cartão só:** a Checkout Session limita a `card` (`allowed_payment_method_types`); Pix e boleto ficam para depois.
+6. **Código promocional:** o checkout mostra o campo. O código fica num cupom (Product catalog → Coupons), e os dois podem ter limite de usos. Se o total de hoje for R$ 0, o checkout não pede cartão. Antes de criar o código, confira a duração do desconto: quando ele acaba, as cobranças começam.
 
 **Teste local:** com o Stripe em modo de teste (`sk_test_…` e um Price de teste no `.env`), `stripe listen --forward-to localhost:3000/api/stripe/webhook` imprime o `whsec_…` da sessão: ponha-o em `STRIPE_WEBHOOK_SECRET` e suba o `npm run dev`. Assine com o cartão `4242 4242 4242 4242` (qualquer data futura e CVC). `stripe trigger customer.subscription.updated` e afins disparam eventos, mas de assinaturas que não são de conta nenhuma: o app só os registra.
 

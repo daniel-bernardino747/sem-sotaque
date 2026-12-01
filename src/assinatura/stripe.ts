@@ -83,6 +83,9 @@ function cobrancaDaStripe(): Cobranca {
         line_items: [{ price: exigir('STRIPE_PRICE_ID'), quantity: 1 }],
         // Card only in the beta (Pix and boleto are out of scope).
         allowed_payment_method_types: ['card'],
+        // A promotion code made at Stripe. With nothing to pay now, no card is asked for.
+        allow_promotion_codes: true,
+        payment_method_collection: 'if_required',
         client_reference_id: contaId,
         // Every event of the subscription carries the account, whatever arrives first.
         subscription_data: { metadata: { conta_id: contaId } },
