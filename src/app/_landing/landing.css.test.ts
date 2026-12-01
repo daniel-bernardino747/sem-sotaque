@@ -99,4 +99,22 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     expect(valor('.search input', 'background')).toBe('none');
     expect([valor('.search', 'height'), valor('.search', 'align-items')]).toEqual(['40px', 'center']);
   });
+
+  /** The area of a text button: [above the bottom of its text, at its sides, below that], in px. It is in the flow, so its margins must undo its height. */
+  const doTexto = (margem: string) => {
+    const [acima, lado, abaixo = NaN] = margem.split(' ').map((m) => 0 - parseFloat(m));
+    expect(acima + abaixo).toBe(44);
+    return [acima, lado, abaixo];
+  };
+  const [, deTexto = '', caixa = ''] = /\.landing :where\(([^)]+)\)::after\{(content:"";display:block;[^}]+)\}/.exec(landing) ?? [];
+
+  it('a text button is not positioned: its area is in the flow, and takes no room', () => {
+    expect(deTexto.split(',')).toContain('.linkbtn');
+    expect(caixa).toMatch(/^content:"";display:block;position:relative;height:44px;margin:/);
+    const [acima, lado, abaixo] = doTexto(/margin:(.+)$/.exec(caixa)?.[1] ?? '');
+    // Its text is 18px high: 13px on each side.
+    expect(acima - 18).toBe(abaixo);
+    // "Clear" is the narrowest, 34.8px of text.
+    expect(34.8 + 2 * lado).toBeGreaterThanOrEqual(44);
+  });
 });
