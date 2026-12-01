@@ -526,6 +526,26 @@ describe.skipIf(semBanco)('while its résumé is being written', () => {
 });
 
 describe.skipIf(semBanco)('after its résumé failed', () => {
+  it("keeps the ones already ready in sight after the error, in its tab, without Clio's face", async () => {
+    const p = await pessoa();
+    await versao(p);
+    await versao(p);
+    await falhada(p);
+    const tela = await abrir(p.vaga);
+    const { curriculo, pede, aberta } = paineis(tela);
+    expect(aberta).toBe('curriculo');
+    const antes = prontasAntes(curriculo)!;
+    expect(curriculo.indexOf('Tentar de novo')).toBeLessThan(curriculo.indexOf(antes));
+    expect(texto(antes)).toMatch(/A versão nova ainda não saiu\. Versão 2, de .* Baixar o PDF Abrir o PDF Versão 1, de /);
+    const pdf = `/casa/vagas/${p.vaga}/pdf?v=`;
+    expect(pdfsDe(antes)).toEqual([`${pdf}2&baixar=1`, `${pdf}2`, `${pdf}1`]);
+    expect(prontasAntes(pede)).toBeUndefined();
+    expect(tela).not.toContain(ROSTO);
+
+    emIngles();
+    expect(texto(prontasAntes(await abrir(p.vaga))!)).toMatch(/The new version isn’t out yet\. Version 2, from .* Download the PDF Open the PDF Version 1, from /);
+  });
+
   it("says so without Clio's face, and what can be changed or answered is still there", async () => {
     const p = await pessoa();
     await jaUsei(p, 'Kafka');
