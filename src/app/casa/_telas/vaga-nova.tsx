@@ -9,7 +9,7 @@ import { colarVaga, responderVagas } from '../acoes';
 import { CAMINHO } from '../_menu';
 import { TEXTOS_DAS_VAGAS } from '../_textos/vagas';
 import { ColarVaga } from './colar-vaga';
-import { dataCurta } from './resultado';
+import { dataCurta } from './data-curta';
 import { Trechos } from './texto-consentimento';
 
 import './vagas.css';
