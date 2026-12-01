@@ -18,7 +18,7 @@ export async function Consentimento({ sessao, deNovo }: { sessao: Pick<Sessao, '
       <p>{t.comecar.abertura}</p>
       <p>{t.comecar.linguas}</p>
       <ul>
-        {t.comecar.esperar.map((item) => (
+        {t.comecar.oQueEsperar.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
