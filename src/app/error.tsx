@@ -5,6 +5,7 @@
 
 import { useEffect } from 'react';
 
+import { useAbrirDeNovo } from '@/erros/abrir-de-novo';
 import { enviarRelato, relatoDoNavegador } from '@/erros/relato';
 import { useLingua } from '@/lingua/cliente';
 
@@ -19,6 +20,7 @@ import { MolduraPublica } from './_publica/moldura';
 export default function DeuErrado({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const lingua = useLingua();
   const t = TEXTOS_PUBLICOS[lingua].erro;
+  const abrirDeNovo = useAbrirDeNovo(reset);
   useEffect(() => {
     enviarRelato(relatoDoNavegador('limite', error, window.location.pathname));
   }, [error]);
@@ -27,7 +29,7 @@ export default function DeuErrado({ error, reset }: { error: Error & { digest?: 
       <h1>{t.titulo}</h1>
       <p>{t.texto}</p>
       <div className="c-botoes c-empilha">
-        <button type="button" className="c-botao c-primario" onClick={reset}>
+        <button type="button" className="c-botao c-primario" onClick={abrirDeNovo}>
           {t.deNovo}
         </button>
         <a className="c-botao" href="/casa">
