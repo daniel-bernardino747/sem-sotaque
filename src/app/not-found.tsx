@@ -1,19 +1,24 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Faixa } from './marca';
-import { Cantoneiras } from './ornamentos';
+import type { Viewport } from 'next';
+
+import { linguaAtual } from '@/lingua/servidor';
+
+import { TEXTOS_PUBLICOS } from './_publica/_textos/publica';
+import { MolduraPublica } from './_publica/moldura';
+
+/** Light, under the panel's layout too: Next reads it after the layouts. */
+export const viewport: Viewport = { themeColor: '#ffffff', colorScheme: 'light' };
 
 /** The same page for every link that leads nowhere, so none says whether it ever existed. */
-export default function NaoEncontrada() {
+export default async function NaoEncontrada() {
+  const lingua = await linguaAtual();
+  const t = TEXTOS_PUBLICOS[lingua].naoEncontrada;
   return (
-    <>
-      <Faixa />
-      <main className="nao-encontrada placa">
-        <Cantoneiras />
-        <h1>Página não encontrada</h1>
-        <p>Confira se o link foi copiado inteiro.</p>
-      </main>
-    </>
+    <MolduraPublica lingua={lingua}>
+      <h1>{t.titulo}</h1>
+      <p>{t.texto}</p>
+    </MolduraPublica>
   );
 }

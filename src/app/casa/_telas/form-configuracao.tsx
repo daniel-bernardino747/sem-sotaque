@@ -6,18 +6,12 @@
 import { useActionState } from 'react';
 
 import type { CaminhoModelo } from '@/db/schema';
-import type { Estado } from '@/llm/disponibilidade';
+import { useLingua } from '@/lingua/cliente';
+import type { StatusDosCaminhos } from '@/llm/disponibilidade';
 
 import type { EstadoConfiguracao } from '../acoes';
+import { textoDoAviso, TEXTOS_DA_CONFIGURACAO } from '../_textos/configuracao';
 import { BotaoEnviar } from './botao-enviar';
-
-export interface OpcaoDeCaminho {
-  caminho: CaminhoModelo;
-  titulo: string;
-  descricao: string;
-  estado: Estado;
-  experimental?: boolean;
-}
 
 /**
  * The way to the model (step 28): one box per way, the unavailable ones
@@ -26,48 +20,74 @@ export interface OpcaoDeCaminho {
  */
 export function FormConfiguracao({
   salvar,
-  opcoes,
+  status,
   atual,
   modeloCodex,
 }: {
   salvar: (anterior: EstadoConfiguracao, form: FormData) => Promise<EstadoConfiguracao>;
-  opcoes: OpcaoDeCaminho[];
+  status: StatusDosCaminhos;
   atual: CaminhoModelo;
   modeloCodex: string | null;
 }) {
-  const [estado, acao] = useActionState(salvar, { erro: null, salvo: false });
+  const t = TEXTOS_DA_CONFIGURACAO[useLingua()];
+  const [estado, acao] = useActionState(salvar, { erro: null, salvo: false, valores: null });
+  // React puts a sent form back to its defaults: they are what was sent.
+  const escolhido = estado.valores?.caminho ?? atual;
 
   return (
-    <form action={acao} className="consentimento" aria-labelledby="caminho-titulo">
-      <h2 id="caminho-titulo">Por onde o modelo responde</h2>
-      {opcoes.map((o) => (
-        <label key={o.caminho} className="caixa">
-          <input type="radio" name="caminho" value={o.caminho} defaultChecked={o.caminho === atual} disabled={!o.estado.disponivel} />
-          <span>
-            <strong>{o.titulo}</strong>
-            {o.experimental && <> (experimental)</>}
-            <br />
-            {o.descricao}
-            <br />
-            <small>{o.estado.disponivel ? o.estado.detalhe : o.estado.motivo}</small>
-          </span>
-        </label>
-      ))}
-      <label className="campo">
-        <span>Modelo do ChatGPT (deixe vazio para o padrão do seu Codex)</span>
-        <input type="text" name="modeloCodex" defaultValue={modeloCodex ?? ''} autoComplete="off" spellCheck={false} />
+    <form action={acao} className="clio-config">
+      <h2 id="caminho-titulo">{t.caminhos}</h2>
+      <div className="clio-config-opcoes" role="radiogroup" aria-labelledby="caminho-titulo">
+        {(Object.keys(t.opcoes) as CaminhoModelo[]).map((caminho) => {
+          const estadoDele = status[caminho];
+          return (
+            <label key={caminho} className="c-opcao clio-config-opcao">
+              <input
+                type="radio"
+                name="caminho"
+                value={caminho}
+                defaultChecked={caminho === escolhido}
+                disabled={!estadoDele.disponivel}
+              />
+              <span className="clio-config-texto">
+                <span>
+                  <strong>{t.opcoes[caminho].titulo}</strong>
+                  {caminho === 'assinatura_chatgpt' && ` ${t.experimental}`}
+                </span>
+                <span>{t.opcoes[caminho].descricao}</span>
+                <span className="c-suave c-pequeno">
+                  {textoDoAviso(t, estadoDele.disponivel ? estadoDele.detalhe : estadoDele.motivo)}
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <label className="c-campo">
+        <span>{t.modelo}</span>
+        <input
+          type="text"
+          name="modeloCodex"
+          defaultValue={estado.valores?.modeloCodex ?? modeloCodex ?? ''}
+          autoComplete="off"
+          spellCheck={false}
+        />
       </label>
       {estado.erro && (
-        <p role="alert" className="erro">
-          {estado.erro}
+        <p role="alert" className="c-erro">
+          {textoDoAviso(t, estado.erro)}
         </p>
       )}
       {estado.salvo && (
-        <p role="status" className="aviso">
-          Guardado. Vale a partir da próxima pergunta.
+        <p role="status" className="c-aviso">
+          {t.salvo}
         </p>
       )}
-      <BotaoEnviar pendente="Conferindo…">Guardar</BotaoEnviar>
+      <div className="c-botoes c-empilha">
+        <BotaoEnviar pendente={t.conferindo} className="c-botao c-primario">
+          {t.guardar}
+        </BotaoEnviar>
+      </div>
     </form>
   );
 }

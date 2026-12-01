@@ -32,6 +32,7 @@ import {
   type LinhaDoMapaGravada,
   type PerguntaDeEntrevista,
 } from './schema';
+import { guardarLiberacao } from './vagas';
 
 export type Geracao = typeof geracoes.$inferSelect;
 export type { LinhaDoMapaGravada, PerguntaDeEntrevista };
@@ -181,8 +182,8 @@ export async function gravarTentativa(
  * The end of a run: the chosen attempt goes to the person, the generation
  * ends, and the funnel gets `pdf_gerado` (the general résumé) or `vaga_gerada`
  * with the `vaga_id` (a Vaga's, with its map and interview questions). The
- * first delivery of the general résumé moves the session `gerando` → `pronto`;
- * nothing else moves the state. Returns whether it was delivered (an erased
+ * first delivery of the general résumé moves the session `gerando` → `pronto`
+ * and keeps the Vagas open (P5); nothing else moves the state. Returns whether it was delivered (an erased
  * session, an emptied Vaga or a generation already delivered is not).
  */
 export async function entregarSelection(
@@ -219,6 +220,7 @@ export async function entregarSelection(
     }
     if (sessao.estado === 'gerando') await tx.update(sessoes).set({ estado: 'pronto' }).where(eq(sessoes.id, sessaoId));
     await tx.insert(eventos).values({ sessaoId, tipo: 'pdf_gerado', dados: { ...dados.evento, versao: entregue.versao } });
+    await guardarLiberacao(sessaoId, tx);
     return true;
   });
 }

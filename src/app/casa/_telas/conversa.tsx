@@ -7,7 +7,9 @@ import { progressoDaSessao } from '@/interrogatorio/turno';
 import { modo } from '@/modo';
 
 import { terminar } from '../acoes';
-import { Chat, type MensagemDoChat } from './chat';
+import { Chat } from './chat';
+import { chaveDaConversa } from './nao-enviados';
+import type { MensagemDoChat } from './turno-na-tela';
 
 /** After this long away, the link opens with the last question asked again. */
 const AUSENCIA_MS = 5 * 60_000;
@@ -26,6 +28,7 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
     opcoesDaOferta(sessao.id, vagaId),
     estadoDoPlano(sessao.id, vagaId),
   ]);
+  const conversa = chaveDaConversa(sessao.id, vagaId);
   const daVaga = vagaId ? `/casa/vagas/${vagaId}` : null;
   const visiveis: MensagemDoChat[] = mensagens
     .filter((m) => m.papel !== 'sistema')
@@ -41,6 +44,9 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
 
   return (
     <Chat
+      // Another conversation, or another account's, is another screen: nothing typed in one shows in the other.
+      key={conversa}
+      conversa={conversa}
       daPagina={sessao.id}
       endereco={daVaga ? `${daVaga}/chat` : `/casa/chat`}
       inicial={visiveis}
@@ -52,7 +58,7 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
       terminar={terminar.bind(null, sessao.id)}
       retomada={emRetomada(sessao.estado) || Boolean(daVaga)}
       casa={daVaga ?? '/casa'}
-      rotuloVolta={daVaga ? 'Voltar para a vaga' : undefined}
+      daVaga={Boolean(daVaga)}
       curriculo={`/casa/curriculo`}
       local={modo() === 'local'}
     />

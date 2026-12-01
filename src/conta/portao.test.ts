@@ -102,11 +102,11 @@ const CABECALHO = { nome: 'Pessoa Inventada', email: 'inventada@example.com' };
 /** The actions that need every consent answered, each with something it could act on. */
 const COM_PORTAO: Record<string, (pagina: string, vagaId: string) => Promise<unknown>> = {
   enviarCurriculo: (pagina) => acoes.enviarCurriculo(pagina, { erro: null, texto: '' }, form({ texto: 'Um currículo inventado. '.repeat(40) })),
-  enviarArquivoDoCorpus: (pagina) => acoes.enviarArquivoDoCorpus(pagina, { erro: null }, form()),
+  enviarArquivoDoCorpus: (pagina) => acoes.enviarArquivoDoCorpus(pagina, { erro: null, razao: null }, form()),
   comecarPerguntas: (pagina) => acoes.comecarPerguntas(pagina),
   terminar: (pagina) => acoes.terminar(pagina),
-  continuarConversa: (pagina) => acoes.continuarConversa(pagina),
-  contarAlgo: (pagina) => acoes.contarAlgo(pagina),
+  continuarConversa: (pagina) => acoes.continuarConversa(pagina, form()),
+  contarAlgo: (pagina) => acoes.contarAlgo(pagina, form()),
   enviarCabecalho: (pagina) => acoes.enviarCabecalho(pagina, { erro: null } as never, form(CABECALHO)),
   gerarDeNovo: (pagina) => acoes.gerarDeNovo(pagina),
   tentarDeNovo: (pagina) => acoes.tentarDeNovo(pagina),
@@ -191,7 +191,14 @@ describe.skipIf(semBanco)('with every consent answered', () => {
     expect(await destino(acoes.lerDeNovo(p.sessaoId, p.vagaId))).toBe(`/casa/vagas/${p.vagaId}`);
     expect(comecou.garantirLeitura).toHaveBeenCalledWith(p.sessaoId, p.vagaId, { deNovo: true });
     const pedido = () => new Request('http://localhost:3000/x', { method: 'POST', body: JSON.stringify({ daPagina: p.sessaoId }) });
+    // A conversation that ended takes no turn (V6): both are open here.
+    await db().update(t.sessoes).set({ estado: 'interrogando' }).where(eq(t.sessoes.id, p.sessaoId));
     expect((await chat(pedido())).status).toBe(200);
+    // The Vaga's opens with its button, on a gap the person already used.
+    await db()
+      .insert(t.requisitos)
+      .values({ vagaId: p.vagaId, sessaoId: p.sessaoId, texto: 'Kafka', tipo: 'obrigatorio', lacuna: true, resposta: 'ja_usei' });
+    await destino(acoes.conversarSobreAVaga(p.sessaoId, p.vagaId));
     expect((await chatDaVaga(pedido(), { params: Promise.resolve({ id: p.vagaId }) })).status).toBe(200);
     await destino(acoes.mudarLeitura(p.sessaoId, form({ leitura: 'ligar' })));
     expect((await retrato(p.sessaoId)).sessao.podeLerEm).not.toBeNull();

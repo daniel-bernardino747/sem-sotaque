@@ -1,0 +1,27 @@
+// Copyright (C) 2026 DB Software Solutions LTDA
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { redirect } from 'next/navigation';
+
+import { entradaAtual } from '@/conta/servidor';
+
+import { Conta } from '../_telas/conta';
+import { Moldura } from '../_telas/moldura';
+
+export const metadata = { robots: { index: false, follow: false } };
+
+/**
+ * The Conta (`/casa/conta`, V3). Open to any signed-in account, before the
+ * consent and without a subscription too: taking the Corpus, signing out and
+ * erasing need neither, so it never goes through `sessaoDaRota`.
+ */
+export default async function PaginaDaConta() {
+  const entrada = await entradaAtual();
+  if (!entrada?.sessao) redirect('/entrar');
+
+  return (
+    <Moldura area="conta">
+      <Conta conta={entrada.conta} sessao={entrada.sessao} />
+    </Moldura>
+  );
+}

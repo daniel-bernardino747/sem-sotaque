@@ -4,8 +4,10 @@
 import { z } from 'zod';
 
 import type { OpcaoOferta } from '@/avaliador';
+import { sessaoPorId } from '@/db';
 import { anotarAtrito, registrarErro } from '@/erros';
 import type { Progresso } from '@/interrogatorio/estado';
+import { conversaTerminou } from '@/interrogatorio/fim';
 import { emSerie, ocupada } from '@/interrogatorio/trava';
 import { ErroTurno, turno, type Entrada } from '@/interrogatorio/turno';
 
@@ -31,7 +33,8 @@ const corpo = z.discriminatedUnion('tipo', [
  * question out as it is written. The general conversation and each Vaga's
  * (step 16) have their own messages and share one lock.
  * The caller has checked that the session may talk, and that `pedido`, the body
- * it read, is from a page of that session (`lerCorpoDaPagina`).
+ * it read, is from a page of that session (`lerCorpoDaPagina`). Whether the
+ * conversation ended is checked again inside the lock.
  */
 export async function turnoEmFluxo(pedido: unknown, sessaoId: string, vagaId: string | null = null): Promise<Response> {
   const lido = corpo.safeParse(pedido);
@@ -53,6 +56,10 @@ export async function turnoEmFluxo(pedido: unknown, sessaoId: string, vagaId: st
   // without them, so the question is saved and waiting when they come back:
   // a write to a stream nobody reads must not throw into the model call.
   let saiu = false;
+  // The status waits for the check inside the lock: the conversation may have
+  // ended after the route's own check, and a turn now would open it again (V6).
+  let responderSeTerminou!: (terminou: boolean) => void;
+  const terminou = new Promise<boolean>((resolve) => (responderSeTerminou = resolve));
   const fluxo = new ReadableStream<Uint8Array>({
     async start(controller) {
       const enviar = (evento: EventoChat) => {
@@ -64,15 +71,21 @@ export async function turnoEmFluxo(pedido: unknown, sessaoId: string, vagaId: st
         }
       };
       try {
-        const r = await emSerie(sessaoId, () =>
-          turno(sessaoId, entrada, {
+        const r = await emSerie(sessaoId, async () => {
+          const sessao = await sessaoPorId(sessaoId);
+          const acabou = sessao !== null && (await conversaTerminou(sessao, vagaId));
+          responderSeTerminou(acabou);
+          if (acabou) return null;
+          return turno(sessaoId, entrada, {
             vagaId,
             aoTexto: (d) => enviar({ t: 'texto', d }),
             aoReiniciar: () => enviar({ t: 'reiniciar' }),
-          }),
-        );
-        enviar({ t: 'fim', progresso: r.progresso, encerrado: r.encerrado, opcoes: r.opcoes });
+          });
+        });
+        if (r) enviar({ t: 'fim', progresso: r.progresso, encerrado: r.encerrado, opcoes: r.opcoes });
       } catch (erro) {
+        // If the check itself failed, the stream says so, without waiting for the record.
+        responderSeTerminou(false);
         if (!(erro instanceof ErroTurno)) {
           // The session id, never the token: the token is the person's credential.
           await registrarErro({ origem: 'servidor', onde: 'turno', erro, sessaoId, log: `interrogation turn failed for session ${sessaoId}:` });
@@ -87,6 +100,7 @@ export async function turnoEmFluxo(pedido: unknown, sessaoId: string, vagaId: st
     },
   });
 
+  if (await terminou) return new Response(null, { status: 409 });
   return new Response(fluxo, {
     headers: {
       'Content-Type': 'application/x-ndjson; charset=utf-8',

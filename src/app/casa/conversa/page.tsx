@@ -1,35 +1,48 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { redirect } from 'next/navigation';
-
-import { emRetomada, estadoDoPlano } from '@/avaliador';
+import type { Sessao } from '@/db';
+import { conversaTerminou } from '@/interrogatorio/fim';
 
 import { sessaoDaRota } from '../_sessao';
 import { Conversa } from '../_telas/conversa';
 import { Importar } from '../_telas/importar';
 import { Moldura } from '../_telas/moldura';
+import { NaoEnviadosDaConversa } from '../_telas/nao-enviados-da-conversa';
+import { ConversaParada } from '../_telas/parada';
 
 export const metadata = { robots: { index: false, follow: false } };
 
+const importando = (sessao: Sessao) => sessao.estado === 'consentiu' || sessao.estado === 'importou';
+
 /**
  * The general conversation (`/conversa`), by the session's own state: the
- * import before it, the interrogation, and after the résumé the retomada. With
- * the résumé owed (`gerando`) it is the résumé page; a retomada with nothing
- * open goes back home.
+ * import before it, the interrogation, and after the résumé the retomada. Once
+ * the conversation ended, it only says so, with the menu (V6).
  */
 export default async function PaginaDaConversa() {
   const sessao = await sessaoDaRota();
-  if (sessao.estado === 'gerando') redirect('/casa/curriculo');
-  if (emRetomada(sessao.estado) && !(await estadoDoPlano(sessao.id))?.assunto) redirect('/casa');
+
+  if (importando(sessao)) {
+    return (
+      <Moldura area="conversa">
+        <Importar sessao={sessao} />
+      </Moldura>
+    );
+  }
+
+  if (await conversaTerminou(sessao)) {
+    return (
+      <Moldura area="conversa">
+        <NaoEnviadosDaConversa sessaoId={sessao.id} />
+        <ConversaParada sessao={sessao} />
+      </Moldura>
+    );
+  }
 
   return (
-    <Moldura>
-      {sessao.estado === 'consentiu' || sessao.estado === 'importou' ? (
-        <Importar sessao={sessao} />
-      ) : (
-        <Conversa sessao={sessao} />
-      )}
+    <Moldura area="conversa" voltar="/casa">
+      <Conversa sessao={sessao} />
     </Moldura>
   );
 }

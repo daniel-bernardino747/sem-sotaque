@@ -1,0 +1,491 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The map of the Currículo area (zoom.tsx), from the approved prototype: the
+ * career, an experience and a story. Every rule is under `.clio-app`, so none
+ * reaches the panel, and over what globals.css sets on bare elements.
+ */
+
+/* Wider than the other screens, for the points of a line. */
+.clio-app .clio-tela:has(> .clio-mapa) {
+  max-width: none;
+}
+
+.clio-app .clio-mapa {
+  min-width: 0;
+  /* Clear of the top when a level leads back to it. */
+  scroll-margin-top: 16px;
+}
+
+.clio-app .clio-mapa :is(h1, h2, h3, p, b, li) {
+  overflow-wrap: break-word;
+}
+
+.clio-app .clio-mapa :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- the lines' colours: AA as text on white, and under a white number ---- */
+
+.clio-app .clio-cor-1 {
+  --linha-cor: #3346b0;
+}
+
+.clio-app .clio-cor-2 {
+  --linha-cor: #a84b08;
+}
+
+.clio-app .clio-cor-3 {
+  --linha-cor: #86307a;
+}
+
+.clio-app .clio-cor-4 {
+  --linha-cor: #0b6285;
+}
+
+.clio-app .clio-cor-5 {
+  --linha-cor: #6a5a00;
+}
+
+.clio-app .clio-cor-6 {
+  --linha-cor: #6b4a36;
+}
+
+.clio-app .clio-cor-7 {
+  --linha-cor: #4b5563;
+}
+
+.clio-app .clio-placa {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--linha-cor);
+  color: var(--surface);
+  font: 700 14px/1 var(--font-display);
+  letter-spacing: 0;
+}
+
+.clio-app .clio-placas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* A result; hollow when it has no number. */
+.clio-app .clio-bola {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--linha-cor, var(--ink));
+  border-radius: 50%;
+  background: var(--linha-cor, var(--ink));
+}
+
+.clio-app .clio-bola.clio-sem-numero {
+  background: var(--surface);
+}
+
+/* ---- the way back ---- */
+
+.clio-app .clio-caminho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  margin: -8px 0 -6px;
+  font-size: 15px;
+}
+
+.clio-app .clio-caminho a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* ---- the career: down on a phone, across on a computer ---- */
+
+.clio-app .clio-paradas li {
+  position: relative;
+}
+
+.clio-app .clio-paradas li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 17px;
+  border-left: 6px solid var(--ink);
+}
+
+.clio-app .clio-paradas li:first-child::before {
+  top: 50%;
+}
+
+.clio-app .clio-paradas li:last-child::before {
+  bottom: 50%;
+}
+
+.clio-app :is(.clio-paradas li:only-child, .clio-soltas li)::before {
+  display: none;
+}
+
+.clio-app .clio-paradas a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 10px 6px 10px 48px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.clio-app .clio-paradas i {
+  position: absolute;
+  top: calc(50% - 14px);
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.clio-app .clio-paradas .clio-vazia i {
+  border-color: var(--control);
+  border-style: dotted;
+}
+
+.clio-app .clio-paradas b {
+  line-height: 1.2;
+}
+
+.clio-app .clio-paradas small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---- an experience: one line per story ---- */
+
+.clio-app .clio-linha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.clio-app .clio-linha h2 {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.clio-app .clio-linha h2 a {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.clio-app .clio-linha h2 a > span:last-child {
+  min-width: 0;
+}
+
+/* The whole line is the link's target. */
+.clio-app .clio-linha h2 a::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  /* Over the card's padding, so the focus does not cross the text. */
+  inset: 0 -14px;
+  border-radius: 8px;
+}
+
+.clio-app .clio-linha h2 a:focus-visible {
+  outline: none;
+}
+
+.clio-app .clio-linha h2 a:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.clio-app .clio-bullet {
+  max-width: 72ch;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.clio-app .clio-sem-bullet {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* On a phone, over the card's padding: each name gets some 75 px. */
+.clio-app .clio-trilho {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  width: calc(100% + 24px);
+  padding-top: 4px;
+}
+
+.clio-app .clio-mapa .clio-trilho {
+  margin: 0 -12px;
+}
+
+.clio-app .clio-estacao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* The line, from the middle of the first point to the middle of the last one. */
+.clio-app .clio-estacao::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 0;
+  left: 0;
+  border-top: 4px solid var(--linha-cor);
+}
+
+.clio-app .clio-estacao:first-child::before {
+  left: 50%;
+}
+
+.clio-app .clio-rotulo {
+  max-width: 100%;
+  hyphens: manual;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* A word wider than its place ends in "…"; it never breaks in two or reaches the next point. */
+.clio-app .clio-longa {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-decoration: inherit;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.clio-app .clio-mapa :is(.c-afirmado, .c-estimado) {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.clio-app .clio-rotulo :is(.c-afirmado, .c-estimado) {
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+}
+
+.clio-app .clio-mais {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 24px;
+  margin: -3px 0;
+  padding: 0 5px;
+  border: 2px solid var(--linha-cor);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--linha-cor);
+  font: 700 13px/1 var(--font-display);
+}
+
+.clio-app .clio-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.clio-app .clio-legenda > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clio-app .clio-legenda .clio-bola {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- a story ---- */
+
+.clio-app .clio-historia h1 {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.clio-app .clio-historia h1 > span:last-child {
+  min-width: 0;
+}
+
+.clio-app .clio-historia h2 {
+  margin-top: 8px;
+}
+
+.clio-app .clio-texto {
+  max-width: 72ch;
+  white-space: pre-line;
+}
+
+.clio-app .clio-resultados li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.clio-app .clio-resultados li + li {
+  border-top: 1px solid var(--line);
+}
+
+.clio-app .clio-resultados li > div {
+  min-width: 0;
+}
+
+.clio-app .clio-resultados .clio-bola {
+  width: 14px;
+  height: 14px;
+  margin-top: 5px;
+}
+
+.clio-app .clio-resultados small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---- each width ---- */
+
+@media (max-width: 899px) {
+  .clio-app .clio-estacao.clio-fora-cel {
+    display: none;
+  }
+
+  /* The last point of the phone: the "+N", or the last of all. */
+  .clio-app .clio-estacao:is(.clio-fora-pc, :last-child)::before {
+    right: 50%;
+  }
+}
+
+@media (min-width: 900px) {
+  .clio-app .clio-estacao.clio-fora-pc {
+    display: none;
+  }
+
+  .clio-app .clio-trilho {
+    width: 100%;
+  }
+
+  .clio-app .clio-mapa .clio-trilho {
+    margin: 0;
+  }
+
+  .clio-app .clio-estacao:is(:last-child, :has(+ .clio-fora-pc:last-child))::before {
+    right: 50%;
+  }
+
+  .clio-app .clio-historia h1 {
+    font-size: 26px;
+  }
+
+  /* With many experiences, the line goes on in the next row. */
+  .clio-app .clio-paradas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    row-gap: 12px;
+  }
+
+  .clio-app .clio-paradas.clio-soltas {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  .clio-app .clio-paradas li::before,
+  .clio-app .clio-paradas li:first-child::before,
+  .clio-app .clio-paradas li:last-child::before {
+    top: 25px;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    border-top: 6px solid var(--ink);
+    border-left: 0;
+  }
+
+  .clio-app .clio-paradas li:first-child::before {
+    left: 50%;
+  }
+
+  .clio-app .clio-paradas li:last-child::before {
+    right: 50%;
+  }
+
+  .clio-app .clio-paradas:not(.clio-soltas) a {
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+    min-height: 160px;
+    padding: 52px 8px 10px;
+    text-align: center;
+  }
+
+  .clio-app .clio-paradas:not(.clio-soltas) i {
+    top: 14px;
+    left: calc(50% - 14px);
+  }
+
+  .clio-app .clio-paradas:not(.clio-soltas) .clio-placas {
+    justify-content: center;
+  }
+}
+
+/* Under the pointer, beneath the line and its points. */
+@media (hover: hover) {
+  .clio-app .clio-linha:hover {
+    background: var(--surface-2);
+  }
+
+  .clio-app .clio-paradas a:hover b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

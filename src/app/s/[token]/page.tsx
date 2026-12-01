@@ -3,14 +3,16 @@
 
 import { notFound, redirect } from 'next/navigation';
 
-import { Apagado } from '@/app/casa/_telas/apagado';
+import { DadosApagados } from '@/app/_publica/apagado';
+import { MolduraPublica } from '@/app/_publica/moldura';
+import { TEXTOS_DA_ENTRADA } from '@/app/entrar/_textos/entrar';
 import { BotoesDeEntrar } from '@/app/entrar/botoes';
-import { Faixa } from '@/app/marca';
-import { Cantoneiras } from '@/app/ornamentos';
 import { contaAtual } from '@/conta/servidor';
 import { situacaoDoLink } from '@/db';
+import { linguaAtual } from '@/lingua/servidor';
 import { modo } from '@/modo';
 
+// No title of its own: the tab says only "Clio".
 export const metadata = { robots: { index: false, follow: false } };
 
 /**
@@ -29,26 +31,18 @@ export default async function LinkAntigo({ params }: { params: Promise<{ token: 
   if (situacao === 'nao_existe') notFound();
   if (situacao === 'casa') redirect('/casa');
   if (situacao === 'entrar') redirect('/entrar');
-  if (situacao === 'apagado')
-    return (
-      <>
-        <Faixa />
-        <Apagado />
-      </>
-    );
+  const lingua = await linguaAtual();
+  if (situacao === 'apagado') return <DadosApagados lingua={lingua} />;
 
+  // No PT/EN here: its form would post to this address, which has the token.
+  const t = TEXTOS_DA_ENTRADA[lingua].vincular;
   return (
-    <>
-      <Faixa />
-      <main className="entrar placa">
-        <Cantoneiras />
-        <h1>Agora o seu link pede uma conta</h1>
-        <p>
-          Para guardar o que você já me contou, entre com o GitHub ou com o Google. Da próxima vez, é só entrar:
-          este link não abre mais nada sozinho.
-        </p>
+    <MolduraPublica lingua={lingua} estreita>
+      <section className="c-cartao">
+        <h1>{t.titulo}</h1>
+        <p>{t.texto}</p>
         <BotoesDeEntrar caminho={(p) => `/s/${token}/entrar/${p}`} />
-      </main>
-    </>
+      </section>
+    </MolduraPublica>
   );
 }

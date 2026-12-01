@@ -3,40 +3,21 @@
 
 /*
  * The landing (step 29): the prototype `14-clio-avatar.html`, approved as it
- * is, with every rule scoped under `.landing`. Its `:root` and `body` became
- * `.landing`, its `html` became `html:has(.landing)`, so nothing here reaches
+ * is, with every rule scoped under `.landing`. Its `body` and what is
+ * the landing's own of its `:root` became `.landing`, its `html` became `html:has(.landing)`, so nothing here reaches
  * another page, and the block right below undoes what globals.css sets on bare
- * elements (the cobalt banknote), so nothing there reaches the landing. The
+ * elements (for the panel), so nothing there reaches the landing. The
  * rest is the prototype's CSS, in its own compact format, to stay diffable
- * with it. The fonts come from next/font (fontes.ts) as the --l-* variables.
+ * with it. Its colours, fonts and radius are the app's: tokens.css, on the
+ * `clio-base` class the wrapper also carries (#23). Only what is the
+ * landing's alone (Clio's violet, the "por vaga" tool) is set here.
  */
 
-.landing{
-  --bg:#e8ebee;
-  --surface:#ffffff;
-  --surface-2:#f5f6f8;
-  --line:#dce0e5;
-  --line-strong:#c3c9d0;
-  --ink:#13161b;
-  --ink-2:#2a2f37;
-  --muted:#545c67;
-  --accent:#0a6a5a;
-  --accent-hover:#08594b;
-  --accent-soft:#e1f1ec;
-  --accent-line:#a7d4c6;
-  --hit:#ffe97d;
-  --reject:#a3302a;
-  --reject-soft:#fae9e6;
-  --font-ui:var(--l-instrument),"Instrument Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
-  --font-display:var(--l-schibsted),"Schibsted Grotesk",var(--l-instrument),"Instrument Sans","Segoe UI",system-ui,sans-serif;
-  --font-mono:var(--l-jetbrains),"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
-  --r:12px;
-}
 .landing *,.landing *::before,.landing *::after{box-sizing:border-box}
 html:has(.landing){scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 /* the prototype's body: a div here, so overflow-x clips without becoming a scroll container (which would unstick the top bar) */
 .landing{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:17px;line-height:1.55;overflow-x:clip;color-scheme:light}
-/* the overscroll and what is past the page: the landing's grey, not the cobalt of body */
+/* the overscroll and what is past the page: the landing's grey, not the cobalt of body. They are outside `clio-base`, so this repeats --bg */
 html:has(.landing),body:has(.landing){background:#e8ebee}
 
 /* ---------- isolamento: o que o globals.css põe em elemento puro, desfeito aqui ---------- */
@@ -53,13 +34,16 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing p{margin:0 0 1em}
 .landing h1,.landing h2,.landing h3{font-family:var(--font-display);margin:0;letter-spacing:-.02em;line-height:1.08;color:var(--ink)}
 .landing .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.landing .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;z-index:50;text-decoration:none}
-.landing .skip:focus{top:12px;color:#fff}
+.landing .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--surface);padding:10px 14px;border-radius:8px;z-index:50;text-decoration:none}
+.landing .skip:focus{top:12px;color:var(--surface)}
+
+/* a marked number, with its line, stays in one piece: "1–2" would break at the dash */
+.landing :is(.c-afirmado,.c-estimado){white-space:nowrap}
 
 /* ---------- botões ---------- */
 .landing .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;font:600 16px/1 var(--font-ui);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-.landing .btn-primary{background:var(--accent);color:#fff}
-.landing .btn-primary:hover{background:var(--accent-hover);color:#fff}
+.landing .btn-primary{background:var(--accent);color:var(--surface)}
+.landing .btn-primary:hover{background:var(--accent-hover);color:var(--surface)}
 .landing .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
 .landing .btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
 .landing .btn-small{min-height:36px;padding:0 12px;font-size:14px}
@@ -78,9 +62,9 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .search{display:flex;align-items:center;gap:10px;height:40px;padding:0 4px 0 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:15px;transition:border-color .15s ease,background-color .15s ease}
 .landing .search:focus-within{background:var(--surface);border-color:var(--accent)}
 .landing .search svg{width:16px;height:16px;flex:none}
-.landing .search input{flex:1;min-width:0;height:100%;border:0;background:none;font:inherit;color:var(--ink);outline:none}
-.landing .search input::placeholder{color:var(--muted)}
-.landing .bs-testar{flex:none;height:30px;padding:0 12px;border-radius:6px;background:var(--accent);color:#fff;font:600 13.5px/1 var(--font-ui);cursor:pointer}
+.landing .search input{flex:1;min-width:0;height:44px;border:0;background:none;font:inherit;color:var(--ink);outline:none} /* 44px to touch: it is see-through, so its box still looks 40px */
+.landing .search input::placeholder{color:var(--muted);opacity:1}
+.landing .bs-testar{flex:none;height:30px;padding:0 12px;border-radius:6px;background:var(--accent);color:var(--surface);font:600 13.5px/1 var(--font-ui);cursor:pointer}
 .landing .bs-testar:not(:disabled):hover{background:var(--accent-hover);border-color:transparent}
 .landing .bs-testar:disabled{background:var(--line-strong);cursor:default}
 .landing .bs-painel{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:30;max-height:calc(100dvh - 96px);overflow:auto;padding:18px 20px 14px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:0 18px 44px rgba(19,22,27,.18);font-size:15px}
@@ -112,8 +96,8 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .folders svg{width:17px;height:17px;flex:none;color:var(--muted)}
 .landing .folders .badge{margin-left:auto;font:500 12px var(--font-mono);color:var(--ink);min-width:22px;text-align:right}
 .landing .folders .badge.soon{font-family:var(--font-ui);font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:99px;min-width:0}
-.landing .folders .compose{margin-bottom:14px;width:100%;color:#fff}
-.landing .folders .compose:hover{background:var(--accent-hover);color:#fff}
+.landing .folders .compose{margin-bottom:14px;width:100%;color:var(--surface)}
+.landing .folders .compose:hover{background:var(--accent-hover);color:var(--surface)}
 .landing .folders .owner{margin-top:22px;padding:0 12px;font-size:13px;color:var(--muted);line-height:1.5}
 
 .landing main{min-width:0}
@@ -169,7 +153,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .sound-btn[aria-pressed="true"] .ic-off{display:none}
 
 /* aviso de nova mensagem */
-.landing .toast{position:absolute;top:60px;right:16px;z-index:3;display:flex;gap:10px;align-items:flex-start;width:300px;max-width:calc(100% - 32px);padding:10px 12px;background:var(--ink);color:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(19,22,27,.24);font-size:14px;line-height:1.35;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s linear .25s;pointer-events:none}
+.landing .toast{position:absolute;top:60px;right:16px;z-index:3;display:flex;gap:10px;align-items:flex-start;width:300px;max-width:calc(100% - 32px);padding:10px 12px;background:var(--ink);color:var(--surface);border-radius:10px;box-shadow:0 10px 30px rgba(19,22,27,.24);font-size:14px;line-height:1.35;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s linear .25s;pointer-events:none}
 .landing .toast.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .landing .toast svg{width:18px;height:18px;flex:none;margin-top:1px}
 .landing .toast div{min-width:0}
@@ -214,7 +198,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .ab-abas{display:flex;flex-wrap:wrap;gap:6px}
 .landing .ab-aba{font:600 14px/1 var(--font-ui);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:36px}
 .landing .ab-aba:hover{color:var(--ink);border-color:var(--line-strong)}
-.landing .ab-aba[aria-pressed="true"]{color:#fff;background:var(--accent);border-color:var(--accent)}
+.landing .ab-aba[aria-pressed="true"]{color:var(--surface);background:var(--accent);border-color:var(--accent)}
 .landing .ab-corpo{padding:22px 18px 6px;display:grid;gap:16px}
 .landing .ab-linha{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}
 .landing .ab-k{font:600 12px/1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-top:.5em}
@@ -222,20 +206,18 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .ab-antes .ab-gloss{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted);text-decoration:none}
 .landing .ab-gloss-k{font:600 11px/1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;margin-right:6px}
 .landing .ab-depois .ab-k{color:var(--accent)}
-.landing .ab-depois p{margin:0;font:700 clamp(22px,2.6vw,32px)/1.45 var(--font-display);letter-spacing:-.015em;color:var(--ink)}
+.landing .ab-depois p{margin:0;font:700 clamp(22px,2.6vw,32px)/calc(1.2em + 20px) var(--font-display);letter-spacing:-.015em;color:var(--ink);padding-right:28px} /* room for the labels: 20px between the lines, and at the end of a line */
 .landing .ab-w{display:inline}
 .landing .ab.ab-anim .ab-w{opacity:0}
 .landing .ab.ab-anim .ab-w.on{opacity:1;transition:opacity .18s ease}
-.landing .ab-n{position:relative;display:inline-block;padding:0 .18em;margin:0 .04em;border-radius:6px;line-height:1.2;font:inherit}
+.landing .ab-n{position:relative;display:inline-block;margin:0 .04em;line-height:1.2} /* its line and colours are the app's: c-afirmado, c-estimado (V13) */
 .landing .ab-n::after{content:attr(data-k);position:absolute;left:0;top:calc(100% + 2px);font:600 10px/1 var(--font-mono);letter-spacing:.02em;white-space:nowrap;padding:3px 5px;border-radius:4px}
-.landing .ab-n.ab-est{color:#7a5300;background:#fff3c4;border:2px dashed #d9a81e}
-.landing .ab-n.ab-est::after{color:#6a4a00;background:#ffe8a0}
-.landing .ab-n.ab-af{color:var(--accent);background:var(--accent-soft);border:2px solid var(--accent-line)}
-.landing .ab-n.ab-af::after{color:#fff;background:var(--accent)}
+.landing .ab-n.c-estimado::after{color:var(--ink);background:var(--hit)}
+.landing .ab-n.c-afirmado::after{color:var(--surface);background:var(--ink)}
 .landing .ab-pe{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 24px;padding:20px 18px 18px;border-top:1px solid var(--line);margin-top:14px}
 .landing .ab-origem{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .landing .ab-origem li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;font-size:15px;color:var(--ink-2)}
-.landing .ab-origem .ab-n{font:600 13px/1.4 var(--font-mono)}
+.landing .ab-origem .ab-n{font:700 13px/1.4 var(--font-mono)}
 .landing .ab-origem .ab-n::after{content:none}
 .landing .ab-lado{display:grid;gap:10px;align-content:start;font-size:14px;color:var(--muted)}
 .landing .ab-lado p{margin:0}
@@ -280,7 +262,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .cvs-p{justify-self:end;background:#e8eef7;border:1px solid #c9d6e8}
 .landing .cvs-r{max-width:100%;justify-self:stretch;background:var(--accent-soft);border:1px solid var(--accent-line);font-family:var(--font-mono);font-size:13.5px;color:#0d3d33}
 .landing .cvs-r .cvs-who{color:var(--accent)}
-.landing .cvs-est{color:#7a4f00;border-bottom:1px dotted #b88600;cursor:help}
+.landing .cvs-est{cursor:help}
 .landing .cvs-typing{justify-self:start;display:inline-flex;align-items:center;gap:4px;margin:0;padding:13px 14px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
 .landing .cvs-typing.cvs-me{justify-self:end;background:#e8eef7;border-color:#c9d6e8}
 .landing .cvs-typing[hidden]{display:none}
@@ -370,7 +352,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .uv-cv ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .landing .uv-cv li{padding-left:14px;position:relative;color:var(--uv-text)}
 .landing .uv-cv li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:5px;background:var(--uv-accent);border-radius:1px}
-.landing .uv-est{color:var(--uv-warn);font-family:var(--uv-mono);font-size:.92em;border-bottom:1px dotted var(--uv-warn);cursor:help}
+.landing .uv-est{font-family:var(--uv-mono);font-size:.92em;cursor:help}
 .landing .uv-kw{color:var(--uv-ok)}
 .landing .uv-cv-foot{margin-top:16px;padding-top:12px;border-top:1px dashed var(--uv-line-2);font:12.5px/1.6 var(--uv-mono);color:var(--uv-muted);display:flex;gap:8px 20px;flex-wrap:wrap}
 
@@ -416,15 +398,17 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 
 /* ---------- número ---------- */
 .landing .numbers{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px 40px;align-items:center}
-.landing .tilde-art{width:200px}
+.landing .tilde-art{width:200px;display:grid;justify-items:start;gap:10px}
+.landing .tilde-art .tilde-n{font:800 84px/1.05 var(--font-display);letter-spacing:-4px;padding-right:8px;border-bottom-width:4px}
+.landing .tilde-q{font:11.5px/1.4 var(--font-mono);color:var(--muted)}
 .landing .numbers p{color:var(--ink-2);max-width:56ch}
 
 /* ---------- a resposta diferente ---------- */
 .landing .reply-pane .rows .row.dim{opacity:.62}
 .landing .row.good{background:#f1faf6}
 .landing .row.good::before{background:var(--accent)!important}
-.landing .row.good .av{background:var(--accent);color:#fff}
-.landing .chip-good{color:#fff;background:var(--accent)}
+.landing .row.good .av{background:var(--accent);color:var(--surface)}
+.landing .chip-good{color:var(--surface);background:var(--accent)}
 .landing .row.good.land{animation:land .9s cubic-bezier(.2,.8,.2,1)}
 @keyframes land{
   0%{clip-path:inset(0 0 100% 0);transform:translateY(-16px)}
@@ -475,7 +459,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .an-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 1px 2px rgba(19,22,27,.05)}
 .landing .an-card b{font-size:13px}
 .landing .an-label{display:block;font:500 11px/1.3 var(--font-mono);color:var(--muted);margin-bottom:6px}
-.landing .an-n{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font:700 10px/1 var(--font-mono)}
+.landing .an-n{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 10px/1 var(--font-mono)}
 .landing .an-vaga,.landing .an-carreira,.landing .an-saida,.landing .an-frase,.landing .an-bolha,.landing .an-historia,.landing .an-star li,.landing .an-abertura,.landing .an-tempo,.landing .an-origem{opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
 .landing .an-vaga.on,.landing .an-carreira.on,.landing .an-saida.on,.landing .an-frase.on,.landing .an-bolha.on,.landing .an-historia.on,.landing .an-star li.on,.landing .an-abertura.on,.landing .an-tempo.on,.landing .an-origem.on{opacity:1;transform:none}
 /* pitch */
@@ -486,20 +470,18 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .an-vaga li.on .an-req{background:var(--hit);border-radius:3px;padding:0 3px;margin:0 -3px}
 .landing .an-carreira ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
 .landing .an-hist{display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);font-size:12px;transition:opacity .35s ease,background-color .35s ease,border-color .35s ease,color .35s ease}
-.landing .an-hist.casa{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.landing .an-hist.casa{margin-top:16px;background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 .landing .an-hist.apaga{opacity:.35}
 .landing .an-saida{display:grid;gap:9px}
 .landing .an-saida-head{display:flex;justify-content:space-between;align-items:center}
 .landing .an-tempo{font:600 11px/1 var(--font-mono);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 7px}
 .landing .an-frase{margin:0;font-size:13px;color:var(--ink)}
 .landing .an-rotulo{display:flex;gap:6px;align-items:center;font:500 10.5px/1 var(--font-mono);color:var(--muted);margin-bottom:3px}
-.landing .an-til{border-radius:3px;transition:background-color .35s ease}
-.landing .an-til.on{background:var(--hit);padding:0 2px}
-.landing .an-origem{display:inline-block;margin-left:4px;font:600 10px/1 var(--font-mono);color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:4px;padding:2px 4px;vertical-align:1px}
+.landing .an-origem{display:inline-block;margin-left:4px;font:600 10px/1 var(--font-mono);color:var(--ink);background:var(--hit);border-radius:4px;padding:3px 5px;vertical-align:1px}
 /* treino */
 .landing .an-falas{align-content:space-between;min-height:100%}
-.landing .an-bolha{background:var(--ink);color:#fff;border-radius:10px 10px 10px 2px;padding:9px 11px}
-.landing .an-bolha .an-label{color:#c3c9d0}
+.landing .an-bolha{background:var(--ink);color:var(--surface);border-radius:10px 10px 10px 2px;padding:9px 11px}
+.landing .an-bolha .an-label{color:var(--line-strong)}
 .landing .an-bolha p{margin:0;font-size:13px}
 .landing .an-chip{display:inline-block;font:600 10px/1 var(--font-mono);background:rgba(255,255,255,.14);border-radius:4px;padding:2px 5px}
 .landing .an-chip-cava{background:var(--hit);color:var(--ink)}
@@ -589,6 +571,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
   .landing .cvs-bub{max-width:94%;font-size:15px}
   .landing .numbers{grid-template-columns:minmax(0,1fr);gap:16px}
   .landing .tilde-art{width:150px}
+  .landing .tilde-art .tilde-n{font-size:63px;letter-spacing:-3px}
   .landing .reading{padding:20px 16px}
   .landing .scheduled li{grid-template-columns:20px minmax(0,1fr);padding:14px}
   .landing .scheduled .soon-tag{grid-column:2;justify-self:start}
@@ -675,41 +658,41 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 /* ---------- rodada 8: a Clio no topo e na conversa, em violeta ---------- */
 .landing{--clio:#6b4fd8;--clio-ink:#3d2a8a;--clio-soft:#f1ecff;--clio-line:#ddd2ff}
 .landing .clio-av{display:block;border-radius:50%;background:var(--clio-soft);object-fit:cover;flex:none}
-.landing .brand .clio-av{width:38px;height:38px;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--clio-line)}
+.landing .brand .clio-av{width:38px;height:38px;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--clio-line)}
 .landing .sender .clio-av{width:34px;height:34px}
 /* conversa */
 .landing #como .thread-ink{stroke:var(--clio)}
 .landing #como .num{color:var(--clio);background:var(--clio-soft)}
 .landing .cvs{background:#faf8ff;border:1px solid var(--clio-line);border-radius:16px}
-.landing .cvs-head{background:#fff;border-bottom-color:var(--clio-line);font:600 13px/1.4 var(--font-ui);color:var(--clio-ink)}
+.landing .cvs-head{background:var(--surface);border-bottom-color:var(--clio-line);font:600 13px/1.4 var(--font-ui);color:var(--clio-ink)}
 .landing .cvs-head > span:first-child{display:inline-flex;align-items:center;gap:8px}
-.landing .cvs-head > span:first-child::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--clio-soft) url(/clio/clio-rosto.webp) center/cover;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--clio-line)}
+.landing .cvs-head > span:first-child::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--clio-soft) url(/clio/clio-rosto.webp) center/cover;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--clio-line)}
 .landing .cvs-body{padding:20px 18px;gap:14px}
 .landing .cvs-bub{border-radius:16px;font-size:15.5px}
-.landing .cvs-c{position:relative;margin-left:46px;background:#fff;border:1px solid var(--clio-line);border-radius:4px 16px 16px 16px}
+.landing .cvs-c{position:relative;margin-left:46px;background:var(--surface);border:1px solid var(--clio-line);border-radius:4px 16px 16px 16px}
 .landing .cvs-c::before{content:"";position:absolute;left:-46px;top:0;width:34px;height:34px;border-radius:50%;background:var(--clio-soft) url(/clio/clio-rosto.webp) center/cover}
 .landing .cvs-c .cvs-who{color:var(--clio);font:600 12px/1.4 var(--font-ui)}
-.landing .cvs-p{background:var(--clio);border:0;color:#fff;border-radius:16px 4px 16px 16px}
+.landing .cvs-p{background:var(--clio);border:0;color:var(--surface);border-radius:16px 4px 16px 16px}
 .landing .cvs-p .cvs-who{color:rgb(255 255 255 / .78);font:600 12px/1.4 var(--font-ui)}
-.landing .cvs-r{background:#fff;border:1px solid var(--clio-line);border-left:4px solid var(--clio);border-radius:10px;color:var(--ink)}
+.landing .cvs-r{background:var(--surface);border:1px solid var(--clio-line);border-left:4px solid var(--clio);border-radius:10px;color:var(--ink)}
 .landing .cvs-r .cvs-who{color:var(--clio);font:600 12px/1.4 var(--font-ui)}
-.landing .cvs-typing{margin-left:46px;border-color:var(--clio-line);border-radius:4px 16px 16px 16px;background:#fff}
+.landing .cvs-typing{margin-left:46px;border-color:var(--clio-line);border-radius:4px 16px 16px 16px;background:var(--surface)}
 .landing .cvs-typing span{background:var(--clio)}
 .landing .cvs-typing.cvs-me{margin-left:0;background:var(--clio);border-color:var(--clio);border-radius:16px 4px 16px 16px}
-.landing .cvs-typing.cvs-me span{background:#fff}
+.landing .cvs-typing.cvs-me span{background:var(--surface)}
 @media (max-width:640px){ .landing .cvs-c,.landing .cvs-typing{margin-left:40px} .landing .cvs-c::before{left:-40px;width:30px;height:30px} }
 
 /* ---------- rodada 8b: "Por vaga" na cor da Clio, clara ---------- */
 .landing .uv-tool{
-  --uv-bg:#faf8ff;--uv-bg-2:#f6f2ff;--uv-panel:#ffffff;--uv-panel-2:#f1ecff;--uv-line:#e7e0fb;--uv-line-2:#d6c9fb;
-  --uv-text:var(--ink);--uv-muted:#5b5478;--uv-faint:#857ea3;--uv-accent:#6b4fd8;--uv-accent-ink:#fff;
-  --uv-ok:#0a6a5a;--uv-ok-bg:#e1f1ec;--uv-warn:#8a6100;--uv-warn-bg:#fff3c4;--uv-miss:#b4321f;--uv-miss-bg:#fde7e3;
+  --uv-bg:#faf8ff;--uv-bg-2:#f6f2ff;--uv-panel:var(--surface);--uv-panel-2:#f1ecff;--uv-line:#e7e0fb;--uv-line-2:#d6c9fb;
+  --uv-text:var(--ink);--uv-muted:#5b5478;--uv-faint:#857ea3;--uv-accent:#6b4fd8;--uv-accent-ink:var(--surface);
+  --uv-ok:var(--accent);--uv-ok-bg:var(--accent-soft);--uv-warn:var(--hit-line);--uv-warn-bg:#fff3c4;--uv-miss:#b4321f;--uv-miss-bg:#fde7e3;
   --uv-sans:var(--font-ui);--uv-mono:var(--font-mono);
   border-color:var(--uv-line-2);border-radius:16px;box-shadow:0 14px 40px rgb(61 42 138 / .08)
 }
 .landing .uv-dots{display:none}
-.landing .uv-bar{background:#fff;color:var(--uv-muted)}
-.landing .uv-bar::before{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:#f1ecff url(/clio/clio-rosto.webp) center/cover;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--uv-line-2)}
+.landing .uv-bar{background:var(--surface);color:var(--uv-muted)}
+.landing .uv-bar::before{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:#f1ecff url(/clio/clio-rosto.webp) center/cover;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--uv-line-2)}
 .landing .uv-path b{color:var(--clio-ink,#3d2a8a);font-weight:600}
 .landing .uv-tag{border-color:#ecd27a;background:#fff3c4;color:#6a4a00}
 .landing .uv-job{color:var(--ink-2)}
@@ -727,7 +710,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .okm-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 20px;margin-bottom:8px}
 .landing .okm-tools{display:flex;align-items:center;gap:12px}
 .landing .okm-palco{position:relative;height:440px;margin:8px 0 18px}
-.landing .okm{position:absolute;width:min(380px,48%);background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 15px;
+.landing .okm{position:absolute;width:min(380px,48%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 15px;
   box-shadow:0 18px 40px rgb(20 30 40 / .10),0 2px 6px rgb(20 30 40 / .05);transform:rotate(var(--r));
   animation:okm-boia 5.5s ease-in-out infinite;animation-delay:calc(var(--i) * -1.3s)}
 .landing .okm-1{left:0;top:10px}
@@ -739,7 +722,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .okm-de{min-width:0;display:grid}
 .landing .okm-de b{font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .landing .okm-de span{font-size:12.5px;color:var(--muted)}
-.landing .okm-chip{margin-left:auto;font:600 11.5px/1 var(--font-ui);color:#fff;background:var(--accent);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.landing .okm-chip{margin-left:auto;font:600 11.5px/1 var(--font-ui);color:var(--surface);background:var(--accent);padding:5px 8px;border-radius:999px;white-space:nowrap}
 .landing .okm-subj{margin:10px 0 4px;font-weight:700;font-size:15.5px;color:var(--ink)}
 .landing .okm-prev{margin:0;font-size:14.5px;color:var(--ink-2)}
 @keyframes okm-boia{0%,100%{transform:rotate(var(--r)) translateY(0)}50%{transform:rotate(var(--r)) translateY(-8px)}}
@@ -754,9 +737,61 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 @media (prefers-reduced-motion:reduce){ .landing .okm,.landing .okm-vem .okm{animation:none} }
 
 /* contraste das mensagens da pessoa na conversa */
-.landing .cvs .cvs-bub.cvs-p{background:#5233c4;color:#fff;font-weight:500}
+.landing .cvs .cvs-bub.cvs-p{background:#5233c4;color:var(--surface);font-weight:500}
 .landing .cvs .cvs-bub.cvs-p .cvs-who{color:#e4dcff}
 .landing .cvs .cvs-typing.cvs-me{background:#5233c4;border-color:#5233c4}
+
+/* ---------- áreas de toque de 44 px (V12) ---------- */
+/* What looks smaller keeps its look: an invisible ::after takes the touch. It must not reach another control, nor the letters of
+   a text, which could not be selected. Links in a sentence have none. Two kinds of control stay smaller, as 44px would change
+   the look: the folders in the middle of the menu on a desktop, 39px apart, and the tabs of "por vaga" on a phone, 43.5px.
+
+   A positioned control moves to another layer of the browser: on Windows, its text loses its LCD smoothing, and the control
+   covers the focus ring of the one next to it. So only these are positioned, which have their own background or are in the bar
+   on top, the panel under it or a modal. :where() lets any rule of one control, below, win. */
+.landing :where(.brand,.btn-small,.sound-btn,.sched-x,.bs-testar,.bs-exemplos button,.bs-pe a,.lang-switch a){position:relative}
+.landing :where(.brand,.btn-small,.sound-btn,.sched-x,.bs-testar,.bs-exemplos button,.bs-pe a,.lang-switch a)::after{content:"";position:absolute;inset:min(0px,50% - 22px)}
+@media (max-width:900px){
+  .landing .folders ul a{position:relative}
+  .landing .folders ul a::after{content:"";position:absolute;inset:min(0px,50% - 22px)}
+}
+
+/* PT and EN touch each other: each one grows away from the other */
+.landing .lang-switch a:first-child::after{right:0;left:min(0px,100% - 44px)}
+.landing .lang-switch a:last-child::after{left:0;right:min(0px,100% - 44px)}
+
+/* text buttons: the area is in the flow, under the text, and its margins undo its 44px and pull it up over the text, so the
+   button itself is not positioned. Its top margin is what the area takes above the bottom of the text; the last one, below it */
+.landing :where(.linkbtn,.sched-more,.ab-aba,.foot-in a)::after{content:"";display:block;position:relative;height:44px;margin:-31px -5px -13px}
+
+/* the cards of the reply float over this area: only the area, which is invisible, goes above them */
+.landing .okm-tools .linkbtn::after{z-index:1}
+
+/* right under a text: more of the area is below, so the letters above can still be selected */
+.landing :is(.sched-more,.cvs-tools .linkbtn)::after{margin:-28px -5px -16px}
+
+/* when the examples take two lines, they are 42px apart: the last one grows down, and the others up */
+.landing .ab-aba::after{margin:-33px -15px -11px}
+.landing .ab-aba:last-child::after{margin:-25px -15px -19px}
+
+/* the links of the footer become boxes, where their texts already were: in a line as high as before (1.55em), under the 2px
+   the browser leaves above a text */
+.landing .foot-in li{display:flex;align-items:flex-start;height:1.55em;padding-top:2px}
+.landing .foot-in a{line-height:normal}
+.landing .foot-in a::after{margin:-31px 0 -13px}
+/* on a phone they may take two lines, 28.5px apart: the last one grows down, and the others up, with 3.5px between the areas.
+   With less than 3px, Chrome gave a touch in a corner of the last one to the link above */
+@media (max-width:480px){
+  .landing .foot-in a::after{margin:-44px 0 0}
+  .landing .foot-in li:last-child a::after{margin:-25px 0 -19px}
+}
+
+/* on a desktop, only the two ends of the menu have room, outside it. The areas stand on the list, so no folder is positioned */
+@media (min-width:901px){
+  .landing .folders ul{position:relative}
+  .landing .folders li:is(:first-child,:last-child) a::after{content:"";position:absolute;inset:-5px 0 auto;height:44px}
+  .landing .folders li:last-child a::after{inset:auto 0 -5px}
+}
 
 /* ---------- a porta do React ---------- */
 /* The inbox is the first thing on screen: with JavaScript on and motion allowed, its rows wait unseen

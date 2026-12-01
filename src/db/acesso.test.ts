@@ -85,6 +85,14 @@ describe.skipIf(semBanco)('acesso', () => {
       expect((await eventosDa(sessao.id)).map((e) => e.tipo)).toEqual(['consentiu']);
     });
 
+    it('opens the reading by itself only for the texts that said so, in either language', async () => {
+      for (const [versao, abre] of [['v1', true], ['v1-en', true], ['v2', true], ['v2-en', true], ['v3-en', false], ['v4', false], ['v4-en', false], ['v5-en', false]] as const) {
+        const { sessao } = await criarTester({ apelido: 'Leitura', origem: 'LinkedIn' });
+        const depois = await registrarConsentimento(sessao.id, versao);
+        expect([versao, depois.podeLerEm !== null]).toEqual([versao, abre]);
+      }
+    });
+
     it('does nothing the second time, nor to a session already past consent', async () => {
       const { sessao } = await criarTester({ apelido: 'Duas', origem: 'LinkedIn' });
       const primeira = await registrarConsentimento(sessao.id, 'v1');
@@ -99,15 +107,15 @@ describe.skipIf(semBanco)('acesso', () => {
   });
 
   describe('reaceitarConsentimento', () => {
-    async function emInterrogatorioComV1() {
+    async function emInterrogatorioCom(versao: string) {
       const { sessao } = await criarTester({ apelido: 'Antiga', origem: 'LinkedIn' });
-      await registrarConsentimento(sessao.id, 'v1');
+      await registrarConsentimento(sessao.id, versao);
       await db().update(t.sessoes).set({ estado: 'interrogando' }).where(sql`id = ${sessao.id}`);
       return sessao.id;
     }
 
     it('moves a v1 session mid-interrogation to v2, with an event that says it was a second acceptance', async () => {
-      const id = await emInterrogatorioComV1();
+      const id = await emInterrogatorioCom('v1');
       const depois = await reaceitarConsentimento(id, 'v2', true);
       expect(depois).toMatchObject({ estado: 'interrogando', textoConsentimentoVersao: 'v2', recusouAvaliadorEm: null });
       expect((await eventosDa(id)).map((e) => [e.tipo, e.dados])).toEqual([
@@ -116,8 +124,28 @@ describe.skipIf(semBanco)('acesso', () => {
       ]);
     });
 
+    it('takes the answer of a v1 session in English too, and records the language of each text', async () => {
+      const aceita = await emInterrogatorioCom('v1-en');
+      expect(await reaceitarConsentimento(aceita, 'v2-en', true)).toMatchObject({ textoConsentimentoVersao: 'v2-en', recusouAvaliadorEm: null });
+      expect((await eventosDa(aceita)).map((e) => [e.tipo, e.dados])).toEqual([
+        ['consentiu', { versao: 'v1-en' }],
+        ['consentiu', { versao: 'v2-en', reaceite: true }],
+      ]);
+
+      const recusa = await reaceitarConsentimento(await emInterrogatorioCom('v1-en'), 'v2-en', false);
+      expect(recusa.textoConsentimentoVersao).toBe('v1-en');
+      expect(recusa.recusouAvaliadorEm).toBeInstanceOf(Date);
+    });
+
+    it('changes nothing in a session on any other text', async () => {
+      for (const versao of ['v2', 'v2-en', 'v1-fr', 'v10', 'local']) {
+        const id = await emInterrogatorioCom(versao);
+        expect(await reaceitarConsentimento(id, 'v4', true)).toMatchObject({ textoConsentimentoVersao: versao, recusouAvaliadorEm: null });
+      }
+    });
+
     it('records a no, keeps v1, and asks nothing again', async () => {
-      const id = await emInterrogatorioComV1();
+      const id = await emInterrogatorioCom('v1');
       const depois = await reaceitarConsentimento(id, 'v2', false);
       expect(depois).toMatchObject({ textoConsentimentoVersao: 'v1' });
       expect(depois.recusouAvaliadorEm).toBeInstanceOf(Date);

@@ -10,7 +10,7 @@ import { randomBytes } from 'node:crypto';
 import { and, asc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 
 import { lerArquivoDeCorpus } from '../arquivo-do-corpus';
-import { textoIncluiLeitura } from '../conteudo/consentimento';
+import { emCadaLingua, textoIncluiLeitura } from '../conteudo/consentimento';
 import { venceuARodada } from './rodada';
 
 import { db } from './client';
@@ -183,7 +183,7 @@ export async function reaceitarConsentimento(sessaoId: string, versao: string, a
     const pendente = and(
       eq(sessoes.id, sessaoId),
       eq(sessoes.estado, 'interrogando'),
-      eq(sessoes.textoConsentimentoVersao, 'v1'),
+      inArray(sessoes.textoConsentimentoVersao, emCadaLingua('v1')),
       isNull(sessoes.recusouAvaliadorEm),
       isNull(sessoes.apagadaEm),
     );

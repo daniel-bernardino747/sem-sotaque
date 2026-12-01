@@ -1,18 +1,42 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 
+import { apagarBanco, criarBanco, RAIZ, urlDerivada } from './banco-de-teste';
 import { db, fecharDb } from './client';
 import { criarTester, errosEAtritos, registrarChamadaLlm, registrarEvento } from './index';
+import { migrar } from './migrate';
 import * as t from './schema';
+import { TEST_DATABASE_URL } from './test-setup';
 
 const semBanco = !inject('bancoDisponivel');
-afterAll(fecharDb);
+
+// The panel counts the whole database: in the shared one, a friction another
+// file records between two readings (`src/erros/atritos.test.ts`) counts too.
+const URL_DO_BANCO = urlDerivada(TEST_DATABASE_URL, 'painel');
+beforeAll(async () => {
+  if (semBanco) return;
+  await apagarBanco(URL_DO_BANCO);
+  await criarBanco(URL_DO_BANCO, RAIZ);
+  await migrar(URL_DO_BANCO);
+  vi.stubEnv('DATABASE_URL', URL_DO_BANCO);
+});
+afterAll(async () => {
+  await fecharDb();
+  vi.unstubAllEnvs();
+  if (!semBanco) await apagarBanco(URL_DO_BANCO);
+});
 
 const DIA = 24 * 60 * 60 * 1000;
 
 describe.skipIf(semBanco)('errosEAtritos (o painel)', () => {
+  it('counts nothing another test file wrote', async () => {
+    const [{ nome }] = await db().execute<{ nome: string }>(sql`select current_database() as nome`);
+    expect(`/${nome}`).not.toBe(new URL(TEST_DATABASE_URL).pathname);
+  });
+
   it("groups the week's errors, and ties a screen's error to the server's by the digest", async () => {
     const marca = `Classe${Date.now()}`;
     const { sessao } = await criarTester({ apelido: 'Fulana Inventada', origem: 'teste' });

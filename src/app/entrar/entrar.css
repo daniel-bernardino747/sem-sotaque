@@ -1,0 +1,10 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The mark on each "Entrar com…" (botoes.tsx). */
+
+.clio-app .clio-provedor {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}

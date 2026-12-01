@@ -1,0 +1,43 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The one set of tokens (V12, V18): the frames of the app
+ * and the landing use it, with `clio-base` on their wrappers.
+ * The names are the landing's. Only variables here, and on a class instead of
+ * `:root`, so the panel, with its own in globals.css, never sees them. The fonts are in fontes.ts.
+ */
+.clio-base {
+  --bg: #e8ebee;
+  --surface: #ffffff;
+  --surface-2: #f5f6f8;
+  --ink: #13161b;
+  --ink-2: #2a2f37;
+  --muted: #545c67;
+
+  /*
+   * --line only parts things, and --line-strong is the landing's: 1.7:1 on
+   * white. A field or a button needs 3:1 to be seen, so it uses --control.
+   */
+  --line: #dce0e5;
+  --line-strong: #c3c9d0;
+  --control: #747d88;
+
+  /* Green is for actions and progress only (V13). */
+  --accent: #0a6a5a;
+  --accent-hover: #08594b;
+  --accent-soft: #e1f1ec;
+  --accent-line: #a7d4c6;
+
+  /* An estimated number; then what is wrong, or not covered. */
+  --hit: #ffe97d;
+  --hit-line: #8a6100;
+  --reject: #a3302a;
+  --reject-soft: #fae9e6;
+
+  --font-ui: var(--l-instrument), 'Instrument Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-display: var(--l-schibsted), 'Schibsted Grotesk', var(--l-instrument), 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: var(--l-jetbrains), 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --r: 12px;
+}

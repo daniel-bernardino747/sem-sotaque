@@ -8,9 +8,9 @@ import { entradaAtual } from '@/conta/servidor';
 import { assinaturaDaConta, situacao, temCorpus } from '@/db';
 import { antesDaCasa } from '@/sessao/tela';
 
-import { Casa } from './_telas/casa';
 import { Consentimento } from './_telas/consentimento';
 import { ConsentimentoCompleto } from './_telas/consentimento-completo';
+import { Inicio } from './_telas/inicio';
 import { Moldura } from './_telas/moldura';
 import { Reconsentimento } from './_telas/reconsentimento';
 import { SemAcesso } from './_telas/sem-acesso';
@@ -20,11 +20,12 @@ export const metadata = { robots: { index: false, follow: false } };
 /**
  * The signed-in person's home (`/casa`). Signed out goes to `/entrar`.
  * Without a subscription it shows only the paywall (step 21); then the
- * consent (or the new consent text); then the home. The conversation and the
- * résumé have their own routes. Back from the Checkout, Stripe adds
- * `?assinatura=ok`.
+ * consent (or the new consent text); then Início. Each other area has its
+ * own route. Back from the Checkout, Stripe adds
+ * `?assinatura=ok`; an answer to a consent that was not recorded adds
+ * `?aceite=de-novo`.
  */
-export default async function PaginaDaCasa({ searchParams }: { searchParams: Promise<{ assinatura?: string }> }) {
+export default async function PaginaDaCasa({ searchParams }: { searchParams: Promise<{ assinatura?: string; aceite?: string }> }) {
   const entrada = await entradaAtual();
   const sessao = entrada?.sessao;
   if (!entrada || !sessao) redirect('/entrar');
@@ -32,23 +33,29 @@ export default async function PaginaDaCasa({ searchParams }: { searchParams: Pro
   if (!entrada.acesso) {
     const tela = telaSemAcesso(situacao(await assinaturaDaConta(entrada.conta.id)), (await searchParams).assinatura === 'ok');
     return (
-      <Moldura>
+      <Moldura area="inicio">
         <SemAcesso sessaoId={sessao.id} tela={tela} temCorpus={await temCorpus(sessao.id)} />
       </Moldura>
     );
   }
 
   const antes = antesDaCasa(sessao);
+  if (!antes) {
+    return (
+      <Moldura area="inicio">
+        <Inicio sessao={sessao} />
+      </Moldura>
+    );
+  }
+  const deNovo = (await searchParams).aceite === 'de-novo';
   return (
-    <Moldura>
+    <Moldura area="inicio">
       {antes === 'consentimento' ? (
-        <Consentimento sessaoId={sessao.id} />
+        <Consentimento sessao={sessao} deNovo={deNovo} />
       ) : antes === 'consentimento_completo' ? (
-        <ConsentimentoCompleto sessaoId={sessao.id} />
-      ) : antes === 'reconsentimento' ? (
-        <Reconsentimento sessaoId={sessao.id} />
+        <ConsentimentoCompleto sessao={sessao} deNovo={deNovo} />
       ) : (
-        <Casa sessao={sessao} />
+        <Reconsentimento sessao={sessao} deNovo={deNovo} />
       )}
     </Moldura>
   );

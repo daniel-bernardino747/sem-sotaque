@@ -37,7 +37,7 @@ Os testes que compilam PDF pulam se faltar o Tectonic, o Python com `pypdf` ou o
 - **O modelo nunca escreve LaTeX.** Ele produz uma Selection JSON, e o template fixo renderiza.
 - **Nenhum número sem origem.** Toda Metric tem `origem` e, se estimada, a `ancora`.
 - **Chamada paga ao modelo** (`simular`, `gerar`, o teste de integração do import) gasta a sua chave; diga o custo no PR se ela fizer parte da conferência. No dia a dia, no `MODO=local`, escolha em "Configuração" a sua assinatura do Claude (ou a do ChatGPT, experimental).
-- Interface e interrogatório em **português**; currículo em **inglês**. A redação segue [`docs/regras-de-redacao.md`](docs/regras-de-redacao.md).
+- Interrogatório em **português**; currículo em **inglês**. A interface tem os textos em português e em inglês, lado a lado, nas pastas `_textos/` (a landing guarda os dela em `src/app/_landing/`); o inglês do app continua desligado. A redação segue [`docs/regras-de-redacao.md`](docs/regras-de-redacao.md).
 - Arquivo de código novo começa com o cabeçalho de licença:
 
   ```ts

@@ -34,10 +34,13 @@ describe('lerIndicacoes', () => {
     });
   });
 
-  it('refuses a half-filled row and an empty form', () => {
-    expect(lerIndicacoes(form([['nome', 'Beto'], ['contato', '']]))).toEqual({ ok: false, erro: 'Falta o WhatsApp ou o LinkedIn de Beto.' });
-    expect(lerIndicacoes(form([['nome', ''], ['contato', '11 98888-0000']]))).toMatchObject({ ok: false });
-    expect(lerIndicacoes(form([['nome', ''], ['contato', '']]))).toMatchObject({ ok: false });
+  it('refuses a half-filled row, an empty form and too many, by a code the screen says in its own language', () => {
+    expect(lerIndicacoes(form([['nome', 'Beto'], ['contato', '']]))).toEqual({ ok: false, erro: { tipo: 'sem_contato', nome: 'Beto' } });
+    expect(lerIndicacoes(form([['nome', ''], ['contato', '11 98888-0000']]))).toEqual({ ok: false, erro: { tipo: 'sem_nome' } });
+    expect(lerIndicacoes(form([['nome', ''], ['contato', '']]))).toEqual({ ok: false, erro: { tipo: 'sem_ninguem' } });
+    expect(lerIndicacoes(form([['nome', 'B'.repeat(201)], ['contato', 'x']]))).toEqual({ ok: false, erro: { tipo: 'longos' } });
+    const onze = Array.from({ length: 11 }, (): [string, string][] => [['nome', 'Beto'], ['contato', 'x']]).flat();
+    expect(lerIndicacoes(form(onze))).toEqual({ ok: false, erro: { tipo: 'muitos' } });
   });
 });
 
@@ -48,7 +51,8 @@ describe('lerOpiniao', () => {
       dados: { depoimento: null, depoimentoPodeUsar: false, comentario: 'o chat travou uma vez' },
     });
     expect(lerOpiniao(form([['depoimento', 'Gostei.']]))).toMatchObject({ ok: true, dados: { depoimento: 'Gostei.' } });
-    expect(lerOpiniao(form([]))).toMatchObject({ ok: false });
+    expect(lerOpiniao(form([]))).toEqual({ ok: false, erro: { tipo: 'sem_texto' } });
+    expect(lerOpiniao(form([['comentario', 'x'.repeat(4001)]]))).toEqual({ ok: false, erro: { tipo: 'texto_longo' } });
   });
 
   it('no longer asks "pagaria?" (step 22): those fields alone are an empty form', () => {

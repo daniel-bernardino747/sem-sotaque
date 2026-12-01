@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
       { key: 'Cache-Control', value: 'private, no-store' },
     ];
     return [
-      ...['/casa', '/casa/:path*', '/entrar', '/api/auth/:path*', '/apagado'].map((source) => ({ source, headers: privada })),
+      ...['/casa', '/casa/:path*', '/entrar', '/en/entrar', '/api/auth/:path*', '/apagado'].map((source) => ({ source, headers: privada })),
       {
         source: '/s/:path*',
         headers: [

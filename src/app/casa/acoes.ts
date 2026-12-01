@@ -39,21 +39,25 @@ import {
   vagasLiberadas,
   type Sessao,
 } from '@/db';
-import { abrirConversaDaVaga, contarAlgoNovo, emRetomada, retomar } from '@/avaliador';
+import { emRetomada } from '@/avaliador';
 import { CONSENTIMENTO_VERSAO, REACEITE_VERSAO } from '@/conteudo/consentimento';
 import { anotarAtrito, registrarErro } from '@/erros';
 import { ErroImport, importarCurriculo, type EntradaImport } from '@/import';
-import { lerCabecalho } from '@/geracao/cabecalho';
+import { lerCabecalho, type ErroDoCabecalho } from '@/geracao/cabecalho';
 import { garantirGeracao, novaGeracao } from '@/geracao/segundo-plano';
+import { abrirDaVaga, reabrirConversa } from '@/interrogatorio/fim';
 import { emSerie } from '@/interrogatorio/trava';
-import { lerIndicacoes, lerOpiniao, type Lido } from '@/sessao/fechamento';
+import { lerIndicacoes, lerOpiniao, type ErroDoFim, type Lido } from '@/sessao/fechamento';
+import { versaoMostrada } from '@/sessao/texto-mostrado';
 import { antesDaCasa } from '@/sessao/tela';
 import { encerrarInterrogatorio } from '@/interrogatorio/turno';
 import { garantirLeitura } from '@/vaga';
-import { lerConfirmacao, lerVagaColada } from '@/vaga/entrada';
+import { lerConfirmacao, lerVagaColada, type ErroDaVaga } from '@/vaga/entrada';
 import { CAMINHOS_MODELO, type CaminhoModelo } from '@/db/schema';
 import { escolhaPermitida, statusDosCaminhos } from '@/llm/disponibilidade';
 import { modo } from '@/modo';
+import type { ErroDaConfiguracao } from './_textos/configuracao';
+import type { ErroDoArquivo, ErroDoEnvio } from './_textos/importar';
 
 /**
  * The signed-in session of an action, read again on each call (an action is a
@@ -144,13 +148,24 @@ export async function gerirAssinatura(daPagina: string): Promise<void> {
 }
 
 /**
+ * The version of `texto` that the form's screen showed this session. When
+ * `versaoMostrada` has none, nothing is recorded: the text shows again, and
+ * the page says why.
+ */
+function versaoDoForm(sessao: Sessao, texto: string, form: FormData): string {
+  const versao = versaoMostrada(sessao.id, texto, form.get('selo'));
+  if (!versao) redirect('/casa?aceite=de-novo');
+  return versao;
+}
+
+/**
  * The consent form: without the box ticked nothing changes and the page shows
  * again. "Pode ler" is its own box (step 22), never required.
  */
 export async function aceitarConsentimento(daPagina: string, form: FormData): Promise<void> {
   const sessao = await sessaoAssinada(daPagina);
   if (form.get('aceito') === 'sim') {
-    await registrarConsentimento(sessao.id, CONSENTIMENTO_VERSAO, form.get('pode_ler') === 'sim');
+    await registrarConsentimento(sessao.id, versaoDoForm(sessao, CONSENTIMENTO_VERSAO, form), form.get('pode_ler') === 'sim');
   }
   redirect('/casa');
 }
@@ -158,7 +173,7 @@ export async function aceitarConsentimento(daPagina: string, form: FormData): Pr
 /** The whole consent, for who subscribed after the free round (step 30). Without the box ticked the page shows again. */
 export async function aceitarTudo(daPagina: string, form: FormData): Promise<void> {
   const sessao = await sessaoAssinada(daPagina);
-  if (form.get('aceito') === 'sim') await aceitarConsentimentoCompleto(sessao.id, CONSENTIMENTO_VERSAO);
+  if (form.get('aceito') === 'sim') await aceitarConsentimentoCompleto(sessao.id, versaoDoForm(sessao, CONSENTIMENTO_VERSAO, form));
   redirect('/casa');
 }
 
@@ -167,16 +182,16 @@ export async function reaceitarConsentimento(daPagina: string, form: FormData): 
   const sessao = await sessaoAssinada(daPagina);
   const resposta = form.get('resposta');
   if (resposta === 'sim' || resposta === 'nao') {
-    await gravarReaceite(sessao.id, REACEITE_VERSAO, resposta === 'sim');
+    await gravarReaceite(sessao.id, versaoDoForm(sessao, REACEITE_VERSAO, form), resposta === 'sim');
   }
   redirect('/casa');
 }
 
 /**
- * "Pode ler" / "Não quero mais" at the home (step 22): the reading opt-in on
- * or off. The panel reads it on every request, so it takes effect at once.
- * Like erasing, it needs no subscription: a lapsed one still decides who reads.
- * With a consent to answer, it only turns off.
+ * "Pode ler" / "Não quero mais" at the Conta (step 22): the
+ * reading opt-in on or off. The panel reads it on every request, so it takes
+ * effect at once. Like erasing, it needs no subscription: a lapsed one still
+ * decides who reads. With a consent to answer, it only turns off.
  */
 export async function mudarLeitura(daPagina: string, form: FormData): Promise<void> {
   const sessao = (await entradaAtual())?.sessao;
@@ -186,7 +201,7 @@ export async function mudarLeitura(daPagina: string, form: FormData): Promise<vo
   if (leitura === 'desligar' || (leitura === 'ligar' && !antesDaCasa(sessao))) {
     await definirLeitura(sessao.id, leitura === 'ligar');
   }
-  redirect('/casa');
+  redirect('/casa/conta');
 }
 
 export interface EstadoApagar {
@@ -217,14 +232,14 @@ export async function apagarDados(daPagina: string, _anterior: EstadoApagar, _fo
 }
 
 export interface EstadoEnvio {
-  erro: string | null;
-  /** What was pasted, so an error does not cost the person their paste (React resets the form). */
+  erro: ErroDoEnvio | null;
+  /** What was pasted, for when the form has no JavaScript to keep it (`useEnvio`). */
   texto: string;
 }
 
 /**
  * The import form: a PDF or pasted text. A problem with what was sent comes
- * back as a message on the form; success moves the session to `importou` and
+ * back as a code, which the form puts in words; success moves the session to `importou` and
  * the conversation shows the result.
  */
 export async function enviarCurriculo(
@@ -237,7 +252,7 @@ export async function enviarCurriculo(
 
   const texto = form.get('texto');
   const colado = typeof texto === 'string' ? texto : '';
-  const falhou = (erro: string): EstadoEnvio => ({ erro, texto: colado });
+  const falhou = (erro: ErroDoEnvio): EstadoEnvio => ({ erro, texto: colado });
 
   const arquivo = form.get('pdf');
   let entrada: EntradaImport;
@@ -246,7 +261,7 @@ export async function enviarCurriculo(
   } else if (colado.trim()) {
     entrada = { formato: 'texto', texto: colado };
   } else {
-    return falhou('Envie o PDF do currículo ou cole o texto.');
+    return falhou('vazio');
   }
 
   try {
@@ -255,14 +270,17 @@ export async function enviarCurriculo(
     if (!(erro instanceof ErroEstadoSessao)) {
       // A file it cannot read is recorded too: it is where people get stuck (step 26).
       await registrarErro({ origem: 'servidor', onde: 'import', erro, sessaoId: sessao.id, log: `import failed for session ${sessao.id}:` });
-      return falhou(erro instanceof ErroImport ? erro.message : 'Não consegui ler seu currículo agora. Tente de novo em alguns minutos.');
+      if (!(erro instanceof ErroImport)) return falhou('leitura');
+      return falhou(erro.codigo === 'longo' && entrada.formato === 'pdf' ? 'pdf_longo' : erro.codigo);
     }
   }
   redirect('/casa/conversa');
 }
 
 export interface EstadoArquivo {
-  erro: string | null;
+  erro: ErroDoArquivo | null;
+  /** Why a `recusado` file did not pass the check, in Portuguese. */
+  razao: string | null;
 }
 
 /**
@@ -276,8 +294,8 @@ export async function enviarArquivoDoCorpus(daPagina: string, _anterior: EstadoA
   if (sessao.estado !== 'consentiu') redirect('/casa/conversa');
 
   const arquivo = form.get('corpus');
-  if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: 'Escolha o arquivo .json que você baixou em “Baixar meu Corpus”.' };
-  if (arquivo.size > LIMITE_ARQUIVO) return { erro: 'Este arquivo passa de 5 MB: não é um Corpus da Clio.' };
+  if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: 'vazio', razao: null };
+  if (arquivo.size > LIMITE_ARQUIVO) return { erro: 'grande_demais', razao: null };
 
   try {
     await importarCorpusDeArquivo(sessao.id, await arquivo.text());
@@ -285,7 +303,7 @@ export async function enviarArquivoDoCorpus(daPagina: string, _anterior: EstadoA
     if (!(erro instanceof ErroEstadoSessao || erro instanceof ErroCorpusNaoVazio)) {
       // A refused file is recorded too, by its class only: it is where people get stuck (step 26).
       await registrarErro({ origem: 'servidor', onde: 'import', erro, sessaoId: sessao.id, log: `corpus file import failed for session ${sessao.id}:` });
-      return { erro: erro instanceof ErroArquivoDoCorpus ? erro.message : 'Não consegui importar o arquivo agora. Tente de novo em alguns minutos.' };
+      return erro instanceof ErroArquivoDoCorpus ? { erro: 'recusado', razao: erro.message } : { erro: 'importacao', razao: null };
     }
   }
   redirect('/casa/conversa');
@@ -314,39 +332,38 @@ export async function terminar(daPagina: string): Promise<void> {
   redirect('/casa');
 }
 
+/** How far the conversation was on the screen that says it ended (`ConversaParada`). Início does not send it. */
+function vistaDo(form: FormData): number | null {
+  const vista = form.get('vista');
+  return vista === null ? null : Number(vista);
+}
+
 /**
- * "Continuar a conversa" on the home. Once the interrogation has ended, it
- * opens a retomada (the open queue, the offer to stop allowed again); before,
- * the chat just goes on.
+ * "Continuar a conversa" once it ended: a retomada (the open queue, the offer
+ * to stop allowed again). An open conversation just goes on.
  */
-export async function continuarConversa(daPagina: string): Promise<void> {
-  const sessao = await sessaoDaAcao(daPagina);
-  if (emRetomada(sessao.estado) && sessao.estado !== 'gerando') {
-    const { id } = sessao;
-    await emSerie(id, () => retomar(id));
-  }
+export async function continuarConversa(daPagina: string, form: FormData): Promise<void> {
+  const { id } = await sessaoDaAcao(daPagina);
+  await reabrirConversa(id, 'continuar', vistaDo(form));
   redirect('/casa/conversa');
 }
 
-/** "Contar algo novo" on the home: a subject for a record that is not there yet, in front of the queue. */
-export async function contarAlgo(daPagina: string): Promise<void> {
-  const sessao = await sessaoDaAcao(daPagina);
-  if (['interrogando', 'pronto', 'encerrado'].includes(sessao.estado)) {
-    const { id } = sessao;
-    await emSerie(id, () => contarAlgoNovo(id));
-  }
+/** "Contar algo novo", there and on Início: a subject for a record that is not there yet, in front of the queue. */
+export async function contarAlgo(daPagina: string, form: FormData): Promise<void> {
+  const { id } = await sessaoDaAcao(daPagina);
+  await reabrirConversa(id, 'novo', vistaDo(form));
   redirect('/casa/conversa');
 }
 
 export interface EstadoCabecalho {
-  erro: string | null;
+  erro: ErroDoCabecalho | null;
   /** What was typed, so an error does not cost the person the form. */
   valores: Record<string, string>;
 }
 
 /**
- * The header form on the résumé page, before the first generation and as
- * "gerar de novo" after it: saved, then a new Version starts in the background
+ * The header form on the résumé page, before the first generation and to
+ * change it after that: saved, then a new Version starts in the background
  * and the page shows the waiting screen. Only once the interrogation has ended.
  */
 export async function enviarCabecalho(daPagina: string, _anterior: EstadoCabecalho, form: FormData): Promise<EstadoCabecalho> {
@@ -364,7 +381,7 @@ export async function enviarCabecalho(daPagina: string, _anterior: EstadoCabecal
   redirect('/casa/curriculo');
 }
 
-/** "Gerar de novo" on the home: a new Version with the header already given. */
+/** "Gerar de novo", on the résumé page: a new Version with the header already given. */
 export async function gerarDeNovo(daPagina: string): Promise<void> {
   const sessao = await sessaoDaAcao(daPagina);
   if (emRetomada(sessao.estado)) await novaGeracao(sessao.id);
@@ -382,7 +399,7 @@ export async function tentarDeNovo(daPagina: string): Promise<void> {
 // ---- o fim da sessão (passo 07) ----------------------------------------------
 
 export interface EstadoFim {
-  erro: string | null;
+  erro: ErroDoFim | null;
   /** How many times this form went through on this page (the screen thanks from the first). */
   enviados: number;
   /** What was typed, so an error does not cost the person the form (React resets it). */
@@ -406,7 +423,7 @@ async function enviarFim<T>(
   daPagina: string,
   anterior: EstadoFim,
   form: FormData,
-  ler: (form: FormData) => Lido<T>,
+  ler: (form: FormData) => Lido<T, ErroDoFim>,
   gravar: (sessaoId: string, dados: T) => Promise<boolean>,
 ): Promise<EstadoFim> {
   const sessao = await sessaoDaAcao(daPagina);
@@ -428,7 +445,7 @@ export async function enviarOpiniao(daPagina: string, anterior: EstadoFim, form:
 
 // ---- as vagas (passo 15) ------------------------------------------------------
 
-/** The Vagas consent, asked at "Achei uma vaga": yes goes on to paste the posting, no goes back home. */
+/** The Vagas consent, asked at "Achei uma vaga": yes goes on to paste the posting, no goes back to the list. */
 export async function responderVagas(daPagina: string, form: FormData): Promise<void> {
   const sessao = await sessaoDaAcao(daPagina);
   const resposta = form.get('resposta');
@@ -436,11 +453,11 @@ export async function responderVagas(daPagina: string, form: FormData): Promise<
     await responderConsentimentoVagas(sessao.id, resposta === 'sim');
     if (resposta === 'sim') redirect('/casa/vagas/nova');
   }
-  redirect('/casa');
+  redirect('/casa/vagas');
 }
 
 export interface EstadoVaga {
-  erro: string | null;
+  erro: ErroDaVaga | null;
   /** What was typed, so an error does not cost the person their paste. */
   valores: Record<string, string>;
 }
@@ -452,7 +469,7 @@ export interface EstadoVaga {
  */
 export async function colarVaga(daPagina: string, _anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
   const sessao = await sessaoDaAcao(daPagina);
-  if (!(await vagasLiberadas(sessao.id))) redirect('/casa');
+  if (!(await vagasLiberadas(sessao.id))) redirect('/casa/vagas');
   const lido = lerVagaColada(form);
   if (!lido.ok) {
     const valores = Object.fromEntries(['texto', 'empresa', 'cargo', 'link'].map((k) => [k, String(form.get(k) ?? '')]));
@@ -477,7 +494,11 @@ export async function lerDeNovo(daPagina: string, vagaId: string): Promise<void>
 export async function confirmarVaga(daPagina: string, vagaId: string, _anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
   const sessao = await sessaoDaAcao(daPagina);
   const lido = lerConfirmacao(form);
-  if (!lido.ok) return { erro: lido.erro, valores: { empresa: String(form.get('empresa') ?? ''), cargo: String(form.get('cargo') ?? '') } };
+  if (!lido.ok) {
+    // The gaps too: one that came back unmarked would count as "não usei".
+    const campos = [...form.keys()].filter((k) => k === 'empresa' || k === 'cargo' || k.startsWith('lacuna-'));
+    return { erro: lido.erro, valores: Object.fromEntries(campos.map((k) => [k, String(form.get(k))])) };
+  }
   await gravarConfirmacao(sessao.id, vagaId, lido.dados);
   redirect(`/casa/vagas/${vagaId}?salvo=1`);
 }
@@ -486,7 +507,7 @@ export async function confirmarVaga(daPagina: string, vagaId: string, _anterior:
 export async function apagarVaga(daPagina: string, vagaId: string): Promise<void> {
   const { id } = await sessaoAssinada(daPagina);
   await emSerie(id, () => esvaziarVaga(id, vagaId));
-  redirect('/casa');
+  redirect('/casa/vagas');
 }
 
 /**
@@ -523,7 +544,7 @@ export async function tentarDeNovoNaVaga(daPagina: string, vagaId: string): Prom
 }
 
 /**
- * "Responder às perguntas" on a confirmed Vaga (step 16): its conversation
+ * "Conversar sobre esta vaga" on a confirmed Vaga (step 16): its conversation
  * opens on the first of its queue. Another account's Vaga goes back home.
  */
 export async function conversarSobreAVaga(daPagina: string, vagaId: string): Promise<void> {
@@ -531,13 +552,16 @@ export async function conversarSobreAVaga(daPagina: string, vagaId: string): Pro
   const vaga = await vagaDaSessao(id, vagaId);
   if (!vaga) redirect('/casa');
   if (vaga.estagio !== 'confirmada') redirect(`/casa/vagas/${vagaId}`);
-  await emSerie(id, () => abrirConversaDaVaga(id, vagaId));
+  await abrirDaVaga(id, vagaId);
   redirect(`/casa/vagas/${vagaId}/conversa`);
 }
 
 export interface EstadoConfiguracao {
-  erro: string | null;
+  /** A code: the screen says it in the person's language. */
+  erro: ErroDaConfiguracao | null;
   salvo: boolean;
+  /** What was sent, so the form keeps it. Null before the first time. */
+  valores: { caminho: CaminhoModelo | null; modeloCodex: string } | null;
 }
 
 /**
@@ -548,13 +572,12 @@ export interface EstadoConfiguracao {
  */
 export async function salvarConfiguracao(_anterior: EstadoConfiguracao, form: FormData): Promise<EstadoConfiguracao> {
   if (modo() !== 'local') notFound();
-  const caminho = form.get('caminho');
-  if (typeof caminho !== 'string' || !(CAMINHOS_MODELO as readonly string[]).includes(caminho)) {
-    return { erro: 'Escolha um dos caminhos.', salvo: false };
-  }
-  const permitida = escolhaPermitida(caminho as CaminhoModelo, await statusDosCaminhos());
-  if (!permitida.ok) return { erro: permitida.motivo, salvo: false };
+  const caminho = CAMINHOS_MODELO.find((c) => c === form.get('caminho')) ?? null;
   const modelo = form.get('modeloCodex');
-  await gravarConfiguracao({ caminho: caminho as CaminhoModelo, modeloCodex: typeof modelo === 'string' ? modelo : null });
-  return { erro: null, salvo: true };
+  const valores = { caminho, modeloCodex: typeof modelo === 'string' ? modelo : '' };
+  if (!caminho) return { erro: { codigo: 'escolha' }, salvo: false, valores };
+  const permitida = escolhaPermitida(caminho, await statusDosCaminhos());
+  if (!permitida.ok) return { erro: permitida.motivo, salvo: false, valores };
+  await gravarConfiguracao({ caminho, modeloCodex: valores.modeloCodex });
+  return { erro: null, salvo: true, valores };
 }

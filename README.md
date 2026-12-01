@@ -24,7 +24,9 @@ Quando você não sabe o número, a pergunta muda até chegar numa âncora, e o 
 
 1. **Você manda** o currículo que já tem, em PDF ou colado do LinkedIn.
 2. **Ela pergunta**, uma pergunta por vez: o que é essa empresa, melhorou quanto, comparado com quê.
-3. **Sai** um currículo de uma página em inglês, cada linha nova ao lado do que você tinha escrito. Para cada vaga, você cola o anúncio e sai uma versão feita para ela. Se a vaga pede algo que nada do que você contou mostra, o currículo da vaga diz "não coberto": a linha não é inventada.
+3. **Sai** um currículo de uma página em inglês. Na área Currículo, um mapa vai da sua carreira a cada história: a linha que saiu no currículo, o que você contou, os números com a origem deles e o que estava no currículo antigo. Para cada vaga, você cola o anúncio e sai uma versão feita para ela. Se a vaga pede algo que nada do que você contou mostra, o currículo da vaga diz "não coberto": a linha não é inventada.
+
+![Uma história no mapa da área Currículo, com dados inventados: a linha do currículo, o que a pessoa contou e cada resultado com a origem, "você afirmou" ou "estimado com você"](docs/imagens/historia.jpg)
 
 O seu Corpus (tudo o que você contou) é seu: dá para baixar o arquivo e levá-lo para a versão local, ou apagar tudo.
 
@@ -75,9 +77,9 @@ npm run db:migrate
 MODO=local npm run dev           # e abra http://localhost:3000
 ```
 
-**No Windows,** o `next dev` com Turbopack (o padrão) quebra ao baixar as fontes do Google ("next/font/google queries have exactly one entry"). Use o webpack: `MODO=local npx next dev --webpack`. No Linux, o Turbopack funciona (conferido em 2026-11-05, dentro da imagem).
+**No Windows,** o `next dev` com Turbopack (o padrão) funciona (conferido em 2026-12-01). Antes, ele quebrava ao baixar as fontes do Google, que agora ficam no repositório, em `src/fontes/`. No Linux, foi conferido em 2026-11-05, dentro da imagem.
 
-**Pela assinatura, em vez da chave:** em "Configuração", no rodapé da sua página (só no `MODO=local`), escolha por onde o app fala com o modelo: a chave da API da Anthropic (o padrão), a assinatura do Claude ou a do ChatGPT. A escolha fica no banco e vale da próxima pergunta em diante. A tela confere cada caminho nesta máquina e desliga, com o motivo, o que não está pronto:
+**Pela assinatura, em vez da chave:** na Conta, abra a Configuração (só no `MODO=local`) e escolha por onde o app fala com o modelo: a chave da API da Anthropic (o padrão), a assinatura do Claude ou a do ChatGPT. A escolha fica no banco e vale da próxima pergunta em diante. A tela confere cada caminho nesta máquina e desliga, com o motivo, o que não está pronto:
 
 - **Claude:** o [Claude Code](https://code.claude.com) instalado e logado com a conta do Claude.ai (`claude auth status`). O app chama o `claude -p` sem modificação.
 - **ChatGPT:** o [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) instalado e logado com a conta do ChatGPT (`codex login status`). O app chama o `codex exec` sem poder rodar nada: sandbox somente leitura, sem shell, sem a sua configuração do Codex (e com ela os MCP), sem `AGENTS.md`, sem a sua chave da OpenAI no ambiente. O modelo é o padrão do seu Codex, a não ser que você fixe outro na tela.
@@ -97,7 +99,7 @@ As chamadas pelas assinaturas aparecem com "custo não medido", e uma assinatura
 | `APP_URL` | O endereço que vai nos links. Vazio: `http://localhost:3000` |
 | `TETO_SESSAO_USD` | O teto de gasto por sessão, em dólar. Vazio: US$ 3 |
 | `ADMIN_TOKEN` | Só no hospedado: a senha do painel `/admin` |
-| `CONTATO_WHATSAPP` | Só no hospedado: o número que os links de convite da landing abrem no WhatsApp. Vazio: os links mandam e-mail |
+| `CONTATO_WHATSAPP` | Só no hospedado: o número que "Chamar o Daniel no WhatsApp" abre, quando acabam as versões de uma vaga. Vazio: o botão manda e-mail |
 
 ## Sem o Jev
 
@@ -116,3 +118,4 @@ O modelo lê o que você contou e devolve uma Selection: um JSON validado com o 
 - `docs/deploy.md`: como o hospedado sobe
 - `CONTRIBUTING.md`: como contribuir, o CLA e o fluxo de passos
 - `LICENSE`: AGPL-3.0
+- `src/fontes/`: as fontes, cada uma com a sua licença (SIL Open Font License 1.1) e a sua origem

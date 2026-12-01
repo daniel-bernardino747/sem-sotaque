@@ -3,12 +3,13 @@
 
 'use client';
 
-import { useActionState, useState } from 'react';
-
 import { LIMITE_ARQUIVO } from '@/arquivo-do-corpus/limites';
+import { useLingua } from '@/lingua/cliente';
 
 import type { EstadoArquivo } from '../acoes';
+import { TEXTOS_DE_IMPORTAR } from '../_textos/importar';
 import { BotaoEnviar } from './botao-enviar';
+import { useArquivo, useEnvio } from './envio';
 
 /**
  * The import screen's third door (step 27): the file "Baixar meu Corpus"
@@ -19,39 +20,41 @@ export function EnvioArquivoDoCorpus({
 }: {
   enviar: (anterior: EstadoArquivo, form: FormData) => Promise<EstadoArquivo>;
 }) {
-  const [estado, acao] = useActionState(enviar, { erro: null });
-  const [erroArquivo, setErroArquivo] = useState<string | null>(null);
-  const erro = erroArquivo ?? estado.erro;
+  const t = TEXTOS_DE_IMPORTAR[useLingua()].arquivo;
+  const { estado, enviando, mudar, form } = useEnvio<EstadoArquivo>(enviar, { erro: null, razao: null });
+  const { erro } = estado;
+  const recusado = erro === 'grande_demais' || erro === 'recusado';
+  const corpus = useArquivo(estado, recusado);
 
   return (
-    <form action={acao} className="envio" aria-labelledby="arquivo-titulo">
-      <h2 id="arquivo-titulo">Tenho um arquivo da Clio</h2>
-      <p>
-        Se você já contou a sua carreira aqui ou numa instância sua, traga o arquivo de “Baixar meu Corpus”. Ela volta
-        como estava, com os números, e a conversa continua do que ficou em aberto.
-      </p>
-      <label className="campo arquivo">
-        <span>O arquivo do seu Corpus (.json)</span>
+    <form {...form} className="c-cartao clio-importar-form" aria-labelledby="arquivo-titulo">
+      <h2 id="arquivo-titulo">{t.titulo}</h2>
+      <p>{t.texto}</p>
+      <label className="c-campo">
+        {t.campo}
         <input
+          ref={corpus}
           type="file"
           name="corpus"
           accept=".json,application/json"
+          disabled={enviando}
+          aria-invalid={recusado}
           onChange={(e) => {
             const arquivo = e.currentTarget.files?.[0];
-            const grande = arquivo !== undefined && arquivo.size > LIMITE_ARQUIVO;
-            setErroArquivo(grande ? 'Este arquivo passa de 5 MB: não é um Corpus da Clio.' : null);
-            if (grande) e.currentTarget.value = '';
+            mudar({ erro: arquivo && arquivo.size > LIMITE_ARQUIVO ? 'grande_demais' : null, razao: null });
           }}
         />
       </label>
-      {erro && (
-        <p role="alert" className="erro">
-          {erro}
+      {erro && !enviando && (
+        <p role="alert" className="c-erro">
+          {t.erros[erro]} {erro === 'recusado' && <span lang="pt-BR">{estado.razao}</span>}
         </p>
       )}
-      <BotaoEnviar pendente="Importando…" className="vazado">
-        Importar o arquivo
-      </BotaoEnviar>
+      <div className="c-botoes c-empilha">
+        <BotaoEnviar pendente={t.importando} className="c-botao">
+          {t.importar}
+        </BotaoEnviar>
+      </div>
     </form>
   );
 }

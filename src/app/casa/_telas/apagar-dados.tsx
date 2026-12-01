@@ -3,24 +3,23 @@
 
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useId, useState } from 'react';
+
+import { useLingua } from '@/lingua/cliente';
 
 import type { EstadoApagar } from '../acoes';
+import { TEXTOS_DE_APAGAR, type TextosDeApagar } from '../_textos/apagar';
 import { BotaoEnviar } from './botao-enviar';
 
 /**
  * What the confirmation says. `comConta`: hosted, where the account goes with
  * the data; MODO=local has no account to speak of (step 23).
  */
-export function avisoDeApagar({ comConta, cancelaAssinatura }: { comConta: boolean; cancelaAssinatura: boolean }): string {
-  return [
-    `O seu currículo, as respostas e o currículo gerado somem para sempre${comConta ? ', e a sua conta sai junto' : ''}.`,
-    cancelaAssinatura &&
-      'A assinatura é cancelada na hora, e o resto do trimestre não volta: o reembolso só vale nos 7 dias depois de assinar.',
-    'Não dá para desfazer.',
-  ]
-    .filter(Boolean)
-    .join(' ');
+export function avisoDeApagar(
+  t: TextosDeApagar,
+  { comConta, cancelaAssinatura }: { comConta: boolean; cancelaAssinatura: boolean },
+): string {
+  return [comConta ? t.someComConta : t.some, cancelaAssinatura && t.assinatura, t.semVolta].filter(Boolean).join(' ');
 }
 
 /**
@@ -41,39 +40,56 @@ export function ApagarDados({
   /** The session has a Corpus to take. */
   baixarAntes?: boolean;
 }) {
+  const t = TEXTOS_DE_APAGAR[useLingua()];
+  // The Conta has two of these: its own and the foot's.
+  const idDoTitulo = useId();
   const [confirmando, setConfirmando] = useState(false);
+  // Each step takes the place of the button that had the focus: the focus
+  // goes along, always to a button that erases nothing.
+  const [desistiu, setDesistiu] = useState(false);
   const [estado, acao] = useActionState(apagar, { erro: false });
 
   if (!confirmando) {
     return (
-      <button type="button" className="discreto" onClick={() => setConfirmando(true)}>
-        Apagar meus dados
+      <button type="button" className="c-link c-risco" autoFocus={desistiu} onClick={() => setConfirmando(true)}>
+        {t.apagar}
       </button>
     );
   }
 
   return (
-    <form action={acao} className="confirmar-apagar" role="alertdialog" aria-labelledby="apagar-titulo">
-      <p id="apagar-titulo">
-        <strong>Apagar tudo?</strong> {avisoDeApagar({ comConta, cancelaAssinatura })}
+    <form action={acao} className="c-aviso c-alerta" role="alertdialog" aria-labelledby={idDoTitulo}>
+      <p id={idDoTitulo}>
+        <strong>{t.titulo}</strong> {avisoDeApagar(t, { comConta, cancelaAssinatura })}
       </p>
       {baixarAntes && (
         <p>
-          Antes, se quiser, <a href="/casa/exportar/arquivo" download>baixe o seu Corpus</a>: com o arquivo, você traz
-          tudo de volta aqui ou numa instância sua.
+          {t.baixar.antes}
+          <a href="/casa/exportar/arquivo" download className="c-link">
+            {t.baixar.link}
+          </a>
+          {t.baixar.depois}
         </p>
       )}
       {estado.erro && (
-        <p className="erro" role="alert">
-          Não deu para cancelar a assinatura, então nada foi apagado. Tente de novo.
+        <p className="c-erro" role="alert">
+          {t.erro}
         </p>
       )}
-      <div className="botoes">
-        <BotaoEnviar pendente="Apagando…" className="perigo">
-          Sim, apagar tudo
+      <div className="c-botoes c-empilha">
+        <BotaoEnviar pendente={t.apagando} className="c-botao c-perigo">
+          {t.confirmar}
         </BotaoEnviar>
-        <button type="button" onClick={() => setConfirmando(false)}>
-          Cancelar
+        <button
+          type="button"
+          className="c-botao"
+          autoFocus
+          onClick={() => {
+            setDesistiu(true);
+            setConfirmando(false);
+          }}
+        >
+          {t.cancelar}
         </button>
       </div>
     </form>

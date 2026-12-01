@@ -5,14 +5,14 @@ import { redirect } from 'next/navigation';
 
 import { entradaAtual } from '@/conta/servidor';
 import { corpusDaSessao } from '@/db';
+import { linguaAtual } from '@/lingua/servidor';
 
-import { Moldura, VoltarParaACasa } from '../_telas/moldura';
+import { Moldura } from '../_telas/moldura';
+import { TEXTOS_DE_EXPORTAR } from '../_textos/exportar';
+
+import '../_telas/ajustes.css';
 
 export const metadata = { robots: { index: false, follow: false } };
-
-/** Shown only when some Affiliation is confidential (C8): the file carries the real name. */
-const AVISO_DAS_CONFIDENCIAIS =
-  'O arquivo traz o nome das empresas marcadas como confidenciais. Só mande para quem pode saber.';
 
 /**
  * "Baixar meu Corpus" (step 27): what the file holds and the button that
@@ -23,40 +23,36 @@ const AVISO_DAS_CONFIDENCIAIS =
 export default async function PaginaDeExportar() {
   const entrada = await entradaAtual();
   if (!entrada?.sessao) redirect('/entrar');
-  const corpus = await corpusDaSessao(entrada.sessao.id);
+  const [corpus, lingua] = await Promise.all([corpusDaSessao(entrada.sessao.id), linguaAtual()]);
+  const t = TEXTOS_DE_EXPORTAR[lingua];
   const vazio = corpus.affiliations.length === 0 && corpus.accomplishments.length === 0;
   const confidenciais = corpus.affiliations.some((a) => a.confidencial);
 
   return (
-    <Moldura>
-      <VoltarParaACasa />
-      <h1>Baixar o seu Corpus</h1>
+    <Moldura area="conta">
+      <h1>{t.titulo}</h1>
       {vazio ? (
-        <p>Você ainda não me contou nada, então não há o que baixar.</p>
+        <p>{t.vazio}</p>
       ) : (
         <>
-          <p>
-            O seu Corpus é tudo o que você me contou da sua carreira: onde trabalhou e estudou, o que fez e os números,
-            com o cabeçalho do currículo. Ele sai num arquivo .json, que é seu.
-          </p>
-          <ul>
-            <li>
-              Para levar a outra instância da Clio, ou trazer de volta: na tela do currículo, escolha “Tenho um
-              arquivo da Clio”. A conversa continua de onde parou.
-            </li>
-            <li>Para mostrar a alguém, mande o arquivo. Ele também se lê fora do app.</li>
-          </ul>
-          <p>A conversa, as vagas e os currículos gerados não vão no arquivo.</p>
+          <section className="c-cartao">
+            <p>{t.texto}</p>
+            <ul className="clio-corpus-usos">
+              <li>{t.levar}</li>
+              <li>{t.mostrar}</li>
+            </ul>
+            <p>{t.fora}</p>
+          </section>
           {confidenciais && (
-            <p className="mudou" role="note">
-              {AVISO_DAS_CONFIDENCIAIS}
+            <p className="c-aviso" role="note">
+              {t.confidenciais}
             </p>
           )}
-          <p className="seguir">
-            <a href="/casa/exportar/arquivo" download className="botao primario">
-              Baixar meu Corpus
+          <div className="c-botoes c-empilha">
+            <a className="c-botao c-primario" href="/casa/exportar/arquivo" download>
+              {t.baixar}
             </a>
-          </p>
+          </div>
         </>
       )}
     </Moldura>

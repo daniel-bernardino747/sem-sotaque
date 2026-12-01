@@ -11,18 +11,20 @@ import { CaixaDeEntrada } from './caixa-de-entrada';
 import { ProvedorDaContagem } from './contagem';
 import { Conversa } from './conversa';
 import { Fio } from './fio';
-import { FONTES } from './fontes';
-import type { Lingua } from './lingua';
+import { FONTES } from '../_visual/fontes';
+import type { Lingua } from '@/lingua';
 import { NAO_LIDAS } from './linhas';
 import { Pastas } from './pastas';
 import { PorVaga } from './por-vaga';
 import { Respostas } from './respostas';
 import { TEXTOS } from './textos';
 import { TrocaDeLingua } from './troca-de-lingua';
+import '../_visual/tokens.css';
+import '../_visual/componentes.css';
 import './landing.css';
 
 /** Where every "Entrar" goes, and the price's "Assinar": sign in, then the paywall in the home (step 21). */
-const ENTRAR = '/entrar';
+const ENTRAR: Record<Lingua, string> = { pt: '/entrar', en: '/en/entrar' };
 
 const ROSTO = '/clio/clio-rosto.webp';
 
@@ -79,7 +81,7 @@ function Numeral({ i }: { i: number }) {
 export function Landing({ lingua }: { lingua: Lingua }) {
   const t = TEXTOS[lingua];
   return (
-    <div className={`landing ${FONTES}`} lang={t.htmlLang}>
+    <div className={`landing clio-base ${FONTES}`} lang={t.htmlLang}>
       <ProvedorDaContagem inicial={NAO_LIDAS}>
         <a className="skip" href="#conteudo">
           {t.pular}
@@ -94,7 +96,7 @@ export function Landing({ lingua }: { lingua: Lingua }) {
             <Busca t={t.busca} />
             <div className="top-actions">
               <TrocaDeLingua lingua={lingua} aria={t.linguaAria} />
-              <a className="enter" href={ENTRAR}>
+              <a className="enter" href={ENTRAR[lingua]}>
                 {t.entrar}
               </a>
               <a className="btn btn-primary btn-small" href="#preco">
@@ -177,10 +179,10 @@ export function Landing({ lingua }: { lingua: Lingua }) {
                       <p>{t.como.passos[0].p}</p>
                       <span className="attach">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#fff" stroke="#545c67" strokeWidth="1.5" strokeLinejoin="round" />
-                          <path d="M14 2.5V7h4.5" fill="none" stroke="#545c67" strokeWidth="1.5" />
-                          <rect x="3.5" y="12" width="11" height="6" rx="1.2" fill="#a3302a" />
-                          <text x="9" y="16.6" textAnchor="middle" fontSize="4.6" fontFamily="Arial,sans-serif" fontWeight="700" fill="#fff">
+                          <path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="var(--surface)" stroke="var(--muted)" strokeWidth="1.5" strokeLinejoin="round" />
+                          <path d="M14 2.5V7h4.5" fill="none" stroke="var(--muted)" strokeWidth="1.5" />
+                          <rect x="3.5" y="12" width="11" height="6" rx="1.2" fill="var(--reject)" />
+                          <text x="9" y="16.6" textAnchor="middle" fontSize="4.6" fontFamily="Arial,sans-serif" fontWeight="700" fill="var(--surface)">
                             PDF
                           </text>
                         </svg>
@@ -217,16 +219,10 @@ export function Landing({ lingua }: { lingua: Lingua }) {
             {/* 6. Número */}
             <section className="pane pane-pad" aria-labelledby="h-numero">
               <div className="numbers">
-                <svg className="tilde-art" viewBox="0 0 200 120" role="img" aria-label={t.numero.aria}>
-                  {/* The fonts come from next/font under generated names: the SVG reaches them through the page's variables. */}
-                  <text x="4" y="86" style={{ fontFamily: 'var(--font-display)' }} fontWeight="800" fontSize="84" fill="#13161b" letterSpacing="-4">
-                    ~30
-                  </text>
-                  <path d="M18 96c10 8 30 10 48 4" fill="none" stroke="#0a6a5a" strokeWidth="2.5" strokeLinecap="round" />
-                  <text x="10" y="116" style={{ fontFamily: 'var(--font-mono)' }} fontSize="11.5" fill="#0a6a5a">
-                    {t.numero.citacao}
-                  </text>
-                </svg>
+                <div className="tilde-art" role="img" aria-label={t.numero.aria}>
+                  <span className="c-estimado tilde-n">~30</span>
+                  <span className="tilde-q">{t.numero.citacao}</span>
+                </div>
                 <div>
                   <h2 id="h-numero">{t.numero.titulo}</h2>
                   <p style={{ marginTop: 14 }}>{t.numero.texto}</p>
@@ -255,11 +251,11 @@ export function Landing({ lingua }: { lingua: Lingua }) {
                     R$ 99<small> {t.preco.porTrimestre}</small>
                   </p>
                   <p className="per">{t.preco.per}</p>
-                  <a className="btn btn-primary" href={ENTRAR}>
+                  <a className="btn btn-primary" href={ENTRAR[lingua]}>
                     {t.assinar}
                   </a>
                   <p className="signin">
-                    {t.preco.jaTem} <a href={ENTRAR}>{t.entrar}</a>
+                    {t.preco.jaTem} <a href={ENTRAR[lingua]}>{t.entrar}</a>
                   </p>
                 </div>
                 <div className="terms">

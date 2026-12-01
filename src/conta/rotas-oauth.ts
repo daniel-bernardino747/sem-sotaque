@@ -4,11 +4,12 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { opcoesDoCookie } from '@/cookie';
 import { entrar } from '@/db';
 import { registrarErro } from '@/erros';
 import { modo } from '@/modo';
 
-import { COOKIE_CONTA, OPCOES_COOKIE_CONTA, opcoesDoCookie } from './acesso';
+import { COOKIE_CONTA, OPCOES_COOKIE_CONTA } from './acesso';
 import { COOKIE_OAUTH, iniciar, lerIda, perfilDoRetorno, provedorDaRota, VALIDADE_OAUTH_S } from './oauth';
 
 /**

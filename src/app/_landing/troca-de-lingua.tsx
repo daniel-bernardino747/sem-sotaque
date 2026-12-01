@@ -5,7 +5,9 @@
 
 import type { MouseEvent } from 'react';
 
-import { ROTA, type Lingua } from './lingua';
+import type { Lingua } from '@/lingua';
+
+import { ROTA } from './lingua';
 
 /**
  * PT | EN (the prototype's last script): switching keeps the reader at the

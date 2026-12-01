@@ -3,8 +3,8 @@
 
 import { connection } from 'next/server';
 
-import { Apagado } from '@/app/casa/_telas/apagado';
-import { Faixa } from '@/app/marca';
+import { DadosApagados } from '@/app/_publica/apagado';
+import { linguaAtual } from '@/lingua/servidor';
 import { modo } from '@/modo';
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -13,10 +13,5 @@ export const metadata = { robots: { index: false, follow: false } };
 export default async function PaginaDoApagado() {
   // Per request: the same image runs both modes.
   await connection();
-  return (
-    <>
-      <Faixa />
-      <Apagado deConta local={modo() === 'local'} />
-    </>
-  );
+  return <DadosApagados lingua={await linguaAtual()} deConta local={modo() === 'local'} />;
 }

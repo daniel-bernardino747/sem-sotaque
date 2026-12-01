@@ -20,11 +20,14 @@ describe('lerCabecalho', () => {
     expect(lerCabecalho(form({ github: '@ana-dev' }))).toMatchObject({ ok: true, cabecalho: { github: 'github.com/ana-dev' } });
   });
 
-  it('says what is wrong, in Portuguese', () => {
-    expect(lerCabecalho(form({ email: 'ana' }))).toEqual({ ok: false, erro: 'Esse e-mail não parece certo.' });
-    expect(lerCabecalho(form({ linkedin: 'ana' }))).toMatchObject({ ok: false });
-    expect(lerCabecalho(form({ local: 'Recife' }))).toMatchObject({ ok: false });
-    expect(lerCabecalho(form({ local: 'Recife, Brazil (remoto)' }))).toMatchObject({ ok: false });
-    expect(lerCabecalho(form({ github: 'https://gitlab.com/x/y' }))).toMatchObject({ ok: false });
+  it.each([
+    [{ nome: 'A' }, 'nome'],
+    [{ email: 'ana' }, 'email'],
+    [{ linkedin: 'ana' }, 'linkedin'],
+    [{ github: 'https://gitlab.com/x/y' }, 'github'],
+    [{ local: 'Recife' }, 'local'],
+    [{ local: 'Recife, Brazil (remoto)' }, 'disponibilidade'],
+  ])('says what is wrong with %j by a code, which the screen says in its own language', (campos, erro) => {
+    expect(lerCabecalho(form(campos))).toEqual({ ok: false, erro });
   });
 });

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { afterAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
 import { contaDoAcesso, criarTester, sessaoDaConta, type Perfil } from '@/db';
 import { fecharDb } from '@/db/client';
@@ -26,9 +26,12 @@ vi.mock('./oauth', async (original) => ({
 const { COOKIE_CONTA } = await import('./acesso');
 const { COOKIE_OAUTH } = await import('./oauth');
 const { irParaOProvedor, voltarDoProvedor } = await import('./rotas-oauth');
+const { COOKIE_LINGUA, linguaAtual } = await import('@/lingua/servidor');
+const { GET: entrarPelaLandingEmIngles } = await import('@/app/en/entrar/route');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
+afterEach(() => vi.unstubAllEnvs());
 
 beforeEach(() => {
   navegador.clear();
@@ -105,4 +108,26 @@ describe.skipIf(semBanco)('o OAuth', () => {
     expect(navegador.has(COOKIE_CONTA)).toBe(false);
   });
 
+  it('from the landing in English: signed in, home, and in English', async () => {
+    vi.stubEnv('INGLES', 'ligado');
+    expect(await destino(entrarPelaLandingEmIngles())).toBe('/entrar');
+    expect(await idaEVolta()).toBe('/casa');
+    expect(await linguaAtual()).toBe('en');
+  });
+
+  it('from the landing in English, with the lock off: the whole way writes no language cookie', async () => {
+    vi.stubEnv('INGLES', '');
+    expect(await destino(entrarPelaLandingEmIngles())).toBe('/entrar');
+    expect(await idaEVolta()).toBe('/casa');
+    expect(navegador.has(COOKIE_CONTA)).toBe(true);
+    expect(navegador.has(COOKIE_LINGUA)).toBe(false);
+  });
+
+  it('nothing in the address chooses where the sign-in ends', async () => {
+    const fora = 'volta=https://fora.exemplo&destino=//fora.exemplo&next=https://fora.exemplo&lingua=//fora.exemplo';
+    const ida = new URL(await destino(irParaOProvedor(pedido(`/api/auth/github?${fora}`), 'github')));
+    const state = ida.searchParams.get('state')!;
+    const volta = pedido(`/api/auth/callback/github?code=abc&state=${state}&${fora}`);
+    expect(await destino(voltarDoProvedor(volta, 'github'))).toBe('/casa');
+  });
 });

@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 
-import type { Lingua } from './lingua';
+import type { Lingua } from '@/lingua';
 
 /**
  * The landing's words, one object per language (step 29), from the approved
@@ -171,6 +171,8 @@ export type Textos = {
         tipo: string;
         historia: string;
         star: [string, string, string, string];
+        /** The number `star` states, word for word, if it states one. */
+        afirmado?: string;
         abertura: string;
         seguinte: string;
       }[];
@@ -436,7 +438,7 @@ const PT: Textos = {
             'Você lê, troca o que não soa como você, e cada número continua com a origem dele.',
           ],
           animacao:
-            'Animação: uma vaga da Brightloop pede APIs de pagamento, menos chamados de suporte e plantão. Das cinco histórias do Rodrigo, as três que respondem a isso acendem e viram um pitch de três frases em inglês, de uns dois minutos, com o “~30” marcado como algo que ele disse.',
+            'Animação: uma vaga da Brightloop pede APIs de pagamento, menos chamados de suporte e plantão. Das cinco histórias do Rodrigo, as três que respondem a isso acendem e viram um pitch de três frases em inglês, de uns dois minutos, com o “~30” marcado como estimado.',
         },
       },
       {
@@ -473,7 +475,7 @@ const PT: Textos = {
         'I fixed the charges API behind ~30 support calls a week, and ran its on-call rotation.',
         'Brightloop has the same problem, at a bigger scale.',
       ],
-      origem: 'você disse',
+      origem: 'estimado',
       tempo: '~2 min',
     },
     treino: {
@@ -504,6 +506,7 @@ const PT: Textos = {
             'chave de idempotência em cada cobrança',
             'zero cobrança duplicada desde então',
           ],
+          afirmado: 'zero',
           abertura: 'On our charges API, I added idempotency keys so a retry never charged twice…',
           seguinte: 'What if the provider times out?',
         },
@@ -787,7 +790,7 @@ const EN: Textos = {
             'You read it, change what doesn’t sound like you, and every number keeps its source.',
           ],
           animacao:
-            'Animation: a Brightloop job asks for payments APIs, less support load and on-call. Of Rodrigo’s five stories, the three that answer it light up and become a three-sentence pitch in English, about two minutes long, with the “~30” marked as something he said.',
+            'Animation: a Brightloop job asks for payments APIs, less support load and on-call. Of Rodrigo’s five stories, the three that answer it light up and become a three-sentence pitch in English, about two minutes long, with the “~30” marked as estimated.',
         },
       },
       {
@@ -824,7 +827,7 @@ const EN: Textos = {
         'I fixed the charges API behind ~30 support calls a week, and ran its on-call rotation.',
         'Brightloop has the same problem, at a bigger scale.',
       ],
-      origem: 'you said',
+      origem: 'estimated',
       tempo: '~2 min',
     },
     treino: {
@@ -855,6 +858,7 @@ const EN: Textos = {
             'an idempotency key on every charge',
             'zero duplicate charges since',
           ],
+          afirmado: 'zero',
           abertura: 'On our charges API, I added idempotency keys so a retry never charged twice…',
           seguinte: 'What if the provider times out?',
         },

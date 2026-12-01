@@ -1,0 +1,267 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The Vagas, the way a new one comes in and its page, from the approved prototype.
+ * Every rule is under `.clio-app`, so none reaches the panel.
+ */
+
+/* ---- the list ---- */
+
+.clio-app .clio-vagas {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  list-style: none;
+}
+
+.clio-app .clio-vagas li + li {
+  border-top: 1px solid var(--line);
+}
+
+.clio-app .clio-vagas a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  min-height: 72px;
+  padding: 14px 18px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* Inside, not around: the list cuts what goes past its corners. */
+.clio-app .clio-vagas a:focus-visible {
+  border-radius: var(--r);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .clio-app .clio-vagas a:hover {
+    background: var(--surface-2);
+  }
+}
+
+.clio-app .clio-vaga-nome {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- a new one: the consent, and the forms ---- */
+
+.clio-app .clio-vaga-aceite,
+.clio-app .clio-vaga-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.clio-app .clio-vaga-link {
+  display: grid;
+  gap: 6px;
+}
+
+.clio-app .clio-vaga-falhou {
+  display: grid;
+  gap: 12px;
+}
+
+.clio-app .clio-vaga-form fieldset {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* Floated, it leaves the border of the card whole. */
+.clio-app .clio-vaga-form legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font: 700 19px/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.clio-app .clio-vaga-form ul {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clio-app .clio-vaga-form li {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.clio-app .clio-vaga-form > .c-botao {
+  justify-self: start;
+}
+
+@media (max-width: 480px) {
+  .clio-app .clio-vaga-form > .c-botao {
+    justify-self: stretch;
+  }
+}
+
+/* ---- what the person already told ---- */
+
+.clio-app .clio-vaga-cobertos summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* `flex` takes away the browser's own arrow. */
+.clio-app .clio-vaga-cobertos summary::before {
+  content: '+';
+  width: 1ch;
+}
+
+.clio-app .clio-vaga-cobertos[open] summary::before {
+  content: '−';
+}
+
+.clio-app .clio-vaga-cobertos ul {
+  margin: 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* ---- a Vaga: its two tabs ---- */
+
+/* Wide, as in the prototype, the wait too: the PDF is a page. */
+.clio-app .clio-tela:has(> .clio-vaga-tela) {
+  max-width: 1000px;
+}
+
+/* The space between its parts is the frame's. */
+.clio-app .clio-vaga-tela {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+
+.clio-app .clio-vaga-abas {
+  display: flex;
+  border-bottom: 1px solid var(--control);
+}
+
+.clio-app .clio-vaga-aba {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: 600 16px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+/* The line says it too, not only the green. */
+.clio-app .clio-vaga-aba[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.clio-app .clio-vaga-aba:focus-visible {
+  /* The frame rounds what has the focus; the line under a tab stays straight. */
+  border-radius: 0;
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .clio-app .clio-vaga-aba[aria-selected='false']:not(:disabled):hover {
+    border-color: transparent;
+    background: var(--surface-2);
+  }
+
+  .clio-app .clio-vaga-aba[aria-selected='true']:not(:disabled):hover {
+    border-color: transparent transparent var(--accent);
+  }
+}
+
+.clio-app .clio-vaga-painel {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* `display` above would show it. */
+.clio-app .clio-vaga-painel[hidden] {
+  display: none;
+}
+
+/* The PDF on the page: only on a computer. A phone opens it in its own viewer (V10). */
+.clio-app .clio-vaga-pdf {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .clio-app .clio-vaga-pdf {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+}
+
+/* A tablet is wide too, and would leave it blank. */
+@media (pointer: coarse) {
+  .clio-app .clio-vaga-pdf {
+    display: none;
+  }
+}
+
+.clio-app .clio-vaga-pdf object {
+  display: block;
+  width: 100%;
+  /* A4 is 1 : 1.414; a little taller fits the viewer's toolbar. */
+  aspect-ratio: 1 / 1.45;
+}
+
+.clio-app .clio-vaga-pdf p {
+  padding: 18px;
+}
+
+/* What it asks for, each with its line or without one. */
+.clio-app .clio-vaga-pedidos {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  list-style: none;
+}
+
+.clio-app .clio-vaga-pedidos li {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 18px;
+  overflow-wrap: anywhere;
+}
+
+.clio-app .clio-vaga-pedidos li + li {
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clio-app .clio-vaga-aba {
+    transition: none;
+  }
+}

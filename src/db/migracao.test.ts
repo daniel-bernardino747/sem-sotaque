@@ -14,23 +14,13 @@ import path from 'node:path';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
+import { apagarBanco, criarBanco, RAIZ, urlDerivada } from './banco-de-teste';
 import { migrar, PASTA_MIGRACOES } from './migrate';
 import { TEST_DATABASE_URL } from './test-setup';
 
 const semBanco = !inject('bancoDisponivel');
 
-const url = new URL(TEST_DATABASE_URL);
-const NOME = `${url.pathname.slice(1)}_migracao`;
-const admin = () => {
-  const u = new URL(TEST_DATABASE_URL);
-  u.pathname = '/postgres';
-  return postgres(u.toString(), { max: 1, onnotice: () => {} });
-};
-const urlDoBanco = () => {
-  const u = new URL(TEST_DATABASE_URL);
-  u.pathname = `/${NOME}`;
-  return u.toString();
-};
+const URL_DO_BANCO = urlDerivada(TEST_DATABASE_URL, 'migracao');
 
 /** The migrations folder as it was before step 14: up to `ultima`. */
 function pastaAte(ultima: string): string {
@@ -49,22 +39,18 @@ describe.skipIf(semBanco)('migração 0008: gerações com histórico', () => {
   const pastas: string[] = [];
 
   beforeAll(async () => {
-    const a = admin();
-    await a.unsafe(`drop database if exists "${NOME}"`);
-    await a.unsafe(`create database "${NOME}"`);
-    await a.end();
+    await apagarBanco(URL_DO_BANCO);
+    await criarBanco(URL_DO_BANCO, RAIZ);
     const antiga = pastaAte('0007_avaliador');
     pastas.push(antiga);
-    await migrar(urlDoBanco(), antiga);
-    banco = postgres(urlDoBanco(), { max: 1, onnotice: () => {} });
+    await migrar(URL_DO_BANCO, antiga);
+    banco = postgres(URL_DO_BANCO, { max: 1, onnotice: () => {} });
   });
 
   afterAll(async () => {
     await banco?.end();
     for (const p of pastas) rmSync(p, { recursive: true, force: true });
-    const a = admin();
-    await a.unsafe(`drop database if exists "${NOME}"`);
-    await a.end();
+    await apagarBanco(URL_DO_BANCO);
   });
 
   it('turns a delivered session into version 1, with its header, its attempts and its PDF', async () => {
@@ -78,7 +64,7 @@ describe.skipIf(semBanco)('migração 0008: gerações com histórico', () => {
       insert into geracoes (sessao_id, nome, email, linkedin, github, local, iniciada_em, terminada_em, selection_id)
       values (${sessao.id}, 'Ada Teste', 'ada@example.com', 'linkedin.com/in/ada', null, 'Recife, Brazil', now(), now(), ${segunda.id})`;
 
-    await migrar(urlDoBanco());
+    await migrar(URL_DO_BANCO);
 
     const geracoes = await banco`select * from geracoes where sessao_id = ${sessao.id}`;
     expect(geracoes).toHaveLength(1);

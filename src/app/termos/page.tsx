@@ -1,12 +1,9 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Metadata } from 'next';
+import { Documento, tituloDoDocumento } from '../_publica/documento';
 
-import { Documento } from '../_documento';
-
-export const metadata: Metadata = { title: 'Termos de uso · Clio' };
-
+export const generateMetadata = () => tituloDoDocumento('termos');
 export default function Termos() {
   return <Documento nome="termos" />;
 }

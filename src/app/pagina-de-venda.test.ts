@@ -37,6 +37,11 @@ function secao(html: string, id: string): string {
   return html.slice(ancora, html.indexOf('</section>', ancora));
 }
 
+/** The numbers of this markup marked as `afirmado` or `estimado`, with the pieces the app uses too. */
+function numeros(html: string, origem: 'afirmado' | 'estimado'): string[] {
+  return [...html.matchAll(new RegExp(`<span class="(?:[^"]* )?c-${origem}(?: [^"]*)?"[^>]*>([^<]*)</span>`, 'g'))].map((m) => m[1]);
+}
+
 describe('a página de venda (step 29, the landing of the Clio prototype)', () => {
   it('says the beta price and its conditions, and sends to sign in to subscribe', async () => {
     const html = await pagina(Inicio);
@@ -139,9 +144,62 @@ describe('a página de venda (step 29, the landing of the Clio prototype)', () =
       expect(lido).toContain(trecho);
     expect(secao(html, 'entrada')).toContain('example: made-up companies');
     expect(secao(html, 'vaga')).toContain('example: made-up job and person');
-    expect(secao(html, 'preco')).toContain('<a class="btn btn-primary" href="/entrar">Subscribe</a>');
+    expect(secao(html, 'preco')).toContain('<a class="btn btn-primary" href="/en/entrar">Subscribe</a>');
     const rodape = html.slice(html.indexOf('<footer'));
     for (const href of ['/termos', '/privacidade', CODIGO_FONTE]) expect(rodape).toContain(`href="${href}"`);
+  });
+
+  it('carries the tokens the app uses, in both languages', async () => {
+    for (const abrir of [Inicio, InicioEn]) expect(await pagina(abrir)).toMatch(/<div class="landing clio-base [^"]*"/);
+  });
+
+  it.each([
+    ['/', Inicio],
+    ['/en', InicioEn],
+  ])('at %s, marks where each number of the examples came from (V13)', async (_, abrir) => {
+    const html = await pagina(abrir);
+    const virada = secao(html, 'virada');
+    expect(numeros(virada, 'estimado')).toEqual(['~30', expect.stringMatching(/^~30 /)]);
+    expect(numeros(virada, 'afirmado')).toEqual(['none', '3', expect.stringMatching(/ 3 /)]);
+    const como = secao(html, 'como');
+    expect(numeros(como, 'estimado')).toEqual(['~30']);
+    expect(numeros(como, 'afirmado')).toEqual(['1–2']);
+    const vaga = secao(html, 'vaga');
+    expect(numeros(vaga, 'estimado')).toEqual(['~30', '~30', '~2', '~']);
+    expect(numeros(vaga, 'afirmado')).toEqual(['none', '3', '1–2', 'one']);
+    // A browser paints a bare <mark> yellow, which would read as estimated.
+    expect(virada).not.toContain('<mark');
+  });
+
+  it('marks the big ~30 as an estimate too, with no green line or words (V13)', async () => {
+    for (const abrir of [Inicio, InicioEn]) {
+      const html = await pagina(abrir);
+      const arte = html.slice(html.indexOf('class="tilde-art"'), html.indexOf('id="h-numero"'));
+      expect(numeros(arte, 'estimado')).toEqual(['~30']);
+      expect(arte).not.toContain('--accent');
+    }
+  });
+
+  it('leaves no "~N" of an example without its mark, in the modals too (V13)', async () => {
+    for (const abrir of [Inicio, InicioEn]) {
+      const html = await pagina(abrir);
+      const breve = html.slice(html.indexOf('id="em-breve"'), html.indexOf('id="preco"'));
+      expect(numeros(breve, 'estimado')).toEqual(['~30', '~30', '~30']);
+      const semMarca = texto(html.replace(/<span class="[^"]*c-estimado[^"]*"[^>]*>[^<]*<\/span>/g, ''));
+      // What is left is how long the pitch takes, not a number of the career.
+      expect(semMarca.match(/~\d+[^.]{0,4}/g)).toEqual(['~2 min']);
+    }
+  });
+
+  it('never says an estimate was stated: the pitch calls its ~30 estimated', async () => {
+    const pt = await pagina(Inicio);
+    expect(pt).toContain('>estimado</span>');
+    expect(pt).toContain('com o “~30” marcado como estimado');
+    expect(pt).not.toMatch(/>você disse<|algo que ele disse/);
+    const en = await pagina(InicioEn);
+    expect(en).toContain('>estimated</span>');
+    expect(en).toContain('with the “~30” marked as estimated');
+    expect(en).not.toMatch(/>you said<|something he said/);
   });
 
   it('switches to the same page in the other language', async () => {

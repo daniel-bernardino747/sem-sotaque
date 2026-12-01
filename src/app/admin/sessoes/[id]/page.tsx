@@ -20,9 +20,9 @@ import {
 } from '@/db';
 import type { Problema, Violacoes } from '@/geracao/pipeline';
 import type { Selection } from '@/render';
-import { AntesDepois } from '@/app/casa/_telas/resultado';
 
 import { salvarNotas } from '../../acoes';
+import { AntesDepois } from '../../_antes-depois';
 import { FormularioNotas } from '../../_formularios';
 import { dataHora, ehUuid, hora, NOME_DO_ESTADO, usd } from '../../_formato';
 
