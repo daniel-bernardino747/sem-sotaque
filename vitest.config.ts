@@ -13,7 +13,7 @@ export default defineConfig({
       // The `@/*` path of tsconfig.json, which Next resolves on its own.
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       // A page that loads a font (the landing, step 29) can be rendered in a test.
-      'next/font/google': fileURLToPath(new URL('./src/next-font-google.vitest.ts', import.meta.url)),
+      'next/font/local': fileURLToPath(new URL('./src/next-font-local.vitest.ts', import.meta.url)),
     },
   },
   test: {
