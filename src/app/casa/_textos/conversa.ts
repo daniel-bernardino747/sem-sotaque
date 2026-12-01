@@ -38,6 +38,20 @@ interface TextosDaConversa {
     /** Until the first résumé, which comes before anything else is asked. */
     falta: { titulo: string; texto: string; ir: string };
   };
+  /** What the person wrote in a tab open since before it ended. `qual`: its number, when there are more. */
+  naoEnviados: {
+    titulo: (n: number) => string;
+    explica: (n: number) => string;
+    rotulo: (qual: number | null) => string;
+    copiar: string;
+    copiarQual: (qual: number) => string;
+    descartar: string;
+    descartarQual: (qual: number) => string;
+    copiou: (qual: number | null) => string;
+    /** It could not be copied, so it is selected. */
+    selecionou: (qual: number | null) => string;
+    descartado: string;
+  };
 }
 
 /** Said in the conversation, so never translated. */
@@ -91,6 +105,21 @@ export const TEXTOS_DA_CONVERSA: Record<Lingua, TextosDaConversa> = {
         ir: 'Ir para o currículo',
       },
     },
+    naoEnviados: {
+      titulo: (n) => (n === 1 ? 'Este texto não foi salvo' : 'Estes textos não foram salvos'),
+      explica: (n) =>
+        n === 1
+          ? 'A conversa terminou antes. Ele só está nesta página aberta e some se você recarregar, fechar ou sair dela. Para usar depois, copie.'
+          : 'A conversa terminou antes. Eles só estão nesta página aberta e somem se você recarregar, fechar ou sair dela. Para usar depois, copie.',
+      rotulo: (qual) => (qual ? `Texto ${qual} não salvo` : 'Texto não salvo'),
+      copiar: 'Copiar',
+      copiarQual: (qual) => `Copiar o texto ${qual}`,
+      descartar: 'Descartar',
+      descartarQual: (qual) => `Descartar o texto ${qual}`,
+      copiou: (qual) => (qual ? `Texto ${qual} copiado.` : 'Texto copiado.'),
+      selecionou: (qual) => `Não consegui copiar. O texto${qual ? ` ${qual}` : ''} está selecionado: copie pelo teclado ou pelo menu do celular.`,
+      descartado: 'Texto descartado.',
+    },
   },
   en: {
     titulo: 'Interview',
@@ -134,6 +163,21 @@ export const TEXTOS_DA_CONVERSA: Record<Lingua, TextosDaConversa> = {
         texto: 'The interview ended. Once your first résumé is ready, you can come back here to continue or add something new.',
         ir: 'Go to the résumé',
       },
+    },
+    naoEnviados: {
+      titulo: (n) => (n === 1 ? 'This text wasn’t saved' : 'These texts weren’t saved'),
+      explica: (n) =>
+        n === 1
+          ? 'The interview ended first. It’s only on this open page, and it’s gone if you reload, close or leave it. To use it later, copy it.'
+          : 'The interview ended first. They’re only on this open page, and they’re gone if you reload, close or leave it. To use them later, copy them.',
+      rotulo: (qual) => (qual ? `Unsaved text ${qual}` : 'Unsaved text'),
+      copiar: 'Copy',
+      copiarQual: (qual) => `Copy text ${qual}`,
+      descartar: 'Discard',
+      descartarQual: (qual) => `Discard text ${qual}`,
+      copiou: (qual) => (qual ? `Text ${qual} copied.` : 'Text copied.'),
+      selecionou: (qual) => `I couldn’t copy it. ${qual ? `Text ${qual}` : 'The text'} is selected: copy it with the keyboard or your phone’s menu.`,
+      descartado: 'Text discarded.',
     },
   },
 };

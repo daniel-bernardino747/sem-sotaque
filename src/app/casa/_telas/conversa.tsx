@@ -8,6 +8,7 @@ import { modo } from '@/modo';
 
 import { terminar } from '../acoes';
 import { Chat } from './chat';
+import { chaveDaConversa } from './nao-enviados';
 import type { MensagemDoChat } from './turno-na-tela';
 
 /** After this long away, the link opens with the last question asked again. */
@@ -27,6 +28,7 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
     opcoesDaOferta(sessao.id, vagaId),
     estadoDoPlano(sessao.id, vagaId),
   ]);
+  const conversa = chaveDaConversa(sessao.id, vagaId);
   const daVaga = vagaId ? `/casa/vagas/${vagaId}` : null;
   const visiveis: MensagemDoChat[] = mensagens
     .filter((m) => m.papel !== 'sistema')
@@ -42,7 +44,9 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
 
   return (
     <Chat
-      daPagina={sessao.id}
+      // Another conversation, or another account's, is another screen: nothing typed in one shows in the other.
+      key={conversa}
+      conversa={conversa}
       endereco={daVaga ? `${daVaga}/chat` : `/casa/chat`}
       inicial={visiveis}
       progressoInicial={progresso}

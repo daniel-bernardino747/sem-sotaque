@@ -1,0 +1,34 @@
+/* Copyright (C) 2026 DB Software Solutions LTDA */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The texts that were not saved (aviso-nao-enviados.tsx), on the notice of componentes.css. */
+
+.clio-app .clio-nao-enviados {
+  align-items: stretch;
+  /* What brings it into view stops below the top. */
+  scroll-margin-top: 73px;
+}
+
+.clio-app .clio-nao-enviados [role='alert'] {
+  display: grid;
+  gap: 4px;
+}
+
+.clio-app .clio-nao-enviados ul {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clio-app .clio-nao-enviados li {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Always there, or its first words would not be announced: empty, it takes no gap. */
+.clio-app .clio-nao-enviados [role='status']:empty {
+  margin-top: -12px;
+}

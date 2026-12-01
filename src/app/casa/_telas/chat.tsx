@@ -20,8 +20,10 @@ import type { Progresso } from '@/interrogatorio/estado';
 import { useLingua } from '@/lingua/cliente';
 
 import { CONTINUANDO, TEXTOS_DA_CONVERSA } from '../_textos/conversa';
+import { NaoEnviados, useGuardar } from './aviso-nao-enviados';
 import { BotaoEnviar } from './botao-enviar';
 import { ampliada, espacoApertado, rolaSozinho, type Espaco } from './espaco-da-tela';
+import { deixadosNaTela, falasSalvas } from './nao-enviados';
 import { fazerTurno, mudarTela, perguntaAtual, telaInicial, type MensagemDoChat, type Pedido } from './turno-na-tela';
 
 import './conversa.css';
@@ -40,7 +42,7 @@ const ESPERA_OCUPADO_MS = 1000;
  * turno-na-tela.ts.
  */
 export function Chat({
-  daPagina,
+  conversa: chave,
   endereco,
   inicial,
   progressoInicial,
@@ -54,8 +56,8 @@ export function Chat({
   daVaga = false,
   local = false,
 }: {
-  /** The session the page was made for: every turn says it. */
-  daPagina: string;
+  /** Whose texts not saved it shows, and leaves (`chaveDaConversa`). */
+  conversa: string;
   endereco: string;
   inicial: MensagemDoChat[];
   progressoInicial: Progresso;
@@ -97,6 +99,21 @@ export function Chat({
   const apertada = encerrado ? null : espaco;
   const comPoucoEspaco = apertada !== null;
   useFocoQueNaoSePerde(conversa, pergunta);
+
+  const guardar = useGuardar();
+  const telaAtual = useRef(tela);
+  useLayoutEffect(() => {
+    telaAtual.current = tela;
+  });
+  // The page, read again, may have no chat: the conversation ended in another
+  // tab. What was not saved stays in the open page's memory.
+  useLayoutEffect(
+    () => () => {
+      const ultima = telaAtual.current;
+      if (ultima.reler) guardar({ t: 'deixou', conversa: chave, textos: deixadosNaTela(ultima) });
+    },
+    [chave, guardar],
+  );
 
   const ocupado = escrevendo !== null;
   const semTexto = !rascunho.trim();
@@ -183,6 +200,8 @@ export function Chat({
           </li>
         ))}
       </ol>
+
+      <NaoEnviados conversa={chave} salvas={falasSalvas(tela)} />
 
       <div className="clio-agora">
         <div className="clio-agora-rola">
