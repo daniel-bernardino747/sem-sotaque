@@ -55,10 +55,10 @@ export async function turnoEmFluxo(request: Request, sessaoId: string, vagaId: s
   // without them, so the question is saved and waiting when they come back:
   // a write to a stream nobody reads must not throw into the model call.
   let saiu = false;
-  // The status waits for the lock: what ended the conversation may have run
-  // after the route checked, and a turn now would open it again (V6).
-  let decidir!: (terminou: boolean) => void;
-  const terminou = new Promise<boolean>((resolve) => (decidir = resolve));
+  // The status waits for the check inside the lock: the conversation may have
+  // ended after the route's own check, and a turn now would open it again (V6).
+  let responderSeTerminou!: (terminou: boolean) => void;
+  const terminou = new Promise<boolean>((resolve) => (responderSeTerminou = resolve));
   const fluxo = new ReadableStream<Uint8Array>({
     async start(controller) {
       const enviar = (evento: EventoChat) => {
@@ -73,7 +73,7 @@ export async function turnoEmFluxo(request: Request, sessaoId: string, vagaId: s
         const r = await emSerie(sessaoId, async () => {
           const sessao = await sessaoPorId(sessaoId);
           const acabou = sessao !== null && (await conversaTerminou(sessao, vagaId));
-          decidir(acabou);
+          responderSeTerminou(acabou);
           if (acabou) return null;
           return turno(sessaoId, entrada, {
             vagaId,
@@ -83,12 +83,12 @@ export async function turnoEmFluxo(request: Request, sessaoId: string, vagaId: s
         });
         if (r) enviar({ t: 'fim', progresso: r.progresso, encerrado: r.encerrado, opcoes: r.opcoes });
       } catch (erro) {
+        // If the check itself failed, the stream says so, without waiting for the record.
+        responderSeTerminou(false);
         if (!(erro instanceof ErroTurno)) {
           // The session id, never the token: the token is the person's credential.
           await registrarErro({ origem: 'servidor', onde: 'turno', erro, sessaoId, log: `interrogation turn failed for session ${sessaoId}:` });
         }
-        // If the check itself failed, the stream says so.
-        decidir(false);
         enviar({ t: 'erro', mensagem: 'Não consegui continuar agora. Tente de novo em instantes.' });
       } finally {
         if (!saiu) controller.close();
