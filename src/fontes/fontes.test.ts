@@ -40,3 +40,53 @@ describe('the fonts are in the repository', () => {
     }
   });
 });
+
+/** The `localFont` calls of a file, as next/font reads them: from the source, at build time. */
+function chamadas(arquivo: string) {
+  const codigo = readFileSync(path.join(SRC, arquivo), 'utf8');
+  return [...codigo.matchAll(/^const (\w+) = localFont\(\{\n([\s\S]*?)^\}\);/gm)].map(([, nome, corpo]) => {
+    const valor = (regex: RegExp) => regex.exec(corpo)?.[1];
+    return {
+      nome,
+      arquivos: [...new Set([...corpo.matchAll(/path: '[^']*\/fontes\/([^']+)'/g)].map((m) => m[1]))],
+      pesos: [...corpo.matchAll(/weight: '(\d+)'/g)].map((m) => m[1]).join(' '),
+      display: valor(/display: '(\w+)'/),
+      variavel: valor(/variable: '([\w-]+)'/),
+      familia: valor(/prop: 'font-family', value: '([^']+)'/),
+      faixa: valor(/prop: 'unicode-range', value: '([^']+)'/),
+    };
+  });
+}
+
+describe('each face is one family of two subsets', () => {
+  const todas = [...chamadas('app/_visual/fontes.ts'), ...chamadas('app/layout.tsx')];
+  const FACES = [
+    { pasta: 'instrument-sans', variavel: '--l-instrument', pesos: '400 500 600 700' },
+    { pasta: 'schibsted-grotesk', variavel: '--l-schibsted', pesos: '600 700 800' },
+    { pasta: 'jetbrains-mono', variavel: '--l-jetbrains', pesos: '400 500 600 800' },
+    { pasta: 'azeret-mono', variavel: '--mono-carregada', pesos: '400 600' },
+  ];
+
+  it('and there is no other call', () => {
+    expect(todas).toHaveLength(2 * FACES.length);
+  });
+
+  it.each(FACES)('$pasta: the same weights in both, and each with its own range', ({ pasta, variavel, pesos }) => {
+    const latin = todas.find((c) => c.variavel === variavel);
+    const ext = todas.find((c) => c.arquivos.includes(`${pasta}/latin-ext.woff2`));
+    expect(latin).toMatchObject({ arquivos: [`${pasta}/latin.woff2`], pesos, display: 'swap' });
+    expect(latin?.faixa).toMatch(/^U\+0000-00FF, /);
+    expect(ext).toMatchObject({ arquivos: [`${pasta}/latin-ext.woff2`], pesos, display: 'swap', variavel: undefined });
+    expect(ext?.faixa).toMatch(/^U\+0100-02BA, /);
+
+    // Turbopack puts the name of the const in the variable, even when the call
+    // declares another family: the text would be in the fallback font.
+    expect(latin?.familia).toBeUndefined();
+    expect(ext?.familia).toBe(latin?.nome);
+  });
+
+  it('whose name no other face has, in any file: the browser would mix them', () => {
+    const nomes = todas.filter((c) => c.variavel).map((c) => c.nome);
+    expect(new Set(nomes).size).toBe(FACES.length);
+  });
+});
