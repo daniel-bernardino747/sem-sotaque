@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { versoesEntregues } from '@/db';
+import { versoesEntregues, type Geracao } from '@/db';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { TEXTOS_DO_CURRICULO } from '../_textos/curriculo';
@@ -16,7 +16,7 @@ export const enderecoDoPdf = (versao: number, vagaId: string | null = null) =>
   `${vagaId ? `/casa/vagas/${vagaId}` : '/casa'}/pdf?v=${versao}`;
 
 /** Older Versions, each with its date and its PDF to open. */
-export async function ListaDeVersoes({ versoes, vagaId }: { versoes: Versao[]; vagaId?: string }) {
+export async function ListaDeVersoes({ versoes, vagaId }: { versoes: Versao[]; vagaId?: string | null }) {
   const lingua = await linguaAtual();
   return (
     <ul className="clio-curriculo-versoes">
@@ -28,5 +28,38 @@ export async function ListaDeVersoes({ versoes, vagaId }: { versoes: Versao[]; v
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * While `geracao` is written, or after it failed: the Versions of the same
+ * résumé that were ready before it, the newest with its buttons. Nothing when
+ * there is none. Never one as new as `geracao`, which may end while the page is
+ * read. It reads no PDF: the waiting screen reads the page every few seconds.
+ */
+export async function VersoesProntas({ geracao }: { geracao: Pick<Geracao, 'sessaoId' | 'vagaId' | 'versao'> }) {
+  const { sessaoId, vagaId } = geracao;
+  const [ultima, ...anteriores] = (await versoesEntregues(sessaoId, vagaId)).filter((v) => v.versao < geracao.versao);
+  if (!ultima) return null;
+  const lingua = await linguaAtual();
+  const t = TEXTOS_DO_CURRICULO[lingua];
+  const pdf = enderecoDoPdf(ultima.versao, vagaId);
+  return (
+    <section className="c-cartao" aria-labelledby="prontas-antes">
+      <h2 id="prontas-antes">{t.versoes}</h2>
+      <p>{t.prontasAntes}</p>
+      <p id="ultima-pronta">
+        <strong>{t.versao(ultima.versao, dataCurta(ultima.terminadaEm, lingua))}</strong>
+      </p>
+      <div className="c-botoes">
+        <a href={`${pdf}&baixar=1`} download="resume.pdf" className="c-botao" aria-describedby="ultima-pronta">
+          {t.baixar}
+        </a>
+        <a href={pdf} target="_blank" rel="noopener" className="c-botao" aria-describedby="ultima-pronta">
+          {t.abrir}
+        </a>
+      </div>
+      {anteriores.length > 0 && <ListaDeVersoes versoes={anteriores} vagaId={vagaId} />}
+    </section>
   );
 }
