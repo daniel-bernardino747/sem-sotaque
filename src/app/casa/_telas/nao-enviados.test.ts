@@ -45,16 +45,33 @@ describe('what a tab leaves behind when the conversation ends elsewhere', () => 
   });
 
   it('compares each with its own words, which may repeat', () => {
-    expect(mostrados(aba(['não sei'], responde('não sei', 'ocupado')), ['não sei'])).toEqual(['não sei']);
-    expect(mostrados(aba(['não sei'], responde('não sei', 'ocupado')), ['não sei', 'não sei'])).toEqual([]);
-    const duas = aba([], [...responde('não sei', 'falhou'), ...responde('não sei', 'ocupado')]);
+    expect(mostrados(aba(['não sei'], responde('não sei', 'falhou')), ['não sei'])).toEqual(['não sei']);
+    expect(mostrados(aba(['não sei'], responde('não sei', 'falhou')), ['não sei', 'não sei'])).toEqual([]);
+    const duas = aba([], [...responde('não sei', 'falhou'), ...responde('não sei', 'falhou')]);
     expect(mostrados(duas, [])).toEqual(['não sei', 'não sei']);
     expect(mostrados(duas, ['não sei'])).toEqual(['não sei']);
+  });
+
+  it('has a refused answer even if the same words were saved from another tab: a 409 saves nothing', () => {
+    const tela = aba([], [...responde('sim', 'ocupado'), { t: 'rascunho', texto: 'não' }]);
+    expect(mostrados(tela, ['sim', 'não'])).toEqual(['sim', 'não']);
   });
 
   it('has nothing without a text in doubt', () => {
     expect(deixadosNaTela(aba(['uns 30'], [{ t: 'rascunho', texto: '  ' }]))).toEqual([]);
     expect(deixadosNaTela(aba([], responde('uns 40', 'respondeu')))).toEqual([]);
+  });
+});
+
+describe('a refused answer in a conversation that goes on', () => {
+  it('goes back to the field, even if the same words were saved from another tab', () => {
+    const salvas = [{ id: 's', papel: 'pessoa' as const, texto: 'sim' }, pergunta];
+    const tela = aba([], responde('sim', 'ocupado'));
+    expect(mudarTela(tela, { t: 'salvas', mensagens: salvas, progresso: PROGRESSO, opcoes: [] })).toMatchObject({
+      mensagens: salvas,
+      rascunho: 'sim',
+      recusada: null,
+    });
   });
 });
 
@@ -76,10 +93,21 @@ describe('the texts the open page keeps', () => {
     });
   });
 
-  it('add up, and the same one left again is one', () => {
-    expect(guardar({ t: 'deixou', conversa: 'geral', textos: [a] }, { t: 'deixou', conversa: 'geral', textos: [a, b] })).toEqual({
-      geral: [a, b],
-    });
+  it('add up, the same words too', () => {
+    const sim = () => deixadosNaTela(aba([], responde('sim', 'ocupado')));
+    const { geral } = guardar({ t: 'deixou', conversa: 'geral', textos: sim() }, { t: 'deixou', conversa: 'geral', textos: sim() });
+    expect(geral.map((n) => n.texto)).toEqual(['sim', 'sim']);
+  });
+
+  it('are no longer shown once the person sends the same words, counted from when they were first shown', () => {
+    const sim = () => deixadosNaTela(aba([], responde('sim', 'ocupado')));
+    const { geral } = guardar(
+      { t: 'deixou', conversa: 'geral', textos: [...sim(), ...sim()] },
+      { t: 'conferiu', conversa: 'geral', salvas: ['sim'] },
+      { t: 'conferiu', conversa: 'geral', salvas: ['sim', 'sim'] },
+    );
+    const quantos = (...salvas: string[]) => aindaNaoSalvos(geral, salvas).length;
+    expect([quantos('sim'), quantos('sim', 'sim'), quantos('sim', 'sim', 'sim')]).toEqual([2, 1, 0]);
   });
 
   it('are discarded one at a time, and all at once when the page is left', () => {
