@@ -126,7 +126,7 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
       'R$ 99 por trimestre, no cartão. É o preço do beta, e ele fica travado enquanto a sua assinatura estiver ativa.',
       '15 vagas por trimestre, cada uma com até 3 versões',
       'Cancela quando quiser: o acesso vai até o fim do trimestre pago',
-      'Nos 7 dias depois de assinar, devolvo tudo: é só me mandar um e-mail',
+      'Nos 7 dias depois de assinar, o Daniel devolve tudo: é só mandar um e-mail para ele',
       'O pagamento é pelo Stripe. Eu não vejo o número do seu cartão.',
       'Ao assinar, você concorda com os termos de uso',
     ]) {
@@ -134,6 +134,14 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
     }
     expect(botoes(tela)).toEqual(['Assinar por R$ 99/trimestre']);
     expect(links(tela)).toEqual(['/termos', '/privacidade']);
+  });
+
+  it('says in English too who refunds', async () => {
+    await pessoa('assinar');
+    emIngles();
+    expect(await abrir('assinar')).toContain(
+      '<li>For 7 days after subscribing, you can get a full refund: just email Daniel</li>',
+    );
   });
 
   it('when the Checkout does not open, says so above the button, never beside it', async () => {
