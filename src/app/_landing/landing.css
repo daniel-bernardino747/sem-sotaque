@@ -785,6 +785,13 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
   .landing .foot-in li:last-child a::after{margin:-27px 0 -17px}
 }
 
+/* on a desktop, only the two ends of the menu have room, outside it. The areas stand on the list, so no folder is positioned */
+@media (min-width:901px){
+  .landing .folders ul{position:relative}
+  .landing .folders li:is(:first-child,:last-child) a::after{content:"";position:absolute;inset:-5px 0 auto;height:44px}
+  .landing .folders li:last-child a::after{inset:auto 0 -5px}
+}
+
 /* ---------- a porta do React ---------- */
 /* The inbox is the first thing on screen: with JavaScript on and motion allowed, its rows wait unseen
    (keeping their room) until the client empties the box and lets them arrive, instead of flashing full first. */
