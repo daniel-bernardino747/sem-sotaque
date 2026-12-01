@@ -23,6 +23,8 @@ interface TextosDoCurriculo {
   versoes: string;
   versao: (n: number, data: string) => string;
   primeira: string;
+  /** With the PDFs that were ready before a version still being written, or one that failed. */
+  prontasAntes: string;
   /** While a Version is written, a Vaga's too. */
   espera: { titulo: string; etapas: Record<EtapaDaGeracao, string>; aviso: string };
   falhou: { titulo: string; texto: string; tentar: string; recomecando: string };
@@ -65,6 +67,7 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
     versoes: 'Versões anteriores',
     versao: (n, data) => `Versão ${n}, de ${data} (PDF)`,
     primeira: 'Esta é a primeira versão.',
+    prontasAntes: 'O que está aqui ficou pronto antes. A versão nova ainda não saiu.',
     espera: {
       titulo: 'Escrevendo seu currículo',
       etapas: {
@@ -125,6 +128,7 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
     versoes: 'Previous versions',
     versao: (n, data) => `Version ${n}, from ${data} (PDF)`,
     primeira: 'This is the first version.',
+    prontasAntes: 'What’s here was ready before. The new version isn’t out yet.',
     espera: {
       titulo: 'Writing your résumé',
       etapas: {
