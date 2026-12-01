@@ -8,6 +8,7 @@ import { sessaoDaRota } from '../_sessao';
 import { Conversa } from '../_telas/conversa';
 import { Importar } from '../_telas/importar';
 import { Moldura } from '../_telas/moldura';
+import { NaoEnviadosDaConversa } from '../_telas/nao-enviados-da-conversa';
 import { ConversaParada } from '../_telas/parada';
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -33,6 +34,7 @@ export default async function PaginaDaConversa() {
   if (await conversaTerminou(sessao)) {
     return (
       <Moldura area="conversa">
+        <NaoEnviadosDaConversa sessaoId={sessao.id} />
         <ConversaParada sessao={sessao} />
       </Moldura>
     );

@@ -8,6 +8,7 @@ import { garantirLeitura } from '@/vaga';
 
 import { vagaDaRota } from '../../_sessao';
 import { Moldura } from '../../_telas/moldura';
+import { NaoEnviadosDaConversa } from '../../_telas/nao-enviados-da-conversa';
 import { Vaga, VagaEscrevendo } from '../../_telas/vaga';
 import { VagaEntrando } from '../../_telas/vaga-entrando';
 
@@ -40,6 +41,7 @@ export default async function PaginaDaVaga({
     await garantirGeracao(sessao.id, { vagaId: vaga.id });
     return (
       <Moldura area="vagas">
+        <NaoEnviadosDaConversa sessaoId={sessao.id} vagaId={vaga.id} />
         <VagaEscrevendo vaga={vaga} geracao={geracao} />
       </Moldura>
     );
@@ -48,6 +50,7 @@ export default async function PaginaDaVaga({
 
   return (
     <Moldura area="vagas">
+      <NaoEnviadosDaConversa sessaoId={sessao.id} vagaId={vaga.id} />
       <Vaga sessaoId={sessao.id} vaga={vaga} geracao={geracao} salvo={(await searchParams).salvo === '1'} emAberto={emAberto} />
     </Moldura>
   );
