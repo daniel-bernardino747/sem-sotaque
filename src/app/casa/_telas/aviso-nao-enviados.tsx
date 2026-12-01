@@ -20,7 +20,16 @@ type Feito = { t: 'copiou' | 'selecionou'; qual: number | null } | { t: 'descart
  * or discard. `salvas` is what the person said in it, as it is saved: one of
  * them is not shown.
  */
-export function NaoEnviados({ conversa, salvas }: { conversa: string; salvas: string[] }) {
+export function NaoEnviados({
+  conversa,
+  salvas,
+  comFoco = false,
+}: {
+  conversa: string;
+  salvas: string[];
+  /** It took the place of the conversation, and of the field that had the focus. */
+  comFoco?: boolean;
+}) {
   const t = TEXTOS_DA_CONVERSA[useLingua()].naoEnviados;
   const { guardados, mudar } = useContext(ContextoDosGuardados);
   const textos = aindaNaoSalvos(guardados[conversa] ?? [], salvas);
@@ -35,12 +44,12 @@ export function NaoEnviados({ conversa, salvas }: { conversa: string; salvas: st
     if (tem) mudar({ t: 'conferiu', conversa, salvas });
   }, [tem, mudar, conversa, salvas]);
   useEffect(() => {
-    // The field that had the focus went away with the conversation: the
-    // focus comes here, which also brings this into view.
-    if (tem && document.activeElement === document.body) caixa.current?.focus();
-  }, [tem]);
+    // The focus also brings this into view.
+    if (comFoco && tem && document.activeElement === document.body) caixa.current?.focus();
+  }, [comFoco, tem]);
 
-  if (!tem && !feito) return null;
+  // After the last one is discarded, this stays to say so, with the focus.
+  if (!tem && feito?.t !== 'descartou') return null;
 
   function dizer(novo: Feito) {
     setFeito(novo);
@@ -59,7 +68,7 @@ export function NaoEnviados({ conversa, salvas }: { conversa: string; salvas: st
       ref={caixa}
       tabIndex={-1}
       aria-labelledby={tem ? titulo : undefined}
-      className={tem ? 'c-aviso c-alerta clio-nao-enviados' : 'c-oculto'}
+      className={tem ? 'c-aviso c-alerta clio-nao-enviados' : 'c-aviso clio-nao-enviados'}
     >
       {tem && (
         <>
@@ -125,7 +134,7 @@ function Texto({
         <button type="button" className="c-botao" aria-label={qual ? t.copiarQual(qual) : undefined} onClick={() => void copiar()}>
           {t.copiar}
         </button>
-        <button type="button" className="c-botao" aria-label={qual ? t.descartarQual(qual) : undefined} onClick={aoDescartar}>
+        <button type="button" className="c-link c-risco" aria-label={qual ? t.descartarQual(qual) : undefined} onClick={aoDescartar}>
           {t.descartar}
         </button>
       </div>

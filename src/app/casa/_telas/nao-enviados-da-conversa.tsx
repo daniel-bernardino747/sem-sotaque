@@ -14,5 +14,5 @@ import { chaveDaConversa } from './nao-enviados';
 export async function NaoEnviadosDaConversa({ sessaoId, vagaId = null }: { sessaoId: string; vagaId?: string | null }) {
   const mensagens = await mensagensDaSessao(sessaoId, vagaId);
   const salvas = mensagens.filter((m) => m.papel === 'pessoa').map((m) => m.conteudo);
-  return <NaoEnviados conversa={chaveDaConversa(sessaoId, vagaId)} salvas={salvas} />;
+  return <NaoEnviados conversa={chaveDaConversa(sessaoId, vagaId)} salvas={salvas} comFoco />;
 }
