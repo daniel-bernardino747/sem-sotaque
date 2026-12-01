@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 
-import { MemoriaDosGuardados } from './_telas/aviso-nao-enviados';
+import { MemoriaDosGuardados } from './_telas/memoria-dos-guardados';
 
 /**
  * Around every screen of `/casa`, and it draws nothing: it stays while the

@@ -39,6 +39,8 @@ export interface Tela extends DoBanco {
   parcial: string | null;
   /** The answers whose turns did not finish: each may never have arrived. */
   semSinal: string[];
+  /** The answer just refused (409), which the server did not save. Until the page reads it again, it is still among the messages. */
+  recusada: string | null;
   /**
    * The page has to read the database again: after a 409 (`ocupado`, and until
    * then the turn is still on), or because the screen may differ from what is
@@ -64,6 +66,7 @@ export const telaInicial = (doBanco: DoBanco): Tela => ({
   encerrado: false,
   parcial: null,
   semSinal: [],
+  recusada: null,
   reler: null,
 });
 
@@ -116,7 +119,10 @@ export function mudarTela(tela: Tela, mudanca: Mudanca): Tela {
 
     case 'parou': {
       const { pedido, fim } = mudanca;
-      if (fim === 'ocupado') return { ...tela, reler: 'ocupado' };
+      if (fim === 'ocupado') {
+        if (pedido.tipo !== 'resposta') return { ...tela, reler: 'ocupado' };
+        return { ...tela, reler: 'ocupado', semSinal: tela.semSinal.slice(0, -1), recusada: pedido.texto };
+      }
       const erro = fim === 'falhou';
       // Only its own answer: what came after a "Tentar de novo" may be about another.
       const semSinal = fim === 'respondeu' && pedido.tipo === 'resposta' ? tela.semSinal.slice(0, -1) : tela.semSinal;
@@ -131,10 +137,10 @@ export function mudarTela(tela: Tela, mudanca: Mudanca): Tela {
 
     case 'salvas': {
       const { mensagens, progresso, opcoes } = mudanca;
-      // The answers in doubt that the database does not have go back to the field.
+      // What the database does not have goes back to the field.
       const perdidas = aindaNaoSalvos(emDuvida(tela), falasDaPessoa(mensagens)).map((n) => n.texto);
-      const rascunho = [...perdidas, tela.rascunho].filter(Boolean).join('\n\n');
-      return { ...tela, mensagens, progresso, opcoes, rascunho, escrevendo: null, parcial: null, semSinal: [], reler: null };
+      const rascunho = [...perdidas, tela.recusada, tela.rascunho].filter(Boolean).join('\n\n');
+      return { ...tela, mensagens, progresso, opcoes, rascunho, escrevendo: null, parcial: null, semSinal: [], recusada: null, reler: null };
     }
   }
 }
