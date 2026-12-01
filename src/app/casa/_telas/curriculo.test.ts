@@ -25,7 +25,7 @@ import {
   sessaoDaConta,
 } from '@/db';
 import { db, fecharDb } from '@/db/client';
-import { geracoes, linhasOriginais, sessoes, type EstadoSessao } from '@/db/schema';
+import { geracoes, linhasOriginais, renders, sessoes, type EstadoSessao } from '@/db/schema';
 import { ErroDoCaminho } from '@/llm/caminho';
 import sample from '@/render/__fixtures__/sample-selection.json';
 
@@ -377,6 +377,18 @@ describe.skipIf(semBanco)('after a failure', () => {
     expect(await paraOnde(tentarDeNovo())).toBe('/casa/curriculo');
     expect(await versoesDe(p.id)).toEqual([{ versao: 1 }]);
     expect(gerarCurriculo).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe.skipIf(semBanco)('with a version ready whose PDF is not found', () => {
+  it('says to message Daniel, who fixes it, in either language (V15)', async () => {
+    const p = await pessoa();
+    const [{ selectionId }] = await db().select().from(geracoes).where(eq(geracoes.id, await versao(p)));
+    await db().delete(renders).where(eq(renders.selectionId, selectionId!));
+    const aviso = async () => /<p class="c-aviso c-alerta">([^<]*)<\/p>/.exec(await abrir())?.[1];
+    expect(await aviso()).toBe('Não encontrei o PDF desta sessão. Chame o Daniel no WhatsApp que ele resolve.');
+    emIngles();
+    expect(await aviso()).toBe('I couldn’t find this session’s PDF. Message Daniel on WhatsApp and he’ll fix it.');
   });
 });
 
