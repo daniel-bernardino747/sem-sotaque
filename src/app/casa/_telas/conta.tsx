@@ -58,13 +58,13 @@ export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: S
       )}
 
       {/* While a consent is owed, it can only be turned off: turning it on asks for more than was accepted. */}
-      {!local && (ligada || !antesDaCasa(sessao)) && <Leitura ligada={ligada} t={t.leitura} />}
+      {!local && (ligada || !antesDaCasa(sessao)) && <Leitura sessaoId={sessao.id} ligada={ligada} t={t.leitura} />}
 
       {/* Any subscription, ended ones too: the portal keeps the invoices. */}
       {assinatura && (
         <section className="c-cartao">
           <h2>{t.assinatura.titulo}</h2>
-          <form action={gerirAssinatura} className="c-botoes">
+          <form action={gerirAssinatura.bind(null, sessao.id)} className="c-botoes">
             <BotaoEnviar pendente={t.assinatura.abrindo} className="c-botao">
               {t.assinatura.gerir}
             </BotaoEnviar>
@@ -111,12 +111,12 @@ export async function Conta({ conta, sessao }: { conta: ContaDaPessoa; sessao: S
 }
 
 /** "Pode ler para melhorar o produto" (step 22), on or off. */
-function Leitura({ ligada, t }: { ligada: boolean; t: TextosDaConta['leitura'] }) {
+function Leitura({ sessaoId, ligada, t }: { sessaoId: string; ligada: boolean; t: TextosDaConta['leitura'] }) {
   return (
     <section className="c-cartao">
       <h2>{t.titulo}</h2>
       <p>{ligada ? t.ligada : t.desligada}</p>
-      <form action={mudarLeitura} className="c-botoes">
+      <form action={mudarLeitura.bind(null, sessaoId)} className="c-botoes">
         <input type="hidden" name="leitura" value={ligada ? 'desligar' : 'ligar'} />
         <BotaoEnviar pendente={t.guardando} className="c-botao">
           {ligada ? t.desligar : t.ligar}

@@ -47,6 +47,7 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
       // Another conversation, or another account's, is another screen: nothing typed in one shows in the other.
       key={conversa}
       conversa={conversa}
+      daPagina={sessao.id}
       endereco={daVaga ? `${daVaga}/chat` : `/casa/chat`}
       inicial={visiveis}
       progressoInicial={progresso}

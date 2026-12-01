@@ -100,26 +100,26 @@ async function retrato(sessaoId: string) {
 const CABECALHO = { nome: 'Pessoa Inventada', email: 'inventada@example.com' };
 
 /** The actions that need every consent answered, each with something it could act on. */
-const COM_PORTAO: Record<string, (vagaId: string) => Promise<unknown>> = {
-  enviarCurriculo: () => acoes.enviarCurriculo({ erro: null, texto: '' }, form({ texto: 'Um currículo inventado. '.repeat(40) })),
-  enviarArquivoDoCorpus: () => acoes.enviarArquivoDoCorpus({ erro: null, razao: null }, form()),
-  comecarPerguntas: () => acoes.comecarPerguntas(),
-  terminar: () => acoes.terminar(),
-  continuarConversa: () => acoes.continuarConversa(form()),
-  contarAlgo: () => acoes.contarAlgo(form()),
-  enviarCabecalho: () => acoes.enviarCabecalho({ erro: null } as never, form(CABECALHO)),
-  gerarDeNovo: () => acoes.gerarDeNovo(),
-  tentarDeNovo: () => acoes.tentarDeNovo(),
-  enviarIndicacoes: () => acoes.enviarIndicacoes({} as never, form()),
-  enviarOpiniao: () => acoes.enviarOpiniao({} as never, form({ comentario: 'Uma opinião inventada.' })),
-  responderVagas: () => acoes.responderVagas(form({ resposta: 'sim' })),
-  colarVaga: () => acoes.colarVaga({} as never, form({ texto: 'Acme is hiring. '.repeat(40) })),
-  lerDeNovo: (vagaId) => acoes.lerDeNovo(vagaId),
-  confirmarVaga: (vagaId) => acoes.confirmarVaga(vagaId, {} as never, form({ empresa: 'Acme', cargo: 'Backend Engineer' })),
-  gerarParaAVaga: (vagaId) => acoes.gerarParaAVaga(vagaId),
-  enviarCabecalhoDaVaga: (vagaId) => acoes.enviarCabecalhoDaVaga(vagaId, { erro: null } as never, form(CABECALHO)),
-  tentarDeNovoNaVaga: (vagaId) => acoes.tentarDeNovoNaVaga(vagaId),
-  conversarSobreAVaga: (vagaId) => acoes.conversarSobreAVaga(vagaId),
+const COM_PORTAO: Record<string, (pagina: string, vagaId: string) => Promise<unknown>> = {
+  enviarCurriculo: (pagina) => acoes.enviarCurriculo(pagina, { erro: null, texto: '' }, form({ texto: 'Um currículo inventado. '.repeat(40) })),
+  enviarArquivoDoCorpus: (pagina) => acoes.enviarArquivoDoCorpus(pagina, { erro: null, razao: null }, form()),
+  comecarPerguntas: (pagina) => acoes.comecarPerguntas(pagina),
+  terminar: (pagina) => acoes.terminar(pagina),
+  continuarConversa: (pagina) => acoes.continuarConversa(pagina, form()),
+  contarAlgo: (pagina) => acoes.contarAlgo(pagina, form()),
+  enviarCabecalho: (pagina) => acoes.enviarCabecalho(pagina, { erro: null } as never, form(CABECALHO)),
+  gerarDeNovo: (pagina) => acoes.gerarDeNovo(pagina),
+  tentarDeNovo: (pagina) => acoes.tentarDeNovo(pagina),
+  enviarIndicacoes: (pagina) => acoes.enviarIndicacoes(pagina, {} as never, form()),
+  enviarOpiniao: (pagina) => acoes.enviarOpiniao(pagina, {} as never, form({ comentario: 'Uma opinião inventada.' })),
+  responderVagas: (pagina) => acoes.responderVagas(pagina, form({ resposta: 'sim' })),
+  colarVaga: (pagina) => acoes.colarVaga(pagina, {} as never, form({ texto: 'Acme is hiring. '.repeat(40) })),
+  lerDeNovo: (pagina, vagaId) => acoes.lerDeNovo(pagina, vagaId),
+  confirmarVaga: (pagina, vagaId) => acoes.confirmarVaga(pagina, vagaId, {} as never, form({ empresa: 'Acme', cargo: 'Backend Engineer' })),
+  gerarParaAVaga: (pagina, vagaId) => acoes.gerarParaAVaga(pagina, vagaId),
+  enviarCabecalhoDaVaga: (pagina, vagaId) => acoes.enviarCabecalhoDaVaga(pagina, vagaId, { erro: null } as never, form(CABECALHO)),
+  tentarDeNovoNaVaga: (pagina, vagaId) => acoes.tentarDeNovoNaVaga(pagina, vagaId),
+  conversarSobreAVaga: (pagina, vagaId) => acoes.conversarSobreAVaga(pagina, vagaId),
 };
 
 /** The others, and why each does not need it. `mudarLeitura` has its own tests below. */
@@ -190,7 +190,7 @@ describe.skipIf(semBanco)('with every consent answered', () => {
     const p = await pessoa(EM_DIA);
     expect(await destino(acoes.lerDeNovo(p.sessaoId, p.vagaId))).toBe(`/casa/vagas/${p.vagaId}`);
     expect(comecou.garantirLeitura).toHaveBeenCalledWith(p.sessaoId, p.vagaId, { deNovo: true });
-    const pedido = () => new Request('http://localhost:3000/x', { method: 'POST', body: '{}' });
+    const pedido = () => new Request('http://localhost:3000/x', { method: 'POST', body: JSON.stringify({ daPagina: p.sessaoId }) });
     // A conversation that ended takes no turn (V6): both are open here.
     await db().update(t.sessoes).set({ estado: 'interrogando' }).where(eq(t.sessoes.id, p.sessaoId));
     expect((await chat(pedido())).status).toBe(200);
@@ -198,7 +198,7 @@ describe.skipIf(semBanco)('with every consent answered', () => {
     await db()
       .insert(t.requisitos)
       .values({ vagaId: p.vagaId, sessaoId: p.sessaoId, texto: 'Kafka', tipo: 'obrigatorio', lacuna: true, resposta: 'ja_usei' });
-    await destino(acoes.conversarSobreAVaga(p.vagaId));
+    await destino(acoes.conversarSobreAVaga(p.sessaoId, p.vagaId));
     expect((await chatDaVaga(pedido(), { params: Promise.resolve({ id: p.vagaId }) })).status).toBe(200);
     await destino(acoes.mudarLeitura(p.sessaoId, form({ leitura: 'ligar' })));
     expect((await retrato(p.sessaoId)).sessao.podeLerEm).not.toBeNull();

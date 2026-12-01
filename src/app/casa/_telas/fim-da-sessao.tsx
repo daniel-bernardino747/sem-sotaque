@@ -32,12 +32,12 @@ export async function FimDaSessao({ sessao }: { sessao: Sessao }) {
       <div className="c-cartao">
         <h3>{t.indicar.titulo}</h3>
         <p>{t.indicar.texto}</p>
-        <FormularioIndicacao enviar={enviarIndicacoes} jaIndicou={indicacoes} />
+        <FormularioIndicacao enviar={enviarIndicacoes.bind(null, sessao.id)} jaIndicou={indicacoes} />
       </div>
 
       <div className="c-cartao">
         <h3>{t.opiniao.titulo}</h3>
-        <FormularioOpiniao enviar={enviarOpiniao} jaEnviou={opiniaoEnviada} />
+        <FormularioOpiniao enviar={enviarOpiniao.bind(null, sessao.id)} jaEnviou={opiniaoEnviada} />
       </div>
 
       {sessao.estado === 'pronto' && <SaidaDaSecao alvo={ID_FIM} url={`/casa/fim`} daPagina={sessao.id} />}

@@ -24,7 +24,7 @@ export async function Reconsentimento({ sessao, deNovo }: { sessao: Pick<Sessao,
       </p>
       <p>{t.textoInteiro}</p>
       <TextoDoConsentimento versao={mostrado.versao} />
-      <form action={reaceitarConsentimento} className="clio-aceite-form">
+      <form action={reaceitarConsentimento.bind(null, sessao.id)} className="clio-aceite-form">
         <Selo selo={mostrado.selo} />
         <div className="c-botoes c-empilha">
           <button type="submit" name="resposta" value="sim" className="c-botao c-primario">

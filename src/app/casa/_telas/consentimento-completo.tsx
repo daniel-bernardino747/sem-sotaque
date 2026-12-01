@@ -23,7 +23,7 @@ export async function ConsentimentoCompleto({ sessao, deNovo }: { sessao: Pick<S
       <p>{t.abertura}</p>
       <TextoDoConsentimento versao={mostrado.versao} />
       <RestoDoTexto lingua={mostrado.lingua} />
-      <form action={aceitarTudo} className="clio-aceite-form">
+      <form action={aceitarTudo.bind(null, sessao.id)} className="clio-aceite-form">
         <Selo selo={mostrado.selo} />
         <CaixaDoAceite lingua={mostrado.lingua} />
         <div className="c-botoes c-empilha">

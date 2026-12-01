@@ -20,7 +20,7 @@ export interface LacunaDoChecklist {
 
 /**
  * The company and the role to confirm, and the checklist of gaps (P8, P9).
- * `confirmar` is `confirmarVaga` bound to the Vaga.
+ * `confirmar` is `confirmarVaga` bound to the session and the Vaga.
  */
 export function ConfirmarVaga({
   confirmar,

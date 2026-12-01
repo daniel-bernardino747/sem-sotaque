@@ -64,15 +64,15 @@ export async function Vaga({
             painel: (
               <>
                 <PedidosDaVaga vaga={vaga} curriculo={curriculo} emAberto={emAberto} />
-                <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} principal={!curriculo} />
-                <ConferirVaga vaga={vaga} />
+                <ConviteDaConversa sessaoId={sessaoId} vagaId={vaga.id} emAberto={emAberto} principal={!curriculo} />
+                <ConferirVaga sessaoId={sessaoId} vaga={vaga} />
               </>
             ),
           },
         ]}
       />
       <div>
-        <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} />
+        <ApagarVaga apagar={apagarVaga.bind(null, sessaoId, vaga.id)} />
       </div>
     </div>
   );

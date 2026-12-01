@@ -31,7 +31,7 @@ export default async function PaginaDaVaga({
   if (vaga.estagio !== 'confirmada') {
     return (
       <Moldura area="vagas">
-        <VagaEntrando vaga={vaga} />
+        <VagaEntrando sessaoId={sessao.id} vaga={vaga} />
       </Moldura>
     );
   }

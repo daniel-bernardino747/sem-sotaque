@@ -61,6 +61,9 @@ function emIngles() {
   navegador.set(COOKIE_LINGUA, 'en');
 }
 
+/** The session the page was made for: the person who signed in last. */
+let daPagina = '';
+
 /** An invented person, signed in, subscribed and at the import; `formato` is how the Corpus came in, if it did. */
 async function pessoa(formato?: 'texto' | 'corpus') {
   const r = await entrar({ provedor: 'github', idNoProvedor: `importar-${randomUUID()}`, email: null, nome: 'Inventada' });
@@ -68,6 +71,7 @@ async function pessoa(formato?: 'texto' | 'corpus') {
   await assinarConta(r.conta.id);
   const { id } = (await sessaoDaConta(r.conta.id))!;
   await registrarConsentimento(id, 'v4');
+  daPagina = id;
   if (formato) {
     await gravarImportacao(id, {
       formato: 'texto',
@@ -196,12 +200,12 @@ describe.skipIf(semBanco)('an import that fails', () => {
   const enviar = (texto: string) => {
     const form = new FormData();
     form.set('texto', texto);
-    return enviarCurriculo({ erro: null, texto: '' }, form);
+    return enviarCurriculo(daPagina, { erro: null, texto: '' }, form);
   };
   const enviarArquivo = (conteudo?: string) => {
     const form = new FormData();
     if (conteudo !== undefined) form.set('corpus', new File([conteudo], 'corpus.json'));
-    return enviarArquivoDoCorpus({ erro: null, razao: null }, form);
+    return enviarArquivoDoCorpus(daPagina, { erro: null, razao: null }, form);
   };
 
   it('says what went wrong by its code, and gives back what was typed', async () => {
@@ -217,7 +221,7 @@ describe.skipIf(semBanco)('an import that fails', () => {
     vi.mocked(importarCurriculo).mockRejectedValueOnce(new ErroImport('longo')).mockRejectedValueOnce(new ErroImport('longo'));
     const form = new FormData();
     form.set('pdf', new File(['%PDF-inventado'], 'cv.pdf'));
-    expect(await enviarCurriculo({ erro: null, texto: '' }, form)).toEqual({ erro: 'pdf_longo', texto: '' });
+    expect(await enviarCurriculo(daPagina, { erro: null, texto: '' }, form)).toEqual({ erro: 'pdf_longo', texto: '' });
     expect(await enviar('longo')).toEqual({ erro: 'longo', texto: 'longo' });
   });
 

@@ -171,8 +171,8 @@ export async function aceitarConsentimento(daPagina: string, form: FormData): Pr
 }
 
 /** The whole consent, for who subscribed after the free round (step 30). Without the box ticked the page shows again. */
-export async function aceitarTudo(form: FormData): Promise<void> {
-  const sessao = await sessaoAssinada();
+export async function aceitarTudo(daPagina: string, form: FormData): Promise<void> {
+  const sessao = await sessaoAssinada(daPagina);
   if (form.get('aceito') === 'sim') await aceitarConsentimentoCompleto(sessao.id, versaoDoForm(sessao, CONSENTIMENTO_VERSAO, form));
   redirect('/casa');
 }
@@ -342,15 +342,15 @@ function vistaDo(form: FormData): number | null {
  * "Continuar a conversa" once it ended: a retomada (the open queue, the offer
  * to stop allowed again). An open conversation just goes on.
  */
-export async function continuarConversa(form: FormData): Promise<void> {
-  const { id } = await sessaoDaAcao();
+export async function continuarConversa(daPagina: string, form: FormData): Promise<void> {
+  const { id } = await sessaoDaAcao(daPagina);
   await reabrirConversa(id, 'continuar', vistaDo(form));
   redirect('/casa/conversa');
 }
 
 /** "Contar algo novo", there and on Início: a subject for a record that is not there yet, in front of the queue. */
-export async function contarAlgo(form: FormData): Promise<void> {
-  const { id } = await sessaoDaAcao();
+export async function contarAlgo(daPagina: string, form: FormData): Promise<void> {
+  const { id } = await sessaoDaAcao(daPagina);
   await reabrirConversa(id, 'novo', vistaDo(form));
   redirect('/casa/conversa');
 }
@@ -382,8 +382,8 @@ export async function enviarCabecalho(daPagina: string, _anterior: EstadoCabecal
 }
 
 /** "Gerar de novo", on the résumé page: a new Version with the header already given. */
-export async function gerarDeNovo(): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function gerarDeNovo(daPagina: string): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (emRetomada(sessao.estado)) await novaGeracao(sessao.id);
   redirect('/casa/curriculo');
 }
@@ -446,8 +446,8 @@ export async function enviarOpiniao(daPagina: string, anterior: EstadoFim, form:
 // ---- as vagas (passo 15) ------------------------------------------------------
 
 /** The Vagas consent, asked at "Achei uma vaga": yes goes on to paste the posting, no goes back to the list. */
-export async function responderVagas(form: FormData): Promise<void> {
-  const sessao = await sessaoDaAcao();
+export async function responderVagas(daPagina: string, form: FormData): Promise<void> {
+  const sessao = await sessaoDaAcao(daPagina);
   const resposta = form.get('resposta');
   if (resposta === 'sim' || resposta === 'nao') {
     await responderConsentimentoVagas(sessao.id, resposta === 'sim');
@@ -467,8 +467,8 @@ export interface EstadoVaga {
  * the same transaction) and its reading starts in the background; the Vaga's
  * page waits for it.
  */
-export async function colarVaga(_anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
-  const sessao = await sessaoDaAcao();
+export async function colarVaga(daPagina: string, _anterior: EstadoVaga, form: FormData): Promise<EstadoVaga> {
+  const sessao = await sessaoDaAcao(daPagina);
   if (!(await vagasLiberadas(sessao.id))) redirect('/casa/vagas');
   const lido = lerVagaColada(form);
   if (!lido.ok) {

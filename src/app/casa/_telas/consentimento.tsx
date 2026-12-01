@@ -24,7 +24,7 @@ export async function Consentimento({ sessao, deNovo }: { sessao: Pick<Sessao, '
       </ul>
       <TextoDoConsentimento versao={mostrado.versao} />
       <RestoDoTexto lingua={mostrado.lingua} />
-      <form action={aceitarConsentimento} className="clio-aceite-form">
+      <form action={aceitarConsentimento.bind(null, sessao.id)} className="clio-aceite-form">
         <Selo selo={mostrado.selo} />
         <CaixaDoAceite lingua={mostrado.lingua} />
         {/* Its own consent (step 22): unticked, never required, and it can be turned off in the Conta. */}

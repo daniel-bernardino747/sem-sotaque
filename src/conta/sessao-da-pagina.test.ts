@@ -9,9 +9,19 @@ import { PgTable, type PgColumn } from 'drizzle-orm/pg-core';
 import { afterAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
 import { arquivoInventado } from '@/arquivo-do-corpus/inventado';
+import { abrirConversaDaVaga, planoVazio } from '@/avaliador';
 import { assinarConta, cobrancaFalsa, type CobrancaFalsa } from '@/assinatura/falso';
 import { usarCobranca } from '@/assinatura/stripe';
-import { criarVaga, entrar, gravarCabecalho, registrarMensagem, responderConsentimentoVagas, sessaoDaConta } from '@/db';
+import { CONSENTIMENTO_VERSAO, REACEITE_VERSAO } from '@/conteudo/consentimento';
+import {
+  criarVaga,
+  entrar,
+  gravarCabecalho,
+  gravarPlano,
+  registrarMensagem,
+  responderConsentimentoVagas,
+  sessaoDaConta,
+} from '@/db';
 import { db, fecharDb } from '@/db/client';
 import * as t from '@/db/schema';
 import { emSerie, ocupada } from '@/interrogatorio/trava';
@@ -50,6 +60,8 @@ vi.mock('@/interrogatorio/turno', async (original) => {
 });
 
 const { COOKIE_CONTA } = await import('./acesso');
+const { COOKIE_LINGUA } = await import('@/lingua/servidor');
+const { textoParaMostrar } = await import('@/sessao/texto-mostrado');
 const { POST: chat } = await import('@/app/casa/chat/route');
 const { POST: chatDaVaga } = await import('@/app/casa/vagas/[id]/chat/route');
 const { POST: fim } = await import('@/app/casa/fim/route');
@@ -176,6 +188,11 @@ const CABECALHO = {
   local: 'Natal, Brazil',
 };
 
+/** The answer to a consent, with the seal of `texto` as this session's screen gave it. */
+async function aceite(texto: string, { sessaoId }: Pessoa, campos: Record<string, string>) {
+  return form({ ...campos, selo: (await textoParaMostrar(sessaoId, texto)).selo });
+}
+
 interface Acao extends Situacao {
   chamar: (pagina: string, p: Pessoa) => Promise<unknown>;
 }
@@ -184,15 +201,15 @@ interface Acao extends Situacao {
 const DA_PAGINA: Record<string, Acao> = {
   aceitarConsentimento: {
     sessao: { estado: 'novo', textoConsentimentoVersao: null, consentiuEm: null },
-    chamar: (pagina) => acoes.aceitarConsentimento(pagina, form({ aceito: 'sim', pode_ler: 'sim' })),
+    chamar: async (pagina, p) => acoes.aceitarConsentimento(pagina, await aceite(CONSENTIMENTO_VERSAO, p, { aceito: 'sim', pode_ler: 'sim' })),
   },
   aceitarTudo: {
     sessao: { textoConsentimentoVersao: 'rodada-v1' },
-    chamar: (pagina) => acoes.aceitarTudo(pagina, form({ aceito: 'sim' })),
+    chamar: async (pagina, p) => acoes.aceitarTudo(pagina, await aceite(CONSENTIMENTO_VERSAO, p, { aceito: 'sim' })),
   },
   reaceitarConsentimento: {
     sessao: { estado: 'interrogando', textoConsentimentoVersao: 'v1' },
-    chamar: (pagina) => acoes.reaceitarConsentimento(pagina, form({ resposta: 'sim' })),
+    chamar: async (pagina, p) => acoes.reaceitarConsentimento(pagina, await aceite(REACEITE_VERSAO, p, { resposta: 'sim' })),
   },
   mudarLeitura: { chamar: (pagina) => acoes.mudarLeitura(pagina, form({ leitura: 'ligar' })) },
   apagarDados: { chamar: (pagina) => acoes.apagarDados(pagina, { erro: false }, form()) },
@@ -206,12 +223,12 @@ const DA_PAGINA: Record<string, Acao> = {
     sessao: { estado: 'consentiu' },
     semCorpus: true,
     chamar: (pagina) =>
-      acoes.enviarArquivoDoCorpus(pagina, { erro: null }, form({ corpus: new File([JSON.stringify(arquivoInventado())], 'corpus.json') })),
+      acoes.enviarArquivoDoCorpus(pagina, { erro: null, razao: null }, form({ corpus: new File([JSON.stringify(arquivoInventado())], 'corpus.json') })),
   },
   comecarPerguntas: { sessao: { estado: 'importou' }, chamar: (pagina) => acoes.comecarPerguntas(pagina) },
   terminar: { sessao: { estado: 'interrogando' }, chamar: (pagina) => acoes.terminar(pagina) },
-  continuarConversa: { chamar: (pagina) => acoes.continuarConversa(pagina) },
-  contarAlgo: { chamar: (pagina) => acoes.contarAlgo(pagina) },
+  continuarConversa: { chamar: (pagina) => acoes.continuarConversa(pagina, form()) },
+  contarAlgo: { chamar: (pagina) => acoes.contarAlgo(pagina, form()) },
   enviarCabecalho: { chamar: (pagina) => acoes.enviarCabecalho(pagina, { erro: null, valores: {} }, form(CABECALHO)) },
   gerarDeNovo: { chamar: (pagina) => acoes.gerarDeNovo(pagina) },
   tentarDeNovo: { chamar: (pagina) => acoes.tentarDeNovo(pagina) },
@@ -289,6 +306,16 @@ describe.skipIf(semBanco).each(Object.keys(DA_PAGINA))('%s', (nome) => {
     }
   });
 
+  it('in English, does nothing for a page of another session and goes to the same place', async () => {
+    vi.stubEnv('INGLES', 'ligado');
+    navegador.set(COOKIE_LINGUA, 'en');
+    const { a, b } = await duas(situacao);
+    const antes = [await retrato(a), await retrato(b)];
+    expect(await destino(chamar(a.sessaoId, b))).toBe(semDestino(nome));
+    expect([await retrato(a), await retrato(b)]).toEqual(antes);
+    expect(feito()).toEqual(NADA);
+  });
+
   it('does nothing with the arguments of a page that does not say its session', async () => {
     const { a, b } = await duas(situacao);
     const antes = [await retrato(a), await retrato(b)];
@@ -318,6 +345,37 @@ describe.skipIf(semBanco).each(Object.keys(DA_PAGINA))('%s', (nome) => {
       expect(await destino(chamar(pagina, b))).toBe(nome === 'abriuOLink' ? null : '/entrar');
     }
     expect(feito()).toEqual(NADA);
+  });
+});
+
+const CONSENTIMENTOS = {
+  aceitarConsentimento: { texto: CONSENTIMENTO_VERSAO, campos: { aceito: 'sim', pode_ler: 'sim' } },
+  aceitarTudo: { texto: CONSENTIMENTO_VERSAO, campos: { aceito: 'sim' } },
+  reaceitarConsentimento: { texto: REACEITE_VERSAO, campos: { resposta: 'sim' } },
+} as const;
+const NOMES = Object.keys(CONSENTIMENTOS) as (keyof typeof CONSENTIMENTOS)[];
+
+describe.skipIf(semBanco).each(NOMES)('the page and the seal of %s', (nome) => {
+  const { texto, campos } = CONSENTIMENTOS[nome];
+
+  it('are two checks: each is for the signed-in session, and the page comes first', async () => {
+    const { a, b } = await duas(DA_PAGINA[nome]);
+    const antes = [await retrato(a), await retrato(b)];
+    const [seloDeA, seloDeB] = [await aceite(texto, a, campos), await aceite(texto, b, campos)];
+    const casos: [string, FormData, string][] = [
+      [a.sessaoId, seloDeB, '/casa'],
+      [a.sessaoId, seloDeA, '/casa'],
+      [a.sessaoId, form(campos), '/casa'],
+      [b.sessaoId, seloDeA, '/casa?aceite=de-novo'],
+      [b.sessaoId, form(campos), '/casa?aceite=de-novo'],
+    ];
+    for (const [pagina, dados, para] of casos) {
+      expect(await destino(acoes[nome](pagina, dados))).toBe(para);
+      expect([await retrato(a), await retrato(b)]).toEqual(antes);
+    }
+    expect(await destino(acoes[nome](b.sessaoId, seloDeB))).toBe('/casa');
+    expect(await retrato(a)).toEqual(antes[0]);
+    expect((await retrato(b)).sessoes).not.toEqual(antes[1].sessoes);
   });
 });
 
@@ -363,6 +421,18 @@ describe.skipIf(semBanco)('an account whose session is gone', () => {
   });
 });
 
+/** Two people, each with a question waiting in the general conversation and in their Vaga's. */
+async function conversando() {
+  const pessoas = await duas({ sessao: { estado: 'interrogando' } });
+  for (const { sessaoId, vagaId } of Object.values(pessoas)) {
+    const [{ id }] = await db().select().from(t.accomplishments).where(eq(t.accomplishments.sessaoId, sessaoId));
+    await gravarPlano(sessaoId, { ...planoVazio(), assunto: { tipo: 'accomplishment', id, objetivo: [], desde: 0 } });
+    await abrirConversaDaVaga(sessaoId, vagaId);
+    await registrarMensagem(sessaoId, { papel: 'assistente', conteudo: 'Onde você usou Kafka?', vagaId });
+  }
+  return pessoas;
+}
+
 /** Every kind of turn the chat sends. */
 const TURNOS: Record<string, object> = {
   resposta: { tipo: 'resposta', texto: 'Foram uns 10 pedidos, uma resposta inventada.' },
@@ -391,7 +461,7 @@ describe.skipIf(semBanco).each(Object.keys(CONVERSAS))('%s', (nome) => {
   const enviar = CONVERSAS[nome];
 
   it.each(Object.keys(TURNOS))('%s: a page of another session is a 403, and nothing happens', async (tipo) => {
-    const { a, b } = await duas();
+    const { a, b } = await conversando();
     const antes = [await retrato(a), await retrato(b)];
     for (const [qual, daPagina] of Object.entries(OUTRAS(a, b))) {
       const codigo = await status(enviar({ ...TURNOS[tipo], daPagina }, b));
@@ -404,7 +474,7 @@ describe.skipIf(semBanco).each(Object.keys(CONVERSAS))('%s', (nome) => {
   });
 
   it.each(Object.keys(TURNOS))('%s: a page of the signed-in session starts the turn, on it only', async (tipo) => {
-    const { a, b } = await duas();
+    const { a, b } = await conversando();
     const antes = [await retrato(a), await retrato(b)];
     expect(await status(enviar({ ...TURNOS[tipo], daPagina: b.sessaoId }, b))).toBe(200);
     const { deNovo, ...entrada } = TURNOS[tipo] as { deNovo?: true };
@@ -417,7 +487,7 @@ describe.skipIf(semBanco).each(Object.keys(CONVERSAS))('%s', (nome) => {
   });
 
   it('is a 403 too, never a 409, while a turn runs or when the session is not talking', async () => {
-    const { a, b } = await duas();
+    const { a, b } = await conversando();
     let soltar = () => {};
     const rodando = emSerie(b.sessaoId, () => new Promise<void>((r) => (soltar = r)));
     const antes = await retrato(b);
@@ -433,8 +503,20 @@ describe.skipIf(semBanco).each(Object.keys(CONVERSAS))('%s', (nome) => {
     expect(await status(enviar({ tipo: 'pular', daPagina: b.sessaoId }, b))).toBe(409);
   });
 
+  it('is a 403 too, never a 409, once the conversation ended', async () => {
+    // With no subject, both ended (V6).
+    const { a, b } = await duas();
+    const antes = [await retrato(a), await retrato(b)];
+    for (const tipo of Object.keys(TURNOS)) {
+      expect(await status(enviar({ ...TURNOS[tipo], daPagina: a.sessaoId }, b)), tipo).toBe(403);
+    }
+    expect([await retrato(a), await retrato(b)]).toEqual(antes);
+    expect(await status(enviar({ tipo: 'pular', daPagina: b.sessaoId }, b))).toBe(409);
+    expect(feito()).toEqual(NADA);
+  });
+
   it('what is not JSON or not a turn is still a 400', async () => {
-    const { b } = await duas();
+    const { b } = await conversando();
     expect(await status(enviar('{', b))).toBe(400);
     expect(await status(enviar('', b))).toBe(400);
     expect(await status(enviar({ tipo: 'nada', daPagina: b.sessaoId }, b))).toBe(400);
@@ -488,6 +570,17 @@ describe.skipIf(semBanco)('leaving the end section', () => {
     expect(await status(fim(pedido({ daPagina: semAssinatura.b.sessaoId })))).toBe(402);
     navegador.clear();
     expect(await status(fim(pedido({ daPagina: b.sessaoId })))).toBe(401);
+  });
+});
+
+describe('every file of actions', () => {
+  it('is the app\'s, with the lists above, the panel\'s, or the language\'s, which only sets this browser\'s cookie', () => {
+    const src = path.join(process.cwd(), 'src');
+    const arquivos = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.test.ts'))
+      .filter((f) => /^\s*['"]use server['"];/m.test(readFileSync(path.join(src, f), 'utf8')))
+      .map((f) => f.replaceAll('\\', '/'));
+    expect(arquivos.sort()).toEqual(['app/admin/acoes.ts', 'app/casa/acoes.ts', 'lingua/acoes.ts']);
   });
 });
 

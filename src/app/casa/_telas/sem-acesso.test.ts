@@ -74,7 +74,7 @@ async function pessoa(tela: Tela, { comCorpus = false } = {}) {
     usarCobranca(stripe);
   }
   navegador.set(COOKIE_CONTA, r.acesso);
-  return { acesso: r.acesso, contaId: r.conta.id };
+  return { acesso: r.acesso, contaId: r.conta.id, sessaoId: id };
 }
 
 async function desenhar(pagina: Awaited<ReturnType<typeof PaginaDaCasa>>): Promise<string> {
@@ -221,11 +221,11 @@ describe.skipIf(semBanco)('without a subscription, in every state', () => {
   });
 
   it.each(TELAS)('%s: "Apagar meus dados" is at the foot, once, and erases', async (tela) => {
-    const { acesso, contaId } = await pessoa(tela, { comCorpus: true });
+    const { acesso, contaId, sessaoId } = await pessoa(tela, { comCorpus: true });
     const html = await abrir(tela);
     expect(botoes(rodape(html))).toContain('Apagar meus dados');
     expect(botoes(html).filter((b) => b === 'Apagar meus dados')).toHaveLength(1);
-    expect(await destino(apagarDados({ erro: false }, new FormData()))).toBe('/apagado');
+    expect(await destino(apagarDados(sessaoId, { erro: false }, new FormData()))).toBe('/apagado');
     expect(await sessaoDaConta(contaId)).toBeNull();
     expect(await contaDoAcesso(acesso)).toBeNull();
   });

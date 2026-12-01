@@ -30,9 +30,9 @@ export async function Importar({ sessao }: { sessao: Sessao }) {
       <>
         <h1>{t.titulo}</h1>
         <p>{t.texto}</p>
-        <EnvioCurriculo enviar={enviarCurriculo} />
+        <EnvioCurriculo enviar={enviarCurriculo.bind(null, sessao.id)} />
         <p className="clio-importar-ou">{t.ou}</p>
-        <EnvioArquivoDoCorpus enviar={enviarArquivoDoCorpus} />
+        <EnvioArquivoDoCorpus enviar={enviarArquivoDoCorpus.bind(null, sessao.id)} />
       </>
     );
   }
@@ -41,7 +41,7 @@ export async function Importar({ sessao }: { sessao: Sessao }) {
   const doArquivo = formato === 'corpus';
   const aviso = avisoDaEntrevista(lingua);
   const comecar = (
-    <form action={comecarPerguntas} className="c-botoes c-empilha">
+    <form action={comecarPerguntas.bind(null, sessao.id)} className="c-botoes c-empilha">
       <BotaoEnviar pendente={t.rascunho.abrindo} className="c-botao c-primario">
         {doArquivo ? t.rascunho.continuar : t.rascunho.comecar}
       </BotaoEnviar>

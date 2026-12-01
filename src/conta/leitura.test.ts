@@ -60,7 +60,7 @@ const formulario = (campos: Record<string, string>) => {
 async function aceitar(conta: { id: string }, caixas: Record<string, string>) {
   const { id } = (await sessaoDaConta(conta.id))!;
   const { selo } = await textoParaMostrar(id, CONSENTIMENTO_VERSAO);
-  return aceitarConsentimento(formulario({ selo, ...caixas }));
+  return aceitarConsentimento(id, formulario({ selo, ...caixas }));
 }
 
 describe.skipIf(semBanco)('o opt-in de leitura', () => {
@@ -93,10 +93,10 @@ describe.skipIf(semBanco)('o opt-in de leitura', () => {
     const id = (await sessaoDaConta(conta.id))!.id;
     expect((await sessaoParaPainel(id))?.conteudo).toBeNull();
 
-    expect(await destino(mudarLeitura(formulario({ leitura: 'ligar' })))).toBe('redirect /casa/conta');
+    expect(await destino(mudarLeitura(await pagina(conta), formulario({ leitura: 'ligar' })))).toBe('redirect /casa/conta');
     expect((await sessaoParaPainel(id))?.conteudo).not.toBeNull();
 
-    expect(await destino(mudarLeitura(formulario({ leitura: 'desligar' })))).toBe('redirect /casa/conta');
+    expect(await destino(mudarLeitura(await pagina(conta), formulario({ leitura: 'desligar' })))).toBe('redirect /casa/conta');
     expect((await sessaoParaPainel(id))?.conteudo).toBeNull();
   });
 

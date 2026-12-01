@@ -112,9 +112,11 @@ export function FormularioOpiniao({ enviar, jaEnviou }: { enviar: Acao; jaEnviou
 /**
  * Leaving the section without sending closes the session too: once the
  * person has reached the section, the page going away (tab closed, app
- * switched) sends a beacon. On a tall screen it may be in sight from the
- * start, and opening the page changes nothing (V6): reaching it takes a
- * scroll, or the focus getting there. Renders nothing.
+ * switched) sends a beacon, with the session the page was made for in its
+ * body (a string goes as text/plain, with no CORS preflight). On a tall
+ * screen it may be in sight from the start, and opening the page changes
+ * nothing (V6): reaching it takes a scroll, or the focus getting there.
+ * Renders nothing.
  */
 export function SaidaDaSecao({ alvo, url, daPagina }: { alvo: string; url: string; daPagina: string }) {
   const visto = useRef(false);

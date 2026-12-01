@@ -20,7 +20,7 @@ import './sem-acesso.css';
  * the card, never to a second subscription. With a Corpus, the person can
  * still take it (step 27, C6): exporting needs no subscription.
  */
-export async function SemAcesso({ tela, temCorpus }: { tela: TelaSemAcesso; temCorpus: boolean }) {
+export async function SemAcesso({ sessaoId, tela, temCorpus }: { sessaoId: string; tela: TelaSemAcesso; temCorpus: boolean }) {
   const t = TEXTOS_SEM_ACESSO[await linguaAtual()];
   const baixar = temCorpus && (
     <p>
@@ -44,7 +44,7 @@ export async function SemAcesso({ tela, temCorpus }: { tela: TelaSemAcesso; temC
         <h1>{t.pendente.titulo}</h1>
         <section className="c-cartao">
           <p>{t.pendente.texto}</p>
-          <form action={gerirAssinatura} className="c-botoes c-empilha">
+          <form action={gerirAssinatura.bind(null, sessaoId)} className="c-botoes c-empilha">
             <BotaoEnviar pendente={t.pendente.abrindo} className="c-botao c-primario">
               {t.pendente.gerir}
             </BotaoEnviar>
@@ -65,7 +65,7 @@ export async function SemAcesso({ tela, temCorpus }: { tela: TelaSemAcesso; temC
             <li key={condicao}>{condicao}</li>
           ))}
         </ul>
-        <FormAssinar assinar={assinar} />
+        <FormAssinar assinar={assinar.bind(null, sessaoId)} />
         <p className="c-suave c-pequeno">{t.assinar.stripe}</p>
       </section>
       <p>

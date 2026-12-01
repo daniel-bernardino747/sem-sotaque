@@ -24,7 +24,7 @@ export async function VagaNova({ sessao }: { sessao: Sessao }) {
     return (
       <>
         <TodasAsVagas />
-        <Aceite />
+        <Aceite sessaoId={sessao.id} />
       </>
     );
   }
@@ -47,7 +47,7 @@ export async function VagaNova({ sessao }: { sessao: Sessao }) {
       <TodasAsVagas />
       <h1>{TEXTOS_DAS_VAGAS[lingua].achei}</h1>
       <p>{t.texto}</p>
-      <ColarVaga colar={colarVaga} />
+      <ColarVaga colar={colarVaga.bind(null, sessao.id)} />
       {/* MODO=local has no limit (contaLocal): nothing to count. */}
       {limite < SEM_LIMITE_DE_VAGAS && (
         <p className="c-suave c-pequeno">{[t.restam(limite - usadas), data && t.zera(data)].filter(Boolean).join(' ')}</p>
@@ -73,7 +73,7 @@ export async function TodasAsVagas() {
  * written in another. So its title and its buttons are in Portuguese too. The
  * words are the file's, unchanged, and Clio's face is never here (V14).
  */
-function Aceite() {
+function Aceite({ sessaoId }: { sessaoId: string }) {
   return (
     <section className="clio-vaga-aceite" lang="pt-BR">
       <h1>Antes da primeira vaga</h1>
@@ -84,7 +84,7 @@ function Aceite() {
           </p>
         ))}
       </div>
-      <form action={responderVagas} className="c-botoes c-empilha">
+      <form action={responderVagas.bind(null, sessaoId)} className="c-botoes c-empilha">
         <button type="submit" name="resposta" value="sim" className="c-botao c-primario">
           Aceito, colar a vaga
         </button>

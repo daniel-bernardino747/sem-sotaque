@@ -128,7 +128,7 @@ async function paraOnde(acao: Promise<unknown>): Promise<string> {
 
 interface Aceite {
   nome: string;
-  acao: (form: FormData) => Promise<void>;
+  acao: (daPagina: string, form: FormData) => Promise<void>;
   resposta: Resposta;
   antes?: string;
   grava: string;
@@ -166,7 +166,7 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
   /** Nothing was recorded, and the page asks again. */
   async function pedeDeNovo(p: { contaId: string; sessaoId: string }, form: FormData) {
     const antesDeEnviar = await sessaoDaConta(p.contaId);
-    expect(await paraOnde(acao(form))).toBe('/casa?aceite=de-novo');
+    expect(await paraOnde(acao(p.sessaoId, form))).toBe('/casa?aceite=de-novo');
     expect(await sessaoDaConta(p.contaId)).toEqual(antesDeEnviar);
     expect((await eventosDaSessao(p.sessaoId)).filter((e) => e.tipo === 'consentiu')).toHaveLength(antes ? 1 : 0);
   }
@@ -178,7 +178,7 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
     const form = preencher(pagina, resposta);
     for (const nome of ['versao', 'texto', 'texto_consentimento_versao', 'textoConsentimentoVersao', 'consentimento']) form.set(nome, 'v1-en');
     form.set('lingua', 'en');
-    expect(await paraOnde(acao(form))).toBe('/casa');
+    expect(await paraOnde(acao(p.sessaoId, form))).toBe('/casa');
 
     expect(await versaoDe(p)).toBe(grava);
     const aceites = (await eventosDaSessao(p.sessaoId)).filter((e) => e.tipo === 'consentiu');
@@ -192,7 +192,7 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
     expect(mostrado(pagina)).toContain(textoDe(`${grava}-en`));
     expect(mostrado(pagina)).toContain(titulos.en);
     expect(tela(pagina)).toMatch(/<section class="clio-aceite" lang="en"/);
-    await paraOnde(acao(preencher(pagina, resposta)));
+    await paraOnde(acao(p.sessaoId, preencher(pagina, resposta)));
     expect(await versaoDe(p)).toBe(`${grava}-en`);
   });
 
@@ -207,7 +207,7 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
     expect(mostrado(pagina)).toContain(textoDe(grava));
     expect(mostrado(pagina)).toContain(titulos.pt);
     expect(tela(pagina)).toMatch(/<section class="clio-aceite" lang="pt-BR"/);
-    await paraOnde(acao(preencher(pagina, resposta)));
+    await paraOnde(acao(p.sessaoId, preencher(pagina, resposta)));
     expect(await versaoDe(p)).toBe(grava);
   });
 
@@ -219,7 +219,7 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
     const p = await pessoa(antes);
     const esta = await abrir(desta);
     await abrir(daOutra);
-    await paraOnde(acao(preencher(esta, resposta)));
+    await paraOnde(acao(p.sessaoId, preencher(esta, resposta)));
     expect(await versaoDe(p)).toBe(`${grava}${sufixo}`);
   });
 
@@ -266,7 +266,7 @@ describe.skipIf(semBanco).each(ACEITES)('$nome', ({ acao, resposta, antes, grava
       expect(rodape.match(botao)).toHaveLength(1);
       expect(pagina.match(botao)).toHaveLength(1);
     }
-    expect(await paraOnde(apagarDados({ erro: false }, new FormData()))).toBe('/apagado');
+    expect(await paraOnde(apagarDados(p.sessaoId, { erro: false }, new FormData()))).toBe('/apagado');
     expect(await sessaoDaConta(p.contaId)).toBeNull();
   });
 });
@@ -353,7 +353,7 @@ describe.skipIf(semBanco)('the words around the text', () => {
     const p = await pessoa();
     const form = preencher(await abrir(), ['aceito', 'sim']);
     if (marcada) form.set('pode_ler', 'sim');
-    await paraOnde(aceitarConsentimento(form));
+    await paraOnde(aceitarConsentimento(p.sessaoId, form));
     expect((await sessaoDaConta(p.contaId))!.podeLerEm !== null).toBe(marcada);
   });
 });
@@ -361,7 +361,7 @@ describe.skipIf(semBanco)('the words around the text', () => {
 describe.skipIf(semBanco)('a no to the second acceptance of v1', () => {
   it('records the refusal and keeps v1', async () => {
     const p = await pessoa('v1');
-    expect(await paraOnde(reaceitarConsentimento(preencher(await abrir(), ['resposta', 'nao'])))).toBe('/casa');
+    expect(await paraOnde(reaceitarConsentimento(p.sessaoId, preencher(await abrir(), ['resposta', 'nao'])))).toBe('/casa');
     expect(await sessaoDaConta(p.contaId)).toMatchObject({ textoConsentimentoVersao: 'v1', recusouAvaliadorEm: expect.any(Date) });
   });
 
@@ -369,7 +369,7 @@ describe.skipIf(semBanco)('a no to the second acceptance of v1', () => {
     const p = await pessoa('v1');
     const form = preencher(await abrir(), ['resposta', 'nao']);
     form.delete('selo');
-    expect(await paraOnde(reaceitarConsentimento(form))).toBe('/casa?aceite=de-novo');
+    expect(await paraOnde(reaceitarConsentimento(p.sessaoId, form))).toBe('/casa?aceite=de-novo');
     expect((await sessaoDaConta(p.contaId))!.recusouAvaliadorEm).toBeNull();
   });
 });

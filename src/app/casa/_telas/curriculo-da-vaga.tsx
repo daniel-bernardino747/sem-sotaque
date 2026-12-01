@@ -59,11 +59,15 @@ export async function CurriculoDaVaga({
   if (!(await cabecalhoDaSessao(sessaoId))) {
     return (
       <>
-        {emAberto > 0 && <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} principal />}
+        {emAberto > 0 && <ConviteDaConversa sessaoId={sessaoId} vagaId={vaga.id} emAberto={emAberto} principal />}
         <section className="c-cartao">
           <h2>{t.titulo}</h2>
           <p>{t.faltaTopo}</p>
-          <FormularioCabecalho enviar={enviarCabecalhoDaVaga.bind(null, vaga.id)} rotulo={t.gerar} principal={emAberto === 0} />
+          <FormularioCabecalho
+            enviar={enviarCabecalhoDaVaga.bind(null, sessaoId, vaga.id)}
+            rotulo={t.gerar}
+            principal={emAberto === 0}
+          />
         </section>
       </>
     );
@@ -79,7 +83,7 @@ export async function CurriculoDaVaga({
             <p>{geral.falhou.texto}</p>
             <AvisoDoCaminho erro={geracao.erro} lingua={lingua} />
           </div>
-          <form action={tentarDeNovoNaVaga.bind(null, vaga.id)}>
+          <form action={tentarDeNovoNaVaga.bind(null, sessaoId, vaga.id)}>
             <BotaoEnviar pendente={geral.falhou.recomecando} className="c-botao">
               {geral.falhou.tentar}
             </BotaoEnviar>
@@ -90,11 +94,11 @@ export async function CurriculoDaVaga({
     );
   }
 
-  const gerar = gerarParaAVaga.bind(null, vaga.id);
+  const gerar = gerarParaAVaga.bind(null, sessaoId, vaga.id);
   if (!curriculo) {
     return (
       <>
-        {emAberto > 0 && <ConviteDaConversa vagaId={vaga.id} emAberto={emAberto} principal />}
+        {emAberto > 0 && <ConviteDaConversa sessaoId={sessaoId} vagaId={vaga.id} emAberto={emAberto} principal />}
         <section className="c-cartao">
           <h2>{t.titulo}</h2>
           <p>{t.gerarDica}</p>

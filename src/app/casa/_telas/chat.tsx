@@ -45,6 +45,7 @@ const ESPERA_OCUPADO_MS = 1000;
  */
 export function Chat({
   conversa: chave,
+  daPagina,
   endereco,
   inicial,
   progressoInicial,
@@ -60,6 +61,8 @@ export function Chat({
 }: {
   /** Whose texts not saved it shows, and leaves (`chaveDaConversa`). */
   conversa: string;
+  /** The session the page was made for: every turn says it. */
+  daPagina: string;
   endereco: string;
   inicial: MensagemDoChat[];
   progressoInicial: Progresso;
@@ -127,7 +130,7 @@ export function Chat({
   async function enviar(pedido: Pedido) {
     if (emCurso.current) return;
     emCurso.current = true;
-    await fazerTurno(endereco, pedido, despachar);
+    await fazerTurno(endereco, daPagina, pedido, despachar);
     emCurso.current = false;
   }
 

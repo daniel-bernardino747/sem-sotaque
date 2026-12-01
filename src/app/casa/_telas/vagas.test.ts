@@ -270,7 +270,7 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
     const id = await travada();
     await responderConsentimentoVagas(id, true);
     expect(await paraOnde(PaginaDaVagaNova())).toBe('/casa/vagas');
-    expect(await paraOnde(colarVaga(VAZIO, form({ texto: ANUNCIO })))).toBe('/casa/vagas');
+    expect(await paraOnde(colarVaga(id, VAZIO, form({ texto: ANUNCIO })))).toBe('/casa/vagas');
     expect((await guardado(id)).vagas).toEqual([]);
   });
 
@@ -292,13 +292,13 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
     emIngles();
     const id = await liberada();
     const antes = await guardado(id);
-    expect(await paraOnde(responderVagas(form({ resposta: 'nao' })))).toBe('/casa/vagas');
+    expect(await paraOnde(responderVagas(id, form({ resposta: 'nao' })))).toBe('/casa/vagas');
     const recusou = (await guardado(id)).sessao[0];
     expect(recusou.recusouVagasEm).toBeInstanceOf(Date);
     expect(recusou.vagasConsentiuEm).toBeNull();
     expect(await abrirNova()).toContain('Antes da primeira vaga');
 
-    expect(await paraOnde(responderVagas(form({ resposta: 'sim' })))).toBe('/casa/vagas/nova');
+    expect(await paraOnde(responderVagas(id, form({ resposta: 'sim' })))).toBe('/casa/vagas/nova');
     const { sessao, eventos } = await guardado(id);
     // Only the date, as always: no version, language or event of its own.
     expect(sessao[0]).toEqual({ ...recusou, vagasLiberadasEm: expect.any(Date), vagasConsentiuEm: expect.any(Date) });
@@ -328,7 +328,7 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
     expect(pagina).toContain('Você usou as 2 vagas deste trimestre');
     expect(semTags(tela(pagina))).toMatch(/A contagem volta a zero em .+, na renovação\. Apagar uma vaga não devolve o lugar dela\./);
     expect(pagina).not.toContain('<textarea');
-    expect(await paraOnde(colarVaga(VAZIO, form({ texto: ANUNCIO })))).toBe('/casa/vagas/nova');
+    expect(await paraOnde(colarVaga(id, VAZIO, form({ texto: ANUNCIO })))).toBe('/casa/vagas/nova');
     expect((await guardado(id)).vagas).toHaveLength(2);
   });
 
@@ -343,10 +343,10 @@ describe.skipIf(semBanco)('"Achei uma vaga"', () => {
     const id = await liberada();
     await responderConsentimentoVagas(id, true);
     const campos = { texto: 'Só o título', empresa: 'Lumen Inventada', cargo: 'Dev', link: '' };
-    expect(await colarVaga(VAZIO, form(campos))).toEqual({ erro: 'texto_curto', valores: campos });
+    expect(await colarVaga(id, VAZIO, form(campos))).toEqual({ erro: 'texto_curto', valores: campos });
     expect((await guardado(id)).vagas).toEqual([]);
 
-    const destino = await paraOnde(colarVaga(VAZIO, form({ ...campos, texto: ANUNCIO })));
+    const destino = await paraOnde(colarVaga(id, VAZIO, form({ ...campos, texto: ANUNCIO })));
     const { vagas } = await guardado(id);
     expect(vagas).toHaveLength(1);
     expect(destino).toBe(`/casa/vagas/${vagas[0].id}`);
@@ -421,11 +421,11 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
 
     // An error gives back what was typed and marked: unmarked, a gap would count as "não usei".
     const errado = { empresa: 'x'.repeat(201), cargo: 'Dev', [`lacuna-${requisitos[0].id}`]: 'ja_usei' };
-    expect(await acaoConfirmar(v, VAZIO, form(errado))).toEqual({ erro: 'empresa_longa', valores: errado });
+    expect(await acaoConfirmar(id, v, VAZIO, form(errado))).toEqual({ erro: 'empresa_longa', valores: errado });
     expect((await guardado(id)).vagas[0].estagio).toBe('lida');
 
     const dados = form({ empresa: 'Lumen Inventada', cargo: 'Backend Engineer', [`lacuna-${requisitos[0].id}`]: 'ja_usei' });
-    expect(await paraOnde(acaoConfirmar(v, VAZIO, dados))).toBe(`/casa/vagas/${v}?salvo=1`);
+    expect(await paraOnde(acaoConfirmar(id, v, VAZIO, dados))).toBe(`/casa/vagas/${v}?salvo=1`);
     const depois = await guardado(id);
     expect(depois.vagas[0].estagio).toBe('confirmada');
     expect(depois.requisitos.find((q) => q.id === requisitos[0].id)!.resposta).toBe('ja_usei');
@@ -468,11 +468,11 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     const outra = await vaga(dela, 'Da outra pessoa');
     const id = await liberada();
     const v = await vaga(id, 'A que apaguei');
-    expect(await paraOnde(acaoApagar(v))).toBe('/casa/vagas');
+    expect(await paraOnde(acaoApagar(id, v))).toBe('/casa/vagas');
     expect(listadas(await abrirLista())).toEqual([]);
 
     const antes = await guardado(dela);
-    expect(await paraOnde(acaoApagar(outra))).toBe('/casa/vagas');
+    expect(await paraOnde(acaoApagar(id, outra))).toBe('/casa/vagas');
     expect(await guardado(dela)).toEqual(antes);
   });
 

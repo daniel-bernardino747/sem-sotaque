@@ -45,14 +45,14 @@ export async function ConversaParada({ sessao }: { sessao: Sessao }) {
         <p>{t.parada.texto(abertas)}</p>
         <div className="c-botoes c-empilha">
           {abertas > 0 && (
-            <form action={continuarConversa}>
+            <form action={continuarConversa.bind(null, sessao.id)}>
               {vista}
               <BotaoEnviar pendente={t.parada.abrindo} className="c-botao c-primario">
                 {t.parada.continuar}
               </BotaoEnviar>
             </form>
           )}
-          <form action={contarAlgo}>
+          <form action={contarAlgo.bind(null, sessao.id)}>
             {vista}
             <BotaoEnviar pendente={t.parada.abrindo} className={abertas > 0 ? 'c-botao' : 'c-botao c-primario'}>
               {t.parada.contarNovo}

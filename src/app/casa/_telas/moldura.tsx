@@ -50,7 +50,8 @@ function Icone({ children }: { children: ReactNode }) {
  * Conta, and the menu, at the foot of a phone and at the left of a computer. For who is
  * signed in, the foot comes after every screen, with "Apagar meus dados", as
  * the consents say (#47); the Conta has its own too. Without the menu, the
- * foot also has "Sair", except in the Conta's area.
+ * foot also has "Sair", except in the Conta's area. Keyed by the session: a
+ * page drawn again in place for another one starts over.
  */
 export async function Moldura({
   area,
@@ -69,14 +70,20 @@ export async function Moldura({
   const [entrada, lingua] = await Promise.all([entradaAtual(), linguaAtual()]);
   const t = TEXTOS_DA_MOLDURA[lingua];
   const sessao = entrada?.sessao;
+  // The key, and what `abriuOLink` takes first. With no session, it is for no page.
+  const daPagina = sessao?.id ?? '';
   const comMenu = mostraMenu(entrada);
   const atual = (a: Area) => (a === area ? 'page' : undefined);
 
   return (
-    <div className={['clio-base clio-app', voltar && 'clio-conversando', FONTES].filter(Boolean).join(' ')} lang={HTML_LANG[lingua]}>
+    <div
+      key={daPagina}
+      className={['clio-base clio-app', voltar && 'clio-conversando', FONTES].filter(Boolean).join(' ')}
+      lang={HTML_LANG[lingua]}
+    >
       <ProvedorDaLingua lingua={lingua}>
         {/* Past the consent it is recorded already: opening an area writes nothing (V6). */}
-        {!comMenu && <Abertura registrar={abriuOLink} />}
+        {!comMenu && <Abertura registrar={abriuOLink.bind(null, daPagina)} />}
         <OuvidoDeErros />
         <header className="clio-topo">
           <div className="clio-topo-dentro">
@@ -152,7 +159,7 @@ export async function ApagarDaConta({ conta, sessao }: { conta: Pick<Conta, 'id'
   const [cancelaAssinatura, baixarAntes] = await Promise.all([apagarCancelaAssinatura(conta.id), temCorpus(sessao.id)]);
   return (
     <ApagarDados
-      apagar={apagarDados}
+      apagar={apagarDados.bind(null, sessao.id)}
       cancelaAssinatura={cancelaAssinatura}
       comConta={modo() !== 'local'}
       baixarAntes={baixarAntes}

@@ -20,13 +20,19 @@ import './vagas.css';
  * read, with the company, the role and the gaps to confirm. "Apagar esta
  * vaga" is there in every stage. Once confirmed, it is `Vaga`.
  */
-export async function VagaEntrando({ vaga }: { vaga: VagaComRequisitos }) {
+export async function VagaEntrando({ sessaoId, vaga }: { sessaoId: string; vaga: VagaComRequisitos }) {
   return (
     <>
       <TodasAsVagas />
-      {vaga.estagio === 'lendo' ? <Lendo /> : vaga.estagio === 'leitura_falhou' ? <Falhou id={vaga.id} /> : <Lida vaga={vaga} />}
+      {vaga.estagio === 'lendo' ? (
+        <Lendo />
+      ) : vaga.estagio === 'leitura_falhou' ? (
+        <Falhou sessaoId={sessaoId} id={vaga.id} />
+      ) : (
+        <Lida sessaoId={sessaoId} vaga={vaga} />
+      )}
       <div>
-        <ApagarVaga apagar={apagarVaga.bind(null, vaga.id)} />
+        <ApagarVaga apagar={apagarVaga.bind(null, sessaoId, vaga.id)} />
       </div>
     </>
   );
@@ -46,7 +52,7 @@ async function Lendo() {
 }
 
 /** Never with Clio's face (V14). */
-async function Falhou({ id }: { id: string }) {
+async function Falhou({ sessaoId, id }: { sessaoId: string; id: string }) {
   const t = TEXTOS_DAS_VAGAS[await linguaAtual()].falhou;
   return (
     <section className="c-aviso c-alerta">
@@ -54,7 +60,7 @@ async function Falhou({ id }: { id: string }) {
         <h1>{t.titulo}</h1>
         <p>{t.texto}</p>
       </div>
-      <form action={lerDeNovo.bind(null, id)}>
+      <form action={lerDeNovo.bind(null, sessaoId, id)}>
         <BotaoEnviar pendente={t.comecando} className="c-botao">
           {t.tentar}
         </BotaoEnviar>
@@ -63,13 +69,13 @@ async function Falhou({ id }: { id: string }) {
   );
 }
 
-function Lida({ vaga }: { vaga: VagaComRequisitos }) {
+function Lida({ sessaoId, vaga }: { sessaoId: string; vaga: VagaComRequisitos }) {
   return (
     <>
       <NomeDaVaga vaga={vaga} />
       <AvisoDeVagaEmPortugues vaga={vaga} />
       <ResumoDosPedidos vaga={vaga} />
-      <ConferirVaga vaga={vaga} />
+      <ConferirVaga sessaoId={sessaoId} vaga={vaga} />
     </>
   );
 }

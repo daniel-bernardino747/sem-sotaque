@@ -230,7 +230,7 @@ describe.skipIf(semBanco)('the header, before the first version', () => {
 
   it('with an error, gives back all that was typed and starts nothing', async () => {
     const p = await pessoa({ estado: 'gerando', topo: false });
-    expect(await enviarCabecalho(vazio, enviado({ local: 'Recife', github: 'ada' }))).toEqual({
+    expect(await enviarCabecalho(p.id, vazio, enviado({ local: 'Recife', github: 'ada' }))).toEqual({
       erro: 'local',
       valores: { nome: 'Ada Nova', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada', github: 'ada', local: 'Recife' },
     });
@@ -240,8 +240,8 @@ describe.skipIf(semBanco)('the header, before the first version', () => {
 
   it('sent twice, starts one version', async () => {
     const p = await pessoa({ estado: 'gerando', topo: false });
-    expect(await paraOnde(enviarCabecalho(vazio, enviado()))).toBe('/casa/curriculo');
-    expect(await paraOnde(enviarCabecalho(vazio, enviado()))).toBe('/casa/curriculo');
+    expect(await paraOnde(enviarCabecalho(p.id, vazio, enviado()))).toBe('/casa/curriculo');
+    expect(await paraOnde(enviarCabecalho(p.id, vazio, enviado()))).toBe('/casa/curriculo');
     await abrir();
     expect(await versoesDe(p.id)).toEqual([{ versao: 1 }]);
     expect(gerarCurriculo).toHaveBeenCalledTimes(1);
@@ -373,8 +373,8 @@ describe.skipIf(semBanco)('after a failure', () => {
   it('"Tentar de novo", pressed twice, runs the same version once', async () => {
     const p = await pessoa({ estado: 'gerando' });
     await falhada(p);
-    expect(await paraOnde(tentarDeNovo())).toBe('/casa/curriculo');
-    expect(await paraOnde(tentarDeNovo())).toBe('/casa/curriculo');
+    expect(await paraOnde(tentarDeNovo(p.id))).toBe('/casa/curriculo');
+    expect(await paraOnde(tentarDeNovo(p.id))).toBe('/casa/curriculo');
     expect(await versoesDe(p.id)).toEqual([{ versao: 1 }]);
     expect(gerarCurriculo).toHaveBeenCalledTimes(1);
   });
@@ -467,8 +467,8 @@ describe.skipIf(semBanco)('with a version ready', () => {
   it('"Gerar de novo", pressed twice, starts one version', async () => {
     const p = await pessoa();
     await versao(p);
-    expect(await paraOnde(gerarDeNovo())).toBe('/casa/curriculo');
-    expect(await paraOnde(gerarDeNovo())).toBe('/casa/curriculo');
+    expect(await paraOnde(gerarDeNovo(p.id))).toBe('/casa/curriculo');
+    expect(await paraOnde(gerarDeNovo(p.id))).toBe('/casa/curriculo');
     await abrir();
     expect(await versoesDe(p.id)).toEqual([{ versao: 1 }, { versao: 2 }]);
     expect(gerarCurriculo).toHaveBeenCalledTimes(1);
@@ -567,10 +567,10 @@ describe.skipIf(semBanco)('the end of the session', () => {
 
   it('with an error, gives back all that was typed and records nothing', async () => {
     const p = await pronta();
-    const indicou = await enviarIndicacoes(vazio, form([['nome', 'Beto'], ['contato', 'x'], ['nome', 'Duda'], ['contato', '']]));
+    const indicou = await enviarIndicacoes(p.id, vazio, form([['nome', 'Beto'], ['contato', 'x'], ['nome', 'Duda'], ['contato', '']]));
     expect(indicou).toEqual({ erro: { tipo: 'sem_contato', nome: 'Duda' }, enviados: 0, valores: { nome: ['Beto', 'Duda'], contato: ['x', ''] } });
     const longo = 'x'.repeat(4001);
-    const opinou = await enviarOpiniao(vazio, form([['depoimento', longo], ['depoimento_pode_usar', 'sim'], ['comentario', 'ok']]));
+    const opinou = await enviarOpiniao(p.id, vazio, form([['depoimento', longo], ['depoimento_pode_usar', 'sim'], ['comentario', 'ok']]));
     expect(opinou).toEqual({
       erro: { tipo: 'texto_longo' },
       enviados: 0,
@@ -581,8 +581,8 @@ describe.skipIf(semBanco)('the end of the session', () => {
 
   it('thanks for what was sent: more referrals may follow, and the testimonial is used only with its box', async () => {
     const p = await pronta();
-    expect(await enviarIndicacoes(vazio, form([['nome', 'Beto'], ['contato', 'x']]))).toMatchObject({ erro: null, enviados: 1 });
-    expect(await enviarOpiniao(vazio, form([['depoimento', 'Gostei.'], ['aceito', 'sim']]))).toMatchObject({ erro: null, enviados: 1 });
+    expect(await enviarIndicacoes(p.id, vazio, form([['nome', 'Beto'], ['contato', 'x']]))).toMatchObject({ erro: null, enviados: 1 });
+    expect(await enviarOpiniao(p.id, vazio, form([['depoimento', 'Gostei.'], ['aceito', 'sim']]))).toMatchObject({ erro: null, enviados: 1 });
     expect((await fechamentoDaSessao(p.id)).fechamento).toMatchObject({ depoimento: 'Gostei.', depoimentoPodeUsar: false });
     const secao = fim(await abrir());
     expect(texto(secao)).toMatch(/Anotado, obrigado! Se lembrar de mais alguém, é só mandar de novo\. .*Indicar Sua opinião Recebido\. Obrigado!/);
@@ -599,22 +599,22 @@ describe.skipIf(semBanco)('who may', () => {
     return form;
   };
   /** What the page leads to, each asked for on its own. */
-  const caminhos: [string, () => Promise<unknown>][] = [
+  const caminhos: [string, (daPagina: string) => Promise<unknown>][] = [
     ['the PDF', () => rotaDoPdf(new Request('http://localhost/casa/pdf?v=1&baixar=1'))],
-    ['the header', () => enviarCabecalho({ erro: null, valores: {} }, completo())],
-    ['"Gerar de novo"', () => gerarDeNovo()],
-    ['"Tentar de novo"', () => tentarDeNovo()],
-    ['the referral', () => enviarIndicacoes(vazio, completo())],
-    ['the opinion', () => enviarOpiniao(vazio, completo())],
+    ['the header', (daPagina) => enviarCabecalho(daPagina, { erro: null, valores: {} }, completo())],
+    ['"Gerar de novo"', (daPagina) => gerarDeNovo(daPagina)],
+    ['"Tentar de novo"', (daPagina) => tentarDeNovo(daPagina)],
+    ['the referral', (daPagina) => enviarIndicacoes(daPagina, vazio, completo())],
+    ['the opinion', (daPagina) => enviarOpiniao(daPagina, vazio, completo())],
   ];
 
   it.each(caminhos)('%s: not signed out, nor without a subscription', async (_nome, pedir) => {
     const p = await pessoa({ assina: false });
     await versao(p);
     const antes = await retrato(p.id);
-    expect(await paraOnde(pedir())).toBe('/casa');
+    expect(await paraOnde(pedir(p.id))).toBe('/casa');
     navegador.clear();
-    expect(await paraOnde(pedir())).toBe('/entrar');
+    expect(await paraOnde(pedir(p.id))).toBe('/entrar');
     expect(await retrato(p.id)).toEqual(antes);
     expect(gerarCurriculo).not.toHaveBeenCalled();
   });
@@ -622,8 +622,8 @@ describe.skipIf(semBanco)('who may', () => {
   it('the header and "Gerar de novo" start nothing before the interview ends, though the page opens then', async () => {
     const p = await pessoa({ estado: 'interrogando' });
     const antes = await retrato(p.id);
-    expect(await paraOnde(enviarCabecalho({ erro: null, valores: {} }, completo()))).toBe('/casa');
-    expect(await paraOnde(gerarDeNovo())).toBe('/casa/curriculo');
+    expect(await paraOnde(enviarCabecalho(p.id, { erro: null, valores: {} }, completo()))).toBe('/casa');
+    expect(await paraOnde(gerarDeNovo(p.id))).toBe('/casa/curriculo');
     expect(await retrato(p.id)).toEqual(antes);
     expect(gerarCurriculo).not.toHaveBeenCalled();
   });

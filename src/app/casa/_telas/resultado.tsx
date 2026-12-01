@@ -63,7 +63,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
         <section className="c-cartao">
           <h2>{t.topo.falta}</h2>
           <p>{t.topo.faltaTexto}</p>
-          <FormularioCabecalho enviar={enviarCabecalho} inicial={valoresDo(cabecalho)} />
+          <FormularioCabecalho enviar={enviarCabecalho.bind(null, sessao.id)} inicial={valoresDo(cabecalho)} />
         </section>
         {mapa}
       </>
@@ -77,7 +77,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
           <h2>{t.falhou.titulo}</h2>
           <p>{t.falhou.texto}</p>
           <AvisoDoCaminho erro={geracao.erro} lingua={lingua} />
-          <form action={tentarDeNovo}>
+          <form action={tentarDeNovo.bind(null, sessao.id)}>
             <BotaoEnviar pendente={t.falhou.recomecando} className="c-botao">
               {t.falhou.tentar}
             </BotaoEnviar>
@@ -119,7 +119,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
   const anteriores = versoes.filter((v) => v.versao !== curriculo.versao);
   // One at a time on the screen: with what changed, or beside the versions (P7).
   const deNovo = (
-    <form action={gerarDeNovo}>
+    <form action={gerarDeNovo.bind(null, sessao.id)}>
       <BotaoEnviar pendente={t.comecando} className={mudou ? 'c-botao c-primario' : 'c-botao'}>
         {t.gerarDeNovo}
       </BotaoEnviar>
@@ -155,7 +155,7 @@ export async function Curriculo({ sessao, mapa }: { sessao: Sessao; mapa: ReactN
         )}
         <details className="clio-curriculo-topo">
           <summary>{t.topo.mudar}</summary>
-          <FormularioCabecalho enviar={enviarCabecalho} inicial={valoresDo(cabecalho)} rotulo={t.topo.salvar} />
+          <FormularioCabecalho enviar={enviarCabecalho.bind(null, sessao.id)} inicial={valoresDo(cabecalho)} rotulo={t.topo.salvar} />
         </details>
       </section>
 

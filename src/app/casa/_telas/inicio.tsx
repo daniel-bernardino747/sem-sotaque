@@ -84,7 +84,7 @@ export async function Inicio({ sessao }: { sessao: Sessao }) {
         {/* Here too while a question is open, when the Conversa does not offer it. */}
         {['interrogando', 'pronto', 'encerrado'].includes(estado) && (
           <div className="c-botoes">
-            <form action={contarAlgo}>
+            <form action={contarAlgo.bind(null, sessao.id)}>
               <BotaoEnviar pendente={t.abrindo} className="c-link">
                 {t.contarNovo}
               </BotaoEnviar>

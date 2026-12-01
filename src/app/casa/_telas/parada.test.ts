@@ -96,6 +96,20 @@ function sdkFalso(): SdkMinimo {
   };
 }
 
+// What happens right after the next check that a conversation ended.
+const checagem = vi.hoisted(() => ({ depois: null as (() => Promise<void>) | null }));
+vi.mock('@/interrogatorio/fim', async (original) => {
+  const real = await original<typeof import('@/interrogatorio/fim')>();
+  const conversaTerminou: typeof real.conversaTerminou = async (...args) => {
+    const terminou = await real.conversaTerminou(...args);
+    const { depois } = checagem;
+    checagem.depois = null;
+    await depois?.();
+    return terminou;
+  };
+  return { ...real, conversaTerminou };
+});
+
 const { COOKIE_CONTA } = await import('@/conta/acesso');
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { DESPEDIDA_DO_FIM, DESPEDIDA_DO_TETO, DESPEDIDA_DO_TETO_NA_RETOMADA, encerrarInterrogatorio } = await import('@/interrogatorio/turno');
@@ -114,6 +128,7 @@ afterAll(fecharDb);
 beforeEach(() => {
   navegador.clear();
   modelo.chamadas = 0;
+  checagem.depois = null;
   gerarCurriculo.mockClear();
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -136,6 +151,8 @@ const emIngles = () => {
 };
 
 const PERGUNTA = 'Quantos pedidos por dia?';
+/** The session the page was made for: the person who signed in last. */
+let daPagina = '';
 const PARADA = 'Nenhuma pergunta esperando';
 
 /**
@@ -169,7 +186,8 @@ async function conversando() {
   await mudarAssunto(id, { tipo: 'accomplishment', id: painel.id, objetivo: [], desde: 0 });
   await registrarMensagem(id, { papel: 'assistente', conteudo: PERGUNTA });
   navegador.set(COOKIE_CONTA, r.acesso);
-  return { id, painel: painel.id, frete: frete.id };
+  daPagina = id;
+  return { id, acesso: r.acesso, painel: painel.id, frete: frete.id };
 }
 type Conversando = Awaited<ReturnType<typeof conversando>>;
 
@@ -184,6 +202,7 @@ const paraOnde = async (acao: Promise<unknown>) =>
 
 /** The button on a screen already open: what its form sends, pressed now. */
 function botao(pagina: string, rotulo: string): () => Promise<string | undefined> {
+  const aberta = daPagina;
   const acao: Acao = rotulo === 'Contar algo novo' ? contarAlgo : continuarConversa;
   const formulario = pagina.split('<form').find((f) => f.includes(`>${rotulo}</button>`))!.split('</form>')[0];
   const dados = new FormData();
@@ -192,22 +211,18 @@ function botao(pagina: string, rotulo: string): () => Promise<string | undefined
     // `$…` are React's own fields.
     if (nome && !nome.startsWith('$')) dados.append(nome, /value="([^"]*)"/.exec(campo)?.[1] ?? '');
   }
-  return () => paraOnde(acao(dados));
+  return () => paraOnde(acao(aberta, dados));
 }
 
 /** A turn as the chat asks for it, to its end. */
 async function pedir(pedido: object = { tipo: 'continuar' }) {
-  const r = await POST(new Request('http://localhost/casa/chat', { method: 'POST', body: JSON.stringify(pedido) }));
+  const r = await POST(new Request('http://localhost/casa/chat', { method: 'POST', body: JSON.stringify({ ...pedido, daPagina }) }));
   return { status: r.status, fluxo: await r.text() };
 }
-/** A turn whose body the route reads only after `antes`: the checks before it have already passed. */
-function quandoLido(caminho: string, pedido: object, antes: () => Promise<void>): Request {
-  const request = new Request(`http://localhost${caminho}`, { method: 'POST' });
-  request.json = async () => {
-    await antes();
-    return pedido;
-  };
-  return request;
+/** A turn for which `depois` happens once the route has checked that the conversation goes on. */
+function quandoChecado(caminho: string, pedido: object, depois: () => Promise<void>): Request {
+  checagem.depois = depois;
+  return new Request(`http://localhost${caminho}`, { method: 'POST', body: JSON.stringify({ ...pedido, daPagina }) });
 }
 const falas = async (id: string) => (await mensagensDaSessao(id)).map((m) => m.conteudo);
 const aberturas = async (id: string) => (await decisoesDaSessao(id)).filter((d) => d.decisao === 'retomou' || d.decisao === 'contar_algo_novo');
@@ -259,7 +274,7 @@ async function comVaga() {
     kafka,
     tela: () => PaginaDaConversaDaVaga(params()),
     pedirDaVaga: async () => {
-      const r = await postDaVaga(new Request('http://localhost', { method: 'POST', body: '{"tipo":"continuar"}' }), params());
+      const r = await postDaVaga(new Request('http://localhost', { method: 'POST', body: JSON.stringify({ tipo: 'continuar', daPagina: s.id }) }), params());
       return { status: r.status, fluxo: await r.text() };
     },
     dizer: (papel: 'assistente' | 'pessoa', conteudo: string) => registrarMensagem(s.id, { papel, conteudo, vagaId: vaga }),
@@ -547,7 +562,7 @@ describe.skipIf(semBanco)('a chat left open in another tab', () => {
       await responder(s.id);
       let antes = {};
       const r = await POST(
-        quandoLido('/casa/chat', pedido, async () => {
+        quandoChecado('/casa/chat', pedido, async () => {
           await terminou(s.id, 'pessoa');
           antes = await retrato(s.id);
         }),
@@ -616,17 +631,17 @@ describe.skipIf(semBanco)('two taps, or two tabs', () => {
   it('"Continuar a conversa" does nothing to a conversation that is open', async () => {
     const s = await conversando();
     await terminou(s.id, 'avaliador', DESPEDIDA_DO_FIM);
-    await paraOnde(continuarConversa(new FormData()));
+    await paraOnde(continuarConversa(s.id, new FormData()));
     await pedir();
     const antes = await retrato(s.id);
-    await paraOnde(continuarConversa(new FormData()));
+    await paraOnde(continuarConversa(s.id, new FormData()));
     expect(await retrato(s.id)).toEqual(antes);
   });
 
   it('"Contar algo novo" twice on Início, which does not say what it saw, is one subject too', async () => {
     const s = await conversando();
     await terminou(s.id, 'avaliador', DESPEDIDA_DO_FIM);
-    const noInicio = () => paraOnde(contarAlgo(new FormData()));
+    const noInicio = () => paraOnde(contarAlgo(s.id, new FormData()));
     await Promise.all([noInicio(), noInicio()]);
     await pedir();
     await noInicio();
@@ -637,12 +652,12 @@ describe.skipIf(semBanco)('two taps, or two tabs', () => {
 
   it('on Início, something new can still be told in the middle of a conversation', async () => {
     const s = await conversando();
-    await paraOnde(contarAlgo(new FormData()));
+    await paraOnde(contarAlgo(s.id, new FormData()));
     expect((await estadoDoPlano(s.id))?.assunto).toMatchObject({ tipo: 'novo' });
     await pedir();
     await responder(s.id);
     const primeiro = (await estadoDoPlano(s.id))!.assunto!.id;
-    await paraOnde(contarAlgo(new FormData()));
+    await paraOnde(contarAlgo(s.id, new FormData()));
     expect((await estadoDoPlano(s.id))?.assunto).toMatchObject({ tipo: 'novo' });
     expect((await estadoDoPlano(s.id))!.assunto!.id).not.toBe(primeiro);
   });
@@ -726,7 +741,7 @@ describe.skipIf(semBanco)("a Vaga's conversation", () => {
     await s.mudar(sobreKafka(s));
     await s.dizer('assistente', 'Onde você usou Kafka?');
     let antes = {};
-    const request = quandoLido('/casa/vagas/chat', { tipo: 'resposta', texto: 'na fila de pedidos' }, async () => {
+    const request = quandoChecado('/casa/vagas/chat', { tipo: 'resposta', texto: 'na fila de pedidos' }, async () => {
       await s.mudar(null);
       antes = await retrato(s.id);
     });
@@ -749,7 +764,7 @@ describe.skipIf(semBanco)("a Vaga's conversation", () => {
     const s = await comVaga();
     await preparar(s);
     const abriu = async () => (await decisoesDaSessao(s.id, s.vaga)).filter((d) => d.decisao === 'abriu_vaga').length;
-    const destinos = await Promise.all([paraOnde(conversarSobreAVaga(s.vaga)), paraOnde(conversarSobreAVaga(s.vaga))]);
+    const destinos = await Promise.all([paraOnde(conversarSobreAVaga(s.id, s.vaga)), paraOnde(conversarSobreAVaga(s.id, s.vaga))]);
     expect(destinos).toEqual(Array(2).fill(`/casa/vagas/${s.vaga}/conversa`));
     expect(await abriu()).toBe(1);
 
@@ -835,7 +850,7 @@ describe.skipIf(semBanco)('what was written in a tab open since before it ended'
       digitar: (texto: string) => despachar({ t: 'rascunho', texto }),
       /** `cortada`: the server does its part, and the response never comes. */
       responder: (texto: string, cortada = false) =>
-        fazerTurno('/casa/chat', { tipo: 'resposta', texto }, despachar, async (_endereco, init) => {
+        fazerTurno('/casa/chat', id, { tipo: 'resposta', texto }, despachar, async (_endereco, init) => {
           const r = await rota(new Request('http://localhost/casa/chat', init));
           if (!cortada) return r;
           await r.text();

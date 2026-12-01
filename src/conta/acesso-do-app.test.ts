@@ -62,12 +62,15 @@ beforeEach(() => {
 
 /** What the routes and the actions are asked about. */
 interface Ids {
+  /** The session the page was made for. */
+  pagina: string;
   vaga: string;
   experiencia: string;
   historia: string;
 }
 
-const pedido = (corpo = '{"tipo":"continuar"}') => new Request('http://localhost:3000/', { method: 'POST', body: corpo });
+const pedido = (daPagina: string) =>
+  new Request('http://localhost:3000/', { method: 'POST', body: JSON.stringify({ tipo: 'continuar', daPagina }) });
 const PASTA = path.join(process.cwd(), 'src/app/casa');
 /** Every screen and route under `/casa`, as it is on the disk. */
 const ARQUIVOS = globSync('**/{page.tsx,route.ts}', { cwd: PASTA }).map((a) => a.replaceAll('\\', '/'));
@@ -77,7 +80,7 @@ async function pedir(arquivo: string, ids: Ids): Promise<unknown> {
   const modulo = await import(/* @vite-ignore */ path.join(PASTA, arquivo));
   const params = Promise.resolve({ id: ids.vaga, experiencia: ids.experiencia, historia: ids.historia });
   if (modulo.default) return modulo.default({ params, searchParams: Promise.resolve({}) });
-  return modulo.POST ? modulo.POST(pedido(), { params }) : modulo.GET(new Request('http://localhost:3000/'), { params });
+  return modulo.POST ? modulo.POST(pedido(ids.pagina), { params }) : modulo.GET(new Request('http://localhost:3000/'), { params });
 }
 
 /** These answer a script, so they say it with a status. */
@@ -99,29 +102,29 @@ const INICIAL = { erro: null, valores: {} };
 
 /** Each action that asks for the subscription, with a form it reads. */
 const ACOES: Record<string, (ids: Ids) => Promise<unknown>> = {
-  aceitarConsentimento: () => acoes.aceitarConsentimento(form({ aceito: 'sim' })),
-  aceitarTudo: () => acoes.aceitarTudo(form({ aceito: 'sim' })),
-  reaceitarConsentimento: () => acoes.reaceitarConsentimento(form({ resposta: 'sim' })),
-  enviarCurriculo: () => acoes.enviarCurriculo({ erro: null, texto: '' }, form({ texto: 'Loja Inventada — Dev. '.repeat(20) })),
-  enviarArquivoDoCorpus: () => acoes.enviarArquivoDoCorpus({ erro: null, razao: null }, nada()),
-  comecarPerguntas: () => acoes.comecarPerguntas(),
-  terminar: () => acoes.terminar(),
-  continuarConversa: () => acoes.continuarConversa(nada()),
-  contarAlgo: () => acoes.contarAlgo(nada()),
-  enviarCabecalho: () => acoes.enviarCabecalho(INICIAL, form(CABECALHO)),
-  gerarDeNovo: () => acoes.gerarDeNovo(),
-  tentarDeNovo: () => acoes.tentarDeNovo(),
-  enviarIndicacoes: () => acoes.enviarIndicacoes({ erro: null, enviados: 0, valores: {} }, form({ nome: 'Beto', contato: 'beto' })),
-  enviarOpiniao: () => acoes.enviarOpiniao({ erro: null, enviados: 0, valores: {} }, form({ depoimento: 'Gostei' })),
-  responderVagas: () => acoes.responderVagas(form({ resposta: 'nao' })),
-  colarVaga: () => acoes.colarVaga(INICIAL, form({ texto: 'Another invented company is hiring. '.repeat(20) })),
-  lerDeNovo: (ids) => acoes.lerDeNovo(ids.vaga),
-  confirmarVaga: (ids) => acoes.confirmarVaga(ids.vaga, INICIAL, form({ empresa: 'Outra', cargo: 'Outro' })),
-  apagarVaga: (ids) => acoes.apagarVaga(ids.vaga),
-  gerarParaAVaga: (ids) => acoes.gerarParaAVaga(ids.vaga),
-  enviarCabecalhoDaVaga: (ids) => acoes.enviarCabecalhoDaVaga(ids.vaga, INICIAL, form(CABECALHO)),
-  tentarDeNovoNaVaga: (ids) => acoes.tentarDeNovoNaVaga(ids.vaga),
-  conversarSobreAVaga: (ids) => acoes.conversarSobreAVaga(ids.vaga),
+  aceitarConsentimento: (ids) => acoes.aceitarConsentimento(ids.pagina, form({ aceito: 'sim' })),
+  aceitarTudo: (ids) => acoes.aceitarTudo(ids.pagina, form({ aceito: 'sim' })),
+  reaceitarConsentimento: (ids) => acoes.reaceitarConsentimento(ids.pagina, form({ resposta: 'sim' })),
+  enviarCurriculo: (ids) => acoes.enviarCurriculo(ids.pagina, { erro: null, texto: '' }, form({ texto: 'Loja Inventada — Dev. '.repeat(20) })),
+  enviarArquivoDoCorpus: (ids) => acoes.enviarArquivoDoCorpus(ids.pagina, { erro: null, razao: null }, nada()),
+  comecarPerguntas: (ids) => acoes.comecarPerguntas(ids.pagina),
+  terminar: (ids) => acoes.terminar(ids.pagina),
+  continuarConversa: (ids) => acoes.continuarConversa(ids.pagina, nada()),
+  contarAlgo: (ids) => acoes.contarAlgo(ids.pagina, nada()),
+  enviarCabecalho: (ids) => acoes.enviarCabecalho(ids.pagina, INICIAL, form(CABECALHO)),
+  gerarDeNovo: (ids) => acoes.gerarDeNovo(ids.pagina),
+  tentarDeNovo: (ids) => acoes.tentarDeNovo(ids.pagina),
+  enviarIndicacoes: (ids) => acoes.enviarIndicacoes(ids.pagina, { erro: null, enviados: 0, valores: {} }, form({ nome: 'Beto', contato: 'beto' })),
+  enviarOpiniao: (ids) => acoes.enviarOpiniao(ids.pagina, { erro: null, enviados: 0, valores: {} }, form({ depoimento: 'Gostei' })),
+  responderVagas: (ids) => acoes.responderVagas(ids.pagina, form({ resposta: 'nao' })),
+  colarVaga: (ids) => acoes.colarVaga(ids.pagina, INICIAL, form({ texto: 'Another invented company is hiring. '.repeat(20) })),
+  lerDeNovo: (ids) => acoes.lerDeNovo(ids.pagina, ids.vaga),
+  confirmarVaga: (ids) => acoes.confirmarVaga(ids.pagina, ids.vaga, INICIAL, form({ empresa: 'Outra', cargo: 'Outro' })),
+  apagarVaga: (ids) => acoes.apagarVaga(ids.pagina, ids.vaga),
+  gerarParaAVaga: (ids) => acoes.gerarParaAVaga(ids.pagina, ids.vaga),
+  enviarCabecalhoDaVaga: (ids) => acoes.enviarCabecalhoDaVaga(ids.pagina, ids.vaga, INICIAL, form(CABECALHO)),
+  tentarDeNovoNaVaga: (ids) => acoes.tentarDeNovoNaVaga(ids.pagina, ids.vaga),
+  conversarSobreAVaga: (ids) => acoes.conversarSobreAVaga(ids.pagina, ids.vaga),
 };
 /** The ones about a Vaga: another account's id must reach nothing of hers. */
 const DA_VAGA = [
@@ -184,7 +187,7 @@ async function pessoa() {
     const falhou = (await criarGeracao(id, vagaId))!;
     await db().update(t.geracoes).set({ erro: 'inventado', iniciadaEm: new Date(), terminadaEm: new Date() }).where(eq(t.geracoes.id, falhou.id));
   }
-  const ids: Ids = { vaga: criada.vaga.id, experiencia: corpus.affiliations[0].id, historia: corpus.accomplishments[0].id };
+  const ids: Ids = { pagina: id, vaga: criada.vaga.id, experiencia: corpus.affiliations[0].id, historia: corpus.accomplishments[0].id };
   return { acesso: r.acesso, id, ids, assinatura };
 }
 type Pessoa = Awaited<ReturnType<typeof pessoa>>;
@@ -263,8 +266,10 @@ describe.skipIf(semBanco)('without a subscription', () => {
 describe.skipIf(semBanco)("with another account's ids", () => {
   it.each(COM_PORTAO.filter((a) => /\[\w+\]/.test(a)))('%s is a 404', async (arquivo) => {
     const dona = await pessoa();
-    navegador.set(COOKIE_CONTA, (await pessoa()).acesso);
-    expect(await semEfeito(dona, () => pedir(arquivo, dona.ids))).toBe('404');
+    const outra = await pessoa();
+    navegador.set(COOKIE_CONTA, outra.acesso);
+    // From this account's own page: it is about the ids.
+    expect(await semEfeito(dona, () => pedir(arquivo, { ...dona.ids, pagina: outra.id }))).toBe('404');
   });
 
   it('the owner opens the same addresses, so a 404 is about the account', async () => {
@@ -278,8 +283,9 @@ describe.skipIf(semBanco)("with another account's ids", () => {
 
   it.each(DA_VAGA)('%s changes nothing of hers', async (nome) => {
     const dona = await pessoa();
-    navegador.set(COOKIE_CONTA, (await pessoa()).acesso);
-    expect(await semEfeito(dona, () => ACOES[nome](dona.ids))).toMatch(/^redirect \/casa/);
+    const outra = await pessoa();
+    navegador.set(COOKIE_CONTA, outra.acesso);
+    expect(await semEfeito(dona, () => ACOES[nome]({ ...dona.ids, pagina: outra.id }))).toMatch(/^redirect \/casa/);
   });
 });
 
@@ -300,5 +306,5 @@ describe.skipIf(semBanco).each(Object.entries(DEVENDO))('a screen before the con
 });
 
 it('hosted, the configuration does not exist', async () => {
-  expect(await fim(pedir(SO_LOCAL[0], { vaga: '', experiencia: '', historia: '' }))).toBe('404');
+  expect(await fim(pedir(SO_LOCAL[0], { pagina: '', vaga: '', experiencia: '', historia: '' }))).toBe('404');
 });

@@ -13,10 +13,12 @@ import { BotaoEnviar } from './botao-enviar';
  * back. Only the button opens it (V6).
  */
 export async function ConviteDaConversa({
+  sessaoId,
   vagaId,
   emAberto,
   principal = false,
 }: {
+  sessaoId: string;
   vagaId: string;
   emAberto: number;
   /** It is the next step: before the first résumé. */
@@ -30,7 +32,7 @@ export async function ConviteDaConversa({
         <strong>{t.emAberto(emAberto)}</strong>
       </p>
       <p className="c-suave c-pequeno">{t.conversarDica}</p>
-      <form action={conversarSobreAVaga.bind(null, vagaId)} className="c-botoes c-empilha">
+      <form action={conversarSobreAVaga.bind(null, sessaoId, vagaId)} className="c-botoes c-empilha">
         <BotaoEnviar pendente={t.abrindo} className={principal ? 'c-botao c-primario' : 'c-botao'}>
           {t.conversar}
         </BotaoEnviar>

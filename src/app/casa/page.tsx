@@ -34,7 +34,7 @@ export default async function PaginaDaCasa({ searchParams }: { searchParams: Pro
     const tela = telaSemAcesso(situacao(await assinaturaDaConta(entrada.conta.id)), (await searchParams).assinatura === 'ok');
     return (
       <Moldura area="inicio">
-        <SemAcesso tela={tela} temCorpus={await temCorpus(sessao.id)} />
+        <SemAcesso sessaoId={sessao.id} tela={tela} temCorpus={await temCorpus(sessao.id)} />
       </Moldura>
     );
   }

@@ -97,7 +97,7 @@ function classificadorFalso(): Classificador {
 const { turnoEmFluxo } = await import('../_chat');
 const { OFERTA_DE_FIM } = await import('@/interrogatorio/turno');
 const { fazerTurno, mudarTela, perguntaAtual, telaInicial } = await import('./turno-na-tela');
-type Pedido = Parameters<typeof fazerTurno>[1];
+type Pedido = Parameters<typeof fazerTurno>[2];
 type Mudanca = Parameters<typeof mudarTela>[1];
 
 const semBanco = !inject('bancoDisponivel');
@@ -159,8 +159,8 @@ function abrirAba(sessaoId: string) {
     escrito,
     digitar: (texto: string) => despachar({ t: 'rascunho', texto }),
     fazer: (pedido: Pedido, rede: Rede = (servidor) => servidor()) =>
-      fazerTurno('/casa/chat', pedido, despachar, (_endereco, init) =>
-        rede(() => turnoEmFluxo(new Request('http://localhost/casa/chat', init), sessaoId)),
+      fazerTurno('/casa/chat', sessaoId, pedido, despachar, (_endereco, init) =>
+        rede(async () => turnoEmFluxo(JSON.parse(String(init.body)), sessaoId)),
       ),
     reler: async () => despachar({ t: 'salvas', mensagens: await salvas(sessaoId), progresso: tela.progresso, opcoes: [] }),
   };
@@ -216,9 +216,8 @@ describe.skipIf(semBanco)('a turn on the screen, over the real stream and a fake
   });
 
   it('when the check that it ended fails, the answer still comes, as the error of always', async () => {
-    const pedido = new Request('http://localhost/casa/chat', { method: 'POST', body: '{"tipo":"continuar"}' });
     // Not an id, so the database refuses to read the session.
-    const r = await turnoEmFluxo(pedido, 'nao-e-um-id');
+    const r = await turnoEmFluxo({ tipo: 'continuar' }, 'nao-e-um-id');
     expect(r.status).toBe(200);
     expect((await r.text()).trim().split('\n').map((l) => JSON.parse(l).t)).toEqual(['erro']);
   });

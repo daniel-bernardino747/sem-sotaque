@@ -152,9 +152,13 @@ export function mudarTela(tela: Tela, mudanca: Mudanca): Tela {
  */
 export type FimDoTurno = 'respondeu' | 'nada' | 'ocupado' | 'falhou';
 
-/** Runs a turn: sends what the person did and changes the screen as the answer comes. */
+/**
+ * Runs a turn: sends what the person did, with the session the page was made
+ * for, and changes the screen as the answer comes.
+ */
 export async function fazerTurno(
   endereco: string,
+  daPagina: string,
   pedido: Pedido,
   despachar: (mudanca: Mudanca) => void,
   buscar: (endereco: string, init: RequestInit) => Promise<Response> = fetch,
@@ -162,7 +166,7 @@ export async function fazerTurno(
   despachar({ t: 'enviou', pedido });
   let fim: FimDoTurno;
   try {
-    fim = await lerTurno(endereco, pedido, despachar, buscar);
+    fim = await lerTurno(endereco, daPagina, pedido, despachar, buscar);
   } catch {
     fim = 'falhou';
   }
@@ -172,6 +176,7 @@ export async function fazerTurno(
 
 async function lerTurno(
   endereco: string,
+  daPagina: string,
   pedido: Pedido,
   despachar: (mudanca: Mudanca) => void,
   buscar: (endereco: string, init: RequestInit) => Promise<Response>,
@@ -179,7 +184,7 @@ async function lerTurno(
   const resposta = await buscar(endereco, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(pedido),
+    body: JSON.stringify({ ...pedido, daPagina }),
   });
   if (resposta.status === 409) return 'ocupado';
   if (!resposta.ok || !resposta.body) throw new Error(String(resposta.status));

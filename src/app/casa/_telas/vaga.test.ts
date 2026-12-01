@@ -388,10 +388,10 @@ describe.skipIf(semBanco)('its résumé, before the first version', () => {
     const campos = { nome: 'Ada Nova', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada', github: '', local: 'Recife' };
     for (const [k, v] of Object.entries(campos)) form.set(k, v);
     const vazio = { erro: null, valores: {} };
-    expect(await enviarCabecalhoDaVaga(p.vaga, vazio, form)).toEqual({ erro: 'local', valores: campos });
+    expect(await enviarCabecalhoDaVaga(p.id, p.vaga, vazio, form)).toEqual({ erro: 'local', valores: campos });
     expect(await versoesDe(p)).toEqual([]);
     form.set('local', 'Recife, Brazil');
-    expect(await paraOnde(enviarCabecalhoDaVaga(p.vaga, vazio, form))).toBe(`/casa/vagas/${p.vaga}`);
+    expect(await paraOnde(enviarCabecalhoDaVaga(p.id, p.vaga, vazio, form))).toBe(`/casa/vagas/${p.vaga}`);
     expect(await versoesDe(p)).toEqual([1]);
   });
 
@@ -477,7 +477,7 @@ describe.skipIf(semBanco)('its résumé, with a version ready', () => {
     );
     expect(controle(curriculo, 'Chamar o Daniel no WhatsApp')).toMatch(/href="(https:\/\/wa\.me|mailto:)/);
     expect(texto(curriculo)).not.toContain('Gerar de novo');
-    expect(await paraOnde(gerarParaAVaga(p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
+    expect(await paraOnde(gerarParaAVaga(p.id, p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
     expect(await versoesDe(p)).toEqual([1, 2, 3]);
     expect(gerarCurriculo).not.toHaveBeenCalled();
   });
@@ -485,7 +485,7 @@ describe.skipIf(semBanco)('its résumé, with a version ready', () => {
   it('"Gerar de novo", pressed twice, starts one version', async () => {
     const p = await pessoa();
     await versao(p);
-    for (let i = 0; i < 2; i++) expect(await paraOnde(gerarParaAVaga(p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
+    for (let i = 0; i < 2; i++) expect(await paraOnde(gerarParaAVaga(p.id, p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
     expect(await versoesDe(p)).toEqual([1, 2]);
     expect(gerarCurriculo).toHaveBeenCalledTimes(1);
   });
@@ -638,7 +638,7 @@ describe.skipIf(semBanco)('after its résumé failed', () => {
   it('"Tentar de novo", pressed twice, runs the same version once', async () => {
     const p = await pessoa();
     await falhada(p);
-    for (let i = 0; i < 2; i++) expect(await paraOnde(tentarDeNovoNaVaga(p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
+    for (let i = 0; i < 2; i++) expect(await paraOnde(tentarDeNovoNaVaga(p.id, p.vaga))).toBe(`/casa/vagas/${p.vaga}`);
     expect(await versoesDe(p)).toEqual([1]);
     expect(gerarCurriculo).toHaveBeenCalledTimes(1);
   });
@@ -725,10 +725,11 @@ describe.skipIf(semBanco)('who may', () => {
     await jaUsei(outra, 'Kafka');
     await falhada(outra);
     const dela = await retrato(outra.id);
-    await pessoa();
-    await paraOnde(gerarParaAVaga(outra.vaga));
-    await paraOnde(tentarDeNovoNaVaga(outra.vaga));
-    expect(await paraOnde(conversarSobreAVaga(outra.vaga))).toBe('/casa');
+    // From this person's own page: it is about the Vaga.
+    const { id } = await pessoa();
+    await paraOnde(gerarParaAVaga(id, outra.vaga));
+    await paraOnde(tentarDeNovoNaVaga(id, outra.vaga));
+    expect(await paraOnde(conversarSobreAVaga(id, outra.vaga))).toBe('/casa');
     expect(await retrato(outra.id)).toEqual(dela);
     expect(gerarCurriculo).not.toHaveBeenCalled();
   });

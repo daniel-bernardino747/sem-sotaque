@@ -233,11 +233,13 @@ describe.skipIf(semBanco)('the Conta page (V3)', () => {
 
 describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
   it('signed out, every one sends to /entrar', async () => {
+    const { sessaoId } = await pessoa('assinando');
+    navegador.clear();
     expect(await destino(baixarCorpus())).toBe('redirect /entrar');
-    expect(await destino(mudarLeitura(leitura('ligar')))).toBe('redirect /entrar');
-    expect(await destino(gerirAssinatura())).toBe('redirect /entrar');
+    expect(await destino(mudarLeitura(sessaoId, leitura('ligar')))).toBe('redirect /entrar');
+    expect(await destino(gerirAssinatura(sessaoId))).toBe('redirect /entrar');
     expect(await destino(sairDaConta())).toBe('redirect /entrar');
-    expect(await destino(apagarDados({ erro: false }, new FormData()))).toBe('redirect /entrar');
+    expect(await destino(apagarDados(sessaoId, { erro: false }, new FormData()))).toBe('redirect /entrar');
   });
 
   it.each(COM_CORPUS)("%s: the Corpus downloads, and it is the person's own", async (estado) => {
@@ -253,8 +255,8 @@ describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
 
   it.each(ESTADOS)('%s: erasing takes only this account', async (estado) => {
     const outra = await pessoa('nova, sem assinar');
-    const { contaId } = await pessoa(estado);
-    expect(await destino(apagarDados({ erro: false }, new FormData()))).toBe('redirect /apagado');
+    const { contaId, sessaoId } = await pessoa(estado);
+    expect(await destino(apagarDados(sessaoId, { erro: false }, new FormData()))).toBe('redirect /apagado');
     expect(await sessaoDaConta(contaId)).toBeNull();
     expect(navegador.has(COOKIE_CONTA)).toBe(false);
     expect(await sessaoDaConta(outra.contaId)).not.toBeNull();
@@ -268,16 +270,16 @@ describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
   });
 
   it.each(ESTADOS)('%s: the portal opens for who has a subscription, ended or not', async (estado) => {
-    await pessoa(estado);
-    expect(await destino(gerirAssinatura())).toBe(
+    const { sessaoId } = await pessoa(estado);
+    expect(await destino(gerirAssinatura(sessaoId))).toBe(
       COM_ASSINATURA.includes(estado) ? 'redirect https://billing.stripe.com/p/session/test_falso' : 'redirect /casa',
     );
   });
 
   it.each(ESTADOS)('%s: "Pode ler" needs no subscription, turns on only past the consent, and changes only this account', async (estado) => {
     const outra = await pessoa('assinando');
-    const { contaId } = await pessoa(estado);
-    await destino(mudarLeitura(leitura('ligar')));
+    const { contaId, sessaoId } = await pessoa(estado);
+    await destino(mudarLeitura(sessaoId, leitura('ligar')));
     const { podeLerEm } = (await sessaoDaConta(contaId))!;
     if (COM_CORPUS.includes(estado)) expect(podeLerEm).toBeInstanceOf(Date);
     else expect(podeLerEm).toBeNull();
@@ -285,8 +287,8 @@ describe.skipIf(semBanco)('what each action of the Conta asks for (V3)', () => {
   });
 
   it('"Pode ler" goes back to the Conta, whatever the form says', async () => {
-    await pessoa('assinando');
-    expect(await destino(mudarLeitura(leitura('ligar')))).toBe('redirect /casa/conta');
-    expect(await destino(mudarLeitura(leitura('desligar', 'https://example.com')))).toBe('redirect /casa/conta');
+    const { sessaoId } = await pessoa('assinando');
+    expect(await destino(mudarLeitura(sessaoId, leitura('ligar')))).toBe('redirect /casa/conta');
+    expect(await destino(mudarLeitura(sessaoId, leitura('desligar', 'https://example.com')))).toBe('redirect /casa/conta');
   });
 });

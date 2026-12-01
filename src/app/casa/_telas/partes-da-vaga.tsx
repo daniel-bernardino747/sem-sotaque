@@ -52,11 +52,11 @@ export async function ResumoDosPedidos({ vaga }: { vaga: VagaComRequisitos }) {
 }
 
 /** The company, the role and the gaps, to confirm or to change. */
-export function ConferirVaga({ vaga }: { vaga: VagaComRequisitos }) {
+export function ConferirVaga({ sessaoId, vaga }: { sessaoId: string; vaga: VagaComRequisitos }) {
   const lacunas = vaga.requisitos.filter((r) => r.lacuna);
   return (
     <ConfirmarVaga
-      confirmar={confirmarVaga.bind(null, vaga.id)}
+      confirmar={confirmarVaga.bind(null, sessaoId, vaga.id)}
       empresa={vaga.empresa}
       cargo={vaga.cargo}
       lacunas={lacunas.map((l) => ({ id: l.id, texto: l.texto, obrigatorio: l.tipo === 'obrigatorio', resposta: l.resposta }))}
