@@ -159,7 +159,7 @@ describe.skipIf(semBanco)('the list of Vagas', () => {
     const lida = await vaga(id, 'Uma lida');
     await ler(lida);
     const falhou = await vaga(id, 'Uma que falhou');
-    await marcarEstagioDaLeitura(falhou, 'leitura_falhou');
+    await marcarEstagioDaLeitura(id, falhou, 'leitura_falhou');
     const lendo = await vaga(id, null, null);
 
     const pagina = await abrirLista();
@@ -389,7 +389,7 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
   it('a failed reading says whose fault it is, without Clio, and only the button tries again', async () => {
     const id = await liberada();
     const v = await vaga(id, 'Dev');
-    await marcarEstagioDaLeitura(v, 'leitura_falhou');
+    await marcarEstagioDaLeitura(id, v, 'leitura_falhou');
     const antes = await guardado(id);
     const pagina = await abrirVaga(v);
     const alerta = /<div role="alert"[^>]*>([\s\S]*?)<\/div>/.exec(pagina)![1];
@@ -436,7 +436,7 @@ describe.skipIf(semBanco)('a Vaga on its way in', () => {
     const id = await liberada();
     const v = await vaga(id, null, null);
     expect(await abrirVaga(v)).toContain('Reading the job');
-    await marcarEstagioDaLeitura(v, 'leitura_falhou');
+    await marcarEstagioDaLeitura(id, v, 'leitura_falhou');
     const falhou = await abrirVaga(v);
     for (const texto of ['I couldn’t read the job', 'Try again', 'Delete this job']) expect(falhou).toContain(texto);
 
