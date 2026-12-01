@@ -13,15 +13,20 @@ import { tratarEvento } from '@/assinatura/webhook';
 import {
   confirmarVaga as gravarConfirmacao,
   corpusDaSessao,
+  criarGeracao,
   criarVaga,
   entrar,
+  entregarSelection,
+  gravarCabecalho,
   gravarImportacao,
   gravarLeitura,
+  gravarTentativa,
   responderConsentimentoVagas,
   sessaoDaConta,
 } from '@/db';
 import { db, fecharDb } from '@/db/client';
 import * as t from '@/db/schema';
+import sample from '@/render/__fixtures__/sample-selection.json';
 
 /** The browser's cookies, as `next/headers` would read them in a request. */
 const navegador = new Map<string, string>();
@@ -92,7 +97,7 @@ const form = (campos: Record<string, string>) => {
 const CABECALHO = { nome: 'Ada Teste', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada-teste', local: 'Recife, Brazil' };
 const INICIAL = { erro: null, valores: {} };
 
-/** Each action that asks for the subscription, called with everything it needs to act. */
+/** Each action that asks for the subscription, with a form it reads. */
 const ACOES: Record<string, (ids: Ids) => Promise<unknown>> = {
   aceitarConsentimento: () => acoes.aceitarConsentimento(form({ aceito: 'sim' })),
   aceitarTudo: () => acoes.aceitarTudo(form({ aceito: 'sim' })),
@@ -144,7 +149,10 @@ async function fim(promessa: Promise<unknown>): Promise<string> {
   }
 }
 
-/** An invented person with a story and a confirmed Vaga, its header given and the résumé ready. */
+/**
+ * An invented person with a story, the header, and a confirmed Vaga. The general
+ * résumé and the Vaga's have a Version with its PDF, and then one that failed.
+ */
 async function pessoa() {
   const r = await entrar({ provedor: 'github', idNoProvedor: `acesso-${randomUUID()}`, email: null, nome: 'Inventada' });
   if (r.tipo !== 'entrou') throw new Error(r.tipo);
@@ -166,7 +174,16 @@ async function pessoa() {
   if (criada.tipo !== 'criada') throw new Error(criada.tipo);
   await gravarLeitura(criada.vaga.id, { empresa: 'Acme Inventada', cargo: 'Dev', senioridade: null, lingua: 'en', requisitos: [], rascunhos: [] });
   await gravarConfirmacao(id, criada.vaga.id, { empresa: 'Acme Inventada', cargo: 'Dev', respostas: new Map() });
+  await gravarCabecalho(id, { nome: 'Ada Teste', email: 'ada@example.com', linkedin: 'linkedin.com/in/ada-teste', github: null, local: 'Recife, Brazil' });
   const corpus = await corpusDaSessao(id);
+  for (const vagaId of [null, criada.vaga.id]) {
+    const pronta = (await criarGeracao(id, vagaId))!;
+    const json = structuredClone(sample);
+    const selectionId = await gravarTentativa(id, pronta.id, { json, tentativa: 1, violacoes: {}, aprovada: true, pdf: Buffer.from('%PDF-fake'), medida: {} });
+    await entregarSelection(id, pronta.id, { selectionId, revisar: false, evento: {} });
+    const falhou = (await criarGeracao(id, vagaId))!;
+    await db().update(t.geracoes).set({ erro: 'inventado', iniciadaEm: new Date(), terminadaEm: new Date() }).where(eq(t.geracoes.id, falhou.id));
+  }
   const ids: Ids = { vaga: criada.vaga.id, experiencia: corpus.affiliations[0].id, historia: corpus.accomplishments[0].id };
   return { acesso: r.acesso, id, ids, assinatura };
 }
@@ -183,7 +200,11 @@ async function retrato(sessaoId: string) {
   const tabelas = await db().execute<{ nome: string }>(
     sql`select table_name as nome from information_schema.columns where table_schema = 'public' and column_name = 'sessao_id'`,
   );
-  const linhas: Record<string, unknown> = { sessoes: await db().select().from(t.sessoes).where(eq(t.sessoes.id, sessaoId)) };
+  const linhas: Record<string, unknown> = {
+    sessoes: await db().select().from(t.sessoes).where(eq(t.sessoes.id, sessaoId)),
+    // With the Metrics, which have no session of their own.
+    corpus: await corpusDaSessao(sessaoId),
+  };
   for (const { nome } of tabelas) {
     linhas[nome] = await db().execute(sql`select t::text from ${sql.identifier(nome)} t where sessao_id = ${sessaoId} order by 1`);
   }
@@ -233,6 +254,8 @@ describe.skipIf(semBanco)('without a subscription', () => {
 
   it.each(Object.keys(ACOES))('%s goes to the home and changes nothing', async (nome) => {
     const p = await semAcesso();
+    // Only here does it end the interview: anywhere else, it goes home for everyone.
+    if (nome === 'terminar') await db().update(t.sessoes).set({ estado: 'interrogando' }).where(eq(t.sessoes.id, p.id));
     expect(await semEfeito(p, () => ACOES[nome](p.ids))).toBe('redirect /casa');
   });
 });
@@ -244,6 +267,15 @@ describe.skipIf(semBanco)("with another account's ids", () => {
     expect(await semEfeito(dona, () => pedir(arquivo, dona.ids))).toBe('404');
   });
 
+  it('the owner opens the same addresses, so a 404 is about the account', async () => {
+    const dona = await pessoa();
+    navegador.set(COOKIE_CONTA, dona.acesso);
+    for (const arquivo of ['vagas/[id]/page.tsx', 'curriculo/[experiencia]/page.tsx', 'curriculo/[experiencia]/[historia]/page.tsx']) {
+      expect(await fim(pedir(arquivo, dona.ids)), arquivo).toBe('opened');
+    }
+    for (const arquivo of ['vagas/[id]/pdf/route.ts', 'pdf/route.ts']) expect(await fim(pedir(arquivo, dona.ids)), arquivo).toBe('200');
+  });
+
   it.each(DA_VAGA)('%s changes nothing of hers', async (nome) => {
     const dona = await pessoa();
     navegador.set(COOKIE_CONTA, (await pessoa()).acesso);
@@ -251,11 +283,18 @@ describe.skipIf(semBanco)("with another account's ids", () => {
   });
 });
 
-describe.skipIf(semBanco)('a screen before the consent', () => {
+/** Each consent a person can still owe (`antesDaCasa`). */
+const DEVENDO = {
+  'the first one': { estado: 'novo', consentiuEm: null, textoConsentimentoVersao: null },
+  'the whole one, after the free round': { textoConsentimentoVersao: 'rodada-v1' },
+  'the new text of v1': { estado: 'interrogando', textoConsentimentoVersao: 'v1' },
+} satisfies Record<string, Partial<typeof t.sessoes.$inferInsert>>;
+
+describe.skipIf(semBanco).each(Object.entries(DEVENDO))('a screen before the consent: %s', (_qual, campos) => {
   it.each(COM_PORTAO.filter((a) => a.endsWith('page.tsx') || a.endsWith('pdf/route.ts')))('%s goes to the home, which shows it', async (arquivo) => {
     const p = await pessoa();
     navegador.set(COOKIE_CONTA, p.acesso);
-    await db().update(t.sessoes).set({ estado: 'novo', consentiuEm: null, textoConsentimentoVersao: null }).where(eq(t.sessoes.id, p.id));
+    await db().update(t.sessoes).set(campos).where(eq(t.sessoes.id, p.id));
     expect(await semEfeito(p, () => pedir(arquivo, p.ids))).toBe('redirect /casa');
   });
 });
