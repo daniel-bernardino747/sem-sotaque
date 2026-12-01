@@ -132,6 +132,9 @@ describe.skipIf(semBanco)('the home without a subscription', () => {
     ]) {
       expect(texto).toContain(frase);
     }
+    // Nothing before or after the approved words (#70).
+    expect(tela).toContain('<li>Nos 7 dias depois de assinar, o Daniel devolve tudo: é só mandar um e-mail para ele</li>');
+    expect(tela).toContain('>O pagamento é pelo Stripe. O Daniel não vê o número do seu cartão.</p>');
     expect(botoes(tela)).toEqual(['Assinar por R$ 99/trimestre']);
     expect(links(tela)).toEqual(['/termos', '/privacidade']);
   });
