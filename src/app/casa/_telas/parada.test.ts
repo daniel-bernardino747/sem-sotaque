@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import type Anthropic from '@anthropic-ai/sdk';
 import { eq, sql } from 'drizzle-orm';
+import { createElement, type ReactNode } from 'react';
 import { prerender } from 'react-dom/static';
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
@@ -33,6 +34,8 @@ import { db, fecharDb } from '@/db/client';
 import { accomplishments, affiliations, geracoes, sessoes, type EstadoSessao } from '@/db/schema';
 import { criarClienteLlm, type SdkMinimo } from '@/llm/cliente';
 import { MODELO_PADRAO } from '@/llm/precos';
+
+import type { Guardados } from './nao-enviados';
 
 /** The browser's cookies, as `next/headers` would read them in a request. */
 const navegador = new Map<string, string>();
@@ -101,6 +104,10 @@ const { POST } = await import('../chat/route');
 const { POST: postDaVaga } = await import('../vagas/[id]/chat/route');
 const { default: PaginaDaConversaDaVaga } = await import('../vagas/[id]/conversa/page');
 const { default: PaginaDaConversa } = await import('../conversa/page');
+const { default: PaginaDaVaga } = await import('../vagas/[id]/page');
+const { ContextoDosGuardados } = await import('./aviso-nao-enviados');
+const { chaveDaConversa, deixadosNaTela } = await import('./nao-enviados');
+const { fazerTurno, mudarTela, telaInicial } = await import('./turno-na-tela');
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -227,6 +234,40 @@ async function retrato(sessaoId: string) {
   }
   return linhas;
 }
+
+/** The same person, with a confirmed Vaga that asks for something she used. */
+async function comVaga() {
+  const s = await conversando();
+  await responderConsentimentoVagas(s.id, true);
+  const criada = await criarVaga(s.id, { texto: 'Acme Inventada: Kafka.', empresa: null, cargo: null, link: null });
+  if (criada.tipo !== 'criada') throw new Error(criada.tipo);
+  const vaga = criada.vaga.id;
+  await gravarLeitura(vaga, {
+    empresa: 'Acme Inventada',
+    cargo: 'Dev',
+    senioridade: null,
+    lingua: 'en',
+    requisitos: [{ texto: 'Kafka', tipo: 'obrigatorio', accomplishmentIds: [] }],
+    rascunhos: [],
+  });
+  const kafka = (await vagaDaSessao(s.id, vaga))!.requisitos[0].id;
+  await confirmarVaga(s.id, vaga, { empresa: 'Acme Inventada', cargo: 'Dev', respostas: new Map([[kafka, 'ja_usei']]) });
+  const params = () => ({ params: Promise.resolve({ id: vaga }) });
+  return {
+    ...s,
+    vaga,
+    kafka,
+    tela: () => PaginaDaConversaDaVaga(params()),
+    pedirDaVaga: async () => {
+      const r = await postDaVaga(new Request('http://localhost', { method: 'POST', body: '{"tipo":"continuar"}' }), params());
+      return { status: r.status, fluxo: await r.text() };
+    },
+    dizer: (papel: 'assistente' | 'pessoa', conteudo: string) => registrarMensagem(s.id, { papel, conteudo, vagaId: vaga }),
+    mudar: (assunto: Assunto | null) => gravarPlano(s.id, { ...planoVazio(), assunto }, vaga),
+  };
+}
+type ComVaga = Awaited<ReturnType<typeof comVaga>>;
+const sobreKafka = (s: ComVaga): Assunto => ({ tipo: 'lacuna', id: s.kafka, objetivo: [], desde: 0 });
 
 describe.skipIf(semBanco)('opening a conversation that ended', () => {
   it.each<[string, (s: Conversando) => Promise<unknown>]>([
@@ -653,40 +694,6 @@ describe.skipIf(semBanco)('with the general résumé still owed', () => {
 });
 
 describe.skipIf(semBanco)("a Vaga's conversation", () => {
-  /** The same person, with a confirmed Vaga that asks for something she used. */
-  async function comVaga() {
-    const s = await conversando();
-    await responderConsentimentoVagas(s.id, true);
-    const criada = await criarVaga(s.id, { texto: 'Acme Inventada: Kafka.', empresa: null, cargo: null, link: null });
-    if (criada.tipo !== 'criada') throw new Error(criada.tipo);
-    const vaga = criada.vaga.id;
-    await gravarLeitura(vaga, {
-      empresa: 'Acme Inventada',
-      cargo: 'Dev',
-      senioridade: null,
-      lingua: 'en',
-      requisitos: [{ texto: 'Kafka', tipo: 'obrigatorio', accomplishmentIds: [] }],
-      rascunhos: [],
-    });
-    const kafka = (await vagaDaSessao(s.id, vaga))!.requisitos[0].id;
-    await confirmarVaga(s.id, vaga, { empresa: 'Acme Inventada', cargo: 'Dev', respostas: new Map([[kafka, 'ja_usei']]) });
-    const params = () => ({ params: Promise.resolve({ id: vaga }) });
-    return {
-      ...s,
-      vaga,
-      kafka,
-      tela: () => PaginaDaConversaDaVaga(params()),
-      pedirDaVaga: async () => {
-        const r = await postDaVaga(new Request('http://localhost', { method: 'POST', body: '{"tipo":"continuar"}' }), params());
-        return { status: r.status, fluxo: await r.text() };
-      },
-      dizer: (papel: 'assistente' | 'pessoa', conteudo: string) => registrarMensagem(s.id, { papel, conteudo, vagaId: vaga }),
-      mudar: (assunto: Assunto | null) => gravarPlano(s.id, { ...planoVazio(), assunto }, vaga),
-    };
-  }
-  type ComVaga = Awaited<ReturnType<typeof comVaga>>;
-  const sobreKafka = (s: ComVaga): Assunto => ({ tipo: 'lacuna', id: s.kafka, objetivo: [], desde: 0 });
-
   it.each<[string, (s: ComVaga) => Promise<unknown>]>([
     ['never opened', async () => {}],
     ['with nothing more to ask', (s) => s.mudar(null)],
@@ -801,5 +808,164 @@ describe.skipIf(semBanco)('opening a conversation that goes on', () => {
     const pagina = await abrir();
     expect(temChat(pagina)).toBe(true);
     expect(pagina).toContain('E o frete, o que mudou?');
+  });
+});
+
+describe.skipIf(semBanco)('what was written in a tab open since before it ended', () => {
+  type Rota = (request: Request) => Promise<Response>;
+  const daVaga =
+    (s: ComVaga): Rota =>
+    (request) =>
+      postDaVaga(request, { params: Promise.resolve({ id: s.vaga }) });
+  /** The Vaga's page, where its conversation that ended leads. */
+  const telaDaVaga = (vaga: string) => PaginaDaVaga({ params: Promise.resolve({ id: vaga }), searchParams: Promise.resolve({}) });
+
+  /** A tab with the conversation open, over the real route. */
+  async function abrirAba(rota: Rota, id: string, vaga: string | null = null) {
+    const mensagens = (await mensagensDaSessao(id, vaga)).map((m) => ({
+      id: m.id,
+      papel: m.papel === 'assistente' ? ('assistente' as const) : ('pessoa' as const),
+      texto: m.conteudo,
+    }));
+    let tela = telaInicial({ mensagens, progresso: { fechadas: 0, total: 1, cobertura: 0 }, opcoes: [] });
+    const despachar = (m: Parameters<typeof mudarTela>[1]) => {
+      tela = mudarTela(tela, m);
+    };
+    return {
+      digitar: (texto: string) => despachar({ t: 'rascunho', texto }),
+      /** `cortada`: the server does its part, and the response never comes. */
+      responder: (texto: string, cortada = false) =>
+        fazerTurno('/casa/chat', { tipo: 'resposta', texto }, despachar, async (_endereco, init) => {
+          const r = await rota(new Request('http://localhost/casa/chat', init));
+          if (!cortada) return r;
+          await r.text();
+          throw new TypeError('Failed to fetch');
+        }),
+      /** What the open page keeps once this screen goes away. */
+      deixou: (): Guardados => ({ [chaveDaConversa(id, vaga)]: deixadosNaTela(tela) }),
+    };
+  }
+
+  /** A screen in a page that keeps these texts. */
+  const abrirCom = (guardados: Guardados, tela: ReactNode) =>
+    html(createElement(ContextoDosGuardados, { value: { guardados, mudar: () => {} } }, tela));
+  /** The texts a page shows as not saved. */
+  const naoSalvos = (pagina: string) => [...pagina.matchAll(/<textarea[^>]*readOnly=""[^>]*>([^<]*)<\/textarea>/g)].map((m) => m[1].trim());
+
+  it('shows every text not saved, and no other, once the conversation ended', async () => {
+    const s = await conversando();
+    const aba = await abrirAba(POST, s.id);
+    // Saved, though the tab does not know it.
+    expect(await aba.responder('uns 40 por dia', true)).toBe('falhou');
+    await terminou(s.id, 'pessoa');
+    const antes = await retrato(s.id);
+    const chamadas = modelo.chamadas;
+
+    expect(await aba.responder('e no fim do ano, o dobro')).toBe('ocupado');
+    aba.digitar('e ainda caía');
+    const pagina = await abrirCom(aba.deixou(), await PaginaDaConversa());
+    expect(texto(pagina)).toContain(PARADA);
+    expect(texto(pagina)).toContain('Estes textos não foram salvos');
+    expect(naoSalvos(pagina)).toEqual(['e no fim do ano, o dobro', 'e ainda caía']);
+    expect(botoes(pagina)).toEqual(['Continuar a conversa', 'Contar algo novo']);
+
+    // Neither sending nor showing it writes, calls the model or opens the conversation.
+    await abrirCom(aba.deixou(), await PaginaDaConversa());
+    expect(await retrato(s.id)).toEqual(antes);
+    expect(modelo.chamadas).toBe(chamadas);
+  });
+
+  it('is on the screen that waits for the first résumé, too, and in English', async () => {
+    const s = await conversando();
+    const aba = await abrirAba(POST, s.id);
+    await encerrarInterrogatorio(s.id, 'pessoa');
+    expect(await aba.responder('uns 40 por dia')).toBe('ocupado');
+    emIngles();
+    const pagina = await abrirCom(aba.deixou(), await PaginaDaConversa());
+    expect(texto(pagina)).toContain('Your résumé comes next');
+    expect(texto(pagina)).toContain('This text wasn’t saved');
+    // What the person wrote is in Portuguese, whatever the interface is in (V23).
+    expect(pagina).toMatch(/<textarea[^>]*lang="pt-BR"[^>]*>/);
+    expect(naoSalvos(pagina)).toEqual(['uns 40 por dia']);
+  });
+
+  it("is on the Vaga's page, where its conversation that ended leads, also while its résumé is written", async () => {
+    const s = await comVaga();
+    await s.mudar(sobreKafka(s));
+    await s.dizer('assistente', 'Onde você usou Kafka?');
+    const aba = await abrirAba(daVaga(s), s.id, s.vaga);
+    expect(await aba.responder('na fila de pedidos', true)).toBe('falhou');
+    await s.mudar(null);
+    const antes = await retrato(s.id);
+    const chamadas = modelo.chamadas;
+
+    expect(await aba.responder('e nos avisos')).toBe('ocupado');
+    expect(await paraOnde(s.tela())).toBe(`/casa/vagas/${s.vaga}`);
+    const pagina = await abrirCom(aba.deixou(), await telaDaVaga(s.vaga));
+    expect(texto(pagina)).toContain('Este texto não foi salvo');
+    expect(naoSalvos(pagina)).toEqual(['e nos avisos']);
+    expect(await retrato(s.id)).toEqual(antes);
+    expect(modelo.chamadas).toBe(chamadas);
+
+    await criarGeracao(s.id, s.vaga);
+    expect(naoSalvos(await abrirCom(aba.deixou(), await telaDaVaga(s.vaga)))).toEqual(['e nos avisos']);
+  });
+
+  it("is never on another conversation's screen, nor on another account's", async () => {
+    const s = await comVaga();
+    await s.mudar(null);
+    await terminou(s.id, 'pessoa');
+    const escrito = 'só nesta conversa';
+    const textos = [{ texto: escrito, salvoCom: 1 }];
+    const geral: Guardados = { [chaveDaConversa(s.id)]: textos };
+    const vaga: Guardados = { [chaveDaConversa(s.id, s.vaga)]: textos };
+    expect(naoSalvos(await abrirCom(geral, await PaginaDaConversa()))).toEqual([escrito]);
+    expect(naoSalvos(await abrirCom(vaga, await telaDaVaga(s.vaga)))).toEqual([escrito]);
+    expect(await abrirCom(geral, await telaDaVaga(s.vaga))).not.toContain(escrito);
+    expect(await abrirCom(vaga, await PaginaDaConversa())).not.toContain(escrito);
+
+    const outra = await conversando();
+    const aberta = await abrirCom({ ...geral, ...vaga }, await PaginaDaConversa());
+    await terminou(outra.id, 'pessoa');
+    const parada = await abrirCom({ ...geral, ...vaga }, await PaginaDaConversa());
+    expect([temChat(aberta), texto(parada).includes(PARADA)]).toEqual([true, true]);
+    expect(aberta + parada).not.toContain(escrito);
+  });
+
+  it('stays after a button opens the conversation again, above the field and not in it', async () => {
+    const s = await conversando();
+    const aba = await abrirAba(POST, s.id);
+    await terminou(s.id, 'pessoa');
+    expect(await aba.responder('uns 40 por dia')).toBe('ocupado');
+    await botao(await abrir(), 'Continuar a conversa')();
+    const antes = await retrato(s.id);
+    const pagina = await abrirCom(aba.deixou(), await PaginaDaConversa());
+    expect(temChat(pagina)).toBe(true);
+    expect(naoSalvos(pagina)).toEqual(['uns 40 por dia']);
+    expect(pagina).toMatch(/<textarea name="resposta"[^>]*><\/textarea>/);
+    expect(await retrato(s.id)).toEqual(antes);
+    expect(modelo.chamadas).toBe(0);
+  });
+
+  it('has its own buttons to copy and to discard, is announced, and is in no form', async () => {
+    const s = await conversando();
+    await terminou(s.id, 'pessoa');
+    const textos = ['um', 'dois'].map((t) => ({ texto: t, salvoCom: 1 }));
+    const pagina = await abrirCom({ [chaveDaConversa(s.id)]: textos }, await PaginaDaConversa());
+    const aviso = /<main[\s\S]*?Nenhuma pergunta esperando/.exec(pagina)![0];
+    expect([...aviso.matchAll(/<button type="button"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1])).toEqual([
+      'Copiar o texto 1',
+      'Descartar o texto 1',
+      'Copiar o texto 2',
+      'Descartar o texto 2',
+    ]);
+    expect(aviso).toContain('role="alert"');
+    expect(aviso).toContain('role="status"');
+    expect(aviso).not.toContain('<form');
+    for (const [campo] of aviso.matchAll(/<textarea[^>]*>/g)) {
+      // Otherwise, the browser keeps what a field has with the tab's history.
+      expect(campo).toContain('autoComplete="off"');
+      expect(campo).not.toContain('name=');
+    }
   });
 });
