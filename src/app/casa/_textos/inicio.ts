@@ -40,9 +40,9 @@ export const TEXTOS_DO_INICIO: Record<Lingua, TextosDoInicio> = {
         botao: 'Continuar a conversa',
       },
       curriculo: {
-        titulo: 'Falta o seu currículo',
+        titulo: 'Falta gerar o seu currículo',
         texto: 'A conversa terminou. Abra o Currículo para ver o que falta para ele sair.',
-        botao: 'Ver o currículo',
+        botao: 'Ir para o currículo',
       },
       vaga: {
         titulo: 'Achou uma vaga?',
