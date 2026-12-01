@@ -7,7 +7,7 @@ import { aceitarConsentimento } from '../acoes';
 import { BotaoEnviar } from './botao-enviar';
 import { TextoDoConsentimento } from './texto-consentimento';
 
-export function Consentimento() {
+export function Consentimento({ sessaoId }: { sessaoId: string }) {
   return (
     <>
       <section className="abertura placa" aria-label="O que é isto">
@@ -28,7 +28,7 @@ export function Consentimento() {
       <p className="dados-intro">
         O resto está nos <a href="/termos">termos de uso</a> e na <a href="/privacidade">política de privacidade</a>.
       </p>
-      <form action={aceitarConsentimento} className="consentimento">
+      <form action={aceitarConsentimento.bind(null, sessaoId)} className="consentimento">
         <label className="caixa">
           <input type="checkbox" name="aceito" value="sim" required />
           <span>Li e concordo com o que está escrito acima.</span>

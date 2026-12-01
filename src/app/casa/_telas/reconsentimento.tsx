@@ -11,7 +11,7 @@ import { TextoDoConsentimento } from './texto-consentimento';
  * changed, the new text, and a yes or a no. Either way the conversation goes
  * on; a no only turns the evaluator off.
  */
-export function Reconsentimento() {
+export function Reconsentimento({ sessaoId }: { sessaoId: string }) {
   return (
     <>
       <h1>Uma mudança antes de continuar</h1>
@@ -20,7 +20,7 @@ export function Reconsentimento() {
       </p>
       <p>O texto completo, como fica agora:</p>
       <TextoDoConsentimento versao={REACEITE_VERSAO} />
-      <form action={reaceitarConsentimento} className="consentimento">
+      <form action={reaceitarConsentimento.bind(null, sessaoId)} className="consentimento">
         <button type="submit" name="resposta" value="sim">
           Aceito, continuar
         </button>

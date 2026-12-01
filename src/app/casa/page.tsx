@@ -33,7 +33,7 @@ export default async function PaginaDaCasa({ searchParams }: { searchParams: Pro
     const tela = telaSemAcesso(situacao(await assinaturaDaConta(entrada.conta.id)), (await searchParams).assinatura === 'ok');
     return (
       <Moldura>
-        <SemAcesso tela={tela} temCorpus={await temCorpus(sessao.id)} />
+        <SemAcesso sessaoId={sessao.id} tela={tela} temCorpus={await temCorpus(sessao.id)} />
       </Moldura>
     );
   }
@@ -42,11 +42,11 @@ export default async function PaginaDaCasa({ searchParams }: { searchParams: Pro
   return (
     <Moldura>
       {antes === 'consentimento' ? (
-        <Consentimento />
+        <Consentimento sessaoId={sessao.id} />
       ) : antes === 'consentimento_completo' ? (
-        <ConsentimentoCompleto />
+        <ConsentimentoCompleto sessaoId={sessao.id} />
       ) : antes === 'reconsentimento' ? (
-        <Reconsentimento />
+        <Reconsentimento sessaoId={sessao.id} />
       ) : (
         <Casa sessao={sessao} />
       )}

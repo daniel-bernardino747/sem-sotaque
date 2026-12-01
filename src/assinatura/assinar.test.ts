@@ -3,7 +3,7 @@
 
 import { afterAll, afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { entrar } from '@/db';
+import { contaLocal, entrar, sessaoDaConta } from '@/db';
 import { fecharDb } from '@/db/client';
 
 import { telaSemAcesso } from './acesso';
@@ -51,6 +51,9 @@ async function entrou(email: string | null = null) {
   return r.conta;
 }
 
+/** The session its page was made for. */
+const pagina = async (conta: { id: string }) => (await sessaoDaConta(conta.id))!.id;
+
 const CHECKOUT = 'redirect https://checkout.stripe.com/c/pay/cs_test_falso';
 const PORTAL = 'redirect https://billing.stripe.com/p/session/test_falso';
 
@@ -59,7 +62,7 @@ describe.skipIf(semBanco)('assinar e gerir', () => {
     const conta = await entrou('inventada@exemplo.com');
     const stripe = cobrancaFalsa();
     usarCobranca(stripe);
-    expect(await destino(assinar({ erro: false }, new FormData()))).toBe(CHECKOUT);
+    expect(await destino(assinar(await pagina(conta), { erro: false }, new FormData()))).toBe(CHECKOUT);
     expect(stripe.checkouts).toEqual([{ contaId: conta.id, email: 'inventada@exemplo.com', cliente: null }]);
   });
 
@@ -69,7 +72,7 @@ describe.skipIf(semBanco)('assinar e gerir', () => {
     stripe.assinaturas.set(ids.sub, { ...stripe.assinaturas.get(ids.sub)!, status: 'canceled' });
     await tratarEvento(daAssinatura('customer.subscription.deleted', ids), stripe);
     usarCobranca(stripe);
-    expect(await destino(assinar({ erro: false }, new FormData()))).toBe(CHECKOUT);
+    expect(await destino(assinar(await pagina(conta), { erro: false }, new FormData()))).toBe(CHECKOUT);
     expect(stripe.checkouts).toMatchObject([{ cliente: ids.cus }]);
   });
 
@@ -77,47 +80,50 @@ describe.skipIf(semBanco)('assinar e gerir', () => {
     const conta = await entrou();
     const { ids, stripe } = await assinarConta(conta.id);
     usarCobranca(stripe);
-    expect(await destino(assinar({ erro: false }, new FormData()))).toBe('redirect /casa');
+    expect(await destino(assinar(await pagina(conta), { erro: false }, new FormData()))).toBe('redirect /casa');
 
     stripe.assinaturas.set(ids.sub, { ...stripe.assinaturas.get(ids.sub)!, status: 'past_due' });
     await tratarEvento(daAssinatura('customer.subscription.updated', ids), stripe);
-    expect(await destino(assinar({ erro: false }, new FormData()))).toBe('redirect /casa');
+    expect(await destino(assinar(await pagina(conta), { erro: false }, new FormData()))).toBe('redirect /casa');
     expect(stripe.checkouts).toEqual([]);
   });
 
   it('Stripe down: the form says the payment did not open', async () => {
-    await entrou();
+    const conta = await entrou();
     const stripe = cobrancaFalsa();
     stripe.falhar = true;
     usarCobranca(stripe);
-    expect(await destino(assinar({ erro: false }, new FormData()))).toEqual({ erro: true });
+    expect(await destino(assinar(await pagina(conta), { erro: false }, new FormData()))).toEqual({ erro: true });
   });
 
   it('"Gerenciar assinatura" sends to the portal of the account\'s customer', async () => {
     const conta = await entrou();
     const { ids, stripe } = await assinarConta(conta.id);
     usarCobranca(stripe);
-    expect(await destino(gerirAssinatura())).toBe(PORTAL);
+    expect(await destino(gerirAssinatura(await pagina(conta)))).toBe(PORTAL);
     expect(stripe.portais).toEqual([ids.cus]);
   });
 
   it('without a subscription there is no portal: back home', async () => {
-    await entrou();
+    const conta = await entrou();
     usarCobranca(cobrancaFalsa());
-    expect(await destino(gerirAssinatura())).toBe('redirect /casa');
+    expect(await destino(gerirAssinatura(await pagina(conta)))).toBe('redirect /casa');
   });
 
   it('signed out, both go to /entrar', async () => {
-    expect(await destino(assinar({ erro: false }, new FormData()))).toBe('redirect /entrar');
-    expect(await destino(gerirAssinatura())).toBe('redirect /entrar');
+    const conta = await entrou();
+    navegador.clear();
+    expect(await destino(assinar(await pagina(conta), { erro: false }, new FormData()))).toBe('redirect /entrar');
+    expect(await destino(gerirAssinatura(await pagina(conta)))).toBe('redirect /entrar');
   });
 
   it('MODO=local has no payment: both go home', async () => {
     vi.stubEnv('MODO', 'local');
+    const conta = await contaLocal();
     const stripe = cobrancaFalsa();
     usarCobranca(stripe);
-    expect(await destino(assinar({ erro: false }, new FormData()))).toBe('redirect /casa');
-    expect(await destino(gerirAssinatura())).toBe('redirect /casa');
+    expect(await destino(assinar(await pagina(conta), { erro: false }, new FormData()))).toBe('redirect /casa');
+    expect(await destino(gerirAssinatura(await pagina(conta)))).toBe('redirect /casa');
     expect(stripe.checkouts).toEqual([]);
   });
 });

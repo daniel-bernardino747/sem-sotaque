@@ -30,10 +30,11 @@ const corpo = z.discriminatedUnion('tipo', [
  * pick under the offer to stop, or nothing to get the next question) in, the
  * question out as it is written. The general conversation and each Vaga's
  * (step 16) have their own messages and share one lock.
- * The caller has checked that the session may talk.
+ * The caller has checked that the session may talk, and that `pedido`, the body
+ * it read, is from a page of that session (`lerCorpoDaPagina`).
  */
-export async function turnoEmFluxo(request: Request, sessaoId: string, vagaId: string | null = null): Promise<Response> {
-  const lido = corpo.safeParse(await request.json().catch(() => null));
+export async function turnoEmFluxo(pedido: unknown, sessaoId: string, vagaId: string | null = null): Promise<Response> {
+  const lido = corpo.safeParse(pedido);
   if (!lido.success) return new Response(null, { status: 400 });
   const { deNovo, ...entrada }: Entrada & { deNovo?: true } = lido.data;
   if (deNovo) await anotarAtrito(sessaoId, 'tentou_de_novo', { onde: 'chat' });

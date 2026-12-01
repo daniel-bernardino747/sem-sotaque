@@ -41,6 +41,7 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
 
   return (
     <Chat
+      daPagina={sessao.id}
       endereco={daVaga ? `${daVaga}/chat` : `/casa/chat`}
       inicial={visiveis}
       progressoInicial={progresso}
@@ -48,7 +49,7 @@ export async function Conversa({ sessao, vagaId = null }: { sessao: Sessao; vaga
       repetir={repetir}
       // No question yet, the last turn never got its question, or a new subject: ask for it.
       continuarAoAbrir={!ultima || ultima.papel !== 'assistente' || assuntoNovo}
-      terminar={terminar}
+      terminar={terminar.bind(null, sessao.id)}
       retomada={emRetomada(sessao.estado) || Boolean(daVaga)}
       casa={daVaga ?? '/casa'}
       rotuloVolta={daVaga ? 'Voltar para a vaga' : undefined}

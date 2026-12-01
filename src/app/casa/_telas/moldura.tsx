@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { LinksLegais } from '@/app/_documento';
 import { Faixa } from '@/app/marca';
@@ -19,7 +19,8 @@ import { OuvidoDeErros } from './ouvido-de-erros';
  * What every route under `/casa` draws around its screen: the band, and
  * "Gerenciar assinatura" (with a subscription, step 21), "Sair" and "apagar
  * meus dados" at the foot. `MODO=local` has neither of the first two: nobody
- * signs in or pays.
+ * signs in or pays. Keyed by the session: a page drawn again in place for
+ * another one starts over.
  */
 export async function Moldura({ children }: { children: ReactNode }) {
   const conta = await contaAtual();
@@ -30,16 +31,18 @@ export async function Moldura({ children }: { children: ReactNode }) {
   const sessao = conta ? await sessaoDaConta(conta.id) : null;
   // "Apagar meus dados" offers the file first (step 27), when there is something in it.
   const baixarAntes = sessao ? await temCorpus(sessao.id) : false;
+  // What the frame's actions take first. With no session, none of them is for this page.
+  const daPagina = sessao?.id ?? '';
   return (
-    <>
-      <Abertura registrar={abriuOLink} />
+    <Fragment key={daPagina}>
+      <Abertura registrar={abriuOLink.bind(null, daPagina)} />
       <OuvidoDeErros />
       <Faixa />
       <main>{children}</main>
       <footer>
         {/* Any subscription, ended ones too: the portal keeps the invoices. */}
         {assinatura && (
-          <form action={gerirAssinatura}>
+          <form action={gerirAssinatura.bind(null, daPagina)}>
             <button type="submit" className="discreto">
               Gerenciar assinatura
             </button>
@@ -58,11 +61,16 @@ export async function Moldura({ children }: { children: ReactNode }) {
             Configuração
           </a>
         )}
-        <ApagarDados apagar={apagarDados} cancelaAssinatura={cancelaAssinatura} comConta={!local} baixarAntes={baixarAntes} />
+        <ApagarDados
+          apagar={apagarDados.bind(null, daPagina)}
+          cancelaAssinatura={cancelaAssinatura}
+          comConta={!local}
+          baixarAntes={baixarAntes}
+        />
         {/* The terms and the policy are the hosted service's: MODO=local has neither. */}
         {!local && <LinksLegais />}
       </footer>
-    </>
+    </Fragment>
   );
 }
 

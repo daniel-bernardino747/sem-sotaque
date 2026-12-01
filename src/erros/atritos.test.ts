@@ -50,9 +50,9 @@ describe.skipIf(semBanco)('os atritos', () => {
   it('each "Tentar de novo" of a screen records where it was tapped', async () => {
     const sessaoId = await entrou();
     const vagaId = '00000000-0000-4000-8000-000000000000';
-    await ate(tentarDeNovo());
-    await ate(tentarDeNovoNaVaga(vagaId));
-    await ate(lerDeNovo(vagaId));
+    await ate(tentarDeNovo(sessaoId));
+    await ate(tentarDeNovoNaVaga(sessaoId, vagaId));
+    await ate(lerDeNovo(sessaoId, vagaId));
 
     expect((await eventosDa(sessaoId, 'tentou_de_novo')).map((e) => e.dados)).toEqual([
       { onde: 'resultado' },
@@ -66,10 +66,9 @@ describe.skipIf(semBanco)('os atritos', () => {
     let soltar = () => {};
     const rodando = emSerie(sessaoId, () => new Promise<void>((r) => (soltar = r)));
 
-    const pedido = () =>
-      new Request('http://localhost:3000/casa/chat', { method: 'POST', body: JSON.stringify({ tipo: 'continuar', deNovo: true }) });
-    expect((await turnoEmFluxo(pedido(), sessaoId)).status).toBe(409);
-    expect((await turnoEmFluxo(pedido(), sessaoId)).status).toBe(409);
+    const pedido = { tipo: 'continuar', deNovo: true, daPagina: sessaoId };
+    expect((await turnoEmFluxo(pedido, sessaoId)).status).toBe(409);
+    expect((await turnoEmFluxo(pedido, sessaoId)).status).toBe(409);
     soltar();
     await rodando;
 

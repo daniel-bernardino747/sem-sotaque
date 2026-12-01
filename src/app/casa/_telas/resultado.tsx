@@ -37,7 +37,7 @@ export const dataCurta = (d: Date) =>
  */
 export async function Curriculo({ sessao }: { sessao: Sessao }) {
   const [geracao, cabecalho] = await Promise.all([ultimaGeracao(sessao.id), cabecalhoDaSessao(sessao.id)]);
-  const enviar = enviarCabecalho;
+  const enviar = enviarCabecalho.bind(null, sessao.id);
 
   if (!geracao) {
     return (
@@ -59,7 +59,7 @@ export async function Curriculo({ sessao }: { sessao: Sessao }) {
         <h1>Não consegui terminar seu currículo</h1>
         <p>Algo deu errado do meu lado, não do seu. Tudo o que você me contou está guardado.</p>
         <AvisoDoCaminho erro={geracao.erro} />
-        <form action={tentarDeNovo} className="seguir">
+        <form action={tentarDeNovo.bind(null, sessao.id)} className="seguir">
           <BotaoEnviar pendente="Recomeçando…" className="primario">
             Tentar de novo
           </BotaoEnviar>
@@ -125,7 +125,7 @@ export async function Curriculo({ sessao }: { sessao: Sessao }) {
       {mudou && (
         <div className="gerar-de-novo mudou">
           <p>Você me contou coisas novas depois deste currículo.</p>
-          <form action={gerarDeNovo}>
+          <form action={gerarDeNovo.bind(null, sessao.id)}>
             <BotaoEnviar pendente="Começando…" className="vazado">
               Gerar de novo
             </BotaoEnviar>

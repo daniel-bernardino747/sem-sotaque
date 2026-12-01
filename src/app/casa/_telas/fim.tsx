@@ -106,9 +106,10 @@ export function FormularioOpiniao({ enviar, jaEnviou }: { enviar: Acao; jaEnviou
 /**
  * Leaving the section without sending closes the session too: once the
  * section has been on screen, the page going away (tab closed, app switched)
- * sends a beacon. Renders nothing.
+ * sends a beacon, with the session the page was made for in its body (a
+ * string goes as text/plain, with no CORS preflight). Renders nothing.
  */
-export function SaidaDaSecao({ alvo, url }: { alvo: string; url: string }) {
+export function SaidaDaSecao({ alvo, url, daPagina }: { alvo: string; url: string; daPagina: string }) {
   const visto = useRef(false);
   useEffect(() => {
     const secao = document.getElementById(alvo);
@@ -120,7 +121,7 @@ export function SaidaDaSecao({ alvo, url }: { alvo: string; url: string }) {
     observador.observe(secao);
     const sair = () => {
       if (!visto.current || enviado) return;
-      enviado = navigator.sendBeacon(url);
+      enviado = navigator.sendBeacon(url, JSON.stringify({ daPagina }));
     };
     const aoMudar = () => {
       if (document.visibilityState === 'hidden') sair();
@@ -132,6 +133,6 @@ export function SaidaDaSecao({ alvo, url }: { alvo: string; url: string }) {
       document.removeEventListener('visibilitychange', aoMudar);
       window.removeEventListener('pagehide', sair);
     };
-  }, [alvo, url]);
+  }, [alvo, url, daPagina]);
   return null;
 }

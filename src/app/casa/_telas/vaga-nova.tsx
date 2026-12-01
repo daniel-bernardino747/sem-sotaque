@@ -22,7 +22,7 @@ export async function VagaNova({ sessao }: { sessao: Sessao }) {
         <VoltarParaACasa />
         <h1>Antes da primeira vaga</h1>
         <TextoDoConsentimento versao={CONSENTIMENTO_VAGAS_VERSAO} />
-        <form action={responderVagas} className="consentimento">
+        <form action={responderVagas.bind(null, sessao.id)} className="consentimento">
           <button type="submit" name="resposta" value="sim">
             Aceito, colar a vaga
           </button>
@@ -57,7 +57,7 @@ export async function VagaNova({ sessao }: { sessao: Sessao }) {
         Cole o texto da vaga como está no anúncio, com os requisitos. Eu separo o que ela pede e vejo o que você já me
         contou que cobre cada coisa.
       </p>
-      <ColarVaga colar={colarVaga} />
+      <ColarVaga colar={colarVaga.bind(null, sessao.id)} />
       {/* MODO=local has no limit (contaLocal): nothing to count. */}
       {limite < SEM_LIMITE_DE_VAGAS && (
         <p className="aviso">
