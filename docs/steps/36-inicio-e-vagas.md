@@ -59,8 +59,8 @@ Os PRs dizem o que foi conferido em cada tela, com os números e os limites. Aqu
 ### A conferir
 
 - **Textos:** os que estão fora do protótipo, nos PRs #51 e #56.
-- **"A vaga pede 1 coisas" e "1 já estão"** já apareciam em português. Corrigir precisa do sim do Daniel.
-- **O mesmo estado, com textos diferentes:** com a conversa terminada e o currículo ainda por sair, o Início diz "Falta o seu currículo", e a Conversa, "Falta gerar o seu currículo". O Daniel pode escolher um só.
+- **"A vaga pede 1 coisas" e "1 já estão"** já apareciam em português. Com o sim do Daniel, agora é "1 coisa" e "1 já está".
+- **O mesmo estado, com textos diferentes:** com a conversa terminada e o currículo ainda por sair, o Início dizia "Falta o seu currículo", e a Conversa, "Falta gerar o seu currículo". O Daniel escolheu os da Conversa. Em português, as duas telas têm o mesmo título e "Ir para o currículo". O inglês ainda é diferente (#35).
 
 ## Achados
 

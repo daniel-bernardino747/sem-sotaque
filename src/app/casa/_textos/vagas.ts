@@ -150,12 +150,12 @@ export const TEXTOS_DAS_VAGAS: Record<Lingua, TextosDasVagas> = {
       semCargo: 'A vaga',
       emPortugues:
         'Esta vaga é em português, mas o currículo que eu faço é sempre em inglês. Se a empresa pedir currículo em português, este não serve para ela.',
-      resumo: (total, cobertos) =>
-        total === 0
-          ? 'Não achei requisitos no texto da vaga.'
-          : cobertos === total
-            ? `A vaga pede ${total} coisas, e tudo já está no que você me contou.`
-            : `A vaga pede ${total} coisas. ${cobertos} já estão no que você me contou.`,
+      resumo: (total, cobertos) => {
+        if (total === 0) return 'Não achei requisitos no texto da vaga.';
+        const pede = `A vaga pede ${total} ${total === 1 ? 'coisa' : 'coisas'}`;
+        if (cobertos === total) return `${pede}, e tudo já está no que você me contou.`;
+        return `${pede}. ${cobertos} já ${cobertos === 1 ? 'está' : 'estão'} no que você me contou.`;
+      },
       cobertos: 'O que já está coberto',
     },
     confirmar: {
