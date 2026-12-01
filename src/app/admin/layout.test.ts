@@ -3,12 +3,15 @@
 
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ProvedorDaLingua } from '@/lingua/cliente';
 
 import DeuErradoNoPainel from './error';
 import LayoutDoPainel, { viewport } from './layout';
+
+// The error's button asks the router for the page again.
+vi.mock('next/navigation', async (original) => ({ ...(await original<object>()), useRouter: () => ({ refresh() {} }) }));
 
 describe('the panel has neither the look of the app nor English (V16)', () => {
   it('is marked as Portuguese on its own', () => {
