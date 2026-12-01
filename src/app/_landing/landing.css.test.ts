@@ -155,8 +155,9 @@ describe('the touch areas (V12): 44px, and the look stays', () => {
     const celular = em('max-width:480px');
     const outros = doTexto(valor('.foot-in a::after', 'margin', celular));
     const ultimo = doTexto(valor('.foot-in li:last-child a::after', 'margin', celular));
-    // From the bottom of a text in the first line to the bottom of the one under it: a line, and the 6px gap.
-    expect(outros[2] + ultimo[0]).toBeLessThanOrEqual(14.5 * 1.55 + 6);
+    // From the bottom of a text in the first line to the bottom of the one under it: a line, and the 6px gap. Between the two
+    // areas, 3px or more: closer than that, Chrome gave a touch in a corner of the last one to the link above.
+    expect(14.5 * 1.55 + 6 - (outros[2] + ultimo[0])).toBeGreaterThanOrEqual(3);
     expect([outros[1], ultimo[1]]).toEqual([0, 0]);
   });
 
