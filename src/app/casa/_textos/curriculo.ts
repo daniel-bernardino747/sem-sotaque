@@ -55,7 +55,7 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       comecar: 'Começar pela sua carreira',
       continuar: 'Continuar a conversa',
     },
-    semPdf: 'Não encontrei o PDF desta sessão. Me chame no WhatsApp que eu resolvo.',
+    semPdf: 'Não encontrei o PDF desta sessão. Chame o Daniel no WhatsApp que ele resolve.',
     teste: 'Versão de teste: se algo estiver errado, me conta.',
     curta:
       'A página ficou mais curta que o ideal. Preferi deixar assim a inventar: tudo o que está nela veio do que você me contou.',
@@ -116,7 +116,7 @@ export const TEXTOS_DO_CURRICULO: Record<Lingua, TextosDoCurriculo> = {
       comecar: 'Start with your career',
       continuar: 'Continue the interview',
     },
-    semPdf: 'I couldn’t find this session’s PDF. Message me on WhatsApp and I’ll fix it.',
+    semPdf: 'I couldn’t find this session’s PDF. Message Daniel on WhatsApp and he’ll fix it.',
     teste: 'Test version: if anything is wrong, tell me.',
     curta:
       'The page came out shorter than ideal. I’d rather leave it that way than make things up: everything on it came from what you told me.',
