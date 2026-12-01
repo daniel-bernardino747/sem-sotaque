@@ -5,6 +5,7 @@
 
 import { useEffect } from 'react';
 
+import { useAbrirDeNovo } from '@/erros/abrir-de-novo';
 import { enviarRelato, relatoDoNavegador } from '@/erros/relato';
 
 /**
@@ -13,6 +14,7 @@ import { enviarRelato, relatoDoNavegador } from '@/erros/relato';
  * language chosen (V16). It shows nothing of the error.
  */
 export default function DeuErradoNoPainel({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const abrirDeNovo = useAbrirDeNovo(reset);
   useEffect(() => {
     enviarRelato(relatoDoNavegador('limite', error, window.location.pathname));
   }, [error]);
@@ -21,7 +23,7 @@ export default function DeuErradoNoPainel({ error, reset }: { error: Error & { d
       <h1>Algo deu errado nesta tela</h1>
       <p>Tente abrir de novo; se continuar, volte daqui a pouco.</p>
       <p>
-        <button type="button" onClick={reset}>
+        <button type="button" onClick={abrirDeNovo}>
           Abrir de novo
         </button>
       </p>

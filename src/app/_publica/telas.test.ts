@@ -20,6 +20,8 @@ vi.mock('next/headers', () => ({
 }));
 // `connection()` marks a page as per request; outside a request it throws.
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
+// The error's button asks the router for the page again.
+vi.mock('next/navigation', async (original) => ({ ...(await original<object>()), useRouter: () => ({ refresh() {} }) }));
 
 const { COOKIE_LINGUA } = await import('@/lingua/servidor');
 const { default: DeuErrado } = await import('../error');
