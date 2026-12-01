@@ -62,7 +62,7 @@ html:has(.landing),body:has(.landing){background:#e8ebee}
 .landing .search{display:flex;align-items:center;gap:10px;height:40px;padding:0 4px 0 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:15px;transition:border-color .15s ease,background-color .15s ease}
 .landing .search:focus-within{background:var(--surface);border-color:var(--accent)}
 .landing .search svg{width:16px;height:16px;flex:none}
-.landing .search input{flex:1;min-width:0;height:100%;border:0;background:none;font:inherit;color:var(--ink);outline:none}
+.landing .search input{flex:1;min-width:0;height:44px;border:0;background:none;font:inherit;color:var(--ink);outline:none} /* 44px to touch: it is see-through, so its box still looks 40px */
 .landing .search input::placeholder{color:var(--muted);opacity:1}
 .landing .bs-testar{flex:none;height:30px;padding:0 12px;border-radius:6px;background:var(--accent);color:var(--surface);font:600 13.5px/1 var(--font-ui);cursor:pointer}
 .landing .bs-testar:not(:disabled):hover{background:var(--accent-hover);border-color:transparent}
