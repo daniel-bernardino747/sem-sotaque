@@ -53,6 +53,8 @@ function chamadas(arquivo: string) {
       display: valor(/display: '(\w+)'/),
       variavel: valor(/variable: '([\w-]+)'/),
       familia: valor(/prop: 'font-family', value: '([^']+)'/),
+      reserva: valor(/fallback: \['([^']+)'\]/),
+      ajuste: valor(/adjustFontFallback: (\w+)/),
       faixa: valor(/prop: 'unicode-range', value: '([^']+)'/),
     };
   });
@@ -88,5 +90,33 @@ describe('each face is one family of two subsets', () => {
   it('whose name no other face has, in any file: the browser would mix them', () => {
     const nomes = todas.filter((c) => c.variavel).map((c) => c.nome);
     expect(new Set(nomes).size).toBe(FACES.length);
+  });
+});
+
+describe('the fallback font, while a face loads and for what it does not have', () => {
+  const css = () => readFileSync(path.join(__dirname, 'reservas.css'), 'utf8');
+  const latinas = [...chamadas('app/_visual/fontes.ts'), ...chamadas('app/layout.tsx')].filter((c) => c.variavel);
+
+  // The numbers Next had for the same fonts from Google. It works out others
+  // from the files, and with them the text changes: even with the fonts
+  // loaded, the "→" of the landing is not in them and is in the fallback.
+  it.each([
+    ['--l-instrument', '94.42%', '24.33%', '102.74%'],
+    ['--l-schibsted', '93.46%', '24.67%', '104.49%'],
+    ['--l-jetbrains', '75.79%', '22.29%', '134.59%'],
+    ['--mono-carregada', '64.26%', '15.77%', '145.81%'],
+  ])('%s: the one it always had', (variavel, ascent, descent, tamanho) => {
+    const latin = latinas.find((c) => c.variavel === variavel);
+    expect(latin).toMatchObject({ ajuste: 'false', reserva: `${latin?.nome} Reserva` });
+    const regra = css().split('@font-face').find((r) => r.includes(`font-family: '${latin?.reserva}'`));
+    expect(regra).toContain("src: local('Arial');");
+    expect(regra).toContain(`ascent-override: ${ascent};`);
+    expect(regra).toContain(`descent-override: ${descent};`);
+    expect(regra).toContain('line-gap-override: 0%;');
+    expect(regra).toContain(`size-adjust: ${tamanho};`);
+  });
+
+  it('is on every page', () => {
+    expect(readFileSync(path.join(SRC, 'app/layout.tsx'), 'utf8')).toContain("import '@/fontes/reservas.css';");
   });
 });
