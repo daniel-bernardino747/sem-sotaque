@@ -16,6 +16,12 @@ export async function Consentimento({ sessao, deNovo }: { sessao: Pick<Sessao, '
   return (
     <TelaDoAceite mostrado={mostrado} deNovo={deNovo} titulo={t.comecar.titulo}>
       <p>{t.comecar.abertura}</p>
+      <p>{t.comecar.linguas}</p>
+      <ul>
+        {t.comecar.esperar.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
       <TextoDoConsentimento versao={mostrado.versao} />
       <RestoDoTexto lingua={mostrado.lingua} />
       <form action={aceitarConsentimento} className="clio-aceite-form">

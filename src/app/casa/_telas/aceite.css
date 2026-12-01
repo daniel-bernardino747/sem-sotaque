@@ -17,6 +17,13 @@
   margin: 0;
 }
 
+.clio-app .clio-aceite ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
 .clio-app .clio-aceite-texto {
   overflow-wrap: anywhere;
 }
