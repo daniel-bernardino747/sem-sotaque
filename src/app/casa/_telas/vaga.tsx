@@ -14,6 +14,7 @@ import { Escrevendo } from './escrevendo';
 import { AvisoDeVagaEmPortugues, ConferirVaga, NomeDaVaga } from './partes-da-vaga';
 import { PedidosDaVaga } from './pedidos-da-vaga';
 import { TodasAsVagas } from './vaga-nova';
+import { VersoesProntas } from './versoes';
 
 import './vagas.css';
 
@@ -77,13 +78,14 @@ export async function Vaga({
   );
 }
 
-/** A confirmed Vaga while its résumé is written: with nothing to press, as it has always been. */
-export async function VagaEscrevendo({ vaga, etapa }: { vaga: VagaComRequisitos; etapa: string | null }) {
+/** A confirmed Vaga while `geracao` is written: the waiting screen, then the PDFs ready before it. Nothing starts another. */
+export async function VagaEscrevendo({ vaga, geracao }: { vaga: VagaComRequisitos; geracao: Geracao }) {
   return (
     <div className="clio-vaga-tela">
       <TodasAsVagas />
       <NomeDaVaga vaga={vaga} />
-      <Escrevendo etapa={etapa} titulo={TEXTOS_DAS_VAGAS[await linguaAtual()].curriculo.titulo} />
+      <Escrevendo etapa={geracao.etapa} titulo={TEXTOS_DAS_VAGAS[await linguaAtual()].curriculo.titulo} />
+      <VersoesProntas geracao={geracao} />
     </div>
   );
 }

@@ -16,7 +16,7 @@ export const metadata = { robots: { index: false, follow: false } };
 /**
  * A Vaga (`/casa/vagas/<id>`; another account's is a 404, `vagaDaRota`). A reading or a
  * generation that died with the process starts again here; while the Vaga's
- * résumé is being written, the page is the waiting screen.
+ * résumé is being written, the page is the waiting screen, with the PDFs ready before.
  */
 export default async function PaginaDaVaga({
   params,
@@ -40,7 +40,7 @@ export default async function PaginaDaVaga({
     await garantirGeracao(sessao.id, { vagaId: vaga.id });
     return (
       <Moldura area="vagas">
-        <VagaEscrevendo vaga={vaga} etapa={geracao.etapa} />
+        <VagaEscrevendo vaga={vaga} geracao={geracao} />
       </Moldura>
     );
   }
