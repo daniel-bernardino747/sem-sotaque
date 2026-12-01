@@ -15,6 +15,13 @@ const inteira = (hex: string) => hex.toLowerCase().replace(/^#(.)(.)(.)$/, '#$1$
 const cores = new Set(tokens.filter((t) => /^#/.test(t.valor)).map((t) => inteira(t.valor)));
 const copiadas = (texto: string) => [...texto.matchAll(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi)].map((m) => inteira(m[0])).filter((c) => cores.has(c));
 
+const emTodaLargura = landing.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
+/** What the landing gives a property, by its last rule for that selector: at any width, or in the CSS given. */
+const valor = (seletor: string, nome: string, css = emTodaLargura) => {
+  const regras = css.split('}').filter((r) => r.trim().startsWith(`.landing ${seletor}{`));
+  return regras.flatMap((r) => new RegExp(`(?:^|[;{\\s])${nome}:([^;]+)`).exec(r)?.[1] ?? []).at(-1) ?? '';
+};
+
 describe('the landing stands on the tokens of the app (V18)', () => {
   it('sets no variable the tokens already set', () => {
     expect(tokens.length).toBeGreaterThan(15);
@@ -43,12 +50,6 @@ describe('where a number came from, on the landing (V13)', () => {
 });
 
 describe('the labels of "Antes e depois de um bullet"', () => {
-  /** What one rule of the landing gives a property. */
-  const valor = (seletor: string, nome: string) => {
-    const regra = landing.split('}').find((r) => r.trim().startsWith(`.landing ${seletor}{`));
-    return new RegExp(`(?:^|[;{\\s])${nome}:([^;]+)`).exec(regra ?? '')?.[1] ?? '';
-  };
-
   it('fit between the lines at any size of the text: the room is in px, as they are', () => {
     const [, distancia] = /^calc\(100% \+ (\d+)px\)$/.exec(valor('.ab-n::after', 'top')) ?? [];
     const [, letra] = /^600 (\d+)px\/1 /.exec(valor('.ab-n::after', 'font')) ?? [];
@@ -61,5 +62,28 @@ describe('the labels of "Antes e depois de um bullet"', () => {
     const [, linha, espaco] = /\/calc\(([\d.]+)em \+ (\d+)px\) /.exec(valor('.ab-depois p', 'font')) ?? [];
     expect(linha).toBe(caixa);
     expect(Number(espaco)).toBeGreaterThanOrEqual(etiqueta + 2);
+  });
+});
+
+describe('the touch areas (V12): 44px, and the look stays', () => {
+  /** What the landing has only at some widths. */
+  const em = (largura: string) =>
+    [...landing.matchAll(new RegExp(`@media \\(${largura}\\)\\{((?:[^{}]*\\{[^{}]*\\})*)`, 'g'))].map((m) => m[1]).join('');
+  const AO_REDOR = 'min(0px,50% - 22px)';
+
+  it('a control with its own background, or in the bar on top, has an area of 44px around its middle', () => {
+    const [, seletores = ''] = /\.landing :where\(([^)]+)\)\{position:relative\}/.exec(landing) ?? [];
+    expect(seletores.split(',')).toEqual(
+      expect.arrayContaining(['.brand', '.btn-small', '.sound-btn', '.sched-x', '.bs-testar', '.bs-exemplos button', '.bs-pe a']),
+    );
+    expect(landing).toContain(`.landing :where(${seletores})::after{content:"";position:absolute;inset:${AO_REDOR}}`);
+  });
+
+  it('so do the folders, when they are a strip, inside the padding of what cuts them', () => {
+    expect(valor('.folders ul a', 'position', em('max-width:900px'))).toBe('relative');
+    expect(valor('.folders ul a::after', 'inset', em('max-width:900px'))).toBe(AO_REDOR);
+    // A folder is 14px x 1.55 + 2 x 7px = 35.7px: the area needs 4.15px on each side.
+    const [, acima] = /^(\d+)px /.exec(valor('.folders ul', 'padding', em('max-width:900px'))) ?? [];
+    expect(Number(acima)).toBeGreaterThanOrEqual((44 - (14 * 1.55 + 2 * 7)) / 2);
   });
 });
