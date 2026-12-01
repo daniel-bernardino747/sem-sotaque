@@ -8,6 +8,7 @@ import { expect, it, vi } from 'vitest';
 import type { Lingua } from '@/lingua';
 import { ProvedorDaLingua } from '@/lingua/cliente';
 
+import DeuErradoNaCasa from '../casa/error';
 import DeuErrado from '../error';
 import DeuErradoNoTodo from '../global-error';
 
@@ -32,4 +33,8 @@ it('so does the general error', () => {
   const html = renderToStaticMarkup(createElement(DeuErradoNoTodo, { error: new Error('invented') }));
   expect(html).toContain('<p>Recarregue a página daqui a pouco.</p>');
   expect(html).not.toMatch(PROMESSA);
+});
+
+it('the error of a screen of /casa is the same, inside its layout, which keeps the texts not saved', () => {
+  expect(DeuErradoNaCasa).toBe(DeuErrado);
 });
