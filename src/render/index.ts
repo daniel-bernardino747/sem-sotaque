@@ -39,6 +39,10 @@ const medidaSchema = z.strictObject({
     z.strictObject({ section: z.string(), group: z.string(), lines: z.array(z.number().int()) }),
   ),
   orphans: z.array(z.strictObject({ group: z.string(), source: z.string(), line: z.string() })),
+  /** Per Skills section (step 42): its rendered lines and its last line when that is an orphan. */
+  skills: z
+    .array(z.strictObject({ section: z.string(), lines: z.number().int(), limit: z.number().int().optional(), orphan: z.string().nullable() }))
+    .optional(),
   /** Every page rule the résumé breaks; empty when it passes. */
   problems: z.array(z.string()),
 });

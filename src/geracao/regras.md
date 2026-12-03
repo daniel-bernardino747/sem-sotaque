@@ -33,12 +33,31 @@ Ported from Daniel's `career` system (the `generate` skill and `references/bulle
 
 ## The page
 
-- **Sections: Experience, then Projects (only when Experience and Education leave the page short), then Education, last.** No other section: no skills or "competências" section, no volunteering, no languages.
+- **The page runs summary → Skills → Experience → Education → Projects**, always in that order. Projects only when Experience and Education leave the page short. No other section: no volunteering, no languages.
 - **Group by Affiliation:** every bullet of one employer goes under one group, most recent employer first. Within a group, the person's most important records first (the `importância` they gave), qualitative results last.
 - **At least three bullets per Experience group** (the stack line does not count), when the Corpus has them. When an Affiliation has fewer records with a result, it has fewer bullets: never invent, never split one record into two.
-- **One full page** (97–100% of the usable area), filled with more short bullets from records not yet used, never with longer bullets. When the page spills, cut Projects first, then the least important records. When the Corpus is thin, the page is shorter: **never fill it with prose or invention.**
+- **One full page** (97–100% of the usable area), filled with more short bullets from records not yet used, never with longer bullets. When the page spills, cut Projects first, then shrink Skills from two lines to one, then the least important records. When the page has room, Skills fills its two lines before Projects grows. When the Corpus is thin, the page is shorter: **never fill it with prose or invention.**
 - **Roles:** the role in English, engineering only. **Never "Manager"** or management, and **no seniority word** ("Junior", "Mid-Level", "Pleno", "Senior", "Staff", "Lead" as a level) in a role, the header headline or the summary. Cut a word from the title; never upgrade or invent one.
 - **No availability** anywhere: not remote, not contract, not PJ, not hours, not time zone, not "open to".
 - **A confidential Affiliation is never named**, nor any distinctive word of its name: its public description takes the name's place, translated to English.
 - **The stack line** closes each Experience group: the technologies of that group's bullets, each present in one of their records or in the Affiliation's stack, no duplicates ("Postgres" and "PostgreSQL"), no vague words ("AI", "Cloud"), **ordered as a request flows**: language → front end → back end → data → tests → delivery and infra. A language used in one layer only sits in that layer.
-- The summary is optional: one line of positioning that every record supports, or nothing. It never merges records and never carries a number a Metric does not hold.
+
+## Skills
+
+- **Right below the summary**, in two labelled parts: **`Technologies:`**, one line, then **`Practices:`**, one or two. Never a soft skill, never a spoken language.
+- **Technologies first:** the first thing a recruiter and an ATS look for ("TypeScript", "React"). **At most ~8, on one line**: on a résumé for a job, the job's technologies the Corpus shows, in the job's order, then the person's main ones; on a general résumé, the ones the person used most and most recently (the main jobs' stacks first). **Each one is in an Affiliation's stack or a record** (a code check refuses one that is not), named the way the job names it when the job names it. The stack line of each job stays: Technologies says what the person knows, the stack line where they used it.
+- **Practices** are the practices and concepts the reader is looking for, as one comma-separated line or two; never a tool (a tool goes to Technologies or to the stack line).
+- **Every practice is an entry of the Skills catalogue** (`<skills_catalogue>`), cited by its id, with the refs of the Accomplishments that prove it in `sources`. A practice the catalogue lacks stays off the page. An item no record proves stays off the page.
+- **Repeating the bullets is right:** Skills names the practice, the bullet proves it. A recruiter who skims Skills for what they are looking for must find it there, and an ATS counts the keyword in both places. So an item a bullet, a stack line or the summary already shows stays. What is never repeated is an item inside Skills itself (no two items for one practice).
+- **Worded in the job posting's own words** when it uses them ("accessibility", not "a11y"); otherwise the catalogue's. At most ~4 words an item; a parenthesis only to pair an acronym with its meaning.
+- **Which ones, strongest first:** on a general résumé, the general entries the records prove, the person's strongest practices first (the ones proven by the most important records, and by more of them); an entry marked "only when the job posting asks for it" never. On a résumé for a job, the job's keywords the records prove first, in the job's order of importance, then the general entries, strongest first.
+- **It fills its lines before Projects grows:** when the page has room, Practices reaches two lines first.
+- **At most one line of Technologies and two of Practices, the last one full:** add a practice the records prove until the line is full; drop the last one if it would wrap one or two words. When the page spills, Practices shrinks to one line before any Experience bullet is cut; Technologies keeps its line.
+
+## The summary
+
+- **Written last**, after the sections and the Skills are decided, from what the page actually carries, so it never drifts from the content below it. **Up to 100 words**; short is fine.
+- It holds the person's **skills and qualifications**, the two or three capabilities the page proves, in the job's terms when there is a job; and the person's **professional goal** in one clause **only if the Corpus states it**. Never invent a goal, and never let it turn into availability or management.
+- **Never a result a bullet already tells**, in any words: a number, an outcome or a story with its own bullet stays out. The summary frames the bullets; it does not repeat them.
+- **Never a list of technologies:** Skills and the stack lines carry them.
+- It never merges records and never carries a number a Metric does not hold. When nothing is worth saying, no summary.

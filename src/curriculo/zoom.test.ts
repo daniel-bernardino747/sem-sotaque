@@ -31,7 +31,7 @@ const ids = (lista: { id: string }[]) => lista.map((x) => x.id);
 
 /** A version with these lines: [source, text], and the label of a stack line. */
 const versao = (...linhas: [string, string, string?][]): Selection => ({
-  version: 3, language: 'en', targetRole: 'Backend Engineer',
+  version: 4, language: 'en', targetRole: 'Backend Engineer',
   header: { name: 'Ada Fixture', location: 'Recife, Brazil', email: 'ada@example.com', links: [] },
   sections: [{ title: 'Experience', groups: [{ entries: linhas.map(([source, text, label]) => ({ source, text, ...(label ? { label } : {}) })) }] }],
 }) as Selection;

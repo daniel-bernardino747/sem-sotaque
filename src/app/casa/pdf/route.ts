@@ -1,6 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { nomeDaPessoa, nomeDoPdf } from '@/curriculo/nome-do-pdf';
 import { curriculoEntregue, registrarDownload } from '@/db';
 
 import { sessaoDaRota } from '../_sessao';
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
   return new Response(new Uint8Array(curriculo.pdf), {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `${baixar ? 'attachment' : 'inline'}; filename="resume-v${curriculo.versao}.pdf"`,
+      'Content-Disposition': `${baixar ? 'attachment' : 'inline'}; filename="${nomeDoPdf({ nome: nomeDaPessoa(curriculo.selection.json), versao: curriculo.versao })}"`,
       'Cache-Control': 'private, no-store',
     },
   });
