@@ -44,11 +44,12 @@ Ported from Daniel's `career` system (the `generate` skill and `references/bulle
 
 ## Skills
 
-- **Right below the summary, whenever the records prove at least one item.** It holds the **practices and concepts** the rest of the page does not say, as one comma-separated line or two: never a technology (a tool goes to the stack line of the job that used it), never a soft skill, never a language.
+- **Right below the summary, whenever the records prove at least one item.** It holds the **practices and concepts** the reader is looking for, as one comma-separated line or two: never a technology (a tool goes to the stack line of the job that used it), never a soft skill, never a language.
 - **Every item is an entry of the Skills catalogue** (`<skills_catalogue>`), cited by its id, with the refs of the Accomplishments that prove it in `sources`. A practice the catalogue lacks stays off the page. An item no record proves stays off the page.
-- **Nothing said twice:** an item the page already says (in a bullet, a stack line or the summary, in the same words or an obvious synonym) is dropped, and the next one takes its place. Skills is, by construction, what the rest of the page did not say.
+- **Repeating the bullets is right:** Skills names the practice, the bullet proves it. A recruiter who skims Skills for what they are looking for must find it there, and an ATS counts the keyword in both places. So an item a bullet, a stack line or the summary already shows stays. What is never repeated is an item inside Skills itself (no two items for one practice).
 - **Worded in the job posting's own words** when it uses them ("accessibility", not "a11y"); otherwise the catalogue's. At most ~4 words an item; a parenthesis only to pair an acronym with its meaning.
-- **Which ones:** on a general résumé, the general entries the records prove, in catalogue order; an entry marked "only when the job posting asks for it" never. On a résumé for a job, the job's keywords the records prove first, then the general entries.
+- **Which ones, strongest first:** on a general résumé, the general entries the records prove, the person's strongest practices first (the ones proven by the most important records, and by more of them); an entry marked "only when the job posting asks for it" never. On a résumé for a job, the job's keywords the records prove first, in the job's order of importance, then the general entries, strongest first.
+- **It fills its two lines before Projects grows:** when the page has room, Skills reaches two lines first.
 - **At most two lines, the last one full:** add an item the records prove until the line is full; drop the last one if it would wrap one or two words.
 
 ## The summary

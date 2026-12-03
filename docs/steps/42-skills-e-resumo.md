@@ -13,6 +13,7 @@ O currículo ganha uma seção Skills, com práticas e conceitos que o Corpus pr
 ## Decisões
 
 - **Catálogo fixo e prova (S1).** Um item de Skills é uma entrada de `src/geracao/skills.ts` e cita os Accomplishments que o provam (`sources`). Fora do catálogo ou sem prova, a checagem recusa. Ferramenta continua na linha de stack; soft skill não entra.
+- **Skills pode repetir o que os bullets mostram** (Daniel, 2026-12-03, depois de ver o primeiro PDF: a regra "nada dito duas vezes" tirou as práticas mais fortes e deixou as menores). O recrutador procura a habilidade nas Skills, o bullet a prova, e o ATS conta a palavra nos dois lugares. As práticas mais fortes (ou o que a vaga pede) vêm primeiro, e a seção enche as duas linhas antes de Projects crescer. Só não se repete item dentro das próprias Skills.
 - **Ordem:** resumo → Skills → Experience → Education → Projects.
 - **Resumo:** escrito por último, até 100 palavras, sem repetir bullet e sem lista de tecnologias. Objetivo só se a pessoa disse um; o app não guarda objetivo, então hoje nenhum resumo tem.
 - **Quando a página passa de uma:** Projects sai primeiro; depois Skills cai para uma linha, antes de cortar qualquer bullet de Experience.
