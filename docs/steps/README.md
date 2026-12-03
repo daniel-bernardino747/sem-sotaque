@@ -66,6 +66,12 @@ Um passo por janela. Cada arquivo é autossuficiente: objetivo, o que ler antes,
 | 40 | [Os pontos da história](40-pontos-da-historia.md) | 39 | pendente |
 | 41 | [A Viagem, os pedidos e a conversa no ponto](41-viagem-e-pedidos.md) | 40 | pendente |
 
+**A experiência como no currículo** (V27 em [`decisoes.md`](../decisoes.md#o-redesenho-do-app)). Um PR, contra a `main`.
+
+| # | Passo | Depende de | Status |
+|---|---|---|---|
+| 43 | [A experiência como no currículo](43-experiencia-como-no-curriculo.md) | 38 | pendente |
+
 **Paralelo possível:** 03 ∥ 04 (depois do 02) e 08 ∥ 06/07 (depois do 05). Na Parte 3: 23 ∥ 21/22 (depois do 20), e o 09 a qualquer momento. Janelas paralelas devem trabalhar em worktrees ou branches separados e não editar o mesmo arquivo de schema ao mesmo tempo. Se um passo precisar de coluna nova, ele cria uma migração própria.
 
 Status: `pendente` → `em andamento` → `feito`.
