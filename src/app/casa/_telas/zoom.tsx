@@ -7,6 +7,9 @@ import { linguaAtual } from '@/lingua/servidor';
 import { CAMINHO } from '../_menu';
 import { TEXTOS_DO_ZOOM } from '../_textos/zoom';
 
+import { LinhasDoPrototipo, VARIANTES_DA_LINHA, type Variante } from './prototipo-linha';
+import { TrocarVariante } from './prototipo-trocar';
+
 import './zoom.css';
 
 /*
@@ -25,7 +28,7 @@ const daExperiencia = (e: Experiencia) => `${CAMINHO.curriculo}/${e.id}`;
 const CABEM = { celular: 4, computador: 8 };
 
 /** Where a result came from, in the text's own look: one with no number never gets it (V13). */
-const MARCA: Record<Ponto['origem'], string | undefined> = {
+export const MARCA: Record<Ponto['origem'], string | undefined> = {
   afirmado: 'c-afirmado',
   estimado: 'c-estimado',
   qualitativo: undefined,
@@ -42,7 +45,7 @@ function resumoDe(e: Experiencia, t: Textos): string {
 }
 
 /** The story's number, in its colour. */
-function Placa({ historia }: { historia: Historia }) {
+export function Placa({ historia }: { historia: Historia }) {
   return <span className={`clio-placa clio-cor-${historia.cor}`}>{historia.numero}</span>;
 }
 
@@ -101,7 +104,7 @@ function Paradas({ experiencias, t, solta }: { experiencias: Experiencia[]; t: T
 
 // ---- an experience ---------------------------------------------------------------
 
-export async function MapaDaExperiencia({ experiencia }: { experiencia: Experiencia }) {
+export async function MapaDaExperiencia({ experiencia, variante = 'hoje' }: { experiencia: Experiencia; variante?: Variante }) {
   const t = TEXTOS_DO_ZOOM[await linguaAtual()];
   const { historias } = experiencia;
   const origens = (['afirmado', 'estimado', 'qualitativo'] as const).filter((o) => historias.some((h) => h.pontos.some((p) => p.origem === o)));
@@ -115,20 +118,7 @@ export async function MapaDaExperiencia({ experiencia }: { experiencia: Experien
           <p className="c-suave c-pequeno">{resumoDe(experiencia, t)}</p>
         </div>
         {historias.length > 0 ? (
-          <ol className="clio-linhas">
-            {historias.map((h) => (
-              <li key={h.id} className={`clio-linha clio-cor-${h.cor}`}>
-                <h2>
-                  {/* The link covers the whole line (zoom.css), and is named only by the number and the name. */}
-                  <a href={`${daExperiencia(experiencia)}/${h.id}`}>
-                    <Placa historia={h} /> <span lang="pt-BR">{h.nome}</span>
-                  </a>
-                </h2>
-                <Bullets historia={h} t={t} />
-                {h.pontos.length > 0 ? <Trilho pontos={h.pontos} t={t} /> : <p className="c-suave c-pequeno">{t.semResultado}</p>}
-              </li>
-            ))}
-          </ol>
+          <LinhasDoPrototipo variante={variante} experiencia={experiencia} t={t} href={(h) => `${daExperiencia(experiencia)}/${h.id}`} />
         ) : (
           <>
             <p>{experiencia.pulada ? t.vocePulou : t.semHistorias}</p>
@@ -146,12 +136,13 @@ export async function MapaDaExperiencia({ experiencia }: { experiencia: Experien
           ))}
         </p>
       )}
+      <TrocarVariante variantes={VARIANTES_DA_LINHA} />
     </>
   );
 }
 
 /** A story's line and its points, in the order they were saved. */
-function Trilho({ pontos, t }: { pontos: Ponto[]; t: Textos }) {
+export function Trilho({ pontos, t }: { pontos: Ponto[]; t: Textos }) {
   const total = pontos.length;
   const celular = quantosNaLinha(total, CABEM.celular);
   const computador = quantosNaLinha(total, CABEM.computador);
@@ -256,7 +247,7 @@ export async function TelaDaHistoria({ experiencia, historia }: { experiencia: E
 
 // ---- shared ----------------------------------------------------------------------
 
-function Bullets({ historia, t }: { historia: Historia; t: Textos }) {
+export function Bullets({ historia, t }: { historia: Historia; t: Textos }) {
   if (historia.bullets.length === 0) return <p className="clio-sem-bullet">{t.semBullet}</p>;
   return historia.bullets.map((bullet) => (
     <p key={bullet} className="clio-bullet" lang="en">

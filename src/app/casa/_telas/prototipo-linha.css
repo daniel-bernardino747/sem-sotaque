@@ -1,0 +1,166 @@
+/* PROTÓTIPO — jogar fora. Os estilos das variantes de prototipo-linha.tsx. */
+
+/* ---- A ---- */
+.clio-app .pl-a-titulo a {
+  font-weight: 500;
+}
+
+.clio-app .pl-a-titulo a > span:last-child {
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+
+.clio-app .pl-recuo {
+  margin-left: 32px;
+}
+
+.clio-app .pl-sem-bullet {
+  font-weight: 700;
+}
+
+/* ---- B ---- */
+.clio-app .pl-indice li + li {
+  border-top: 1px solid var(--line);
+}
+
+.clio-app .pl-indice a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'placa nome bolas' 'placa meta bolas';
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 56px;
+  padding: 10px 4px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.clio-app .pl-indice .clio-placa {
+  grid-area: placa;
+}
+
+.clio-app .pl-indice-nome {
+  grid-area: nome;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clio-app .pl-indice-meta {
+  grid-area: meta;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.clio-app .pl-indice-bolas {
+  display: flex;
+  grid-area: bolas;
+  align-items: center;
+  gap: 0;
+}
+
+.clio-app .pl-indice-bolas .clio-bola {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+  margin-left: -2px;
+}
+
+.clio-app .pl-indice-bolas small {
+  margin-left: 6px;
+  color: var(--linha-cor);
+  font-weight: 700;
+}
+
+/* ---- C ---- */
+.clio-app .pl-previa {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 0 4px;
+  border-top: 1px solid var(--line);
+}
+
+.clio-app .pl-previa li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.clio-app .pl-previa-placa {
+  display: grid;
+  place-items: start center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.clio-app .pl-previa-bullet {
+  max-width: 72ch;
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.clio-app .pl-previa-bullet :is(.c-afirmado, .c-estimado) {
+  font-weight: 600;
+}
+
+.clio-app .pl-previa-vazio {
+  color: var(--muted);
+}
+
+.clio-app .pl-previa-fora {
+  margin-top: 4px;
+}
+
+/* ---- D ---- */
+.clio-app .pl-placar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.clio-app .pl-placar a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--linha-cor);
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.clio-app .pl-placar-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.clio-app .pl-placar-numero {
+  color: var(--linha-cor);
+  font: 700 19px/1.25 var(--font-display);
+}
+
+.clio-app .pl-placar-sem {
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.clio-app .pl-placar-bullet {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (hover: hover) {
+  .clio-app :is(.pl-indice a, .pl-placar a):hover {
+    background: var(--surface-2);
+  }
+}
