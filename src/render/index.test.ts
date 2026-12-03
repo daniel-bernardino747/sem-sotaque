@@ -50,4 +50,15 @@ describe('renderResume', () => {
     },
     120_000,
   );
+
+  it.skipIf(!isTectonicAvailable() || !isMeasureAvailable())(
+    'measures the Skills paragraph: its lines, and the last line when it is an orphan',
+    async () => {
+      const skills = { title: 'Skills', skills: [{ skill: 'automated-testing', text: 'Automated testing', sources: ['ac-1'] }, { skill: 'debugging', text: 'Debugging', sources: ['ac-1'] }] };
+      const { medida } = await renderResume({ ...sampleSelection, sections: [skills, ...sampleSelection.sections] });
+      expect(medida.skills).toEqual([{ section: 'Skills', lines: 1, orphan: null }]);
+      expect(medida.groups).toContainEqual({ section: 'Experience', group: 'Acme Corp', lines: [1, 1] });
+    },
+    120_000,
+  );
 });

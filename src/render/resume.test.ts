@@ -227,6 +227,38 @@ describe('renderSelectionToTex', () => {
   });
 });
 
+const skillsSection = {
+  title: 'Skills',
+  skills: [
+    { skill: 'automated-testing', text: 'Automated testing', sources: ['ac-1'] },
+    { skill: 'code-review', text: 'Code review & mentoring', sources: ['ac-1', 'ac-2'] },
+  ],
+};
+
+describe('the Skills section (Selection v4, step 42)', () => {
+  it('renders its items as one comma-separated paragraph, escaped, with no list and no source', () => {
+    const tex = renderSelectionToTex({ ...sampleSelection, sections: [skillsSection, ...sampleSelection.sections] });
+    expect(tex).toContain('Automated testing, Code review \\& mentoring.');
+    expect(tex).not.toContain('ac-2');
+    expect(tex.indexOf('Skills')).toBeLessThan(tex.indexOf('Experience'));
+  });
+
+  it('never breaks a word across lines', () => {
+    const tex = renderSelectionToTex(sampleSelection);
+    expect(tex).toContain('\\hyphenpenalty=10000');
+  });
+
+  it('refuses an item without a source and a Skills section without items', () => {
+    const semFonte = { ...skillsSection, skills: [{ skill: 'debugging', text: 'Debugging', sources: [] }] };
+    expect(() => renderSelectionToTex({ ...sampleSelection, sections: [semFonte, ...sampleSelection.sections] })).toThrow(RenderError);
+    expect(() => renderSelectionToTex({ ...sampleSelection, sections: [{ title: 'Skills', skills: [] }, ...sampleSelection.sections] })).toThrow(RenderError);
+  });
+
+  it('refuses a v3 Selection: a new render is always v4', () => {
+    expect(() => renderSelectionToTex({ ...sampleSelection, version: 3 })).toThrow(RenderError);
+  });
+});
+
 describe('a Selection that departs from the expected shape', () => {
   it('throws rather than rendering when a required field is missing', () => {
     const { header, ...noHeader } = sampleSelection;

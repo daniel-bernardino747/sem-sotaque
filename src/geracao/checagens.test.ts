@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SELECTION_VERSION, type Selection } from '@/render';
+import { gruposDe, type GroupsSection } from '@/render/resume';
 
 import {
   checarAtribuicaoDeEstimativa,
@@ -18,7 +19,9 @@ import {
   checarPeriodos,
   checarPoucosBullets,
   checarQualitativo,
+  checarResumo,
   checarSecoes,
+  checarSkills,
   checarTituloDaVaga,
   checarTudo,
   checarUmBulletPorFonte,
@@ -46,7 +49,7 @@ const ctx: ContextoChecagem = {
   ]),
 };
 
-function selection(over: Partial<Selection> = {}, entries?: Selection['sections'][number]['groups'][number]['entries']): Selection {
+function selection(over: Partial<Selection> = {}, entries?: GroupsSection['groups'][number]['entries']): Selection {
   return {
     version: SELECTION_VERSION,
     language: 'en',
@@ -198,7 +201,7 @@ describe('checarManagerESenioridade', () => {
   it('refuses Manager and seniority in a role, the header and the summary', () => {
     const comCargo = (role: string) => {
       const s = selection();
-      s.sections[0].groups[0].heading!.role = role;
+      gruposDe(s.sections[0])[0].heading!.role = role;
       return s;
     };
     expect(regras(comCargo('Software Manager'), checarManagerESenioridade)).toEqual(['manager']);
@@ -233,7 +236,7 @@ describe('checarPeriodos', () => {
   it('accepts the years of the safety net (no confirmed month) and a degree year', () => {
     for (const period of ['2022 - 2024', '2022 - Present', '2022', 'Expected 2027']) {
       const s = selection();
-      s.sections[0].groups[0].heading!.period = period;
+      gruposDe(s.sections[0])[0].heading!.period = period;
       expect(regras(s, checarPeriodos)).toEqual([]);
     }
   });
@@ -241,7 +244,7 @@ describe('checarPeriodos', () => {
   it('refuses anything else', () => {
     for (const period of ['2022 – 2024', 'Mar 2022 - 2024', 'since 2022', '22 - 24']) {
       const s = selection();
-      s.sections[0].groups[0].heading!.period = period;
+      gruposDe(s.sections[0])[0].heading!.period = period;
       expect(regras(s, checarPeriodos)).toEqual(['periodo']);
     }
   });
@@ -260,6 +263,52 @@ describe('checarSecoes', () => {
     const invertida = selection();
     invertida.sections.reverse();
     expect(regras(invertida, checarSecoes)).toEqual(['secoes']);
+  });
+});
+
+const comSkills = (skills: { skill: string; text: string; sources: string[] }[]) => {
+  const s = selection();
+  s.sections.unshift({ title: 'Skills', skills });
+  return s;
+};
+
+describe('the Skills section (step 42)', () => {
+  it('goes first, once, titled Skills', () => {
+    const ok = comSkills([{ skill: 'automated-testing', text: 'Automated testing', sources: ['conciliacao'] }]);
+    expect(regras(ok, checarSecoes)).toEqual([]);
+
+    const depois = selection();
+    depois.sections.push({ title: 'Skills', skills: [{ skill: 'automated-testing', text: 'Automated testing', sources: ['conciliacao'] }] });
+    expect(regras(depois, checarSecoes)).toEqual(['secoes']);
+
+    const outroNome = comSkills([{ skill: 'automated-testing', text: 'Automated testing', sources: ['conciliacao'] }]);
+    outroNome.sections[0].title = 'Technical Skills';
+    expect(regras(outroNome, checarSecoes)).toEqual(['secoes']);
+  });
+
+  it('wants Experience, Education and Projects in this order', () => {
+    const s = selection();
+    s.sections.splice(1, 0, { title: 'Projects', groups: [{ heading: { organisation: 'Agenda', role: '', period: '2024' }, entries: [{ source: 'agenda', text: 'Built a scheduler.' }] }] });
+    expect(regras(s, checarSecoes)).toEqual(['secoes']);
+  });
+
+  it('takes only catalogue entries, each proven by an Accomplishment of the Corpus', () => {
+    expect(regras(comSkills([{ skill: 'automated-testing', text: 'Automated testing', sources: ['conciliacao', 'idempotencia'] }]), checarSkills)).toEqual([]);
+    expect(regras(comSkills([{ skill: 'teamwork', text: 'Teamwork', sources: ['conciliacao'] }]), checarSkills)).toEqual(['skill_fora_do_catalogo']);
+    expect(regras(comSkills([{ skill: 'debugging', text: 'Debugging', sources: [] }]), checarSkills)).toEqual(['skill_sem_prova']);
+    expect(regras(comSkills([{ skill: 'debugging', text: 'Debugging', sources: ['inventada'] }]), checarSkills)).toEqual(['skill_sem_prova']);
+  });
+
+  it('is checked by checarTudo', () => {
+    expect(checarTudo(comSkills([{ skill: 'teamwork', text: 'Teamwork', sources: ['conciliacao'] }]), ctx).violacoes.map((v) => v.regra)).toContain('skill_fora_do_catalogo');
+  });
+});
+
+describe('checarResumo', () => {
+  it('holds a summary up to 100 words', () => {
+    expect(checarResumo(selection({ summary: Array(100).fill('word').join(' ') }))).toEqual([]);
+    expect(checarResumo(selection())).toEqual([]);
+    expect(checarResumo(selection({ summary: Array(101).fill('word').join(' ') })).map((v) => v.regra)).toEqual(['resumo_longo']);
   });
 });
 
@@ -292,7 +341,7 @@ describe('checarPoucosBullets', () => {
 describe('checarConfidencial', () => {
   it('refuses the name of a confidential Affiliation anywhere, or a distinctive word of it', () => {
     const s = selection();
-    s.sections[0].groups.push({
+    gruposDe(s.sections[0]).push({
       heading: { organisation: "Banco Ipê do Sul", role: 'Backend Engineer', period: 'Jan 2020 - Feb 2022' },
       entries: [],
     });
@@ -304,7 +353,7 @@ describe('checarConfidencial', () => {
 
   it("accepts its public description and a name that is not confidential", () => {
     const s = selection();
-    s.sections[0].groups.push({
+    gruposDe(s.sections[0]).push({
       heading: { organisation: "One of southern Brazil's largest home-loan banks", role: 'Backend Engineer' },
       entries: [],
     });

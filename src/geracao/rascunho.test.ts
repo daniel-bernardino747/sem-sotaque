@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Affiliation, Corpus } from '@/db';
 import { Refs } from '@/interrogatorio/estado';
+import { gruposDe } from '@/render/resume';
 
 import { aplicarMudancas, montarSelection, periodoDaAffiliation, rascunhoDaEntrada, textoComIds } from './rascunho';
 
@@ -31,6 +32,7 @@ const cabecalho = { nome: 'Ada Teste', email: 'ada@example.com', linkedin: 'http
 const rascunho = rascunhoDaEntrada({
   header_role: 'Backend Engineer',
   summary: null,
+  skills: [],
   sections: [
     {
       title: 'Experience',
@@ -78,7 +80,7 @@ describe('montarSelection', () => {
       name: 'Ada Teste', role: 'Backend Engineer', location: 'Recife, Brazil', email: 'ada@example.com',
       links: [{ label: 'linkedin.com/in/ada', url: 'https://www.linkedin.com/in/ada/' }],
     });
-    const grupo = selection.sections[0].groups[0];
+    const grupo = gruposDe(selection.sections[0])[0];
     expect(grupo.heading).toEqual({ organisation: 'Acme Pagamentos', role: 'Backend Engineer', period: 'Mar 2022 - Present' });
     expect(grupo.entries).toEqual([
       { source: 'ac-1', text: 'First.' },
@@ -119,5 +121,66 @@ describe('aplicarMudancas', () => {
     expect(r.erros).toHaveLength(1);
     // The original draft is untouched.
     expect(rascunho.sections[0].groups[0].bullets).toHaveLength(2);
+  });
+});
+
+describe('the Skills section (step 42)', () => {
+  const comSkills = rascunhoDaEntrada({
+    header_role: 'Backend Engineer',
+    summary: null,
+    skills: [
+      { skill: 'automated-testing', text: 'Automated testing', sources: ['ac1', 'ac2'] },
+      { skill: 'debugging', text: 'Debugging', sources: ['ac2'] },
+    ],
+    sections: [
+      {
+        title: 'Experience',
+        groups: [{ affiliation_ref: 'af1', organisation: 'Acme Pagamentos', role: 'Backend Engineer', location: null, bullets: [{ source: 'ac1', text: 'First.' }], stack: [] }],
+      },
+    ],
+  });
+
+  it('numbers the items s1.., outside the sections', () => {
+    expect(comSkills.skills.map((x) => x.id)).toEqual(['s1', 's2']);
+    expect(comSkills.sections[0].groups[0].bullets[0].id).toBe('b1');
+  });
+
+  it('puts Skills first, with database ids, and moves the groups’ keys one section down', () => {
+    const { selection, linhas } = montarSelection(comSkills, { cabecalho, corpus, refs });
+    expect(selection.sections.map((s) => s.title)).toEqual(['Skills', 'Experience']);
+    expect(selection.sections[0]).toEqual({
+      title: 'Skills',
+      skills: [
+        { skill: 'automated-testing', text: 'Automated testing', sources: ['ac-1', 'ac-2'] },
+        { skill: 'debugging', text: 'Debugging', sources: ['ac-2'] },
+      ],
+    });
+    expect(linhas.get('k:0:1')).toBe('s2');
+    expect(linhas.get('g:1:0')).toBe('g1');
+    expect(linhas.get('e:1:0:0')).toBe('b1');
+    expect(textoComIds(comSkills, selection, { fontes: true })).toContain('[s1] (automated-testing; ac1, ac2) Automated testing');
+  });
+
+  it('leaves no Skills section when there is no item', () => {
+    const { selection, linhas } = montarSelection(rascunho, { cabecalho, corpus, refs });
+    expect(selection.sections.map((s) => s.title)).toEqual(['Experience']);
+    expect(linhas.get('g:0:0')).toBe('g1');
+  });
+
+  it('lets the rewrite replace, remove and add a Skills item', () => {
+    const vazio = { texto: null, source: null, depois_de: null, motivo: null };
+    const r = aplicarMudancas(comSkills, [
+      { ...vazio, acao: 'trocar', id: 's1', texto: 'Unit and integration testing' },
+      { ...vazio, acao: 'remover', id: 's2' },
+      { ...vazio, acao: 'adicionar', id: 'skills', skill: 'code-review', source: 'ac1, ac2', texto: 'Code review', depois_de: 'inicio' },
+      { ...vazio, acao: 'adicionar', id: 'skills', skill: 'rest-apis', source: '', texto: 'REST APIs' },
+    ]);
+    expect(r.rascunho.skills).toEqual([
+      { id: 's3', skill: 'code-review', text: 'Code review', sources: ['ac1', 'ac2'] },
+      { id: 's1', skill: 'automated-testing', text: 'Unit and integration testing', sources: ['ac1', 'ac2'] },
+    ]);
+    expect([...r.alteradas]).toEqual(['s1', 's3']);
+    expect(r.erros).toHaveLength(1);
+    expect(aplicarMudancas(comSkills, [{ ...vazio, acao: 'remover', id: 'skills' }]).rascunho.skills).toEqual([]);
   });
 });
