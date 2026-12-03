@@ -20,6 +20,7 @@ import {
 } from '@/db';
 import type { Problema, Violacoes } from '@/geracao/pipeline';
 import type { Selection } from '@/render';
+import { gruposDe, temGrupos } from '@/render/resume';
 
 import { salvarNotas } from '../../acoes';
 import { AntesDepois } from '../../_antes-depois';
@@ -553,7 +554,8 @@ function Tentativa({
           {selection.sections?.map((s, i) => (
             <div key={i}>
               <h4>{s.title}</h4>
-              {s.groups.map((g, j) => (
+              {!temGrupos(s) && <p>{s.skills.map((x) => x.text).join(', ')}.</p>}
+              {gruposDe(s).map((g, j) => (
                 <div key={j}>
                   {g.heading && (
                     <p className="pequeno">

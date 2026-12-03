@@ -19,8 +19,10 @@ import type { Corpus } from '@/db';
 import type { Cabecalho } from '@/db/geracao';
 import { ehFormacao, type Refs } from '@/interrogatorio/estado';
 import { SELECTION_VERSION, type Selection } from '@/render';
+import { temGrupos, type GroupsSection } from '@/render/resume';
 
 import { SECOES, STACK_LABEL, type Onde } from './checagens';
+import { SKILLS_TITLE } from './skills';
 
 // ---- what the model writes --------------------------------------------------
 
@@ -29,7 +31,19 @@ export const entradaDaSelecao = z.object({
     .string()
     .nullable()
     .describe('A short engineering headline under the name ("Backend Engineer"), or null. Never a seniority word.'),
-  summary: z.string().nullable().describe('One line of positioning drawn from the records, or null.'),
+  summary: z
+    .string()
+    .nullable()
+    .describe('Written last, from what the page carries: up to 100 words of skills and qualifications (and the goal, only if the person said it). Never a result a bullet tells, never a list of technologies. Or null.'),
+  skills: z
+    .array(
+      z.object({
+        skill: z.string().describe('The id of a Skills catalogue entry ("code-review"). Never one outside the catalogue.'),
+        text: z.string().describe("What the page says: the job posting's own words when it uses them, else the catalogue's."),
+        sources: z.array(z.string()).describe('The refs (ac3…) of the Accomplishments that prove it. At least one.'),
+      }),
+    )
+    .describe('The Skills section, right below the summary: practices and concepts the rest of the page does not say, at most two lines. Empty when no record proves one.'),
   sections: z.array(
     z.object({
       title: z.enum(SECOES),
@@ -63,6 +77,12 @@ export interface BulletR {
   source: string;
   text: string;
 }
+export interface SkillR {
+  id: string;
+  skill: string;
+  text: string;
+  sources: string[];
+}
 export interface GrupoR {
   id: string;
   affiliationRef: string | null;
@@ -75,9 +95,11 @@ export interface GrupoR {
 export interface Rascunho {
   headerRole: string | null;
   summary: string | null;
+  /** The Skills section (step 42): the code sets it first, under the summary. */
+  skills: SkillR[];
   sections: { title: (typeof SECOES)[number]; groups: GrupoR[] }[];
   /** The next free numbers for ids, so an added line never takes a removed one's id. */
-  proximo: { grupo: number; bullet: number };
+  proximo: { grupo: number; bullet: number; skill: number };
 }
 
 export function rascunhoDaEntrada(entrada: EntradaDaSelecao): Rascunho {
@@ -95,7 +117,15 @@ export function rascunhoDaEntrada(entrada: EntradaDaSelecao): Rascunho {
       stack: grupo.stack,
     })),
   }));
-  return { headerRole: entrada.header_role, summary: entrada.summary, sections, proximo: { grupo: g + 1, bullet: b + 1 } };
+  let k = 0;
+  const skills = entrada.skills.map((x) => ({ id: `s${++k}`, skill: x.skill.trim(), text: x.text, sources: x.sources.map((ref) => ref.trim()) }));
+  return {
+    headerRole: entrada.header_role,
+    summary: entrada.summary,
+    skills,
+    sections,
+    proximo: { grupo: g + 1, bullet: b + 1, skill: k + 1 },
+  };
 }
 
 // ---- the rewrite's patches --------------------------------------------------
@@ -106,12 +136,16 @@ export const entradaDaReescrita = z.object({
       acao: z
         .enum(['trocar', 'remover', 'adicionar', 'manter'])
         .describe(
-          'trocar: new text for a line. remover: drop a line (a bullet, "summary", "header_role" or a whole group "g2"). adicionar: a new bullet in a group. manter: the line stays as it is, because the Corpus cannot fix it (say why).',
+          'trocar: new text for a line. remover: drop a line (a bullet, a Skills item "s2", "summary", "header_role", a whole group "g2" or the whole Skills section "skills"). adicionar: a new bullet in a group, or a new Skills item (id "skills"). manter: the line stays as it is, because the Corpus cannot fix it (say why).',
         ),
       id: z
         .string()
-        .describe('The line (b3, g1.role, g1.organisation, g1.location, g1.stack, summary, header_role) or, for adicionar, the group (g1).'),
-      source: z.string().nullable().describe('For adicionar: the record (ac5) the new bullet tells. Else null.'),
+        .describe('The line (b3, s2, g1.role, g1.organisation, g1.location, g1.stack, summary, header_role) or, for adicionar, the group (g1) or "skills".'),
+      source: z
+        .string()
+        .nullable()
+        .describe('For adicionar: the record (ac5) the new bullet tells; for a Skills item, the records that prove it, separated by commas (ac2, ac5). Else null.'),
+      skill: z.string().nullable().optional().describe('For adicionar in "skills": the catalogue id of the new item. Else null.'),
       texto: z
         .string()
         .nullable()
@@ -119,7 +153,7 @@ export const entradaDaReescrita = z.object({
       depois_de: z
         .string()
         .nullable()
-        .describe('For adicionar: the bullet (b2) the new one goes after, or "inicio" to open the group; null for the end.'),
+        .describe('For adicionar: the bullet (b2) or Skills item (s2) the new one goes after, or "inicio" to open the group; null for the end.'),
       motivo: z.string().nullable().describe('For manter: why the Corpus cannot fix it. Else null.'),
     }),
   ),
@@ -129,6 +163,8 @@ export type Mudanca = z.infer<typeof entradaDaReescrita>['mudancas'][number];
 /** Every line id the draft has now. */
 export function idsDoRascunho(r: Rascunho): Set<string> {
   const ids = new Set(['header_role', 'summary']);
+  if (r.skills.length) ids.add('skills');
+  for (const s of r.skills) ids.add(s.id);
   for (const g of r.sections.flatMap((s) => s.groups)) {
     for (const campo of ['organisation', 'role', 'location', 'stack']) ids.add(`${g.id}.${campo}`);
     ids.add(g.id);
@@ -163,6 +199,17 @@ export function aplicarMudancas(
       mantidas.set(id, m.motivo ?? '');
       continue;
     }
+    if (m.acao === 'adicionar' && id === 'skills') {
+      const skill = m.skill?.trim() ?? '';
+      const sources = (m.source ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (!skill || !sources.length || !texto) { erros.push('adicionar em skills: needs skill, source and texto.'); continue; }
+      const novo = { id: `s${r.proximo.skill++}`, skill, text: texto, sources };
+      const posicao = m.depois_de === 'inicio' ? 0 : m.depois_de ? r.skills.findIndex((x) => x.id === m.depois_de) + 1 : r.skills.length;
+      if (posicao === 0 && m.depois_de && m.depois_de !== 'inicio') { erros.push(`adicionar: "${m.depois_de}" is not a Skills item.`); continue; }
+      r.skills.splice(posicao, 0, novo);
+      alteradas.add(novo.id);
+      continue;
+    }
     if (m.acao === 'adicionar') {
       const g = grupo(id);
       if (!g) { erros.push(`adicionar: "${id}" is not a group.`); continue; }
@@ -177,6 +224,12 @@ export function aplicarMudancas(
     if (m.acao === 'remover') {
       if (id === 'summary') { r.summary = null; continue; }
       if (id === 'header_role') { r.headerRole = null; continue; }
+      if (id === 'skills') { r.skills = []; continue; }
+      if (/^s\d+$/.test(id)) {
+        if (!r.skills.some((x) => x.id === id)) { erros.push(`remover: "${id}" is not a Skills item.`); continue; }
+        r.skills = r.skills.filter((x) => x.id !== id);
+        continue;
+      }
       const g = grupo(id);
       if (g) {
         for (const s of r.sections) s.groups = s.groups.filter((x) => x.id !== id);
@@ -192,6 +245,8 @@ export function aplicarMudancas(
     if (!texto) { erros.push(`trocar ${id}: needs texto (use remover to drop a line).`); continue; }
     if (id === 'summary') { r.summary = texto; alteradas.add(id); continue; }
     if (id === 'header_role') { r.headerRole = texto; alteradas.add(id); continue; }
+    const item = r.skills.find((x) => x.id === id);
+    if (item) { item.text = texto; alteradas.add(id); continue; }
     const campo = /^(g\d+)\.(organisation|role|location|stack)$/.exec(id);
     if (campo) {
       const g = grupo(campo[1]);
@@ -252,7 +307,9 @@ export const chaveDe = (onde: Onde): string =>
     ? `e:${onde.secao}:${onde.grupo}:${onde.entrada}`
     : onde.tipo === 'heading' || onde.tipo === 'grupo'
       ? `g:${onde.secao}:${onde.grupo}`
-      : onde.tipo;
+      : onde.tipo === 'skill'
+        ? `k:${onde.secao}:${onde.item}`
+        : onde.tipo;
 
 export function montarSelection(
   rascunho: Rascunho,
@@ -266,14 +323,31 @@ export function montarSelection(
   ]);
   const idDe = (ref: string) => refs.registro(ref)?.id ?? ref;
 
-  const sections: Selection['sections'] = rascunho.sections.map((s, i) => ({
+  // Skills, when there is any, is the first section (summary → Skills → Experience → Education → Projects).
+  // The keys below are positions in the Selection, so the groups' sections move one down.
+  const desvio = rascunho.skills.length ? 1 : 0;
+  const skills: Selection['sections'] = desvio
+    ? [
+        {
+          title: SKILLS_TITLE,
+          skills: rascunho.skills.map((x, k) => {
+            linhas.set(`k:0:${k}`, x.id);
+            return { skill: x.skill, text: x.text, sources: x.sources.map(idDe) };
+          }),
+        },
+      ]
+    : [];
+
+  const grupos: Selection['sections'] = rascunho.sections.map((s, indice) => {
+    const i = indice + desvio;
+    return {
     title: s.title,
     groups: s.groups.map((g, j) => {
       linhas.set(`g:${i}:${j}`, g.id);
       const registro = g.affiliationRef ? refs.registro(g.affiliationRef) : undefined;
       const affiliation = registro?.tipo === 'affiliation' ? corpus.affiliations.find((a) => a.id === registro.id) : undefined;
       const period = affiliation ? periodoDaAffiliation(affiliation) : undefined;
-      const entries: Selection['sections'][number]['groups'][number]['entries'] = g.bullets.map((b, k) => {
+      const entries: GroupsSection['groups'][number]['entries'] = g.bullets.map((b, k) => {
         linhas.set(`e:${i}:${j}:${k}`, b.id);
         return { source: idDe(b.source), text: b.text };
       });
@@ -291,7 +365,9 @@ export function montarSelection(
         entries,
       };
     }),
-  }));
+    };
+  });
+  const sections = [...skills, ...grupos];
 
   const links = [cabecalho.linkedin, cabecalho.github].filter((l): l is string => Boolean(l?.trim()));
   const selection: Selection = {
@@ -324,10 +400,16 @@ export function textoComIds(rascunho: Rascunho, selection: Selection, opcoes: { 
     [h.location, h.email, ...h.links.map((l) => l.label)].join(' · '),
     `[summary] ${rascunho.summary ?? '(none)'}`,
   ];
+  if (rascunho.skills.length) {
+    linhas.push('', `${SKILLS_TITLE.toUpperCase()} [skills]`);
+    for (const x of rascunho.skills) linhas.push(`  [${x.id}]${opcoes.fontes ? ` (${x.skill}; ${x.sources.join(', ')})` : ''} ${x.text}`);
+  }
+  const desvio = rascunho.skills.length ? 1 : 0;
   rascunho.sections.forEach((s, i) => {
     linhas.push('', s.title.toUpperCase());
     s.groups.forEach((g, j) => {
-      const period = selection.sections[i]?.groups[j]?.heading?.period;
+      const secao = selection.sections[i + desvio];
+      const period = secao && temGrupos(secao) ? secao.groups[j]?.heading?.period : undefined;
       linhas.push(
         `[${g.id}.role] ${g.role ?? '(none)'}${period ? `  |  ${period}` : ''}`,
         `[${g.id}.organisation] ${g.organisation}${g.location ? `  |  [${g.id}.location] ${g.location}` : ''}${opcoes.fontes && g.affiliationRef ? `  (${g.affiliationRef})` : ''}`,

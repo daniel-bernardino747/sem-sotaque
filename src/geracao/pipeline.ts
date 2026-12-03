@@ -53,6 +53,9 @@ import { registrarErro } from '@/erros';
 import { Refs } from '@/interrogatorio/estado';
 import { llm, type ClienteLlm, type Etapa } from '@/llm/cliente';
 import { renderResume, type Medida, type RenderedResume, type Selection } from '@/render';
+import { gruposDe } from '@/render/resume';
+
+import { catalogoComoTexto } from './skills';
 
 import { checarTudo, conferirMapa, ehStack, type ContextoChecagem, type LinhaDoMapa } from './checagens';
 import { contextoDasChecagens, descreverCorpusParaGeracao, registrosSemUso } from './corpus';
@@ -257,7 +260,7 @@ export function problemasDaMedida(
   let preenchimentoInsuficiente: Violacoes['preenchimento_insuficiente'];
 
   if (medida.pages > 1) {
-    problemas.push({ id: 'pagina', origem: 'medida', regra: 'pagina_longa', mensagem: `the résumé takes ${medida.pages} pages; it is one. Cut Projects first, then the least important bullets, and kill orphans.` });
+    problemas.push({ id: 'pagina', origem: 'medida', regra: 'pagina_longa', mensagem: `the résumé takes ${medida.pages} pages; it is one. Cut Projects first, then shrink Skills to one line, then the least important bullets, and kill orphans.` });
   } else if (medida.fill < PREENCHIMENTO_MINIMO) {
     if (dados.semUso.length && !dados.aceitarCurto) {
       problemas.push({
@@ -277,7 +280,7 @@ export function problemasDaMedida(
   // The measure lists, per group with bullets, the lines of each bullet (stack line excluded), in order.
   let n = 0;
   selection.sections.forEach((secao, i) =>
-    secao.groups.forEach((grupo, j) => {
+    gruposDe(secao).forEach((grupo, j) => {
       const indices = grupo.entries.map((e, k) => ({ e, k })).filter(({ e }) => !ehStack(e));
       if (!indices.length) return;
       const contagem = medida.groups[n++]?.lines ?? [];
@@ -295,10 +298,20 @@ export function problemasDaMedida(
     }),
   );
 
+  // The Skills paragraph (step 42): two lines at most, the last one full.
+  for (const k of medida.skills ?? []) {
+    if (k.lines > 2) {
+      problemas.push({ id: 'skills', origem: 'medida', regra: 'skills_linhas', mensagem: `Skills takes ${k.lines} lines; two at most. Drop the last items (the ones that are not the job's words first).` });
+    }
+    if (k.orphan) {
+      problemas.push({ id: 'skills', origem: 'medida', regra: 'orfa', mensagem: `the last line of Skills holds only "${k.orphan}". Add a catalogue item the records prove to fill the line, or drop the last one.` });
+    }
+  }
+
   for (const orfa of medida.orphans) {
     let id: string | undefined;
     selection.sections.forEach((secao, i) =>
-      secao.groups.forEach((grupo, j) => {
+      gruposDe(secao).forEach((grupo, j) => {
         if ((grupo.heading?.organisation ?? secao.title) !== orfa.group) return;
         const palavra = orfa.line.trim().split(/\s+/).at(-1) ?? '';
         const k = grupo.entries.findIndex((e) => e.source === orfa.source && e.text.trim().endsWith(palavra));
@@ -381,15 +394,21 @@ async function selecionar(ctx: Contexto): Promise<Rascunho> {
       ctx.descricao,
       '</corpus>',
       ...(ctx.vaga ? [blocoDaVaga(ctx.vaga, { cobertura: true, naoUsados: true })] : []),
+      '<skills_catalogue>',
+      catalogoComoTexto(),
+      '</skills_catalogue>',
       ctx.vaga
-        ? 'The header (name, contact, links, city) is filled in from what the person typed; you write only the headline, the summary and the sections, aimed at this job.'
-        : 'The header (name, contact, links, city) is filled in from what the person typed; you write only the headline, the summary and the sections. A general résumé, no job posting.',
+        ? 'The header (name, contact, links, city) is filled in from what the person typed; you write only the headline, the summary, the Skills and the sections, aimed at this job.'
+        : 'The header (name, contact, links, city) is filled in from what the person typed; you write only the headline, the summary, the Skills and the sections. A general résumé, no job posting.',
     ].join('\n'),
     conferir: (e) => {
       if (!e.sections.length || e.sections.some((s) => !s.groups.length)) return 'every section needs at least one group, and there is at least one section.';
       const vazios = e.sections.flatMap((s) => s.groups).filter((g) => !g.organisation.trim() || g.bullets.some((b) => !b.text.trim()));
       if (vazios.length) return 'every group needs its organisation, and every bullet its text.';
-      const desconhecidos = e.sections.flatMap((s) => s.groups.flatMap((g) => g.bullets.map((b) => b.source))).filter((r) => ctx.refs.registro(r)?.tipo !== 'accomplishment');
+      const desconhecidos = [
+        ...e.sections.flatMap((s) => s.groups.flatMap((g) => g.bullets.map((b) => b.source))),
+        ...e.skills.flatMap((k) => k.sources),
+      ].filter((r) => ctx.refs.registro(r.trim())?.tipo !== 'accomplishment');
       return desconhecidos.length ? `these sources are not Accomplishments of the Corpus: ${desconhecidos.join(', ')}.` : null;
     },
   });
@@ -493,6 +512,9 @@ async function reescrever(
       '</corpus>',
       // The role and what was never used, not the requirements: the rewrite is never pushed to cover one (decision 5).
       ...(ctx.vaga ? [blocoDaVaga(ctx.vaga, { naoUsados: true, semRequisitos: true })] : []),
+      '<skills_catalogue>',
+      catalogoComoTexto(),
+      '</skills_catalogue>',
       '<resume>',
       textoComIds(rascunho, selection, { fontes: true }),
       '</resume>',
@@ -593,7 +615,7 @@ export async function gerarCurriculo(sessaoId: string, geracaoId: string, deps: 
     const inicioRender = performance.now();
     const { pdf, medida } = await renderizar(selection);
     const duracaoRenderMs = Math.round(performance.now() - inicioRender);
-    const usados = new Set(selection.sections.flatMap((s) => s.groups.flatMap((g) => g.entries.map((e) => e.source))));
+    const usados = new Set(selection.sections.flatMap((s) => gruposDe(s).flatMap((g) => g.entries.map((e) => e.source))));
     const semUso = registrosSemUso(corpus, refs, usados);
     const daMedida = problemasDaMedida(medida, selection, linhas, { semUso, aceitarCurto });
 

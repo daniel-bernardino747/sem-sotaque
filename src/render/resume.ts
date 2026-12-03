@@ -48,8 +48,15 @@ export { isTectonicAvailable, RenderError } from './document.ts';
  * role and period on the next, each pair pushed apart with `\hfill`. A version-2
  * Selection carried all of that as one pre-joined string, which cannot be split
  * back apart, so it is refused rather than guessed at.
+ *
+ * 4 — a section may be a Skills section (step 42): a `title` and `skills`, each
+ * an id of the Skills catalogue (`src/geracao/skills.ts`) with the words
+ * printed and the Accomplishments that prove it, set as one comma-separated
+ * paragraph instead of bullets. Version-3 Selections are otherwise the same
+ * shape, so one saved before this still reads as a Selection (only the
+ * render refuses its version).
  */
-export const SELECTION_VERSION = 3;
+export const SELECTION_VERSION = 4;
 
 /**
  * One résumé line: the model-compressed statement plus `source` — the id of the
@@ -109,10 +116,40 @@ const groupSchema = z
       'a group needs a heading, entries, or both — an empty group renders nothing',
   });
 
-const sectionSchema = z.strictObject({
+const groupsSectionSchema = z.strictObject({
   title: z.string().min(1),
   groups: z.array(groupSchema).min(1),
 });
+
+/**
+ * One Skills item: `skill` is the id of a catalogue entry and `sources` the
+ * Accomplishments that prove it — the audit trail, like an entry's `source`,
+ * never printed. `text` is what the page says, in the posting's own words when
+ * it has them.
+ */
+const skillItemSchema = z.strictObject({
+  skill: z.string().min(1),
+  text: z.string().min(1),
+  sources: z.array(z.string().min(1)).min(1),
+});
+
+/**
+ * The Skills section: practices and concepts as one comma-separated paragraph,
+ * at most two lines on the page (the measure holds that line count; the schema
+ * cannot see it).
+ */
+const skillsSectionSchema = z.strictObject({
+  title: z.string().min(1),
+  skills: z.array(skillItemSchema).min(1),
+});
+
+const sectionSchema = z.union([groupsSectionSchema, skillsSectionSchema]);
+
+export type GroupsSection = z.infer<typeof groupsSectionSchema>;
+export type SkillsSection = z.infer<typeof skillsSectionSchema>;
+
+/** A section with groups, as opposed to the Skills paragraph. */
+export const temGrupos = (section: GroupsSection | SkillsSection): section is GroupsSection => 'groups' in section;
 
 /**
  * The whole contract between the model and the template. Strict throughout: an
@@ -183,6 +220,12 @@ function buildPreamble(selection: Selection): string[] {
     '    citecolor=black,',
     '    bookmarksdepth=1',
     '}',
+    '',
+    // No automatic hyphenation: a parser reads "Post-" and "greSQL" as two
+    // words, so a keyword split at a line end is a keyword an ATS never finds.
+    // The emergency stretch lets TeX loosen a line instead of overfilling it.
+    '\\hyphenpenalty=10000',
+    '\\emergencystretch=3em',
     '',
     '\\setcounter{secnumdepth}{0}',
     '',
@@ -261,6 +304,10 @@ function buildTex(selection: Selection): string {
 
   for (const section of sections) {
     lines.push(`\\section{${escapeLatex(section.title)}}`);
+    if (!temGrupos(section)) {
+      lines.push(`${section.skills.map((item) => escapeLatex(item.text)).join(', ')}.`, '');
+      continue;
+    }
     for (const group of section.groups) {
       if (group.heading !== undefined) {
         lines.push(...buildHeading(group.heading));
@@ -319,3 +366,6 @@ export function renderSelectionToPdf(
 
   return { texPath, pdfPath };
 }
+
+/** A section's groups; none for the Skills paragraph. */
+export const gruposDe = (section: GroupsSection | SkillsSection) => (temGrupos(section) ? section.groups : []);

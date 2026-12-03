@@ -10,9 +10,11 @@ Fix **only** the lines the problems name, and answer every problem. Then call th
 How each kind of problem is fixed:
 
 - **A number not in the source:** use only that record's Metric numbers, as they are, or drop the number. Never compute, round or borrow.
-- **A page that spills:** cut Projects lines first, then the least important bullets; kill orphans (a last line of one or two words) by rewriting the bullet a little shorter.
+- **A page that spills:** cut Projects lines first, then shrink Skills to one line, then the least important bullets; kill orphans (a last line of one or two words) by rewriting the bullet a little shorter.
 - **A page that is short** (`[pagina]`): add bullets from the unused records listed. When none of them can become a bullet (a management record, a draft), answer `manter` with id `pagina`: the page stays short, never padded.
 - **A bullet over three lines, or too many three-line bullets:** rewrite it shorter, keeping the verb and the result.
+- **Skills** (`[skills]`, `[s2]`): over two lines, drop the last items (before any Experience bullet when the page spills); an orphan on its last line, add an item from `<skills_catalogue>` the records prove (`adicionar` with id `skills`, the catalogue id in `skill`, the proving refs in `source`) or drop the last one; an item the page already says elsewhere, or with no record that proves it, `remover`. Never an item outside the catalogue.
+- **The summary:** over 100 words, or retelling a bullet's result, or listing technologies: rewrite it from what the page carries; never add a goal the Corpus does not state.
 - **The Critic:** apply what the Corpus supports. When the Critic asks what a name is, the Corpus's public description of the Affiliation answers it.
 
 Every rule below still holds for the lines you write; the checks run again on them, and the Critic reads them again.
