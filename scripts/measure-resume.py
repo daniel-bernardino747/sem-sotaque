@@ -12,7 +12,8 @@ Reads the Selection and its PDF and reports:
 - for every group, its bullets and how many lines each takes — at least three
   bullets in an Experience group, none past three lines, at most two at three;
 - orphans: a line whose last rendered line holds one or two words;
-- the Skills section (a section with `skills` instead of `groups`): at most
+- the Skills section (a section with `skills` instead of `groups`): with
+  `technologies`, at most three lines (one of them, two of practices); else at most
   two lines, its last one no orphan.
 
 The lines are read with `pdftotext -layout`, which is how an ATS sees them;
@@ -66,9 +67,12 @@ def skills_lines(text: str, title: str, titles: list[str]) -> list[str]:
         start = lines.index(title) + 1
     except ValueError:
         return []
+    # The next section's title may share its row with the first heading's
+    # period ("Experience        2022 - 2024"): it ends the section either way.
+    ends = [re.compile(rf"^{re.escape(t)}(\s{{3,}}|$)") for t in titles]
     out: list[str] = []
     for line in lines[start:]:
-        if line in titles:
+        if any(end.match(line) for end in ends):
             break
         if line:
             out.append(re.sub(r"\s{3,}", " ", line))
@@ -122,12 +126,17 @@ def measure(selection: dict, pdf: Path) -> dict:
     for section in selection["sections"]:
         if "skills" in section:
             lines = skills_lines(text, section["title"], titles)
+            # With technologies, one line of them above at most two of practices.
+            limit = 3 if section.get("technologies") else 2
             orphan = lines[-1] if len(lines) > 1 and len(lines[-1].split()) <= 2 else None
-            skills.append({"section": section["title"], "lines": len(lines), "orphan": orphan})
+            skills.append({"section": section["title"], "lines": len(lines), "limit": limit, "orphan": orphan})
             if not lines:
                 problems.append(f"{section['title']}: section not found in the PDF text")
-            elif len(lines) > 2:
-                problems.append(f"{section['title']}: {len(lines)} lines — Skills takes at most two")
+            elif len(lines) > limit:
+                problems.append(
+                    f"{section['title']}: {len(lines)} lines — Skills takes at most {limit}"
+                    + (" (one of technologies, two of practices)" if limit == 3 else "")
+                )
             if orphan is not None:
                 problems.append(f'{section["title"]}: orphan "{orphan}"')
             continue

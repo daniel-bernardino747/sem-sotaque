@@ -254,6 +254,19 @@ describe('the Skills section (Selection v4, step 42)', () => {
     expect(() => renderSelectionToTex({ ...sampleSelection, sections: [{ title: 'Skills', skills: [] }, ...sampleSelection.sections] })).toThrow(RenderError);
   });
 
+  it('with technologies, prints a Technologies line above the Practices line', () => {
+    const tex = renderSelectionToTex({ ...sampleSelection, sections: [{ ...skillsSection, technologies: ['TypeScript', 'C#'] }, ...sampleSelection.sections] });
+    expect(tex).toContain('\\textbf{Technologies:} TypeScript, C\\#.');
+    expect(tex).toContain('\\textbf{Practices:} Automated testing, Code review \\& mentoring.');
+    expect(tex.indexOf('Technologies:')).toBeLessThan(tex.indexOf('Practices:'));
+  });
+
+  it('takes a Skills section with technologies and no practice', () => {
+    const tex = renderSelectionToTex({ ...sampleSelection, sections: [{ title: 'Skills', technologies: ['Go'], skills: [] }, ...sampleSelection.sections] });
+    expect(tex).toContain('\\textbf{Technologies:} Go.');
+    expect(tex).not.toContain('Practices:');
+  });
+
   it('refuses a v3 Selection: a new render is always v4', () => {
     expect(() => renderSelectionToTex({ ...sampleSelection, version: 3 })).toThrow(RenderError);
   });

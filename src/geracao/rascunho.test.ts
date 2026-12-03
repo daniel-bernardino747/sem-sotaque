@@ -183,4 +183,17 @@ describe('the Skills section (step 42)', () => {
     expect(r.erros).toHaveLength(1);
     expect(aplicarMudancas(comSkills, [{ ...vazio, acao: 'remover', id: 'skills' }]).rascunho.skills).toEqual([]);
   });
+
+  it('carries the technologies line into Skills, and lets the rewrite replace it', () => {
+    const comTec = { ...comSkills, technologies: ['TypeScript', 'React'] };
+    const { selection, linhas } = montarSelection(comTec, { cabecalho, corpus, refs });
+    expect(selection.sections[0]).toMatchObject({ title: 'Skills', technologies: ['TypeScript', 'React'] });
+    expect(linhas.get('k:0:technologies')).toBe('skills.technologies');
+    expect(textoComIds(comTec, selection)).toContain('[skills.technologies] Technologies: TypeScript, React.');
+    const vazio = { texto: null, source: null, depois_de: null, motivo: null };
+    const r = aplicarMudancas(comTec, [{ ...vazio, acao: 'trocar', id: 'skills.technologies', texto: 'TypeScript, Node.js, PostgreSQL.' }]);
+    expect(r.rascunho.technologies).toEqual(['TypeScript', 'Node.js', 'PostgreSQL']);
+    expect(r.alteradas.has('skills.technologies')).toBe(true);
+    expect(montarSelection({ ...comSkills, technologies: [] }, { cabecalho, corpus, refs }).selection.sections[0]).not.toHaveProperty('technologies');
+  });
 });

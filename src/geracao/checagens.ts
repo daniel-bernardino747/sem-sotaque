@@ -36,6 +36,7 @@ export type Regra =
   | 'cargo_sem_lastro'
   | 'skill_fora_do_catalogo'
   | 'skill_sem_prova'
+  | 'tecnologia_sem_lastro'
   | 'resumo_longo';
 
 /** Where in the Selection a rule broke, by index. */
@@ -44,6 +45,7 @@ export type Onde =
   | { tipo: 'heading'; secao: number; grupo: number }
   | { tipo: 'grupo'; secao: number; grupo: number }
   | { tipo: 'skill'; secao: number; item: number }
+  | { tipo: 'tecnologias'; secao: number }
   | { tipo: 'cabecalho' }
   | { tipo: 'resumo' }
   | { tipo: 'secoes' };
@@ -66,6 +68,12 @@ export interface ContextoChecagem {
     }
   >;
   affiliations: Map<string, { organizacao: string; cargo: string; confidencial: boolean }>;
+  /**
+   * Every Affiliation's stack and every Accomplishment's statement, folded
+   * (`dobrar`): where a technology of the Skills line must show up. Absent, the
+   * technologies go unchecked.
+   */
+  textoDoCorpus?: string;
   /** The Vaga a résumé is aimed at (step 17); absent for the general résumé. */
   vaga?: { cargo: string | null };
 }
@@ -464,6 +472,25 @@ export function checarSkills(s: Selection, ctx: ContextoChecagem): Violacao[] {
   });
 }
 
+/** Lower case, no accents, no spaces, dots or hyphens: "Node.js" and "node js" meet as "nodejs". */
+export const dobrar = (s: string) => normalizar(s).replace(/[\s.\-_/]+/g, '');
+
+/**
+ * Every technology of the Skills line is in the Corpus: an Affiliation's
+ * stack or an Accomplishment's statement (step 42). The line names what the
+ * person used, never what the job wants and the Corpus does not show.
+ */
+export function checarTecnologias(s: Selection, ctx: ContextoChecagem): Violacao[] {
+  if (ctx.textoDoCorpus === undefined) return [];
+  return s.sections.flatMap((secao, i): Violacao[] => {
+    if (temGrupos(secao) || !secao.technologies?.length) return [];
+    const soltas = secao.technologies.filter((t) => !dobrar(t) || !ctx.textoDoCorpus!.includes(dobrar(t)));
+    return soltas.length
+      ? [{ regra: 'tecnologia_sem_lastro', onde: { tipo: 'tecnologias', secao: i }, mensagem: `"${soltas.join('", "')}" is in no Affiliation's stack and no record of this Corpus. Drop it from the technologies line.` }]
+      : [];
+  });
+}
+
 /** The summary is short: up to 100 words. */
 export function checarResumo(s: Selection): Violacao[] {
   const palavras = s.summary?.trim().split(/\s+/).filter(Boolean).length ?? 0;
@@ -648,6 +675,7 @@ export function checarTudo(s: Selection, ctx: ContextoChecagem): { violacoes: Vi
       ...checarPeriodos(s),
       ...checarSecoes(s),
       ...checarSkills(s, ctx),
+      ...checarTecnologias(s, ctx),
       ...checarResumo(s),
       ...poucos.violacoes,
       ...checarConfidencial(s, ctx),

@@ -22,6 +22,8 @@ import {
   checarResumo,
   checarSecoes,
   checarSkills,
+  checarTecnologias,
+  dobrar,
   checarTituloDaVaga,
   checarTudo,
   checarUmBulletPorFonte,
@@ -297,6 +299,21 @@ describe('the Skills section (step 42)', () => {
     expect(regras(comSkills([{ skill: 'teamwork', text: 'Teamwork', sources: ['conciliacao'] }]), checarSkills)).toEqual(['skill_fora_do_catalogo']);
     expect(regras(comSkills([{ skill: 'debugging', text: 'Debugging', sources: [] }]), checarSkills)).toEqual(['skill_sem_prova']);
     expect(regras(comSkills([{ skill: 'debugging', text: 'Debugging', sources: ['inventada'] }]), checarSkills)).toEqual(['skill_sem_prova']);
+  });
+
+  it('takes a technology only when an Affiliation stack or a record shows it', () => {
+    const comTec = (technologies: string[]) => {
+      const s = comSkills([{ skill: 'automated-testing', text: 'Automated testing', sources: ['conciliacao'] }]);
+      (s.sections[0] as { technologies?: string[] }).technologies = technologies;
+      return s;
+    };
+    const c = { ...ctx, textoDoCorpus: ['TypeScript', 'Node.js', 'Migrei os relatórios para o PostgreSQL.'].map(dobrar).join('|') };
+    expect(checarTecnologias(comTec(['TypeScript', 'node js', 'PostgreSQL']), c)).toEqual([]);
+    const v = checarTecnologias(comTec(['TypeScript', 'Kubernetes']), c);
+    expect(v.map((x) => x.regra)).toEqual(['tecnologia_sem_lastro']);
+    expect(v[0].mensagem).toContain('Kubernetes');
+    expect(v[0].onde).toEqual({ tipo: 'tecnologias', secao: 0 });
+    expect(checarTecnologias(comTec(['Kubernetes']), ctx)).toEqual([]);
   });
 
   it('is checked by checarTudo', () => {

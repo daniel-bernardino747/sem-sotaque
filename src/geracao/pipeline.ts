@@ -298,10 +298,12 @@ export function problemasDaMedida(
     }),
   );
 
-  // The Skills paragraph (step 42): two lines at most, the last one full.
+  // Skills (step 42): one line of technologies (when there are any) and at most two of practices, the last one full.
   for (const k of medida.skills ?? []) {
-    if (k.lines > 2) {
-      problemas.push({ id: 'skills', origem: 'medida', regra: 'skills_linhas', mensagem: `Skills takes ${k.lines} lines; two at most. Drop the last items (the ones that are not the job's words first).` });
+    const limite = k.limit ?? 2;
+    if (k.lines > limite) {
+      const forma = limite === 3 ? 'one of technologies and two of practices at most' : 'two at most';
+      problemas.push({ id: 'skills', origem: 'medida', regra: 'skills_linhas', mensagem: `Skills takes ${k.lines} lines; ${forma}. Drop the last items (the ones that are not the job's words first); keep the technologies to one line.` });
     }
     if (k.orphan) {
       problemas.push({ id: 'skills', origem: 'medida', regra: 'orfa', mensagem: `the last line of Skills holds only "${k.orphan}". Add a catalogue item the records prove to fill the line, or drop the last one.` });

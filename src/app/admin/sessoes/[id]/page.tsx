@@ -554,7 +554,8 @@ function Tentativa({
           {selection.sections?.map((s, i) => (
             <div key={i}>
               <h4>{s.title}</h4>
-              {!temGrupos(s) && <p>{s.skills.map((x) => x.text).join(', ')}.</p>}
+              {!temGrupos(s) && s.technologies?.length ? <p>Technologies: {s.technologies.join(', ')}.</p> : null}
+              {!temGrupos(s) && s.skills.length > 0 && <p>{s.skills.map((x) => x.text).join(', ')}.</p>}
               {gruposDe(s).map((g, j) => (
                 <div key={j}>
                   {g.heading && (

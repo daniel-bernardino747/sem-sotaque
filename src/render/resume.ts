@@ -134,16 +134,28 @@ const skillItemSchema = z.strictObject({
 });
 
 /**
- * The Skills section: practices and concepts as one comma-separated paragraph,
- * at most two lines on the page (the measure holds that line count; the schema
- * cannot see it).
+ * The Skills section: the technologies the reader looks for first, on one
+ * labelled line ("Technologies: TypeScript, React."), then the practices and
+ * concepts as a comma-separated paragraph ("Practices: …") — or, with no
+ * technologies, the practices alone, unlabelled, as before. At most one line of
+ * technologies and two of practices on the page (the measure holds that line
+ * count; the schema cannot see it).
  */
-const skillsSectionSchema = z.strictObject({
-  title: z.string().min(1),
-  skills: z.array(skillItemSchema).min(1),
-});
+const skillsSectionSchema = z
+  .strictObject({
+    title: z.string().min(1),
+    technologies: z.array(z.string().min(1)).optional(),
+    skills: z.array(skillItemSchema),
+  })
+  .refine((s) => s.skills.length > 0 || (s.technologies?.length ?? 0) > 0, {
+    message: 'a Skills section needs at least one technology or one practice',
+  });
 
 const sectionSchema = z.union([groupsSectionSchema, skillsSectionSchema]);
+
+/** The labels of the two Skills lines, when the section has technologies (the measure reads them). */
+export const TECHNOLOGIES_LABEL = 'Technologies';
+export const PRACTICES_LABEL = 'Practices';
 
 export type GroupsSection = z.infer<typeof groupsSectionSchema>;
 export type SkillsSection = z.infer<typeof skillsSectionSchema>;
@@ -305,7 +317,13 @@ function buildTex(selection: Selection): string {
   for (const section of sections) {
     lines.push(`\\section{${escapeLatex(section.title)}}`);
     if (!temGrupos(section)) {
-      lines.push(`${section.skills.map((item) => escapeLatex(item.text)).join(', ')}.`, '');
+      const praticas = section.skills.map((item) => escapeLatex(item.text)).join(', ');
+      if (section.technologies?.length) {
+        lines.push(`\\noindent\\textbf{${TECHNOLOGIES_LABEL}:} ${section.technologies.map(escapeLatex).join(', ')}.`, '');
+        if (praticas) lines.push(`\\noindent\\textbf{${PRACTICES_LABEL}:} ${praticas}.`, '');
+      } else {
+        lines.push(`${praticas}.`, '');
+      }
       continue;
     }
     for (const group of section.groups) {
