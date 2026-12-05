@@ -291,4 +291,11 @@ describe('the numbers of a bullet', () => {
   ])('a result "%s" marks the same number written another way in "%s"', (texto, bullet, lido) => {
     expect(ler(marcarBullet(bullet, [ponto(texto)]))).toBe(lido);
   });
+
+  it('marks a range as one, and an estimate with its "~"', () => {
+    const bullet = 'Cut a nightly send from ~40 to 8–10 min, and from 3 to 2 servers.';
+    expect(ler(marcarBullet(bullet, [ponto('~ 40 → 8–10 min', 'estimado'), ponto('3 → 2 servidores')]))).toBe(
+      'Cut a nightly send from {~40} to {8–10} min, and from [3] to [2] servers.',
+    );
+  });
 });
