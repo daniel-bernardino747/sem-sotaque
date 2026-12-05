@@ -180,6 +180,15 @@ export function marcarBullet(bullet: string, pontos: Ponto[]): Trecho[] {
   return juntar(trechos);
 }
 
+/** The results with a number that none of the story's bullets says (V27). */
+export function foraDoBullet(bullets: string[], pontos: Ponto[]): Ponto[] {
+  const ditos = new Set(bullets.flatMap((b) => numerosDe(b).map((n) => n.valor)));
+  return pontos.filter((p) => {
+    const numeros = p.origem === 'qualitativo' ? [] : numerosDe(p.texto);
+    return numeros.length > 0 && !numeros.some((n) => ditos.has(n.valor));
+  });
+}
+
 /** "5–7" is one number, and an estimate's "~" is part of it (V13). */
 function juntar(trechos: Trecho[]): Trecho[] {
   const juntos: Trecho[] = [];
