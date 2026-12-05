@@ -7,7 +7,7 @@ import type { AccomplishmentDoCorpus, Affiliation, Corpus, LinhaOriginal } from 
 
 import type { Selection } from '@/render';
 
-import { CORES, marcarBullet, montarZoom, quantosNaLinha, rotuloDoPonto, SEM_EXPERIENCIA, type Ponto, type Trecho } from './zoom';
+import { CORES, foraDoBullet, marcarBullet, montarZoom, quantosNaLinha, rotuloDoPonto, SEM_EXPERIENCIA, type Ponto, type Trecho } from './zoom';
 
 const QUANDO = new Date('2026-01-01T00:00:00Z');
 
@@ -309,5 +309,12 @@ describe('the numbers of a bullet', () => {
 
   it('takes the origin of the first result that says a number', () => {
     expect(ler(marcarBullet('Served 30 users.', [ponto('~30 usuários', 'estimado'), ponto('30 usuários')]))).toBe('Served {30} users.');
+  });
+
+  it('lists the results with a number that no bullet of the story says, and never one with no number', () => {
+    const pontos = [ponto('12 relatórios'), ponto('~4 h por semana', 'estimado'), ponto('30 usuários'), ponto('Adotado pelo time', 'qualitativo')];
+    const bullets = ['Built 12 reports.', 'Saved 4 h a week.'];
+    expect(foraDoBullet(bullets, pontos).map((p) => p.texto)).toEqual(['30 usuários']);
+    expect(foraDoBullet([], pontos).map((p) => p.texto)).toEqual(['12 relatórios', '~4 h por semana', '30 usuários']);
   });
 });
