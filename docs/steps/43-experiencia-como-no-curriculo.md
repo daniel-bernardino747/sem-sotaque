@@ -31,13 +31,23 @@ As telas da carreira e da história. Os pontos com título curto, a Viagem e os 
 
 ## Pronto quando
 
-- [ ] Na tela da experiência, nenhuma história mostra a mesma frase duas vezes.
-- [ ] Todo número marcado vem de um ponto salvo, com a origem dele, e um número sem ponto fica sem marca (teste).
-- [ ] O mesmo número escrito de outro jeito é marcado, e os pontos que o bullet não diz aparecem em "Fora do bullet" (teste).
-- [ ] A história inteira leva à tela dela, com alvo de 44 px e nome lido pelo leitor de tela.
-- [ ] O Daniel aprovou os textos novos, a 360 e a 1300 px.
-- [ ] `npm run typecheck` e `npm test` passam.
+- [x] Na tela da experiência, nenhuma história mostra a mesma frase duas vezes.
+- [x] Todo número marcado vem de um ponto salvo, com a origem dele, e um número sem ponto fica sem marca (teste).
+- [x] O mesmo número escrito de outro jeito é marcado, e os pontos que o bullet não diz aparecem em "Fora do bullet" (teste).
+- [x] A história inteira leva à tela dela, com alvo de 44 px e nome lido pelo leitor de tela.
+- [ ] O Daniel aprovou os textos novos, a 360 e a 1300 px. Os textos ("Fora do bullet:" / "Not in the bullet:" e "História N: " / "Story N: ") foram aprovados em 2026-12-05; falta ele ver a tela.
+- [x] `npm run typecheck` e `npm test` passam.
 
 ## Notas de implementação
 
+- **As marcas:** `marcarBullet(bullet, pontos)` e `foraDoBullet(bullets, pontos)`, em `src/curriculo/zoom.ts`, comparam números pelo valor, não pelo texto. Um separador antes de três dígitos separa milhar ("10.000" e "10,000"); qualquer outro é o decimal ("1,5" e "1.5"). "k" e "mil" valem mil, e "mi", "milhão", "milhões" e "million" valem um milhão. Cada número é comparado sozinho, então "15" nunca marca "150". Depois, "5–7" vira uma marca só, e o "~" antes de um estimado entra na marca dele. Unidade não é comparada: "15 s" e "15 min" marcam igual.
+- **A origem:** um número dito por mais de um ponto fica com a origem do primeiro, na ordem em que os pontos foram salvos. Um ponto `qualitativo` nunca marca nada nem vai para "Fora do bullet".
+- **"Fora do bullet":** um ponto fica fora quando nenhum dos números dele aparece em nenhum bullet da história. Numa história sem bullet, aparecem todos os pontos com número, abaixo de "Ainda sem bullet — <nome>".
+- **O link:** o `<a>` fica no `<h2>`, com o número (`aria-hidden`) e o nome em `c-oculto`. O `::after` cobre a história inteira, como na linha de antes. A legenda mostra só as origens que aparecem marcadas na página.
+- **Saiu:** o trilho da tela da experiência (`Trilho`, `Mais`, `Rotulo`, `CABEM`), `quantosNaLinha`, `rotuloDoPonto`, o campo `Ponto.rotulo`, os testes e o CSS deles. O passo 41 os recupera do git (`8f1e2eb` é o último commit com eles), se precisar.
+- **Para ver sem login:** a página `/prototipo-linha` da branch `spike/zoom-linha`, sem o `variante`, renderiza a tela com dados inventados. Usei uma cópia dela, sem commit, a 1300 px e num iframe de 360 px: o banco de dev local estava atrás do schema da `main`.
+
 ## Achados
+
+- Um bullet pode dizer "~40" quando o ponto salvo é afirmado ("40"). A marca fica sem o "~", e o til aparece fora dela. Vale conferir na geração se o bullet pode pôr "~" num número afirmado.
+- "1.2M", "2x" e porcentagens escritas por extenso não são comparadas. Se aparecerem nos bullets de verdade, a regra de `valorDe` ganha os casos.

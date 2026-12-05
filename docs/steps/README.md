@@ -70,7 +70,7 @@ Um passo por janela. Cada arquivo é autossuficiente: objetivo, o que ler antes,
 
 | # | Passo | Depende de | Status |
 |---|---|---|---|
-| 43 | [A experiência como no currículo](43-experiencia-como-no-curriculo.md) | 38 | pendente |
+| 43 | [A experiência como no currículo](43-experiencia-como-no-curriculo.md) | 38 | em andamento |
 
 **Paralelo possível:** 03 ∥ 04 (depois do 02) e 08 ∥ 06/07 (depois do 05). Na Parte 3: 23 ∥ 21/22 (depois do 20), e o 09 a qualquer momento. Janelas paralelas devem trabalhar em worktrees ou branches separados e não editar o mesmo arquivo de schema ao mesmo tempo. Se um passo precisar de coluna nova, ele cria uma migração própria.
 
