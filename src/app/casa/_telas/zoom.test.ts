@@ -157,6 +157,23 @@ describe.skipIf(semBanco)('the three levels', () => {
     expect(texto(await abrirExperiencia(p.curso))).not.toContain('Você pulou');
   });
 
+  it('an experience reads as in the résumé: each story once, its numbers marked in the bullet and the rest apart (V27)', async () => {
+    const p = await pessoa();
+    await versao(p.id, [[p.fila, 'Cut the queue from 4 hours to 25 minutes.']]);
+    const pagina = await abrirExperiencia(p.loja);
+    const lido = texto(pagina);
+    expect(lido.match(/Cut the queue/g)).toHaveLength(1);
+    expect(lido).not.toContain('Refiz a fila de pedidos');
+    expect(pagina).toMatch(/lang="en">Cut the queue from <span class="c-afirmado">4<\/span> hours to <span class="c-afirmado">25<\/span> minutes\.</);
+    expect(lido).toContain('Fora do bullet: ~30 chamados por mês a menos no suporte da loja');
+    expect(lido).not.toContain('O time adotou');
+    expect(pagina).not.toContain('clio-trilho');
+    // The whole story leads to it, named by its number and its name.
+    expect(pagina).toMatch(new RegExp(`<a href="/casa/curriculo/${p.loja}/${p.fila}"[^>]*>.*?<span class="c-oculto">História 1: <span lang="pt-BR">Refiz a fila de pedidos</span></span></a>`));
+    // Without a bullet, its name says which story it is.
+    expect(lido).toContain('Ainda sem bullet — Fiz o painel de pedidos.');
+  });
+
   it('a story has its bullet, the whole statement, its results with their origins and the original line', async () => {
     const p = await pessoa();
     await versao(p.id, [[p.fila, 'Cut the queue from 4 hours to 25 minutes.']]);
