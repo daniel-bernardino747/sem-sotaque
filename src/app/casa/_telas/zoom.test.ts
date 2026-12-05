@@ -148,9 +148,8 @@ describe.skipIf(semBanco)('the three levels', () => {
     const pagina = await abrirExperiencia(p.loja);
     expect(pagina).toContain('href="/casa/curriculo#carreira"');
     expect(pagina).toContain(`href="/casa/curriculo/${p.loja}/${p.fila}"`);
-    expect(pagina).toMatch(/<p class="clio-bullet" lang="en">Cut the queue from 4 hours to 25 minutes\.<\/p>/);
+    expect(texto(pagina)).toContain('Cut the queue from 4 hours to 25 minutes.');
     expect(pagina.match(/Ainda sem bullet/g)).toHaveLength(1);
-    expect(texto(pagina)).toContain('Ainda sem resultado');
     expect(texto(await abrirExperiencia('outras'))).toContain('Dei uma palestra sobre filas.');
     expect(texto(await abrirHistoria('outras', p.palestra))).toContain('Dei uma palestra sobre filas.');
     expect(texto(await abrirExperiencia(p.agencia))).toContain('Você pulou esta experiência. Ela ainda não tem histórias.');
@@ -161,7 +160,8 @@ describe.skipIf(semBanco)('the three levels', () => {
     const p = await pessoa();
     await versao(p.id, [[p.fila, 'Cut the queue from 4 hours to 25 minutes.']]);
     const pagina = await abrirExperiencia(p.loja);
-    const lido = texto(pagina);
+    // What is seen: the name is said only to a screen reader.
+    const lido = texto(pagina.replace(/<span class="c-oculto">[\s\S]*?<\/span><\/span>/g, ''));
     expect(lido.match(/Cut the queue/g)).toHaveLength(1);
     expect(lido).not.toContain('Refiz a fila de pedidos');
     expect(pagina).toMatch(/lang="en">Cut the queue from <span class="c-afirmado">4<\/span> hours to <span class="c-afirmado">25<\/span> minutes\.</);
@@ -213,40 +213,6 @@ describe.skipIf(semBanco)('the three levels', () => {
       expect(mapa.match(/class="[^"]*c-estimado/g)).toHaveLength(1);
       expect(mapa).toMatch(/c-estimado[^>]*>~30/);
     }
-  });
-
-  it('a long result is cut at its point, and whole for a screen reader and in the story', async () => {
-    const p = await pessoa();
-    const inteiro = '~30 chamados por mês a menos no suporte da loja';
-    const pagina = await abrirExperiencia(p.loja);
-    expect(texto(pagina)).toContain('~30 chamados por mês a menos…');
-    expect(pagina).toMatch(new RegExp(`<span class="c-oculto"><span lang="pt-BR">${inteiro}</span>, estimado com você`));
-    expect(pagina).toMatch(/<span class="clio-rotulo[^"]*"[^>]*aria-hidden="true"/);
-    expect(texto(await abrirHistoria(p.loja, p.fila))).toContain(inteiro);
-  });
-
-  it('any long word of a point can end in "…", whatever it starts with or has in it, and a number never does', async () => {
-    const p = await pessoa();
-    for (const t of ['Deploy (automatizado)', 'pós-processamento', 'R$900.000 ao ano']) {
-      await registrarMetric(p.painel, { texto: t, valores: [], origem: 'qualitativo' });
-    }
-    const pagina = await abrirExperiencia(p.loja);
-    for (const longa of ['(automatizado)', 'pós-processamento']) expect(pagina).toContain(`<span class="clio-longa">${longa}</span>`);
-    expect(pagina).not.toContain('<span class="clio-longa">R$900.000</span>');
-  });
-
-  it('shows up to 4 points on a phone and 8 on a computer, with a "+N" for each, and all of them in the story', async () => {
-    const p = await pessoa();
-    for (let i = 1; i <= 9; i++) await registrarMetric(p.painel, { texto: `${i} telas`, valores: [i], origem: 'afirmado' });
-    const pagina = await abrirExperiencia(p.loja);
-    const linha = pagina.slice(pagina.indexOf(`/${p.painel}"`));
-    const pontos = [...linha.matchAll(/<li class="(clio-estacao[^"]*)"/g)].map((m) => m[1]);
-    const noCelular = pontos.filter((c) => !c.includes('clio-fora-cel'));
-    const noComputador = pontos.filter((c) => !c.includes('clio-fora-pc'));
-    expect([noCelular.length, noComputador.length]).toEqual([4, 8]);
-    expect(texto(linha)).toMatch(/\+6 mais .*\+2 mais/);
-    const historia = texto(await abrirHistoria(p.loja, p.painel));
-    for (let i = 1; i <= 9; i++) expect(historia).toContain(`${i} telas você afirmou`);
   });
 });
 
@@ -374,7 +340,7 @@ describe.skipIf(semBanco)('the two languages', () => {
     expect(carreira).toMatch(/<b lang="pt-BR">Loja Inventada<\/b>/);
 
     const experiencia = await abrirExperiencia(p.loja);
-    expect(texto(experiencia)).toMatch(/No bullet yet.*No result yet/);
+    expect(texto(experiencia)).toMatch(/Story 1: Refiz a fila de pedidos Ready line\. Not in the bullet: 4h → 25min · ~30 .*No bullet yet/);
     expect(experiencia).toMatch(/<h1 lang="pt-BR">Loja Inventada<\/h1>/);
     expect(experiencia).toMatch(/lang="pt-BR"[^>]*>Refiz a fila de pedidos</);
 
@@ -409,11 +375,6 @@ describe("the map's styles", () => {
       .map((s) => s.trim());
     expect(seletores.length).toBeGreaterThan(20);
     expect(seletores.filter((s) => !s.startsWith('.clio-app'))).toEqual([]);
-  });
-
-  it('never break a word of a point in two', () => {
-    expect(css).not.toMatch(/hyphens: *auto|word-break: *break|overflow-wrap: *anywhere/);
-    expect(/\.clio-rotulo \{([^}]*)\}/.exec(css)?.[1]).toMatch(/overflow-wrap: normal/);
   });
 
   it('every colour of a line reaches AA as text on white, and its number in white on it', () => {

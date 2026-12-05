@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DB Software Solutions LTDA
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { HOJE, quantosNaLinha, type Experiencia, type Historia, type Ponto, type Zoom } from '@/curriculo/zoom';
+import { foraDoBullet, HOJE, marcarBullet, type Experiencia, type Historia, type Ponto, type Trecho, type Zoom } from '@/curriculo/zoom';
 import { linguaAtual } from '@/lingua/servidor';
 
 import { CAMINHO } from '../_menu';
@@ -20,9 +20,6 @@ type Textos = (typeof TEXTOS_DO_ZOOM)['pt'];
 
 const ID_CARREIRA = 'carreira';
 const daExperiencia = (e: Experiencia) => `${CAMINHO.curriculo}/${e.id}`;
-
-/** How many points fit in a line (V11). */
-const CABEM = { celular: 4, computador: 8 };
 
 /** Where a result came from, in the text's own look: one with no number never gets it (V13). */
 const MARCA: Record<Ponto['origem'], string | undefined> = {
@@ -104,7 +101,8 @@ function Paradas({ experiencias, t, solta }: { experiencias: Experiencia[]; t: T
 export async function MapaDaExperiencia({ experiencia }: { experiencia: Experiencia }) {
   const t = TEXTOS_DO_ZOOM[await linguaAtual()];
   const { historias } = experiencia;
-  const origens = (['afirmado', 'estimado', 'qualitativo'] as const).filter((o) => historias.some((h) => h.pontos.some((p) => p.origem === o)));
+  const marcados = historias.flatMap((h) => [...h.bullets.flatMap((b) => marcarBullet(b, h.pontos)), ...foraDoBullet(h.bullets, h.pontos)]);
+  const origens = (['afirmado', 'estimado'] as const).filter((o) => marcados.some((m) => m.origem === o));
   return (
     <>
       <section className="c-cartao clio-mapa">
@@ -115,18 +113,9 @@ export async function MapaDaExperiencia({ experiencia }: { experiencia: Experien
           <p className="c-suave c-pequeno">{resumoDe(experiencia, t)}</p>
         </div>
         {historias.length > 0 ? (
-          <ol className="clio-linhas">
+          <ol className="clio-previas">
             {historias.map((h) => (
-              <li key={h.id} className={`clio-linha clio-cor-${h.cor}`}>
-                <h2>
-                  {/* The link covers the whole line (zoom.css), and is named only by the number and the name. */}
-                  <a href={`${daExperiencia(experiencia)}/${h.id}`}>
-                    <Placa historia={h} /> <span lang="pt-BR">{h.nome}</span>
-                  </a>
-                </h2>
-                <Bullets historia={h} t={t} />
-                {h.pontos.length > 0 ? <Trilho pontos={h.pontos} t={t} /> : <p className="c-suave c-pequeno">{t.semResultado}</p>}
-              </li>
+              <HistoriaNoCurriculo key={h.id} historia={h} href={`${daExperiencia(experiencia)}/${h.id}`} t={t} />
             ))}
           </ol>
         ) : (
@@ -139,9 +128,8 @@ export async function MapaDaExperiencia({ experiencia }: { experiencia: Experien
       {origens.length > 0 && (
         <p className="clio-legenda c-pequeno">
           {origens.map((o) => (
-            <span key={o}>
-              <i className={`clio-bola ${o === 'qualitativo' ? 'clio-sem-numero' : ''}`} aria-hidden="true" />
-              <span className={MARCA[o]}>{t.origem[o]}</span>
+            <span key={o} className={MARCA[o]}>
+              {t.origem[o]}
             </span>
           ))}
         </p>
@@ -150,55 +138,66 @@ export async function MapaDaExperiencia({ experiencia }: { experiencia: Experien
   );
 }
 
-/** A story's line and its points, in the order they were saved. */
-function Trilho({ pontos, t }: { pontos: Ponto[]; t: Textos }) {
-  const total = pontos.length;
-  const celular = quantosNaLinha(total, CABEM.celular);
-  const computador = quantosNaLinha(total, CABEM.computador);
+/**
+ * A story as it reads in the résumé (V27): its number, its bullets with the
+ * saved numbers marked where they are said, and the ones no bullet says.
+ */
+function HistoriaNoCurriculo({ historia: h, href, t }: { historia: Historia; href: string; t: Textos }) {
+  const fora = foraDoBullet(h.bullets, h.pontos);
   return (
-    <ul className="clio-trilho">
-      {pontos.slice(0, computador).map((p, i) => (
-        <li key={p.id} className={i < celular ? 'clio-estacao' : 'clio-estacao clio-fora-cel'}>
-          <i className={p.origem === 'qualitativo' ? 'clio-bola clio-sem-numero' : 'clio-bola'} aria-hidden="true" />
-          <span className="clio-rotulo" lang="pt-BR" aria-hidden="true">
-            <Rotulo ponto={p} />
+    <li className={`clio-previa clio-cor-${h.cor}`}>
+      <h2>
+        {/* The link covers the whole story (zoom.css), and is named by its number and its name. */}
+        <a href={href}>
+          <span aria-hidden="true">
+            <Placa historia={h} />
           </span>
           <span className="c-oculto">
-            <span lang="pt-BR">{p.texto}</span>
-            {`, ${t.origem[p.origem]}`}
+            {t.historia(h.numero)}
+            <span lang="pt-BR">{h.nome}</span>
           </span>
-        </li>
-      ))}
-      {total > celular && <Mais n={total - celular} t={t} so="clio-fora-pc" />}
-      {total > computador && <Mais n={total - computador} t={t} so="clio-fora-cel" />}
-    </ul>
-  );
-}
-
-/** A word that may be too wide for a point's place: not a number, which is never cut. */
-const PODE_NAO_CABER = /^[^\s\d]{7,}$/;
-
-/** A word too wide for its place ends in "…" (zoom.css), instead of breaking or touching the next point. */
-function Rotulo({ ponto }: { ponto: Ponto }) {
-  return (
-    <span className={MARCA[ponto.origem]}>
-      {ponto.rotulo.split(/(\s+)/).map((parte, i) => (PODE_NAO_CABER.test(parte) ? <span key={i} className="clio-longa">{parte}</span> : parte))}
-    </span>
-  );
-}
-
-/** The last place of a line, for the points that do not fit. `so`: out of the other width. */
-function Mais({ n, t, so }: { n: number; t: Textos; so: 'clio-fora-cel' | 'clio-fora-pc' }) {
-  return (
-    <li className={`clio-estacao ${so}`}>
-      <span className="clio-mais" aria-hidden="true">
-        +{n}
-      </span>{' '}
-      <span className="clio-rotulo" aria-hidden="true">
-        {t.mais}
-      </span>
-      <span className="c-oculto">{t.maisLido(n)}</span>
+        </a>
+      </h2>
+      <div className="clio-previa-texto">
+        {h.bullets.length > 0 ? (
+          h.bullets.map((b) => (
+            <p key={b} className="clio-previa-bullet" lang="en">
+              <Marcado trechos={marcarBullet(b, h.pontos)} />
+            </p>
+          ))
+        ) : (
+          <p className="clio-previa-vazio">
+            <b>{t.semBullet}</b> — <span lang="pt-BR">{h.nome}</span>
+          </p>
+        )}
+        {fora.length > 0 && (
+          <p className="clio-fora c-pequeno">
+            <span className="c-suave">{t.foraDoBullet}</span>{' '}
+            {fora.map((p, i) => (
+              <span key={p.id}>
+                {i > 0 && ' · '}
+                <span className={MARCA[p.origem]} lang="pt-BR">
+                  {p.texto}
+                </span>
+              </span>
+            ))}
+          </p>
+        )}
+      </div>
     </li>
+  );
+}
+
+/** A bullet's pieces, each number in the look of its origin (V13). */
+function Marcado({ trechos }: { trechos: Trecho[] }) {
+  return trechos.map((x, i) =>
+    x.origem ? (
+      <span key={i} className={MARCA[x.origem]}>
+        {x.texto}
+      </span>
+    ) : (
+      x.texto
+    ),
   );
 }
 

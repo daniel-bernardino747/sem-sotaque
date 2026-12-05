@@ -28,8 +28,6 @@ type Metric = AccomplishmentDoCorpus['metrics'][number];
 export interface Ponto {
   id: string;
   texto: string;
-  /** The text as it fits under the point. */
-  rotulo: string;
   /** `qualitativo` has no number, so it never looks like one. */
   origem: Metric['origem'];
 }
@@ -79,51 +77,13 @@ export interface Zoom {
   soltas: Experiencia | null;
 }
 
-// ---- the points of a line -------------------------------------------------------
-
-/** How many points of a line show where `cabem` fit: with more, the last place is the "+N". */
-export const quantosNaLinha = (total: number, cabem: number) => (total <= cabem ? total : cabem - 1);
-
-/** About three or four rows under a point of a phone, which is some 75 px wide. */
-const MAX_ROTULO = 28;
-/** A longer word with a number does not fit that width. Without a number, the CSS ends it with "…". */
-const MAX_NUMERO = 9;
-
-/** Digits, or a sign ("R$", "~", "→"): what comes next may be part of the same number. */
-const PEDE_O_RESTO = /(?:\d|[^\p{L}\d])$/u;
-/** "2 a 3": the middle of a range. */
-const MEIO_DA_FAIXA = /^(?:a|e|ou|por)$/i;
-
-/**
- * A result's text as it fits under its point: whole words, then "…". A number
- * is never cut short, nor parted from what comes after it: "R$ 50" is not
- * "R$ 50 mil". The whole text is in the story.
- */
-export function rotuloDoPonto(texto: string): string {
-  // An arrow parts two numbers: "120ms→45ms" is two words that fit, not one that does not.
-  const palavras = texto.replace(/\s*(?:→|->)\s*/g, ' → ').trim().split(/\s+/);
-  const cabem: string[] = [];
-  for (const palavra of palavras) {
-    if ([...cabem, palavra].join(' ').length > MAX_ROTULO) break;
-    if (/\d/.test(palavra) && palavra.length > MAX_NUMERO) break;
-    cabem.push(palavra);
-  }
-  if (cabem.length === palavras.length) return cabem.join(' ');
-  while (cabem.length) {
-    const ultima = cabem.at(-1)!;
-    const naFaixa = MEIO_DA_FAIXA.test(ultima) && /\d$/.test(cabem.at(-2) ?? '');
-    if (!naFaixa && !PEDE_O_RESTO.test(ultima)) break;
-    cabem.pop();
-  }
-  return `${cabem.join(' ')}…`;
-}
+// ---- the results of a story ----------------------------------------------------
 
 /** "~" is an estimate's sign (V13), and some were saved without it. */
 const comTil = (texto: string) => (texto.includes('~') ? texto : `~ ${texto}`);
 
 function pontoDe({ id, texto, origem }: Metric): Ponto {
-  const rotulo = rotuloDoPonto(texto);
-  return origem === 'estimado' ? { id, texto: comTil(texto), rotulo: comTil(rotulo), origem } : { id, texto, rotulo, origem };
+  return { id, texto: origem === 'estimado' ? comTil(texto) : texto, origem };
 }
 
 // ---- the numbers of a bullet ---------------------------------------------------
