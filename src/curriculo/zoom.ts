@@ -28,8 +28,6 @@ type Metric = AccomplishmentDoCorpus['metrics'][number];
 export interface Ponto {
   id: string;
   texto: string;
-  /** The text as it fits under the point. */
-  rotulo: string;
   /** `qualitativo` has no number, so it never looks like one. */
   origem: Metric['origem'];
 }
@@ -79,51 +77,99 @@ export interface Zoom {
   soltas: Experiencia | null;
 }
 
-// ---- the points of a line -------------------------------------------------------
-
-/** How many points of a line show where `cabem` fit: with more, the last place is the "+N". */
-export const quantosNaLinha = (total: number, cabem: number) => (total <= cabem ? total : cabem - 1);
-
-/** About three or four rows under a point of a phone, which is some 75 px wide. */
-const MAX_ROTULO = 28;
-/** A longer word with a number does not fit that width. Without a number, the CSS ends it with "…". */
-const MAX_NUMERO = 9;
-
-/** Digits, or a sign ("R$", "~", "→"): what comes next may be part of the same number. */
-const PEDE_O_RESTO = /(?:\d|[^\p{L}\d])$/u;
-/** "2 a 3": the middle of a range. */
-const MEIO_DA_FAIXA = /^(?:a|e|ou|por)$/i;
-
-/**
- * A result's text as it fits under its point: whole words, then "…". A number
- * is never cut short, nor parted from what comes after it: "R$ 50" is not
- * "R$ 50 mil". The whole text is in the story.
- */
-export function rotuloDoPonto(texto: string): string {
-  // An arrow parts two numbers: "120ms→45ms" is two words that fit, not one that does not.
-  const palavras = texto.replace(/\s*(?:→|->)\s*/g, ' → ').trim().split(/\s+/);
-  const cabem: string[] = [];
-  for (const palavra of palavras) {
-    if ([...cabem, palavra].join(' ').length > MAX_ROTULO) break;
-    if (/\d/.test(palavra) && palavra.length > MAX_NUMERO) break;
-    cabem.push(palavra);
-  }
-  if (cabem.length === palavras.length) return cabem.join(' ');
-  while (cabem.length) {
-    const ultima = cabem.at(-1)!;
-    const naFaixa = MEIO_DA_FAIXA.test(ultima) && /\d$/.test(cabem.at(-2) ?? '');
-    if (!naFaixa && !PEDE_O_RESTO.test(ultima)) break;
-    cabem.pop();
-  }
-  return `${cabem.join(' ')}…`;
-}
+// ---- the results of a story ----------------------------------------------------
 
 /** "~" is an estimate's sign (V13), and some were saved without it. */
 const comTil = (texto: string) => (texto.includes('~') ? texto : `~ ${texto}`);
 
 function pontoDe({ id, texto, origem }: Metric): Ponto {
-  const rotulo = rotuloDoPonto(texto);
-  return origem === 'estimado' ? { id, texto: comTil(texto), rotulo: comTil(rotulo), origem } : { id, texto, rotulo, origem };
+  return { id, texto: origem === 'estimado' ? comTil(texto) : texto, origem };
+}
+
+// ---- the numbers of a bullet ---------------------------------------------------
+
+/** A piece of a bullet; a number with an origin is marked as one (V13, V27). */
+export interface Trecho {
+  texto: string;
+  origem?: Exclude<Ponto['origem'], 'qualitativo'>;
+}
+
+/** A number as written: "12", "10,000", "1.5", "3k", "20 mil". */
+const NUMERO_ESCRITO = /\d+(?:[.,]\d+)*(?:\s?(?:k|mil|mi|milh(?:ão|ões)|million)\b)?/giu;
+
+const VEZES: Record<string, number> = { k: 1e3, mil: 1e3, mi: 1e6, milhão: 1e6, milhões: 1e6, million: 1e6 };
+
+/**
+ * What a number is worth, whatever the language: a separator before three
+ * digits parts thousands ("10.000", "10,000"), any other is the decimal
+ * one ("1,5", "1.5").
+ */
+function valorDe(escrito: string): number {
+  const [, digitos, palavra] = escrito.match(/^([\d.,]+)\s?(\p{L}*)$/u)!;
+  const partes = digitos.split(/([.,])/);
+  let texto = partes[0];
+  for (let i = 2; i < partes.length; i += 2) texto += partes[i].length === 3 ? partes[i] : `.${partes[i]}`;
+  return Number(texto) * (VEZES[palavra.toLowerCase()] ?? 1);
+}
+
+/** The numbers a text says, with what each is worth. */
+const numerosDe = (texto: string) =>
+  [...texto.matchAll(NUMERO_ESCRITO)].map((m) => ({ escrito: m[0], inicio: m.index, valor: valorDe(m[0]) }));
+
+/**
+ * A bullet in pieces, with each number a saved result says marked in the
+ * look of its origin. A number no result has stays as it is: a mark says
+ * where it came from.
+ */
+export function marcarBullet(bullet: string, pontos: Ponto[]): Trecho[] {
+  const origens = new Map<number, Trecho['origem']>();
+  for (const p of pontos) {
+    if (p.origem === 'qualitativo') continue;
+    for (const { valor } of numerosDe(p.texto)) if (!origens.has(valor)) origens.set(valor, p.origem);
+  }
+  const trechos: Trecho[] = [];
+  let ate = 0;
+  for (const { escrito, inicio, valor } of numerosDe(bullet)) {
+    const origem = origens.get(valor);
+    if (!origem) continue;
+    if (inicio > ate) trechos.push({ texto: bullet.slice(ate, inicio) });
+    trechos.push({ texto: escrito, origem });
+    ate = inicio + escrito.length;
+  }
+  if (ate < bullet.length) trechos.push({ texto: bullet.slice(ate) });
+  return juntar(trechos);
+}
+
+/** The results with a number that none of the story's bullets says (V27). */
+export function foraDoBullet(bullets: string[], pontos: Ponto[]): Ponto[] {
+  const ditos = new Set(bullets.flatMap((b) => numerosDe(b).map((n) => n.valor)));
+  return pontos.filter((p) => {
+    const numeros = p.origem === 'qualitativo' ? [] : numerosDe(p.texto);
+    return numeros.length > 0 && !numeros.some((n) => ditos.has(n.valor));
+  });
+}
+
+/** "5–7" is one number, and an estimate's "~" is part of it (V13). */
+function juntar(trechos: Trecho[]): Trecho[] {
+  const juntos: Trecho[] = [];
+  for (const t of trechos) {
+    const antes = juntos.at(-1);
+    const doisAntes = juntos.at(-2);
+    if (t.origem && antes && !antes.origem && doisAntes?.origem === t.origem && /^\s?[–-]\s?$/.test(antes.texto)) {
+      juntos.pop();
+      doisAntes.texto += antes.texto + t.texto;
+      continue;
+    }
+    const sinal = t.origem === 'estimado' && antes && !antes.origem ? antes.texto.match(/~\s?$/)?.[0] : undefined;
+    if (sinal) {
+      antes!.texto = antes!.texto.slice(0, -sinal.length);
+      if (!antes!.texto) juntos.pop();
+      juntos.push({ texto: sinal + t.texto, origem: t.origem });
+      continue;
+    }
+    juntos.push({ ...t });
+  }
+  return juntos;
 }
 
 // ---- the dates of an experience --------------------------------------------------

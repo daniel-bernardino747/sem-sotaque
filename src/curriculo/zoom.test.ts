@@ -7,7 +7,7 @@ import type { AccomplishmentDoCorpus, Affiliation, Corpus, LinhaOriginal } from 
 
 import type { Selection } from '@/render';
 
-import { CORES, montarZoom, quantosNaLinha, rotuloDoPonto, SEM_EXPERIENCIA } from './zoom';
+import { CORES, foraDoBullet, marcarBullet, montarZoom, SEM_EXPERIENCIA, type Ponto, type Trecho } from './zoom';
 
 const QUANDO = new Date('2026-01-01T00:00:00Z');
 
@@ -213,9 +213,6 @@ describe('a story', () => {
   it('an estimate always has its "~", even if it was saved without one (V13)', () => {
     const metrics = [resultado('30 por mês', 'estimado'), resultado('de ~2 h para 20 min', 'estimado'), resultado('30 por dia')];
     expect(abrir(historia('h', 'loja', { metrics })).pontos.map((p) => p.texto)).toEqual(['~ 30 por mês', 'de ~2 h para 20 min', '30 por dia']);
-    // Cut before its "~", the label still has one.
-    const longo = resultado('Os atrasos no fechamento do mês caíram ~30 vezes', 'estimado');
-    expect(abrir(historia('h', 'loja', { metrics: [longo] })).pontos[0].rotulo).toMatch(/^~ Os atrasos no .*…$/);
   });
 });
 
@@ -243,27 +240,53 @@ describe("a company's name", () => {
   });
 });
 
-describe('the points of a line', () => {
-  it.each([
-    [0, 4, 0], [1, 4, 1], [4, 4, 4], [5, 4, 3], [30, 4, 3], [8, 8, 8], [9, 8, 7],
-  ])('%i points where %i fit: %i show, and "+N" takes the last place', (total, cabem, mostra) => {
-    expect(quantosNaLinha(total, cabem)).toBe(mostra);
+describe('the numbers of a bullet', () => {
+  let n = 0;
+  const ponto = (texto: string, origem: Ponto['origem'] = 'afirmado'): Ponto => ({ id: `p${++n}`, texto, origem });
+  /** The bullet as read: [said by the person], {estimated with them}. */
+  const ler = (trechos: Trecho[]) =>
+    trechos.map((t) => (t.origem === 'afirmado' ? `[${t.texto}]` : t.origem === 'estimado' ? `{${t.texto}}` : t.texto)).join('');
+
+  it('marks a saved number where the bullet says it, in the look of its origin', () => {
+    const bullet = 'Built a dashboard with 12 reports, saving 4 h a week.';
+    expect(ler(marcarBullet(bullet, [ponto('12 relatórios'), ponto('~4 h por semana', 'estimado')]))).toBe(
+      'Built a dashboard with [12] reports, saving {4} h a week.',
+    );
   });
 
+  // The results are saved in Portuguese and the bullet is in English.
   it.each([
-    ['4h → 25min', '4h → 25min'],
-    // An arrow parts two numbers, with or without spaces around it.
-    ['120ms→45ms', '120ms → 45ms'],
-    ['30min->5min por ficha', '30min → 5min por ficha'],
-    ['O time inteiro adotou o processo novo', 'O time inteiro adotou o…'],
-    // The rest of a number is never cut off: "R$ 50" is not "R$ 50 mil".
-    ['Barrou em fraudes um total de R$ 50 mil', 'Barrou em fraudes um total…'],
-    ['Passou a processar de 2 a 3 milhões', 'Passou a processar de…'],
-    ['Os boletos caíram para 25 minutos', 'Os boletos caíram para…'],
-    // Nor is a number split to fit: the story has it whole.
-    ['Economia de R$1.200.000,00 ao ano', 'Economia de…'],
-    ['R$1.200.000,00 ao ano', '…'],
-  ])('the label of "%s" is "%s"', (texto, rotulo) => {
-    expect(rotuloDoPonto(texto)).toBe(rotulo);
+    ['10.000 leads', 'Sent to 10,000 leads.', 'Sent to [10,000] leads.'],
+    ['20 mil clientes', 'Emailed 20,000 customers.', 'Emailed [20,000] customers.'],
+    ['R$ 3 mil por mês', 'Saved R$3k a month.', 'Saved R$[3k] a month.'],
+    ['1,5 h por dia', 'Saved 1.5 h a day.', 'Saved [1.5] h a day.'],
+  ])('a result "%s" marks the same number written another way in "%s"', (texto, bullet, lido) => {
+    expect(ler(marcarBullet(bullet, [ponto(texto)]))).toBe(lido);
+  });
+
+  it('marks a range as one, and an estimate with its "~"', () => {
+    const bullet = 'Cut a nightly send from ~40 to 8–10 min, and from 3 to 2 servers.';
+    expect(ler(marcarBullet(bullet, [ponto('~ 40 → 8–10 min', 'estimado'), ponto('3 → 2 servidores')]))).toBe(
+      'Cut a nightly send from {~40} to {8–10} min, and from [3] to [2] servers.',
+    );
+  });
+
+  it('leaves a number no result has, a number inside another and a result with no number unmarked', () => {
+    const bullet = 'Moved 150 jobs to 15 queues in 3 weeks, and the team adopted it.';
+    expect(ler(marcarBullet(bullet, [ponto('15 filas'), ponto('O time adotou', 'qualitativo')]))).toBe(
+      'Moved 150 jobs to [15] queues in 3 weeks, and the team adopted it.',
+    );
+    expect(marcarBullet(bullet, [])).toEqual([{ texto: bullet }]);
+  });
+
+  it('takes the origin of the first result that says a number', () => {
+    expect(ler(marcarBullet('Served 30 users.', [ponto('~30 usuários', 'estimado'), ponto('30 usuários')]))).toBe('Served {30} users.');
+  });
+
+  it('lists the results with a number that no bullet of the story says, and never one with no number', () => {
+    const pontos = [ponto('12 relatórios'), ponto('~4 h por semana', 'estimado'), ponto('30 usuários'), ponto('Adotado pelo time', 'qualitativo')];
+    const bullets = ['Built 12 reports.', 'Saved 4 h a week.'];
+    expect(foraDoBullet(bullets, pontos).map((p) => p.texto)).toEqual(['30 usuários']);
+    expect(foraDoBullet([], pontos).map((p) => p.texto)).toEqual(['12 relatórios', '~4 h por semana', '30 usuários']);
   });
 });

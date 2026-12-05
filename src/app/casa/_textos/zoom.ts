@@ -20,6 +20,10 @@ interface TextosDoZoom {
   semHistorias: string;
   semBullet: string;
   semResultado: string;
+  /** Before the saved numbers no bullet of the story says (V27). */
+  foraDoBullet: string;
+  /** Before a story's name, for a screen reader: the link shows only its number. */
+  historia: (n: number) => string;
   /** Under the "+N", which a screen reader hears as `maisLido`. */
   mais: string;
   maisLido: (n: number) => string;
@@ -52,6 +56,8 @@ export const TEXTOS_DO_ZOOM: Record<Lingua, TextosDoZoom> = {
     semHistorias: 'Ainda não há histórias aqui.',
     semBullet: 'Ainda sem bullet',
     semResultado: 'Ainda sem resultado',
+    foraDoBullet: 'Fora do bullet:',
+    historia: (n) => `História ${n}: `,
     mais: 'mais',
     maisLido: (n) => `mais ${n} ${n === 1 ? 'resultado' : 'resultados'} na história`,
     origem: { afirmado: 'você afirmou', estimado: 'estimado com você', qualitativo: 'resultado sem número' },
@@ -77,6 +83,8 @@ export const TEXTOS_DO_ZOOM: Record<Lingua, TextosDoZoom> = {
     semHistorias: 'There are no stories here yet.',
     semBullet: 'No bullet yet',
     semResultado: 'No result yet',
+    foraDoBullet: 'Not in the bullet:',
+    historia: (n) => `Story ${n}: `,
     mais: 'more',
     maisLido: (n) => `${n} more ${n === 1 ? 'result' : 'results'} in the story`,
     origem: { afirmado: 'you stated it', estimado: 'estimated with you', qualitativo: 'result without a number' },
