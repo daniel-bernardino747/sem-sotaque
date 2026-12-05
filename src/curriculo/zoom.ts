@@ -134,11 +134,27 @@ export interface Trecho {
   origem?: Exclude<Ponto['origem'], 'qualitativo'>;
 }
 
-/** A number as written: "12", "10,000", "1.5". */
-const NUMERO_ESCRITO = /\d+(?:[.,]\d+)*/g;
+/** A number as written: "12", "10,000", "1.5", "3k", "20 mil". */
+const NUMERO_ESCRITO = /\d+(?:[.,]\d+)*(?:\s?(?:k|mil|mi|milh(?:ão|ões)|million)\b)?/giu;
 
-/** The numbers a text says. */
-const numerosDe = (texto: string) => [...texto.matchAll(NUMERO_ESCRITO)].map((m) => ({ escrito: m[0], inicio: m.index }));
+const VEZES: Record<string, number> = { k: 1e3, mil: 1e3, mi: 1e6, milhão: 1e6, milhões: 1e6, million: 1e6 };
+
+/**
+ * What a number is worth, whatever the language: a separator before three
+ * digits parts thousands ("10.000", "10,000"), any other is the decimal
+ * one ("1,5", "1.5").
+ */
+function valorDe(escrito: string): number {
+  const [, digitos, palavra] = escrito.match(/^([\d.,]+)\s?(\p{L}*)$/u)!;
+  const partes = digitos.split(/([.,])/);
+  let texto = partes[0];
+  for (let i = 2; i < partes.length; i += 2) texto += partes[i].length === 3 ? partes[i] : `.${partes[i]}`;
+  return Number(texto) * (VEZES[palavra.toLowerCase()] ?? 1);
+}
+
+/** The numbers a text says, with what each is worth. */
+const numerosDe = (texto: string) =>
+  [...texto.matchAll(NUMERO_ESCRITO)].map((m) => ({ escrito: m[0], inicio: m.index, valor: valorDe(m[0]) }));
 
 /**
  * A bullet in pieces, with each number a saved result says marked in the
@@ -146,15 +162,15 @@ const numerosDe = (texto: string) => [...texto.matchAll(NUMERO_ESCRITO)].map((m)
  * where it came from.
  */
 export function marcarBullet(bullet: string, pontos: Ponto[]): Trecho[] {
-  const origens = new Map<string, Trecho['origem']>();
+  const origens = new Map<number, Trecho['origem']>();
   for (const p of pontos) {
     if (p.origem === 'qualitativo') continue;
-    for (const { escrito } of numerosDe(p.texto)) if (!origens.has(escrito)) origens.set(escrito, p.origem);
+    for (const { valor } of numerosDe(p.texto)) if (!origens.has(valor)) origens.set(valor, p.origem);
   }
   const trechos: Trecho[] = [];
   let ate = 0;
-  for (const { escrito, inicio } of numerosDe(bullet)) {
-    const origem = origens.get(escrito);
+  for (const { escrito, inicio, valor } of numerosDe(bullet)) {
+    const origem = origens.get(valor);
     if (!origem) continue;
     if (inicio > ate) trechos.push({ texto: bullet.slice(ate, inicio) });
     trechos.push({ texto: escrito, origem });
