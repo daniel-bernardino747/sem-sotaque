@@ -177,7 +177,30 @@ export function marcarBullet(bullet: string, pontos: Ponto[]): Trecho[] {
     ate = inicio + escrito.length;
   }
   if (ate < bullet.length) trechos.push({ texto: bullet.slice(ate) });
-  return trechos;
+  return juntar(trechos);
+}
+
+/** "5–7" is one number, and an estimate's "~" is part of it (V13). */
+function juntar(trechos: Trecho[]): Trecho[] {
+  const juntos: Trecho[] = [];
+  for (const t of trechos) {
+    const antes = juntos.at(-1);
+    const doisAntes = juntos.at(-2);
+    if (t.origem && antes && !antes.origem && doisAntes?.origem === t.origem && /^\s?[–-]\s?$/.test(antes.texto)) {
+      juntos.pop();
+      doisAntes.texto += antes.texto + t.texto;
+      continue;
+    }
+    const sinal = t.origem === 'estimado' && antes && !antes.origem ? antes.texto.match(/~\s?$/)?.[0] : undefined;
+    if (sinal) {
+      antes!.texto = antes!.texto.slice(0, -sinal.length);
+      if (!antes!.texto) juntos.pop();
+      juntos.push({ texto: sinal + t.texto, origem: t.origem });
+      continue;
+    }
+    juntos.push({ ...t });
+  }
+  return juntos;
 }
 
 // ---- the dates of an experience --------------------------------------------------
