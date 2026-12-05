@@ -126,6 +126,44 @@ function pontoDe({ id, texto, origem }: Metric): Ponto {
   return origem === 'estimado' ? { id, texto: comTil(texto), rotulo: comTil(rotulo), origem } : { id, texto, rotulo, origem };
 }
 
+// ---- the numbers of a bullet ---------------------------------------------------
+
+/** A piece of a bullet; a number with an origin is marked as one (V13, V27). */
+export interface Trecho {
+  texto: string;
+  origem?: Exclude<Ponto['origem'], 'qualitativo'>;
+}
+
+/** A number as written: "12", "10,000", "1.5". */
+const NUMERO_ESCRITO = /\d+(?:[.,]\d+)*/g;
+
+/** The numbers a text says. */
+const numerosDe = (texto: string) => [...texto.matchAll(NUMERO_ESCRITO)].map((m) => ({ escrito: m[0], inicio: m.index }));
+
+/**
+ * A bullet in pieces, with each number a saved result says marked in the
+ * look of its origin. A number no result has stays as it is: a mark says
+ * where it came from.
+ */
+export function marcarBullet(bullet: string, pontos: Ponto[]): Trecho[] {
+  const origens = new Map<string, Trecho['origem']>();
+  for (const p of pontos) {
+    if (p.origem === 'qualitativo') continue;
+    for (const { escrito } of numerosDe(p.texto)) if (!origens.has(escrito)) origens.set(escrito, p.origem);
+  }
+  const trechos: Trecho[] = [];
+  let ate = 0;
+  for (const { escrito, inicio } of numerosDe(bullet)) {
+    const origem = origens.get(escrito);
+    if (!origem) continue;
+    if (inicio > ate) trechos.push({ texto: bullet.slice(ate, inicio) });
+    trechos.push({ texto: escrito, origem });
+    ate = inicio + escrito.length;
+  }
+  if (ate < bullet.length) trechos.push({ texto: bullet.slice(ate) });
+  return trechos;
+}
+
 // ---- the dates of an experience --------------------------------------------------
 
 /** The years of the period. "Current" only when the person confirmed it, or their résumé says it. */
