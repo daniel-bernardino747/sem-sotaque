@@ -7,7 +7,7 @@ import type { AccomplishmentDoCorpus, Affiliation, Corpus, LinhaOriginal } from 
 
 import type { Selection } from '@/render';
 
-import { CORES, montarZoom, quantosNaLinha, rotuloDoPonto, SEM_EXPERIENCIA } from './zoom';
+import { CORES, marcarBullet, montarZoom, quantosNaLinha, rotuloDoPonto, SEM_EXPERIENCIA, type Ponto, type Trecho } from './zoom';
 
 const QUANDO = new Date('2026-01-01T00:00:00Z');
 
@@ -265,5 +265,20 @@ describe('the points of a line', () => {
     ['R$1.200.000,00 ao ano', '…'],
   ])('the label of "%s" is "%s"', (texto, rotulo) => {
     expect(rotuloDoPonto(texto)).toBe(rotulo);
+  });
+});
+
+describe('the numbers of a bullet', () => {
+  let n = 0;
+  const ponto = (texto: string, origem: Ponto['origem'] = 'afirmado'): Ponto => ({ id: `p${++n}`, texto, rotulo: texto, origem });
+  /** The bullet as read: [said by the person], {estimated with them}. */
+  const ler = (trechos: Trecho[]) =>
+    trechos.map((t) => (t.origem === 'afirmado' ? `[${t.texto}]` : t.origem === 'estimado' ? `{${t.texto}}` : t.texto)).join('');
+
+  it('marks a saved number where the bullet says it, in the look of its origin', () => {
+    const bullet = 'Built a dashboard with 12 reports, saving 4 h a week.';
+    expect(ler(marcarBullet(bullet, [ponto('12 relatórios'), ponto('~4 h por semana', 'estimado')]))).toBe(
+      'Built a dashboard with [12] reports, saving {4} h a week.',
+    );
   });
 });
