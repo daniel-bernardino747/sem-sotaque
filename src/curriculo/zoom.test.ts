@@ -281,4 +281,14 @@ describe('the numbers of a bullet', () => {
       'Built a dashboard with [12] reports, saving {4} h a week.',
     );
   });
+
+  // The results are saved in Portuguese and the bullet is in English.
+  it.each([
+    ['10.000 leads', 'Sent to 10,000 leads.', 'Sent to [10,000] leads.'],
+    ['20 mil clientes', 'Emailed 20,000 customers.', 'Emailed [20,000] customers.'],
+    ['R$ 3 mil por mês', 'Saved R$3k a month.', 'Saved R$[3k] a month.'],
+    ['1,5 h por dia', 'Saved 1.5 h a day.', 'Saved [1.5] h a day.'],
+  ])('a result "%s" marks the same number written another way in "%s"', (texto, bullet, lido) => {
+    expect(ler(marcarBullet(bullet, [ponto(texto)]))).toBe(lido);
+  });
 });
