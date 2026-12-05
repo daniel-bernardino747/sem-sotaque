@@ -298,4 +298,16 @@ describe('the numbers of a bullet', () => {
       'Cut a nightly send from {~40} to {8–10} min, and from [3] to [2] servers.',
     );
   });
+
+  it('leaves a number no result has, a number inside another and a result with no number unmarked', () => {
+    const bullet = 'Moved 150 jobs to 15 queues in 3 weeks, and the team adopted it.';
+    expect(ler(marcarBullet(bullet, [ponto('15 filas'), ponto('O time adotou', 'qualitativo')]))).toBe(
+      'Moved 150 jobs to [15] queues in 3 weeks, and the team adopted it.',
+    );
+    expect(marcarBullet(bullet, [])).toEqual([{ texto: bullet }]);
+  });
+
+  it('takes the origin of the first result that says a number', () => {
+    expect(ler(marcarBullet('Served 30 users.', [ponto('~30 usuários', 'estimado'), ponto('30 usuários')]))).toBe('Served {30} users.');
+  });
 });
