@@ -34,8 +34,9 @@ import { pdftotextDisponivel, textoDoPdf } from '@/import/texto';
 import { criarClienteLlm, type LinhaChamada, type SdkMinimo } from '@/llm/cliente';
 import { MODELO_PADRAO } from '@/llm/precos';
 import { isMeasureAvailable, isTectonicAvailable, type Medida, type Selection } from '@/render';
+import { gruposDe } from '@/render/resume';
 
-import { gerarCurriculo, LIMITE_TENTATIVAS, type Violacoes } from './pipeline';
+import { gerarCurriculo, LIMITE_TENTATIVAS, problemasDaMedida, type Violacoes } from './pipeline';
 
 const semBanco = !inject('bancoDisponivel');
 afterAll(fecharDb);
@@ -85,7 +86,7 @@ const paginaCheia = async (s: Selection) => ({
   medida: {
     pages: 1,
     fill: 98,
-    groups: s.sections.flatMap((x) => x.groups.filter((g) => g.entries.some((e) => !e.label)).map((g) => ({ section: x.title, group: g.heading?.organisation ?? x.title, lines: g.entries.filter((e) => !e.label).map(() => 2) }))),
+    groups: s.sections.flatMap((x) => gruposDe(x).filter((g) => g.entries.some((e) => !e.label)).map((g) => ({ section: x.title, group: g.heading?.organisation ?? x.title, lines: g.entries.filter((e) => !e.label).map(() => 2) }))),
     orphans: [],
     problems: [],
   } satisfies Medida,
@@ -122,6 +123,7 @@ const selecao = (organisation: string, primeiro: string, headerRole = 'Backend E
   ferramenta('entregar_curriculo', {
     header_role: headerRole,
     summary: null,
+    skills: [],
     sections: [
       {
         title: 'Experience',
@@ -482,4 +484,29 @@ describe.skipIf(!comPdf)('confidencial no PDF', () => {
     expect(texto).toContain('largest home-loan banks');
     expect(texto.normalize('NFD').replace(/\p{M}/gu, '')).not.toMatch(/Ipe/i);
   }, 60_000);
+});
+
+describe('problemasDaMedida and the Skills paragraph (step 42)', () => {
+  const selection: Selection = {
+    version: 4,
+    language: 'en',
+    targetRole: 'Backend Engineer',
+    header: { name: 'Ada Fixture', role: 'Backend Engineer', location: 'Recife, Brazil', email: 'ada@example.com', links: [] },
+    sections: [
+      { title: 'Skills', skills: [{ skill: 'debugging', text: 'Debugging', sources: ['ac-1'] }] },
+      { title: 'Experience', groups: [{ heading: { organisation: 'Acme', role: 'Backend Engineer', period: '2022' }, entries: [{ source: 'ac-1', text: 'Cut a job from 4 hours to 25 minutes.' }] }] },
+    ],
+  };
+  const linhas = new Map([['e:1:0:0', 'b1'], ['g:1:0', 'g1']]);
+  const medida = (skills: Medida['skills']): Medida => ({ pages: 1, fill: 98, groups: [{ section: 'Experience', group: 'Acme', lines: [4] }], orphans: [], problems: [], skills });
+
+  it('says nothing about a Skills paragraph of two full lines, and still finds the bullets past Skills', () => {
+    const { problemas } = problemasDaMedida(medida([{ section: 'Skills', lines: 2, orphan: null }]), selection, linhas, { semUso: [], aceitarCurto: false });
+    expect(problemas.map((p) => [p.id, p.regra])).toEqual([['b1', 'linhas_demais']]);
+  });
+
+  it('flags Skills on three lines and an orphan last line', () => {
+    const { problemas } = problemasDaMedida(medida([{ section: 'Skills', lines: 3, orphan: 'Debugging.' }]), selection, linhas, { semUso: [], aceitarCurto: false });
+    expect(problemas.filter((p) => p.id === 'skills').map((p) => p.regra)).toEqual(['skills_linhas', 'orfa']);
+  });
 });

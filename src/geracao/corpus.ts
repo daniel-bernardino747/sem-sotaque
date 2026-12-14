@@ -9,7 +9,7 @@
 import type { AccomplishmentDoCorpus, Corpus } from '@/db';
 import type { Refs } from '@/interrogatorio/estado';
 
-import type { ContextoChecagem } from './checagens';
+import { dobrar, type ContextoChecagem } from './checagens';
 import { periodoDaAffiliation } from './rascunho';
 
 /** A record that may become a bullet: it has a result. */
@@ -24,6 +24,7 @@ export function contextoDasChecagens(corpus: Corpus): ContextoChecagem {
       ]),
     ),
     affiliations: new Map(corpus.affiliations.map((a) => [a.id, { organizacao: a.organizacao, cargo: a.cargo, confidencial: a.confidencial }])),
+    textoDoCorpus: [...corpus.affiliations.flatMap((a) => a.stack), ...corpus.accomplishments.map((a) => a.enunciado)].map(dobrar).join('|'),
   };
 }
 

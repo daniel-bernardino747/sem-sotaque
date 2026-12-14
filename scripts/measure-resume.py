@@ -11,14 +11,17 @@ Reads the Selection and its PDF and reports:
   — the target is 97–100% on exactly one page;
 - for every group, its bullets and how many lines each takes — at least three
   bullets in an Experience group, none past three lines, at most two at three;
-- orphans: a line whose last rendered line holds one or two words.
+- orphans: a line whose last rendered line holds one or two words;
+- the Skills section (a section with `skills` instead of `groups`): with
+  `technologies`, at most three lines (one of them, two of practices); else at most
+  two lines, its last one no orphan.
 
 The lines are read with `pdftotext -layout`, which is how an ATS sees them;
 pypdf is used only for the baseline.
 
 Without `--json`, prints a human report and exits 1 when a rule is broken.
 With `--json`, prints one JSON object on stdout (the shape `src/render/index.ts`
-reads: pages, fill, groups, orphans, problems) and exits 0 whatever the
+reads: pages, fill, groups, orphans, skills, problems) and exits 0 whatever the
 problems — a broken rule is data for the pipeline, not a failure to measure.
 """
 
@@ -49,12 +52,35 @@ def fill(pdf: Path) -> tuple[int, float]:
     return len(reader.pages), 100 * (height - CM - min(baselines)) / (height - 2 * CM)
 
 
-def bullets(pdf: Path) -> list[list[str]]:
-    """Each bullet of the PDF, in order, as its rendered lines."""
-    text = subprocess.run(
+def pdf_text(pdf: Path) -> str:
+    return subprocess.run(
         ["pdftotext", "-layout", "-enc", "UTF-8", str(pdf), "-"],
         capture_output=True, check=True,
     ).stdout.decode("utf-8")
+
+
+def skills_lines(text: str, title: str, titles: list[str]) -> list[str]:
+    """The rendered lines of the Skills section titled `title`: everything after
+    its title line up to the next section's title."""
+    lines = [line.strip() for line in text.splitlines()]
+    try:
+        start = lines.index(title) + 1
+    except ValueError:
+        return []
+    # The next section's title may share its row with the first heading's
+    # period ("Experience        2022 - 2024"): it ends the section either way.
+    ends = [re.compile(rf"^{re.escape(t)}(\s{{3,}}|$)") for t in titles]
+    out: list[str] = []
+    for line in lines[start:]:
+        if any(end.match(line) for end in ends):
+            break
+        if line:
+            out.append(re.sub(r"\s{3,}", " ", line))
+    return out
+
+
+def bullets(text: str) -> list[list[str]]:
+    """Each bullet of the PDF, in order, as its rendered lines."""
     blocks: list[list[str]] = []
     current: list[str] | None = None
     for raw in text.splitlines():
@@ -71,10 +97,12 @@ def bullets(pdf: Path) -> list[list[str]]:
 
 def measure(selection: dict, pdf: Path) -> dict:
     pages, reach = fill(pdf)
-    rendered = bullets(pdf)
+    text = pdf_text(pdf)
+    rendered = bullets(text)
     problems: list[str] = []
     orphans: list[dict] = []
     groups: list[dict] = []
+    skills: list[dict] = []
 
     if pages != 1:
         problems.append(f"{pages} pages — the résumé is one page")
@@ -84,7 +112,7 @@ def measure(selection: dict, pdf: Path) -> dict:
     entries = [
         entry
         for section in selection["sections"]
-        for group in section["groups"]
+        for group in section.get("groups", [])
         for entry in group.get("entries", [])
     ]
     if len(entries) != len(rendered):
@@ -93,8 +121,25 @@ def measure(selection: dict, pdf: Path) -> dict:
             "(page 2 is not read) — line counts may be off"
         )
 
+    titles = [section["title"] for section in selection["sections"]]
     index = 0
     for section in selection["sections"]:
+        if "skills" in section:
+            lines = skills_lines(text, section["title"], titles)
+            # With technologies, one line of them above at most two of practices.
+            limit = 3 if section.get("technologies") else 2
+            orphan = lines[-1] if len(lines) > 1 and len(lines[-1].split()) <= 2 else None
+            skills.append({"section": section["title"], "lines": len(lines), "limit": limit, "orphan": orphan})
+            if not lines:
+                problems.append(f"{section['title']}: section not found in the PDF text")
+            elif len(lines) > limit:
+                problems.append(
+                    f"{section['title']}: {len(lines)} lines — Skills takes at most {limit}"
+                    + (" (one of technologies, two of practices)" if limit == 3 else "")
+                )
+            if orphan is not None:
+                problems.append(f'{section["title"]}: orphan "{orphan}"')
+            continue
         for group in section["groups"]:
             name = (group.get("heading") or {}).get("organisation", section["title"])
             counts: list[int] = []
@@ -123,6 +168,7 @@ def measure(selection: dict, pdf: Path) -> dict:
         "fill": round(reach, 1),
         "groups": groups,
         "orphans": orphans,
+        "skills": skills,
         "problems": problems,
     }
 

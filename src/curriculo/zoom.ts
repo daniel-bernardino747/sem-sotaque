@@ -10,6 +10,7 @@ import { peso } from '@/avaliador/plano';
 import type { AccomplishmentDoCorpus, Affiliation, Corpus, LinhaOriginal } from '@/db';
 import { ehStack } from '@/geracao/checagens';
 import type { Selection } from '@/render';
+import { gruposDe } from '@/render/resume';
 
 import { nomeDaAffiliation, nomeDoAccomplishment, semMarcador } from './nomes';
 
@@ -152,7 +153,7 @@ function quando(a: Affiliation, e: Experiencia): [string, string] {
 /** Each Accomplishment's bullets in a version. The stack line names one too, but is not a bullet. */
 function bulletsPorFonte(selection: Selection | null): Map<string, string[]> {
   const porFonte = new Map<string, string[]>();
-  for (const e of selection?.sections.flatMap((s) => s.groups.flatMap((g) => g.entries)) ?? []) {
+  for (const e of selection?.sections.flatMap((s) => gruposDe(s).flatMap((g) => g.entries)) ?? []) {
     if (!ehStack(e)) porFonte.set(e.source, [...(porFonte.get(e.source) ?? []), e.text]);
   }
   return porFonte;

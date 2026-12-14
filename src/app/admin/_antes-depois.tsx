@@ -5,12 +5,13 @@ import { semMarcador } from '@/curriculo/nomes';
 import type { LinhaOriginal } from '@/db';
 import { ehStack } from '@/geracao/checagens';
 import type { Selection } from '@/render';
+import { gruposDe } from '@/render/resume';
 
 /** Each new line beside what the person's résumé said before. Only in the panel: the app shows the material (V11). */
 export function AntesDepois({ selection, linhas }: { selection: Selection; linhas: LinhaOriginal[] }) {
   const antes = (source: string) => [...new Set(linhas.filter((l) => l.accomplishmentId === source).map((l) => l.texto))];
   const grupos = selection.sections.flatMap((s) =>
-    s.groups
+    gruposDe(s)
       .map((g) => ({ g, bullets: g.entries.filter((e) => !ehStack(e)) }))
       .filter(({ bullets }) => bullets.length > 0)
       .map(({ g, bullets }) => ({ titulo: [g.heading?.role, g.heading?.organisation].filter(Boolean).join(' · ') || s.title, bullets })),

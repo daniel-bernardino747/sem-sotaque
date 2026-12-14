@@ -420,8 +420,8 @@ describe.skipIf(semBanco)('with a version ready', () => {
       expect(r.headers.get('Content-Type')).toBe('application/pdf');
       expect(Buffer.from(await r.arrayBuffer())).toEqual(Buffer.from('%PDF-fake'));
     }
-    expect(aberto.headers.get('Content-Disposition')).toBe('inline; filename="resume-v1.pdf"');
-    expect(baixado.headers.get('Content-Disposition')).toBe('attachment; filename="resume-v1.pdf"');
+    expect(aberto.headers.get('Content-Disposition')).toBe('inline; filename="ada-fixture-resume.pdf"');
+    expect(baixado.headers.get('Content-Disposition')).toBe('attachment; filename="ada-fixture-resume.pdf"');
   });
 
   it('has one "Gerar de novo", beside the versions, and says it is the first one', async () => {

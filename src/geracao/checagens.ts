@@ -12,6 +12,9 @@
  */
 import type { LinhaDoMapaGravada } from '@/db/schema';
 import type { Selection } from '@/render';
+import { gruposDe, temGrupos } from '@/render/resume';
+
+import { SKILL_IDS, SKILLS_TITLE } from './skills';
 
 export type Regra =
   | 'numero_sem_origem'
@@ -30,13 +33,19 @@ export type Regra =
   | 'poucos_bullets'
   | 'confidencial_pelo_nome'
   | 'fonte'
-  | 'cargo_sem_lastro';
+  | 'cargo_sem_lastro'
+  | 'skill_fora_do_catalogo'
+  | 'skill_sem_prova'
+  | 'tecnologia_sem_lastro'
+  | 'resumo_longo';
 
 /** Where in the Selection a rule broke, by index. */
 export type Onde =
   | { tipo: 'entrada'; secao: number; grupo: number; entrada: number }
   | { tipo: 'heading'; secao: number; grupo: number }
   | { tipo: 'grupo'; secao: number; grupo: number }
+  | { tipo: 'skill'; secao: number; item: number }
+  | { tipo: 'tecnologias'; secao: number }
   | { tipo: 'cabecalho' }
   | { tipo: 'resumo' }
   | { tipo: 'secoes' };
@@ -59,12 +68,21 @@ export interface ContextoChecagem {
     }
   >;
   affiliations: Map<string, { organizacao: string; cargo: string; confidencial: boolean }>;
+  /**
+   * Every Affiliation's stack and every Accomplishment's statement, folded
+   * (`dobrar`): where a technology of the Skills line must show up. Absent, the
+   * technologies go unchecked.
+   */
+  textoDoCorpus?: string;
   /** The Vaga a résumé is aimed at (step 17); absent for the general résumé. */
   vaga?: { cargo: string | null };
 }
 
 export const STACK_LABEL = 'Tech stack';
-export const SECOES = ['Experience', 'Projects', 'Education'] as const;
+/** The sections with groups, in their order on the page; the Skills paragraph comes before them (step 42). */
+export const SECOES = ['Experience', 'Education', 'Projects'] as const;
+/** The summary's ceiling, in words (step 42). */
+export const PALAVRAS_DO_RESUMO = 100;
 
 // ---- helpers ----------------------------------------------------------------
 
@@ -82,9 +100,16 @@ interface Entrada {
 
 function entradas(s: Selection): Entrada[] {
   return s.sections.flatMap((secao, i) =>
-    secao.groups.flatMap((grupo, j) =>
+    gruposDe(secao).flatMap((grupo, j) =>
       grupo.entries.map((e, k) => ({ secao: i, grupo: j, entrada: k, tituloSecao: secao.title, ...e })),
     ),
+  );
+}
+
+/** Every Skills item, with where it is. */
+function itensDeSkills(s: Selection): { onde: Onde; skill: string; text: string; sources: string[] }[] {
+  return s.sections.flatMap((secao, i) =>
+    temGrupos(secao) ? [] : secao.skills.map((x, k) => ({ onde: { tipo: 'skill', secao: i, item: k } as Onde, ...x })),
   );
 }
 
@@ -101,7 +126,7 @@ function textos(s: Selection): { onde: Onde; texto: string }[] {
   ];
   if (s.summary) lista.push({ onde: { tipo: 'resumo' }, texto: s.summary });
   s.sections.forEach((secao, i) =>
-    secao.groups.forEach((grupo, j) => {
+    gruposDe(secao).forEach((grupo, j) => {
       if (grupo.heading) {
         const h = grupo.heading;
         lista.push({ onde: { tipo: 'heading', secao: i, grupo: j }, texto: [h.organisation, h.role, h.location, h.period].filter(Boolean).join(' · ') });
@@ -109,6 +134,7 @@ function textos(s: Selection): { onde: Onde; texto: string }[] {
     }),
   );
   for (const e of entradas(s)) lista.push({ onde: ondeEntrada(e), texto: [e.label, e.text].filter(Boolean).join(': ') });
+  for (const k of itensDeSkills(s)) lista.push({ onde: k.onde, texto: k.text });
   return lista;
 }
 
@@ -226,7 +252,7 @@ export function checarQualitativo(s: Selection, ctx: ContextoChecagem): Violacao
   const violacoes: Violacao[] = [];
   s.sections.forEach((secao, i) => {
     if (ehProjects(secao.title)) return;
-    secao.groups.forEach((grupo, j) => {
+    gruposDe(secao).forEach((grupo, j) => {
       const lista = grupo.entries.map((e, k) => ({ e, k })).filter(({ e }) => !ehStack(e));
       const ultimoComNumero = lista.findLastIndex(({ e }) => !soQualitativo(ctx, e.source));
       lista.slice(0, Math.max(0, ultimoComNumero)).forEach(({ e, k }) => {
@@ -351,7 +377,7 @@ export function checarManagerESenioridade(s: Selection): Violacao[] {
     { onde: { tipo: 'cabecalho' }, texto: [s.header.role, s.targetRole].filter(Boolean).join(' · ') },
     ...(s.summary ? [{ onde: { tipo: 'resumo' } as Onde, texto: s.summary }] : []),
     ...s.sections.flatMap((secao, i) =>
-      secao.groups.flatMap((g, j) => (g.heading?.role ? [{ onde: { tipo: 'heading', secao: i, grupo: j } as Onde, texto: g.heading.role }] : [])),
+      gruposDe(secao).flatMap((g, j) => (g.heading?.role ? [{ onde: { tipo: 'heading', secao: i, grupo: j } as Onde, texto: g.heading.role }] : [])),
     ),
   ];
   const violacoes: Violacao[] = [];
@@ -403,7 +429,7 @@ const PERIODO = new RegExp(
  */
 export function checarPeriodos(s: Selection): Violacao[] {
   return s.sections.flatMap((secao, i) =>
-    secao.groups.flatMap((g, j) =>
+    gruposDe(secao).flatMap((g, j) =>
       g.heading?.period !== undefined && !PERIODO.test(g.heading.period)
         ? [{ regra: 'periodo' as const, onde: { tipo: 'heading', secao: i, grupo: j } as Onde, mensagem: `the period "${g.heading.period}" is not "Mon YYYY - Mon YYYY" (or "- Present", or the years alone).` }]
         : [],
@@ -411,14 +437,66 @@ export function checarPeriodos(s: Selection): Violacao[] {
   );
 }
 
-/** Experience first, Projects only to fill, Education last; nothing else (no skills section). */
+/**
+ * Skills first, when there is one; then Experience, Education and Projects
+ * (only to fill), in this order, each once; nothing else (no volunteering).
+ */
 export function checarSecoes(s: Selection): Violacao[] {
   const titulos = s.sections.map((x) => x.title);
-  const ordem = titulos.map((t) => SECOES.indexOf(t as (typeof SECOES)[number]));
-  const ok = ordem.every((n, i) => n >= 0 && (i === 0 || n > ordem[i - 1]));
+  const skills = s.sections.map((x, i) => (temGrupos(x) ? -1 : i)).filter((i) => i >= 0);
+  const comGrupos = s.sections.filter(temGrupos).map((x) => x.title);
+  const ordem = comGrupos.map((t) => SECOES.indexOf(t as (typeof SECOES)[number]));
+  const ok =
+    ordem.every((n, i) => n >= 0 && (i === 0 || n > ordem[i - 1])) &&
+    (skills.length === 0 || (skills.length === 1 && skills[0] === 0 && s.sections[0].title === SKILLS_TITLE));
   return ok
     ? []
-    : [{ regra: 'secoes', onde: { tipo: 'secoes' }, mensagem: `the sections are ${titulos.join(', ')}. Only Experience, Projects and Education, in this order, each once; no skills section, no volunteering.` }];
+    : [{ regra: 'secoes', onde: { tipo: 'secoes' }, mensagem: `the sections are ${titulos.join(', ')}. Skills first (when any), then Experience, Education and Projects, in this order, each once; no volunteering.` }];
+}
+
+/**
+ * Every Skills item is a catalogue entry, proven by at least one Accomplishment
+ * of this Corpus (step 42, decision S1): the item's `sources` are its audit
+ * trail, as a bullet's `source` is.
+ */
+export function checarSkills(s: Selection, ctx: ContextoChecagem): Violacao[] {
+  return itensDeSkills(s).flatMap((k): Violacao[] => {
+    if (!SKILL_IDS.has(k.skill)) {
+      return [{ regra: 'skill_fora_do_catalogo' as const, onde: k.onde, mensagem: `"${k.skill}" is not in the Skills catalogue. Use a catalogue entry, or drop the item; a tool goes to the stack line.` }];
+    }
+    const soltas = k.sources.filter((id) => !ctx.accomplishments.has(id));
+    if (!k.sources.length || soltas.length) {
+      return [{ regra: 'skill_sem_prova' as const, onde: k.onde, mensagem: `"${k.text}" needs the records that prove it, each an Accomplishment of this Corpus${soltas.length ? ` (not: ${soltas.join(', ')})` : ''}. Without one, drop the item.` }];
+    }
+    return [];
+  });
+}
+
+/** Lower case, no accents, no spaces, dots or hyphens: "Node.js" and "node js" meet as "nodejs". */
+export const dobrar = (s: string) => normalizar(s).replace(/[\s.\-_/]+/g, '');
+
+/**
+ * Every technology of the Skills line is in the Corpus: an Affiliation's
+ * stack or an Accomplishment's statement (step 42). The line names what the
+ * person used, never what the job wants and the Corpus does not show.
+ */
+export function checarTecnologias(s: Selection, ctx: ContextoChecagem): Violacao[] {
+  if (ctx.textoDoCorpus === undefined) return [];
+  return s.sections.flatMap((secao, i): Violacao[] => {
+    if (temGrupos(secao) || !secao.technologies?.length) return [];
+    const soltas = secao.technologies.filter((t) => !dobrar(t) || !ctx.textoDoCorpus!.includes(dobrar(t)));
+    return soltas.length
+      ? [{ regra: 'tecnologia_sem_lastro', onde: { tipo: 'tecnologias', secao: i }, mensagem: `"${soltas.join('", "')}" is in no Affiliation's stack and no record of this Corpus. Drop it from the technologies line.` }]
+      : [];
+  });
+}
+
+/** The summary is short: up to 100 words. */
+export function checarResumo(s: Selection): Violacao[] {
+  const palavras = s.summary?.trim().split(/\s+/).filter(Boolean).length ?? 0;
+  return palavras > PALAVRAS_DO_RESUMO
+    ? [{ regra: 'resumo_longo', onde: { tipo: 'resumo' }, mensagem: `the summary has ${palavras} words; it holds ${PALAVRAS_DO_RESUMO} at most. Cut what a bullet already says first.` }]
+    : [];
 }
 
 /** An Accomplishment that may become a bullet: it has a Metric. */
@@ -434,7 +512,7 @@ export function checarPoucosBullets(s: Selection, ctx: ContextoChecagem): { viol
   const notas: string[] = [];
   s.sections.forEach((secao, i) => {
     if (secao.title !== 'Experience') return;
-    secao.groups.forEach((g, j) => {
+    gruposDe(secao).forEach((g, j) => {
       const usados = g.entries.filter((e) => !ehStack(e));
       if (usados.length >= 3) return;
       const affiliations = new Set(usados.map((e) => ctx.accomplishments.get(e.source)?.affiliationId).filter(Boolean));
@@ -596,6 +674,9 @@ export function checarTudo(s: Selection, ctx: ContextoChecagem): { violacoes: Vi
       ...checarDisponibilidade(s),
       ...checarPeriodos(s),
       ...checarSecoes(s),
+      ...checarSkills(s, ctx),
+      ...checarTecnologias(s, ctx),
+      ...checarResumo(s),
       ...poucos.violacoes,
       ...checarConfidencial(s, ctx),
       ...checarTituloDaVaga(s, ctx),

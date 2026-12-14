@@ -41,6 +41,7 @@ import { gerarCurriculo, type Violacoes } from '../src/geracao/pipeline';
 import { textoDoPdf } from '../src/import/texto';
 import { PREFIXO_ASSINATURA } from '../src/llm/precos';
 import type { Selection } from '../src/render';
+import { gruposDe } from '../src/render/resume';
 
 /** Invented people, as the personas are. */
 const CABECALHOS: Record<string, Cabecalho> = {
@@ -171,7 +172,7 @@ async function main() {
   }
   md.push('## Antes × depois', '');
   for (const s of selection.sections) {
-    for (const g of s.groups) {
+    for (const g of gruposDe(s)) {
       md.push(`### ${[g.heading?.role, g.heading?.organisation, g.heading?.period].filter(Boolean).join(' · ')}`, '');
       for (const e of g.entries.filter((x) => !ehStack(x))) {
         const antes = [...new Set(linhas.filter((l) => l.accomplishmentId === e.source).map((l) => l.texto))];

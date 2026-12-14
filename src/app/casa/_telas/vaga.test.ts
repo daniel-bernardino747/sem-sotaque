@@ -445,8 +445,8 @@ describe.skipIf(semBanco)('its résumé, with a version ready', () => {
       expect(r.headers.get('Content-Type')).toBe('application/pdf');
       expect(Buffer.from(await r.arrayBuffer())).toEqual(Buffer.from('%PDF-fake 1'));
     }
-    expect(aberto.headers.get('Content-Disposition')).toBe('inline; filename="resume-vaga-v1.pdf"');
-    expect(baixado.headers.get('Content-Disposition')).toBe('attachment; filename="resume-vaga-v1.pdf"');
+    expect(aberto.headers.get('Content-Disposition')).toBe('inline; filename="lumen-inventada--ada-fixture-backend-engineer.pdf"');
+    expect(baixado.headers.get('Content-Disposition')).toBe('attachment; filename="lumen-inventada--ada-fixture-backend-engineer.pdf"');
   });
 
   it('says how many times it can still be generated, and lists the older versions, newest first', async () => {
