@@ -89,14 +89,6 @@
     },
     {
       "files": [
-        "src/app/_publica/erro.test.ts"
-      ],
-      "rules": {
-        "no-control-regex": "warn"
-      }
-    },
-    {
-      "files": [
         "src/app/_landing/troca-de-lingua.tsx"
       ],
       "rules": {

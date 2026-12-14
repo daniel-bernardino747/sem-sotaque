@@ -16,7 +16,7 @@ import DeuErradoNoTodo from '../global-error';
 vi.mock('next/navigation', async (original) => ({ ...(await original<object>()), useRouter: () => ({ refresh() {} }) }));
 
 /** What was sent is saved: no error screen can know it. */
-const PROMESSA = /guardad|salv[ao]|saved/i;
+const PROMESSA = /guardad|salv[ao]|\bsaved\b/i;
 
 /** Any error gets these words, even with the database down: they promise nothing the app has not checked. */
 it.each<[Lingua, string]>([
