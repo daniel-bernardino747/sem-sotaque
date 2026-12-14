@@ -19,7 +19,9 @@
     "token:new": "tsx --env-file-if-exists=.env scripts/token-new.ts",
     "limpar-rodadas": "tsx --env-file-if-exists=.env scripts/limpar-rodadas.ts",
     "simular": "tsx --env-file-if-exists=.env scripts/simular.ts",
-    "gerar": "tsx --env-file-if-exists=.env scripts/gerar.ts"
+    "gerar": "tsx --env-file-if-exists=.env scripts/gerar.ts",
+    "lint": "oxlint",
+    "prepare": "husky"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",
@@ -34,10 +36,15 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/node": "^25",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "oxlint": "^1.97.0",
     "tsx": "^4",
     "typescript": "^5",
     "vitest": "^4.1.10"

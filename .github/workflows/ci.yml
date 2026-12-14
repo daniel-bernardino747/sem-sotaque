@@ -1,0 +1,34 @@
+# CI do Sem Sotaque: lint, typecheck e testes em todo PR e push na main. Sem deploy.
+#
+# Os testes de banco pulam sozinhos sem Postgres (src/db/test-setup.ts), os de
+# render pulam sem Tectonic e os de integração pulam sem ANTHROPIC_API_KEY: aqui
+# roda só o que não precisa de serviço nem de secret.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
